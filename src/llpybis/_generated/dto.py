@@ -199,22 +199,22 @@ class AttachmentFetchOptions(FetchOptions):
         self.sort = value
 
     def withContent(self) -> "EmptyFetchOptions":
-        return self._sub("_with_content", EmptyFetchOptions)
+        return self._with_field("content", EmptyFetchOptions)
 
     def withContentUsing(self) -> "EmptyFetchOptions":
-        return self._sub("_with_content_using", EmptyFetchOptions)
+        return self._with_criterion(EmptyFetchOptions)
 
     def withPreviousVersion(self) -> "AttachmentFetchOptions":
-        return self._sub("_with_previous_version", AttachmentFetchOptions)
+        return self._with_field("previousVersion", AttachmentFetchOptions)
 
     def withPreviousVersionUsing(self) -> "AttachmentFetchOptions":
-        return self._sub("_with_previous_version_using", AttachmentFetchOptions)
+        return self._with_criterion(AttachmentFetchOptions)
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
 
 class SortOptions(DtoBase):
@@ -549,22 +549,22 @@ class AuthorizationGroupFetchOptions(FetchOptions):
         self.sort = value
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withRoleAssignments(self) -> "RoleAssignmentFetchOptions":
-        return self._sub("_with_role_assignments", RoleAssignmentFetchOptions)
+        return self._with_field("roleAssignments", RoleAssignmentFetchOptions)
 
     def withRoleAssignmentsUsing(self) -> "RoleAssignmentFetchOptions":
-        return self._sub("_with_role_assignments_using", RoleAssignmentFetchOptions)
+        return self._with_criterion(RoleAssignmentFetchOptions)
 
     def withUsers(self) -> "PersonFetchOptions":
-        return self._sub("_with_users", PersonFetchOptions)
+        return self._with_field("users", PersonFetchOptions)
 
     def withUsersUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_users_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
 
 class AuthorizationGroupSortOptions(SortOptions):
@@ -688,7 +688,7 @@ class AbstractCompositeSearchCriteria(AbstractSearchCriteria):
         self.operator = value
 
     def withOperator(self) -> "AbstractCompositeSearchCriteria":
-        return self._sub("_with_operator", AbstractCompositeSearchCriteria)
+        return self._with_field("operator", AbstractCompositeSearchCriteria)
 
 
 class AbstractObjectSearchCriteria(AbstractCompositeSearchCriteria):
@@ -697,7 +697,7 @@ class AbstractObjectSearchCriteria(AbstractCompositeSearchCriteria):
     JSON_TYPE = "as.dto.common.search.AbstractObjectSearchCriteria"
 
     def withId(self) -> "IdSearchCriteria":
-        return self._sub("_with_id", IdSearchCriteria)
+        return self._with_criterion(IdSearchCriteria)
 
 
 class AuthorizationGroupSearchCriteria(AbstractObjectSearchCriteria):
@@ -706,22 +706,22 @@ class AuthorizationGroupSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.authorizationgroup.search.AuthorizationGroupSearchCriteria"
 
     def withAndOperator(self) -> "AuthorizationGroupSearchCriteria":
-        return self._sub("_with_and_operator", AuthorizationGroupSearchCriteria)
+        return self._with_criterion(AuthorizationGroupSearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withOrOperator(self) -> "AuthorizationGroupSearchCriteria":
-        return self._sub("_with_or_operator", AuthorizationGroupSearchCriteria)
+        return self._with_criterion(AuthorizationGroupSearchCriteria)
 
     def withPermId(self) -> "PermIdSearchCriteria":
-        return self._sub("_with_perm_id", PermIdSearchCriteria)
+        return self._with_criterion(PermIdSearchCriteria)
 
     def withUser(self) -> "PersonSearchCriteria":
-        return self._sub("_with_user", PersonSearchCriteria)
+        return self._with_criterion(PersonSearchCriteria)
 
 
 class SearchObjectsOperation(DtoBase):
@@ -1060,10 +1060,10 @@ class AbstractEntityFetchOptions(FetchOptions):
         self.properties = value
 
     def withProperties(self) -> "PropertyFetchOptions":
-        return self._sub("_with_properties", PropertyFetchOptions)
+        return self._with_field("properties", PropertyFetchOptions)
 
     def withPropertiesUsing(self) -> "PropertyFetchOptions":
-        return self._sub("_with_properties_using", PropertyFetchOptions)
+        return self._with_criterion(PropertyFetchOptions)
 
 
 class CacheMode(str, Enum):
@@ -1572,73 +1572,73 @@ class AbstractEntitySearchCriteria(AbstractObjectSearchCriteria):
         self.negated = value
 
     def withAndOperator(self) -> "AbstractEntitySearchCriteria":
-        return self._sub("_with_and_operator", AbstractEntitySearchCriteria)
+        return self._with_criterion(AbstractEntitySearchCriteria)
 
     def withAnyBooleanProperty(self) -> "AnyBooleanPropertySearchCriteria":
-        return self._sub("_with_any_boolean_property", AnyBooleanPropertySearchCriteria)
+        return self._with_criterion(AnyBooleanPropertySearchCriteria)
 
     def withAnyDateProperty(self) -> "AnyDatePropertySearchCriteria":
-        return self._sub("_with_any_date_property", AnyDatePropertySearchCriteria)
+        return self._with_criterion(AnyDatePropertySearchCriteria)
 
     def withAnyField(self) -> "AnyFieldSearchCriteria":
-        return self._sub("_with_any_field", AnyFieldSearchCriteria)
+        return self._with_criterion(AnyFieldSearchCriteria)
 
     def withAnyNumberProperty(self) -> "AnyNumberPropertySearchCriteria":
-        return self._sub("_with_any_number_property", AnyNumberPropertySearchCriteria)
+        return self._with_criterion(AnyNumberPropertySearchCriteria)
 
     def withAnyProperty(self) -> "AnyPropertySearchCriteria":
-        return self._sub("_with_any_property", AnyPropertySearchCriteria)
+        return self._with_criterion(AnyPropertySearchCriteria)
 
     def withAnyStringProperty(self) -> "AnyStringPropertySearchCriteria":
-        return self._sub("_with_any_string_property", AnyStringPropertySearchCriteria)
+        return self._with_criterion(AnyStringPropertySearchCriteria)
 
     def withBooleanProperty(self) -> "BooleanPropertySearchCriteria":
-        return self._sub("_with_boolean_property", BooleanPropertySearchCriteria)
+        return self._with_criterion(BooleanPropertySearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withDateProperty(self) -> "DatePropertySearchCriteria":
-        return self._sub("_with_date_property", DatePropertySearchCriteria)
+        return self._with_criterion(DatePropertySearchCriteria)
 
     def withModificationDate(self) -> "ModificationDateSearchCriteria":
-        return self._sub("_with_modification_date", ModificationDateSearchCriteria)
+        return self._with_criterion(ModificationDateSearchCriteria)
 
     def withModifier(self) -> "ModifierSearchCriteria":
-        return self._sub("_with_modifier", ModifierSearchCriteria)
+        return self._with_criterion(ModifierSearchCriteria)
 
     def withNumberProperty(self) -> "NumberPropertySearchCriteria":
-        return self._sub("_with_number_property", NumberPropertySearchCriteria)
+        return self._with_criterion(NumberPropertySearchCriteria)
 
     def withOrOperator(self) -> "AbstractEntitySearchCriteria":
-        return self._sub("_with_or_operator", AbstractEntitySearchCriteria)
+        return self._with_criterion(AbstractEntitySearchCriteria)
 
     def withPermId(self) -> "PermIdSearchCriteria":
-        return self._sub("_with_perm_id", PermIdSearchCriteria)
+        return self._with_criterion(PermIdSearchCriteria)
 
     def withProperty(self) -> "StringPropertySearchCriteria":
-        return self._sub("_with_property", StringPropertySearchCriteria)
+        return self._with_criterion(StringPropertySearchCriteria)
 
     def withRegistrationDate(self) -> "RegistrationDateSearchCriteria":
-        return self._sub("_with_registration_date", RegistrationDateSearchCriteria)
+        return self._with_criterion(RegistrationDateSearchCriteria)
 
     def withRegistrator(self) -> "RegistratorSearchCriteria":
-        return self._sub("_with_registrator", RegistratorSearchCriteria)
+        return self._with_criterion(RegistratorSearchCriteria)
 
     def withSampleProperty(self) -> "SamplePropertySearchCriteria":
-        return self._sub("_with_sample_property", SamplePropertySearchCriteria)
+        return self._with_criterion(SamplePropertySearchCriteria)
 
     def withStringProperty(self) -> "StrictlyStringPropertySearchCriteria":
-        return self._sub("_with_string_property", StrictlyStringPropertySearchCriteria)
+        return self._with_criterion(StrictlyStringPropertySearchCriteria)
 
     def withTag(self) -> "TagSearchCriteria":
-        return self._sub("_with_tag", TagSearchCriteria)
+        return self._with_criterion(TagSearchCriteria)
 
     def withVocabularyProperty(self) -> "ControlledVocabularyPropertySearchCriteria":
-        return self._sub("_with_vocabulary_property", ControlledVocabularyPropertySearchCriteria)
+        return self._with_criterion(ControlledVocabularyPropertySearchCriteria)
 
 
 class AbstractFieldSearchCriteria(AbstractSearchCriteria):
@@ -1698,26 +1698,26 @@ class DateFieldSearchCriteria(AbstractFieldSearchCriteria):
     def setTimeZone(self, value: "ITimeZone" | None) -> None:
         self.timeZone = value
 
-    def thatEquals(self, *values: Any) -> None:
-        self._set_criterion("thatEquals", values)
-
-    def thatIsEarlierThan(self, *values: Any) -> None:
-        self._set_criterion("thatIsEarlierThan", values)
-
-    def thatIsEarlierThanOrEqualTo(self, *values: Any) -> None:
-        self._set_criterion("thatIsEarlierThanOrEqualTo", values)
-
-    def thatIsLaterThan(self, *values: Any) -> None:
-        self._set_criterion("thatIsLaterThan", values)
-
-    def thatIsLaterThanOrEqualTo(self, *values: Any) -> None:
-        self._set_criterion("thatIsLaterThanOrEqualTo", values)
-
     def withServerTimeZone(self) -> "DateFieldSearchCriteria":
-        return self._sub("_with_server_time_zone", DateFieldSearchCriteria)
+        return self._with_criterion(DateFieldSearchCriteria)
 
     def withTimeZone(self) -> "DateFieldSearchCriteria":
-        return self._sub("_with_time_zone", DateFieldSearchCriteria)
+        return self._with_field("timeZone", DateFieldSearchCriteria)
+
+    def thatEquals(self, value: Any) -> None:
+        self._set_field_value(DateObjectEqualToValue, value)
+
+    def thatIsLaterThanOrEqualTo(self, value: Any) -> None:
+        self._set_field_value(DateObjectLaterThanOrEqualToValue, value)
+
+    def thatIsLaterThan(self, value: Any) -> None:
+        self._set_field_value(DateObjectLaterThanValue, value)
+
+    def thatIsEarlierThanOrEqualTo(self, value: Any) -> None:
+        self._set_field_value(DateObjectEarlierThanOrEqualToValue, value)
+
+    def thatIsEarlierThan(self, value: Any) -> None:
+        self._set_field_value(DateObjectEarlierThanValue, value)
 
 
 class AccessDateSearchCriteria(DateFieldSearchCriteria):
@@ -1730,9 +1730,6 @@ class BooleanFieldSearchCriteria(AbstractFieldSearchCriteria):
     """as.dto.common.search.BooleanFieldSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.BooleanFieldSearchCriteria"
-
-    def thatEquals(self, *values: Any) -> None:
-        self._set_criterion("thatEquals", values)
 
 
 class AnyBooleanPropertySearchCriteria(BooleanFieldSearchCriteria):
@@ -1762,35 +1759,35 @@ class StringFieldSearchCriteria(AbstractFieldSearchCriteria):
     def setUseWildcards(self, value: bool | None) -> None:
         self.useWildcards = value
 
-    def thatContains(self, *values: Any) -> None:
-        self._set_criterion("thatContains", values)
-
-    def thatEndsWith(self, *values: Any) -> None:
-        self._set_criterion("thatEndsWith", values)
-
-    def thatEquals(self, *values: Any) -> None:
-        self._set_criterion("thatEquals", values)
-
-    def thatIsGreaterThan(self, *values: Any) -> None:
-        self._set_criterion("thatIsGreaterThan", values)
-
-    def thatIsGreaterThanOrEqualTo(self, *values: Any) -> None:
-        self._set_criterion("thatIsGreaterThanOrEqualTo", values)
-
-    def thatIsLessThan(self, *values: Any) -> None:
-        self._set_criterion("thatIsLessThan", values)
-
-    def thatIsLessThanOrEqualTo(self, *values: Any) -> None:
-        self._set_criterion("thatIsLessThanOrEqualTo", values)
-
-    def thatStartsWith(self, *values: Any) -> None:
-        self._set_criterion("thatStartsWith", values)
-
     def withWildcards(self) -> "StringFieldSearchCriteria":
-        return self._sub("_with_wildcards", StringFieldSearchCriteria)
+        return self._with_criterion(StringFieldSearchCriteria)
 
     def withoutWildcards(self) -> "StringFieldSearchCriteria":
-        return self._sub("_without_wildcards", StringFieldSearchCriteria)
+        return self._with_criterion(StringFieldSearchCriteria)
+
+    def thatEquals(self, value: Any) -> None:
+        self._set_field_value(StringEqualToValue, value)
+
+    def thatStartsWith(self, value: Any) -> None:
+        self._set_field_value(StringStartsWithValue, value)
+
+    def thatEndsWith(self, value: Any) -> None:
+        self._set_field_value(StringEndsWithValue, value)
+
+    def thatContains(self, value: Any) -> None:
+        self._set_field_value(StringContainsValue, value)
+
+    def thatIsLessThan(self, value: Any) -> None:
+        self._set_field_value(StringLessThanValue, value)
+
+    def thatIsLessThanOrEqualTo(self, value: Any) -> None:
+        self._set_field_value(StringLessThanOrEqualToValue, value)
+
+    def thatIsGreaterThan(self, value: Any) -> None:
+        self._set_field_value(StringGreaterThanValue, value)
+
+    def thatIsGreaterThanOrEqualTo(self, value: Any) -> None:
+        self._set_field_value(StringGreaterThanOrEqualToValue, value)
 
 
 class AnyFieldSearchCriteria(StringFieldSearchCriteria):
@@ -1798,8 +1795,8 @@ class AnyFieldSearchCriteria(StringFieldSearchCriteria):
 
     JSON_TYPE = "as.dto.common.search.AnyFieldSearchCriteria"
 
-    def thatMatches(self, *values: Any) -> None:
-        self._set_criterion("thatMatches", values)
+    def thatMatches(self, value: Any) -> None:
+        self._set_field_value(StringMatchesValue, value)
 
 
 class NumberFieldSearchCriteria(AbstractFieldSearchCriteria):
@@ -1807,20 +1804,20 @@ class NumberFieldSearchCriteria(AbstractFieldSearchCriteria):
 
     JSON_TYPE = "as.dto.common.search.NumberFieldSearchCriteria"
 
-    def thatEquals(self, *values: Any) -> None:
-        self._set_criterion("thatEquals", values)
+    def thatEquals(self, value: Any) -> None:
+        self._set_field_value(NumberEqualToValue, value)
 
-    def thatIsGreaterThan(self, *values: Any) -> None:
-        self._set_criterion("thatIsGreaterThan", values)
+    def thatIsLessThan(self, value: Any) -> None:
+        self._set_field_value(NumberLessThanValue, value)
 
-    def thatIsGreaterThanOrEqualTo(self, *values: Any) -> None:
-        self._set_criterion("thatIsGreaterThanOrEqualTo", values)
+    def thatIsLessThanOrEqualTo(self, value: Any) -> None:
+        self._set_field_value(NumberLessThanOrEqualToValue, value)
 
-    def thatIsLessThan(self, *values: Any) -> None:
-        self._set_criterion("thatIsLessThan", values)
+    def thatIsGreaterThan(self, value: Any) -> None:
+        self._set_field_value(NumberGreaterThanValue, value)
 
-    def thatIsLessThanOrEqualTo(self, *values: Any) -> None:
-        self._set_criterion("thatIsLessThanOrEqualTo", values)
+    def thatIsGreaterThanOrEqualTo(self, value: Any) -> None:
+        self._set_field_value(NumberGreaterThanOrEqualToValue, value)
 
 
 class AnyNumberPropertySearchCriteria(NumberFieldSearchCriteria):
@@ -1834,17 +1831,11 @@ class AnyPropertySearchCriteria(StringFieldSearchCriteria):
 
     JSON_TYPE = "as.dto.common.search.AnyPropertySearchCriteria"
 
-    def thatMatches(self, *values: Any) -> None:
-        self._set_criterion("thatMatches", values)
-
 
 class AnyStringPropertySearchCriteria(StringFieldSearchCriteria):
     """as.dto.common.search.AnyStringPropertySearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.AnyStringPropertySearchCriteria"
-
-    def thatMatches(self, *values: Any) -> None:
-        self._set_criterion("thatMatches", values)
 
 
 class AnyStringValue(AbstractStringValue):
@@ -1870,9 +1861,6 @@ class CollectionFieldSearchCriteria(AbstractFieldSearchCriteria):
 
     JSON_TYPE = "as.dto.common.search.CollectionFieldSearchCriteria"
 
-    def thatIn(self, *values: Any) -> None:
-        self._set_criterion("thatIn", values)
-
 
 class CodesSearchCriteria(CollectionFieldSearchCriteria):
     """as.dto.common.search.CodesSearchCriteria"""
@@ -1884,9 +1872,6 @@ class ControlledVocabularyPropertySearchCriteria(AbstractFieldSearchCriteria):
     """as.dto.common.search.ControlledVocabularyPropertySearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.ControlledVocabularyPropertySearchCriteria"
-
-    def thatEquals(self, *values: Any) -> None:
-        self._set_criterion("thatEquals", values)
 
 
 class DateEarlierThanOrEqualToValue(AbstractDateValue):
@@ -1966,9 +1951,6 @@ class EnumFieldSearchCriteria(AbstractFieldSearchCriteria):
 
     JSON_TYPE = "as.dto.common.search.EnumFieldSearchCriteria"
 
-    def thatEquals(self, *values: Any) -> None:
-        self._set_criterion("thatEquals", values)
-
 
 class IDate(DtoBase):
     """as.dto.common.search.IDate"""
@@ -2008,9 +1990,6 @@ class IdSearchCriteria(AbstractSearchCriteria):
 
     def setId(self, value: Any | None) -> None:
         self.id = value
-
-    def thatEquals(self, *values: Any) -> None:
-        self._set_criterion("thatEquals", values)
 
 
 class IdentifierSearchCriteria(StringFieldSearchCriteria):
@@ -2108,9 +2087,6 @@ class SamplePropertySearchCriteria(AbstractFieldSearchCriteria):
 
     JSON_TYPE = "as.dto.common.search.SamplePropertySearchCriteria"
 
-    def thatEquals(self, *values: Any) -> None:
-        self._set_criterion("thatEquals", values)
-
 
 class SearchFieldType(str, Enum):
     """as.dto.common.search.SearchFieldType"""
@@ -2167,9 +2143,6 @@ class StrictlyStringPropertySearchCriteria(StringFieldSearchCriteria):
     """as.dto.common.search.StrictlyStringPropertySearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.StrictlyStringPropertySearchCriteria"
-
-    def thatMatches(self, *values: Any) -> None:
-        self._set_criterion("thatMatches", values)
 
 
 class StringContainsExactlyValue(AbstractStringValue):
@@ -2231,9 +2204,6 @@ class StringPropertySearchCriteria(StringFieldSearchCriteria):
 
     JSON_TYPE = "as.dto.common.search.StringPropertySearchCriteria"
 
-    def thatMatches(self, *values: Any) -> None:
-        self._set_criterion("thatMatches", values)
-
 
 class StringStartsWithValue(AbstractStringValue):
     """as.dto.common.search.StringStartsWithValue"""
@@ -2261,9 +2231,6 @@ class TextAttributeSearchCriteria(AbstractSearchCriteria):
 
     def setFieldValue(self, value: "AbstractStringValue" | None) -> None:
         self.fieldValue = value
-
-    def thatMatches(self, *values: Any) -> None:
-        self._set_criterion("thatMatches", values)
 
 
 class TimeZone(DtoBase):
@@ -3075,7 +3042,7 @@ class DataSetArchiveOptions(DtoBase):
         self.options = value
 
     def withOption(self) -> "DataSetArchiveOptions":
-        return self._sub("_with_option", DataSetArchiveOptions)
+        return self._with_criterion(DataSetArchiveOptions)
 
 
 class ContentCopyCreation(DtoBase):
@@ -3703,148 +3670,148 @@ class DataSetFetchOptions(AbstractEntityFetchOptions):
         self.sort = value
 
     def withChildren(self) -> "DataSetFetchOptions":
-        return self._sub("_with_children", DataSetFetchOptions)
+        return self._with_field("children", DataSetFetchOptions)
 
     def withChildrenHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_children_history", HistoryEntryFetchOptions)
+        return self._with_field("childrenHistory", HistoryEntryFetchOptions)
 
     def withChildrenHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_children_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withChildrenUsing(self) -> "DataSetFetchOptions":
-        return self._sub("_with_children_using", DataSetFetchOptions)
+        return self._with_criterion(DataSetFetchOptions)
 
     def withComponents(self) -> "DataSetFetchOptions":
-        return self._sub("_with_components", DataSetFetchOptions)
+        return self._with_field("components", DataSetFetchOptions)
 
     def withComponentsHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_components_history", HistoryEntryFetchOptions)
+        return self._with_field("componentsHistory", HistoryEntryFetchOptions)
 
     def withComponentsHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_components_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withComponentsUsing(self) -> "DataSetFetchOptions":
-        return self._sub("_with_components_using", DataSetFetchOptions)
+        return self._with_criterion(DataSetFetchOptions)
 
     def withContainers(self) -> "DataSetFetchOptions":
-        return self._sub("_with_containers", DataSetFetchOptions)
+        return self._with_field("containers", DataSetFetchOptions)
 
     def withContainersHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_containers_history", HistoryEntryFetchOptions)
+        return self._with_field("containersHistory", HistoryEntryFetchOptions)
 
     def withContainersHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_containers_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withContainersUsing(self) -> "DataSetFetchOptions":
-        return self._sub("_with_containers_using", DataSetFetchOptions)
+        return self._with_criterion(DataSetFetchOptions)
 
     def withContentCopiesHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_content_copies_history", HistoryEntryFetchOptions)
+        return self._with_field("contentCopiesHistory", HistoryEntryFetchOptions)
 
     def withContentCopiesHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_content_copies_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withDataStore(self) -> "DataStoreFetchOptions":
-        return self._sub("_with_data_store", DataStoreFetchOptions)
+        return self._with_field("dataStore", DataStoreFetchOptions)
 
     def withDataStoreUsing(self) -> "DataStoreFetchOptions":
-        return self._sub("_with_data_store_using", DataStoreFetchOptions)
+        return self._with_criterion(DataStoreFetchOptions)
 
     def withExperiment(self) -> "ExperimentFetchOptions":
-        return self._sub("_with_experiment", ExperimentFetchOptions)
+        return self._with_field("experiment", ExperimentFetchOptions)
 
     def withExperimentHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_experiment_history", HistoryEntryFetchOptions)
+        return self._with_field("experimentHistory", HistoryEntryFetchOptions)
 
     def withExperimentHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_experiment_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withExperimentUsing(self) -> "ExperimentFetchOptions":
-        return self._sub("_with_experiment_using", ExperimentFetchOptions)
+        return self._with_criterion(ExperimentFetchOptions)
 
     def withHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_history", HistoryEntryFetchOptions)
+        return self._with_field("history", HistoryEntryFetchOptions)
 
     def withHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withLinkedData(self) -> "LinkedDataFetchOptions":
-        return self._sub("_with_linked_data", LinkedDataFetchOptions)
+        return self._with_field("linkedData", LinkedDataFetchOptions)
 
     def withLinkedDataUsing(self) -> "LinkedDataFetchOptions":
-        return self._sub("_with_linked_data_using", LinkedDataFetchOptions)
+        return self._with_criterion(LinkedDataFetchOptions)
 
     def withModifier(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier", PersonFetchOptions)
+        return self._with_field("modifier", PersonFetchOptions)
 
     def withModifierUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withParents(self) -> "DataSetFetchOptions":
-        return self._sub("_with_parents", DataSetFetchOptions)
+        return self._with_field("parents", DataSetFetchOptions)
 
     def withParentsHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_parents_history", HistoryEntryFetchOptions)
+        return self._with_field("parentsHistory", HistoryEntryFetchOptions)
 
     def withParentsHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_parents_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withParentsUsing(self) -> "DataSetFetchOptions":
-        return self._sub("_with_parents_using", DataSetFetchOptions)
+        return self._with_criterion(DataSetFetchOptions)
 
     def withPhysicalData(self) -> "PhysicalDataFetchOptions":
-        return self._sub("_with_physical_data", PhysicalDataFetchOptions)
+        return self._with_field("physicalData", PhysicalDataFetchOptions)
 
     def withPhysicalDataUsing(self) -> "PhysicalDataFetchOptions":
-        return self._sub("_with_physical_data_using", PhysicalDataFetchOptions)
+        return self._with_criterion(PhysicalDataFetchOptions)
 
     def withPropertiesHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_properties_history", HistoryEntryFetchOptions)
+        return self._with_field("propertiesHistory", HistoryEntryFetchOptions)
 
     def withPropertiesHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_properties_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSample(self) -> "SampleFetchOptions":
-        return self._sub("_with_sample", SampleFetchOptions)
+        return self._with_field("sample", SampleFetchOptions)
 
     def withSampleHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_sample_history", HistoryEntryFetchOptions)
+        return self._with_field("sampleHistory", HistoryEntryFetchOptions)
 
     def withSampleHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_sample_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withSampleProperties(self) -> "SampleFetchOptions":
-        return self._sub("_with_sample_properties", SampleFetchOptions)
+        return self._with_field("sampleProperties", SampleFetchOptions)
 
     def withSamplePropertiesUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_sample_properties_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
     def withSampleUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_sample_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
     def withTags(self) -> "TagFetchOptions":
-        return self._sub("_with_tags", TagFetchOptions)
+        return self._with_field("tags", TagFetchOptions)
 
     def withTagsUsing(self) -> "TagFetchOptions":
-        return self._sub("_with_tags_using", TagFetchOptions)
+        return self._with_criterion(TagFetchOptions)
 
     def withType(self) -> "DataSetTypeFetchOptions":
-        return self._sub("_with_type", DataSetTypeFetchOptions)
+        return self._with_field("type", DataSetTypeFetchOptions)
 
     def withTypeUsing(self) -> "DataSetTypeFetchOptions":
-        return self._sub("_with_type_using", DataSetTypeFetchOptions)
+        return self._with_criterion(DataSetTypeFetchOptions)
 
     def withUnknownHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_unknown_history", HistoryEntryFetchOptions)
+        return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
     def withUnknownHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_unknown_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
 
 class DataSetSortOptions(EntityWithPropertiesSortOptions):
@@ -3883,16 +3850,16 @@ class DataSetTypeFetchOptions(FetchOptions):
         self.sort = value
 
     def withPropertyAssignments(self) -> "PropertyAssignmentFetchOptions":
-        return self._sub("_with_property_assignments", PropertyAssignmentFetchOptions)
+        return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
     def withPropertyAssignmentsUsing(self) -> "PropertyAssignmentFetchOptions":
-        return self._sub("_with_property_assignments_using", PropertyAssignmentFetchOptions)
+        return self._with_criterion(PropertyAssignmentFetchOptions)
 
     def withValidationPlugin(self) -> "PluginFetchOptions":
-        return self._sub("_with_validation_plugin", PluginFetchOptions)
+        return self._with_field("validationPlugin", PluginFetchOptions)
 
     def withValidationPluginUsing(self) -> "PluginFetchOptions":
-        return self._sub("_with_validation_plugin_using", PluginFetchOptions)
+        return self._with_criterion(PluginFetchOptions)
 
 
 class DataSetTypeSortOptions(SortOptions):
@@ -3924,10 +3891,10 @@ class LinkedDataFetchOptions(FetchOptions):
         self.sort = value
 
     def withExternalDms(self) -> "ExternalDmsFetchOptions":
-        return self._sub("_with_external_dms", ExternalDmsFetchOptions)
+        return self._with_field("externalDms", ExternalDmsFetchOptions)
 
     def withExternalDmsUsing(self) -> "ExternalDmsFetchOptions":
-        return self._sub("_with_external_dms_using", ExternalDmsFetchOptions)
+        return self._with_criterion(ExternalDmsFetchOptions)
 
 
 class LinkedDataSortOptions(SortOptions):
@@ -3988,16 +3955,16 @@ class PhysicalDataFetchOptions(FetchOptions):
         self.sort = value
 
     def withLocatorType(self) -> "LocatorTypeFetchOptions":
-        return self._sub("_with_locator_type", LocatorTypeFetchOptions)
+        return self._with_field("locatorType", LocatorTypeFetchOptions)
 
     def withLocatorTypeUsing(self) -> "LocatorTypeFetchOptions":
-        return self._sub("_with_locator_type_using", LocatorTypeFetchOptions)
+        return self._with_criterion(LocatorTypeFetchOptions)
 
     def withStorageFormat(self) -> "StorageFormatFetchOptions":
-        return self._sub("_with_storage_format", StorageFormatFetchOptions)
+        return self._with_field("storageFormat", StorageFormatFetchOptions)
 
     def withStorageFormatUsing(self) -> "StorageFormatFetchOptions":
-        return self._sub("_with_storage_format_using", StorageFormatFetchOptions)
+        return self._with_criterion(StorageFormatFetchOptions)
 
 
 class PhysicalDataSortOptions(SortOptions):
@@ -4180,25 +4147,25 @@ class AbstractDataSetSearchCriteria(AbstractEntitySearchCriteria):
         self.relation = value
 
     def withAccessDate(self) -> "AccessDateSearchCriteria":
-        return self._sub("_with_access_date", AccessDateSearchCriteria)
+        return self._with_criterion(AccessDateSearchCriteria)
 
     def withAndOperator(self) -> "AbstractEntitySearchCriteria":
-        return self._sub("_with_and_operator", AbstractEntitySearchCriteria)
+        return self._with_criterion(AbstractEntitySearchCriteria)
 
     def withExperiment(self) -> "ExperimentSearchCriteria":
-        return self._sub("_with_experiment", ExperimentSearchCriteria)
+        return self._with_criterion(ExperimentSearchCriteria)
 
     def withLinkedData(self) -> "LinkedDataSearchCriteria":
-        return self._sub("_with_linked_data", LinkedDataSearchCriteria)
+        return self._with_criterion(LinkedDataSearchCriteria)
 
     def withPhysicalData(self) -> "PhysicalDataSearchCriteria":
-        return self._sub("_with_physical_data", PhysicalDataSearchCriteria)
+        return self._with_criterion(PhysicalDataSearchCriteria)
 
     def withSample(self) -> "SampleSearchCriteria":
-        return self._sub("_with_sample", SampleSearchCriteria)
+        return self._with_criterion(SampleSearchCriteria)
 
     def withType(self) -> "DataSetTypeSearchCriteria":
-        return self._sub("_with_type", DataSetTypeSearchCriteria)
+        return self._with_criterion(DataSetTypeSearchCriteria)
 
 
 class ArchivingRequestedSearchCriteria(BooleanFieldSearchCriteria):
@@ -4219,19 +4186,19 @@ class ContentCopySearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.ContentCopySearchCriteria"
 
     def withExternalCode(self) -> "ExternalCodeSearchCriteria":
-        return self._sub("_with_external_code", ExternalCodeSearchCriteria)
+        return self._with_criterion(ExternalCodeSearchCriteria)
 
     def withExternalDms(self) -> "DatasetExternalDmsSearchCriteria":
-        return self._sub("_with_external_dms", DatasetExternalDmsSearchCriteria)
+        return self._with_criterion(DatasetExternalDmsSearchCriteria)
 
     def withGitCommitHash(self) -> "GitCommitHashSearchCriteria":
-        return self._sub("_with_git_commit_hash", GitCommitHashSearchCriteria)
+        return self._with_criterion(GitCommitHashSearchCriteria)
 
     def withGitRepositoryId(self) -> "GitRepositoryIdSearchCriteria":
-        return self._sub("_with_git_repository_id", GitRepositoryIdSearchCriteria)
+        return self._with_criterion(GitRepositoryIdSearchCriteria)
 
     def withPath(self) -> "PathSearchCriteria":
-        return self._sub("_with_path", PathSearchCriteria)
+        return self._with_criterion(PathSearchCriteria)
 
 
 class DataSetChildrenSearchCriteria(AbstractDataSetSearchCriteria):
@@ -4258,22 +4225,22 @@ class DataSetSearchCriteria(AbstractDataSetSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.DataSetSearchCriteria"
 
     def withChildren(self) -> "DataSetChildrenSearchCriteria":
-        return self._sub("_with_children", DataSetChildrenSearchCriteria)
+        return self._with_criterion(DataSetChildrenSearchCriteria)
 
     def withContainer(self) -> "DataSetContainerSearchCriteria":
-        return self._sub("_with_container", DataSetContainerSearchCriteria)
+        return self._with_criterion(DataSetContainerSearchCriteria)
 
     def withDataStore(self) -> "DataStoreSearchCriteria":
-        return self._sub("_with_data_store", DataStoreSearchCriteria)
+        return self._with_criterion(DataStoreSearchCriteria)
 
     def withParents(self) -> "DataSetParentsSearchCriteria":
-        return self._sub("_with_parents", DataSetParentsSearchCriteria)
+        return self._with_criterion(DataSetParentsSearchCriteria)
 
     def withSubcriteria(self) -> "DataSetSearchCriteria":
-        return self._sub("_with_subcriteria", DataSetSearchCriteria)
+        return self._with_criterion(DataSetSearchCriteria)
 
     def withTextAttribute(self) -> "TextAttributeSearchCriteria":
-        return self._sub("_with_text_attribute", TextAttributeSearchCriteria)
+        return self._with_criterion(TextAttributeSearchCriteria)
 
 
 class DataSetSearchRelation(str, Enum):
@@ -4291,19 +4258,19 @@ class AbstractEntityTypeSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.entitytype.search.AbstractEntityTypeSearchCriteria"
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withIds(self) -> "IdsSearchCriteria":
-        return self._sub("_with_ids", IdsSearchCriteria)
+        return self._with_criterion(IdsSearchCriteria)
 
     def withPermId(self) -> "PermIdSearchCriteria":
-        return self._sub("_with_perm_id", PermIdSearchCriteria)
+        return self._with_criterion(PermIdSearchCriteria)
 
     def withPropertyAssignments(self) -> "PropertyAssignmentSearchCriteria":
-        return self._sub("_with_property_assignments", PropertyAssignmentSearchCriteria)
+        return self._with_criterion(PropertyAssignmentSearchCriteria)
 
 
 class DataSetTypeSearchCriteria(AbstractEntityTypeSearchCriteria):
@@ -4312,10 +4279,10 @@ class DataSetTypeSearchCriteria(AbstractEntityTypeSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.DataSetTypeSearchCriteria"
 
     def withAndOperator(self) -> "DataSetTypeSearchCriteria":
-        return self._sub("_with_and_operator", DataSetTypeSearchCriteria)
+        return self._with_criterion(DataSetTypeSearchCriteria)
 
     def withOrOperator(self) -> "DataSetTypeSearchCriteria":
-        return self._sub("_with_or_operator", DataSetTypeSearchCriteria)
+        return self._with_criterion(DataSetTypeSearchCriteria)
 
 
 class ExternalCodeSearchCriteria(StringFieldSearchCriteria):
@@ -4330,19 +4297,19 @@ class DatasetExternalDmsSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.ExternalDmsSearchCriteria"
 
     def withAddress(self) -> "AddressSearchCriteria":
-        return self._sub("_with_address", AddressSearchCriteria)
+        return self._with_criterion(AddressSearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withLabel(self) -> "LabelSearchCriteria":
-        return self._sub("_with_label", LabelSearchCriteria)
+        return self._with_criterion(LabelSearchCriteria)
 
     def withType(self) -> "ExternalDmsTypeSearchCriteria":
-        return self._sub("_with_type", ExternalDmsTypeSearchCriteria)
+        return self._with_criterion(ExternalDmsTypeSearchCriteria)
 
 
 class GitCommitHashSearchCriteria(StringFieldSearchCriteria):
@@ -4363,13 +4330,13 @@ class LinkedDataSearchCriteria(AbstractCompositeSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.LinkedDataSearchCriteria"
 
     def withCopy(self) -> "ContentCopySearchCriteria":
-        return self._sub("_with_copy", ContentCopySearchCriteria)
+        return self._with_criterion(ContentCopySearchCriteria)
 
     def withExternalCode(self) -> "ExternalCodeSearchCriteria":
-        return self._sub("_with_external_code", ExternalCodeSearchCriteria)
+        return self._with_criterion(ExternalCodeSearchCriteria)
 
     def withExternalDms(self) -> "DatasetExternalDmsSearchCriteria":
-        return self._sub("_with_external_dms", DatasetExternalDmsSearchCriteria)
+        return self._with_criterion(DatasetExternalDmsSearchCriteria)
 
 
 class LocationSearchCriteria(StringFieldSearchCriteria):
@@ -4384,7 +4351,7 @@ class LocatorTypeSearchCriteria(AbstractCompositeSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.LocatorTypeSearchCriteria"
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
 
 class PathSearchCriteria(StringFieldSearchCriteria):
@@ -4399,37 +4366,37 @@ class PhysicalDataSearchCriteria(AbstractCompositeSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.PhysicalDataSearchCriteria"
 
     def withArchivingRequested(self) -> "ArchivingRequestedSearchCriteria":
-        return self._sub("_with_archiving_requested", ArchivingRequestedSearchCriteria)
+        return self._with_criterion(ArchivingRequestedSearchCriteria)
 
     def withComplete(self) -> "CompleteSearchCriteria":
-        return self._sub("_with_complete", CompleteSearchCriteria)
+        return self._with_criterion(CompleteSearchCriteria)
 
     def withLocation(self) -> "LocationSearchCriteria":
-        return self._sub("_with_location", LocationSearchCriteria)
+        return self._with_criterion(LocationSearchCriteria)
 
     def withLocatorType(self) -> "LocatorTypeSearchCriteria":
-        return self._sub("_with_locator_type", LocatorTypeSearchCriteria)
+        return self._with_criterion(LocatorTypeSearchCriteria)
 
     def withPresentInArchive(self) -> "PresentInArchiveSearchCriteria":
-        return self._sub("_with_present_in_archive", PresentInArchiveSearchCriteria)
+        return self._with_criterion(PresentInArchiveSearchCriteria)
 
     def withShareId(self) -> "ShareIdSearchCriteria":
-        return self._sub("_with_share_id", ShareIdSearchCriteria)
+        return self._with_criterion(ShareIdSearchCriteria)
 
     def withSize(self) -> "SizeSearchCriteria":
-        return self._sub("_with_size", SizeSearchCriteria)
+        return self._with_criterion(SizeSearchCriteria)
 
     def withSpeedHint(self) -> "SpeedHintSearchCriteria":
-        return self._sub("_with_speed_hint", SpeedHintSearchCriteria)
+        return self._with_criterion(SpeedHintSearchCriteria)
 
     def withStatus(self) -> "StatusSearchCriteria":
-        return self._sub("_with_status", StatusSearchCriteria)
+        return self._with_criterion(StatusSearchCriteria)
 
     def withStorageConfirmation(self) -> "StorageConfirmationSearchCriteria":
-        return self._sub("_with_storage_confirmation", StorageConfirmationSearchCriteria)
+        return self._with_criterion(StorageConfirmationSearchCriteria)
 
     def withStorageFormat(self) -> "StorageFormatSearchCriteria":
-        return self._sub("_with_storage_format", StorageFormatSearchCriteria)
+        return self._with_criterion(StorageFormatSearchCriteria)
 
 
 class PresentInArchiveSearchCriteria(BooleanFieldSearchCriteria):
@@ -4498,7 +4465,7 @@ class StorageFormatSearchCriteria(AbstractCompositeSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.StorageFormatSearchCriteria"
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
 
 class DataSetUnarchiveOptions(DtoBase):
@@ -5045,9 +5012,6 @@ class DataStoreKindSearchCriteria(AbstractSearchCriteria):
     def setDataStoreKinds(self, value: list["DataStoreKind"] | None) -> None:
         self.dataStoreKinds = value
 
-    def thatIn(self, *values: Any) -> None:
-        self._set_criterion("thatIn", values)
-
 
 class DataStoreSearchCriteria(AbstractObjectSearchCriteria):
     """as.dto.datastore.search.DataStoreSearchCriteria"""
@@ -5055,25 +5019,25 @@ class DataStoreSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.datastore.search.DataStoreSearchCriteria"
 
     def withAndOperator(self) -> "DataStoreSearchCriteria":
-        return self._sub("_with_and_operator", DataStoreSearchCriteria)
+        return self._with_criterion(DataStoreSearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withKind(self) -> "DataStoreKindSearchCriteria":
-        return self._sub("_with_kind", DataStoreKindSearchCriteria)
+        return self._with_criterion(DataStoreKindSearchCriteria)
 
     def withOrOperator(self) -> "DataStoreSearchCriteria":
-        return self._sub("_with_or_operator", DataStoreSearchCriteria)
+        return self._with_criterion(DataStoreSearchCriteria)
 
     def withPermId(self) -> "PermIdSearchCriteria":
-        return self._sub("_with_perm_id", PermIdSearchCriteria)
+        return self._with_criterion(PermIdSearchCriteria)
 
     def withSubcriteria(self) -> "DataStoreSearchCriteria":
-        return self._sub("_with_subcriteria", DataStoreSearchCriteria)
+        return self._with_criterion(DataStoreSearchCriteria)
 
 
 class SearchDataStoresOperation(SearchObjectsOperation):
@@ -5255,10 +5219,10 @@ class DeletionFetchOptions(FetchOptions):
         self.sort = value
 
     def withDeletedObjects(self) -> "DeletedObjectFetchOptions":
-        return self._sub("_with_deleted_objects", DeletedObjectFetchOptions)
+        return self._with_field("deletedObjects", DeletedObjectFetchOptions)
 
     def withDeletedObjectsUsing(self) -> "DeletedObjectFetchOptions":
-        return self._sub("_with_deleted_objects_using", DeletedObjectFetchOptions)
+        return self._with_criterion(DeletedObjectFetchOptions)
 
 
 class DeletionSortOptions(SortOptions):
@@ -5307,10 +5271,10 @@ class DeletionSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.deletion.search.DeletionSearchCriteria"
 
     def withAndOperator(self) -> "DeletionSearchCriteria":
-        return self._sub("_with_and_operator", DeletionSearchCriteria)
+        return self._with_criterion(DeletionSearchCriteria)
 
     def withOrOperator(self) -> "DeletionSearchCriteria":
-        return self._sub("_with_or_operator", DeletionSearchCriteria)
+        return self._with_criterion(DeletionSearchCriteria)
 
 
 class SearchDeletionsOperation(SearchObjectsOperation):
@@ -5440,10 +5404,10 @@ class EntityTypeFetchOptions(FetchOptions):
         self.sort = value
 
     def withPropertyAssignments(self) -> "PropertyAssignmentFetchOptions":
-        return self._sub("_with_property_assignments", PropertyAssignmentFetchOptions)
+        return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
     def withPropertyAssignmentsUsing(self) -> "PropertyAssignmentFetchOptions":
-        return self._sub("_with_property_assignments_using", PropertyAssignmentFetchOptions)
+        return self._with_criterion(PropertyAssignmentFetchOptions)
 
 
 class EntityTypeSortOptions(SortOptions):
@@ -5486,19 +5450,19 @@ class EntityTypeSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.entitytype.search.EntityTypeSearchCriteria"
 
     def withAndOperator(self) -> "EntityTypeSearchCriteria":
-        return self._sub("_with_and_operator", EntityTypeSearchCriteria)
+        return self._with_criterion(EntityTypeSearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withKind(self) -> "EntityKindSearchCriteria":
-        return self._sub("_with_kind", EntityKindSearchCriteria)
+        return self._with_criterion(EntityKindSearchCriteria)
 
     def withOrOperator(self) -> "EntityTypeSearchCriteria":
-        return self._sub("_with_or_operator", EntityTypeSearchCriteria)
+        return self._with_criterion(EntityTypeSearchCriteria)
 
 
 class IEntityTypeUpdate(DtoBase):
@@ -5690,10 +5654,10 @@ class EventFetchOptions(FetchOptions):
         self.sort = value
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
 
 class EventSortOptions(SortOptions):
@@ -5780,52 +5744,52 @@ class EventSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.event.search.EventSearchCriteria"
 
     def withAndOperator(self) -> "EventSearchCriteria":
-        return self._sub("_with_and_operator", EventSearchCriteria)
+        return self._with_criterion(EventSearchCriteria)
 
     def withDescription(self) -> "EventDescriptionSearchCriteria":
-        return self._sub("_with_description", EventDescriptionSearchCriteria)
+        return self._with_criterion(EventDescriptionSearchCriteria)
 
     def withEntityProject(self) -> "EventEntityProjectSearchCriteria":
-        return self._sub("_with_entity_project", EventEntityProjectSearchCriteria)
+        return self._with_criterion(EventEntityProjectSearchCriteria)
 
     def withEntityProjectId(self) -> "EventEntityProjectIdSearchCriteria":
-        return self._sub("_with_entity_project_id", EventEntityProjectIdSearchCriteria)
+        return self._with_criterion(EventEntityProjectIdSearchCriteria)
 
     def withEntityRegistrationDate(self) -> "EventEntityRegistrationDateSearchCriteria":
-        return self._sub("_with_entity_registration_date", EventEntityRegistrationDateSearchCriteria)
+        return self._with_criterion(EventEntityRegistrationDateSearchCriteria)
 
     def withEntityRegistrator(self) -> "EventEntityRegistratorSearchCriteria":
-        return self._sub("_with_entity_registrator", EventEntityRegistratorSearchCriteria)
+        return self._with_criterion(EventEntityRegistratorSearchCriteria)
 
     def withEntitySpace(self) -> "EventEntitySpaceSearchCriteria":
-        return self._sub("_with_entity_space", EventEntitySpaceSearchCriteria)
+        return self._with_criterion(EventEntitySpaceSearchCriteria)
 
     def withEntitySpaceId(self) -> "EventEntitySpaceIdSearchCriteria":
-        return self._sub("_with_entity_space_id", EventEntitySpaceIdSearchCriteria)
+        return self._with_criterion(EventEntitySpaceIdSearchCriteria)
 
     def withEntityType(self) -> "EventEntityTypeSearchCriteria":
-        return self._sub("_with_entity_type", EventEntityTypeSearchCriteria)
+        return self._with_criterion(EventEntityTypeSearchCriteria)
 
     def withEventTechId(self) -> "EventTechIdSearchCriteria":
-        return self._sub("_with_event_tech_id", EventTechIdSearchCriteria)
+        return self._with_criterion(EventTechIdSearchCriteria)
 
     def withEventType(self) -> "EventTypeSearchCriteria":
-        return self._sub("_with_event_type", EventTypeSearchCriteria)
+        return self._with_criterion(EventTypeSearchCriteria)
 
     def withIdentifier(self) -> "EventIdentifierSearchCriteria":
-        return self._sub("_with_identifier", EventIdentifierSearchCriteria)
+        return self._with_criterion(EventIdentifierSearchCriteria)
 
     def withOrOperator(self) -> "EventSearchCriteria":
-        return self._sub("_with_or_operator", EventSearchCriteria)
+        return self._with_criterion(EventSearchCriteria)
 
     def withReason(self) -> "EventReasonSearchCriteria":
-        return self._sub("_with_reason", EventReasonSearchCriteria)
+        return self._with_criterion(EventReasonSearchCriteria)
 
     def withRegistrationDate(self) -> "RegistrationDateSearchCriteria":
-        return self._sub("_with_registration_date", RegistrationDateSearchCriteria)
+        return self._with_criterion(RegistrationDateSearchCriteria)
 
     def withRegistrator(self) -> "RegistratorSearchCriteria":
-        return self._sub("_with_registrator", RegistratorSearchCriteria)
+        return self._with_criterion(RegistratorSearchCriteria)
 
 
 class EventTechIdSearchCriteria(NumberFieldSearchCriteria):
@@ -6405,94 +6369,94 @@ class ExperimentFetchOptions(AbstractEntityFetchOptions):
         self.sort = value
 
     def withAttachments(self) -> "AttachmentFetchOptions":
-        return self._sub("_with_attachments", AttachmentFetchOptions)
+        return self._with_field("attachments", AttachmentFetchOptions)
 
     def withAttachmentsUsing(self) -> "AttachmentFetchOptions":
-        return self._sub("_with_attachments_using", AttachmentFetchOptions)
+        return self._with_criterion(AttachmentFetchOptions)
 
     def withDataSets(self) -> "DataSetFetchOptions":
-        return self._sub("_with_data_sets", DataSetFetchOptions)
+        return self._with_field("dataSets", DataSetFetchOptions)
 
     def withDataSetsHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_data_sets_history", HistoryEntryFetchOptions)
+        return self._with_field("dataSetsHistory", HistoryEntryFetchOptions)
 
     def withDataSetsHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_data_sets_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withDataSetsUsing(self) -> "DataSetFetchOptions":
-        return self._sub("_with_data_sets_using", DataSetFetchOptions)
+        return self._with_criterion(DataSetFetchOptions)
 
     def withHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_history", HistoryEntryFetchOptions)
+        return self._with_field("history", HistoryEntryFetchOptions)
 
     def withHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withModifier(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier", PersonFetchOptions)
+        return self._with_field("modifier", PersonFetchOptions)
 
     def withModifierUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withProject(self) -> "ProjectFetchOptions":
-        return self._sub("_with_project", ProjectFetchOptions)
+        return self._with_field("project", ProjectFetchOptions)
 
     def withProjectHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_project_history", HistoryEntryFetchOptions)
+        return self._with_field("projectHistory", HistoryEntryFetchOptions)
 
     def withProjectHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_project_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withProjectUsing(self) -> "ProjectFetchOptions":
-        return self._sub("_with_project_using", ProjectFetchOptions)
+        return self._with_criterion(ProjectFetchOptions)
 
     def withPropertiesHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_properties_history", HistoryEntryFetchOptions)
+        return self._with_field("propertiesHistory", HistoryEntryFetchOptions)
 
     def withPropertiesHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_properties_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSampleProperties(self) -> "SampleFetchOptions":
-        return self._sub("_with_sample_properties", SampleFetchOptions)
+        return self._with_field("sampleProperties", SampleFetchOptions)
 
     def withSamplePropertiesUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_sample_properties_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
     def withSamples(self) -> "SampleFetchOptions":
-        return self._sub("_with_samples", SampleFetchOptions)
+        return self._with_field("samples", SampleFetchOptions)
 
     def withSamplesHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_samples_history", HistoryEntryFetchOptions)
+        return self._with_field("samplesHistory", HistoryEntryFetchOptions)
 
     def withSamplesHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_samples_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withSamplesUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_samples_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
     def withTags(self) -> "TagFetchOptions":
-        return self._sub("_with_tags", TagFetchOptions)
+        return self._with_field("tags", TagFetchOptions)
 
     def withTagsUsing(self) -> "TagFetchOptions":
-        return self._sub("_with_tags_using", TagFetchOptions)
+        return self._with_criterion(TagFetchOptions)
 
     def withType(self) -> "ExperimentTypeFetchOptions":
-        return self._sub("_with_type", ExperimentTypeFetchOptions)
+        return self._with_field("type", ExperimentTypeFetchOptions)
 
     def withTypeUsing(self) -> "ExperimentTypeFetchOptions":
-        return self._sub("_with_type_using", ExperimentTypeFetchOptions)
+        return self._with_criterion(ExperimentTypeFetchOptions)
 
     def withUnknownHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_unknown_history", HistoryEntryFetchOptions)
+        return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
     def withUnknownHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_unknown_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
 
 class ExperimentSortOptions(EntityWithPropertiesSortOptions):
@@ -6531,16 +6495,16 @@ class ExperimentTypeFetchOptions(FetchOptions):
         self.sort = value
 
     def withPropertyAssignments(self) -> "PropertyAssignmentFetchOptions":
-        return self._sub("_with_property_assignments", PropertyAssignmentFetchOptions)
+        return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
     def withPropertyAssignmentsUsing(self) -> "PropertyAssignmentFetchOptions":
-        return self._sub("_with_property_assignments_using", PropertyAssignmentFetchOptions)
+        return self._with_criterion(PropertyAssignmentFetchOptions)
 
     def withValidationPlugin(self) -> "PluginFetchOptions":
-        return self._sub("_with_validation_plugin", PluginFetchOptions)
+        return self._with_field("validationPlugin", PluginFetchOptions)
 
     def withValidationPluginUsing(self) -> "PluginFetchOptions":
-        return self._sub("_with_validation_plugin_using", PluginFetchOptions)
+        return self._with_criterion(PluginFetchOptions)
 
 
 class ExperimentTypeSortOptions(SortOptions):
@@ -6605,28 +6569,28 @@ class ExperimentSearchCriteria(AbstractEntitySearchCriteria):
     JSON_TYPE = "as.dto.experiment.search.ExperimentSearchCriteria"
 
     def withAndOperator(self) -> "AbstractEntitySearchCriteria":
-        return self._sub("_with_and_operator", AbstractEntitySearchCriteria)
+        return self._with_criterion(AbstractEntitySearchCriteria)
 
     def withIdentifier(self) -> "IdentifierSearchCriteria":
-        return self._sub("_with_identifier", IdentifierSearchCriteria)
+        return self._with_criterion(IdentifierSearchCriteria)
 
     def withImmutableDataDate(self) -> "ImmutableDataDateSearchCriteria":
-        return self._sub("_with_immutable_data_date", ImmutableDataDateSearchCriteria)
+        return self._with_criterion(ImmutableDataDateSearchCriteria)
 
     def withOrOperator(self) -> "ExperimentSearchCriteria":
-        return self._sub("_with_or_operator", ExperimentSearchCriteria)
+        return self._with_criterion(ExperimentSearchCriteria)
 
     def withProject(self) -> "ProjectSearchCriteria":
-        return self._sub("_with_project", ProjectSearchCriteria)
+        return self._with_criterion(ProjectSearchCriteria)
 
     def withSubcriteria(self) -> "ExperimentSearchCriteria":
-        return self._sub("_with_subcriteria", ExperimentSearchCriteria)
+        return self._with_criterion(ExperimentSearchCriteria)
 
     def withTextAttribute(self) -> "TextAttributeSearchCriteria":
-        return self._sub("_with_text_attribute", TextAttributeSearchCriteria)
+        return self._with_criterion(TextAttributeSearchCriteria)
 
     def withType(self) -> "ExperimentTypeSearchCriteria":
-        return self._sub("_with_type", ExperimentTypeSearchCriteria)
+        return self._with_criterion(ExperimentTypeSearchCriteria)
 
 
 class ExperimentTypeSearchCriteria(AbstractEntityTypeSearchCriteria):
@@ -6635,10 +6599,10 @@ class ExperimentTypeSearchCriteria(AbstractEntityTypeSearchCriteria):
     JSON_TYPE = "as.dto.experiment.search.ExperimentTypeSearchCriteria"
 
     def withAndOperator(self) -> "ExperimentTypeSearchCriteria":
-        return self._sub("_with_and_operator", ExperimentTypeSearchCriteria)
+        return self._with_criterion(ExperimentTypeSearchCriteria)
 
     def withOrOperator(self) -> "ExperimentTypeSearchCriteria":
-        return self._sub("_with_or_operator", ExperimentTypeSearchCriteria)
+        return self._with_criterion(ExperimentTypeSearchCriteria)
 
 
 class NoExperimentSearchCriteria(DtoBase):
@@ -7498,28 +7462,28 @@ class GlobalSearchObjectFetchOptions(FetchOptions):
         self.match = value
 
     def withDataSet(self) -> "DataSetFetchOptions":
-        return self._sub("_with_data_set", DataSetFetchOptions)
+        return self._with_field("dataSet", DataSetFetchOptions)
 
     def withDataSetUsing(self) -> "DataSetFetchOptions":
-        return self._sub("_with_data_set_using", DataSetFetchOptions)
+        return self._with_criterion(DataSetFetchOptions)
 
     def withExperiment(self) -> "ExperimentFetchOptions":
-        return self._sub("_with_experiment", ExperimentFetchOptions)
+        return self._with_field("experiment", ExperimentFetchOptions)
 
     def withExperimentUsing(self) -> "ExperimentFetchOptions":
-        return self._sub("_with_experiment_using", ExperimentFetchOptions)
+        return self._with_criterion(ExperimentFetchOptions)
 
     def withMatch(self) -> "MatchFetchOptions":
-        return self._sub("_with_match", MatchFetchOptions)
+        return self._with_field("match", MatchFetchOptions)
 
     def withMatchUsing(self) -> "MatchFetchOptions":
-        return self._sub("_with_match_using", MatchFetchOptions)
+        return self._with_criterion(MatchFetchOptions)
 
     def withSample(self) -> "SampleFetchOptions":
-        return self._sub("_with_sample", SampleFetchOptions)
+        return self._with_field("sample", SampleFetchOptions)
 
     def withSampleUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_sample_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
 
 class GlobalSearchObjectSortOptions(SortOptions):
@@ -7540,19 +7504,19 @@ class GlobalSearchCriteria(AbstractCompositeSearchCriteria):
     JSON_TYPE = "as.dto.global.search.GlobalSearchCriteria"
 
     def withAndOperator(self) -> "GlobalSearchCriteria":
-        return self._sub("_with_and_operator", GlobalSearchCriteria)
+        return self._with_criterion(GlobalSearchCriteria)
 
     def withObjectKind(self) -> "GlobalSearchObjectKindCriteria":
-        return self._sub("_with_object_kind", GlobalSearchObjectKindCriteria)
+        return self._with_criterion(GlobalSearchObjectKindCriteria)
 
     def withOrOperator(self) -> "GlobalSearchCriteria":
-        return self._sub("_with_or_operator", GlobalSearchCriteria)
+        return self._with_criterion(GlobalSearchCriteria)
 
     def withText(self) -> "GlobalSearchTextCriteria":
-        return self._sub("_with_text", GlobalSearchTextCriteria)
+        return self._with_criterion(GlobalSearchTextCriteria)
 
     def withWildCards(self) -> "GlobalSearchWildCardsCriteria":
-        return self._sub("_with_wild_cards", GlobalSearchWildCardsCriteria)
+        return self._with_criterion(GlobalSearchWildCardsCriteria)
 
 
 class GlobalSearchObjectKind(str, Enum):
@@ -7578,26 +7542,11 @@ class GlobalSearchObjectKindCriteria(AbstractSearchCriteria):
     def setObjectKinds(self, value: list["GlobalSearchObjectKind"] | None) -> None:
         self.objectKinds = value
 
-    def thatIn(self, *values: Any) -> None:
-        self._set_criterion("thatIn", values)
-
 
 class GlobalSearchTextCriteria(AbstractFieldSearchCriteria):
     """as.dto.global.search.GlobalSearchTextCriteria"""
 
     JSON_TYPE = "as.dto.global.search.GlobalSearchTextCriteria"
-
-    def thatContains(self, *values: Any) -> None:
-        self._set_criterion("thatContains", values)
-
-    def thatContainsExactly(self, *values: Any) -> None:
-        self._set_criterion("thatContainsExactly", values)
-
-    def thatMatches(self, *values: Any) -> None:
-        self._set_criterion("thatMatches", values)
-
-    def thatStartsWith(self, *values: Any) -> None:
-        self._set_criterion("thatStartsWith", values)
 
 
 class GlobalSearchWildCardsCriteria(AbstractSearchCriteria):
@@ -7795,10 +7744,10 @@ class HistoryEntryFetchOptions(FetchOptions):
         self.sort = value
 
     def withAuthor(self) -> "PersonFetchOptions":
-        return self._sub("_with_author", PersonFetchOptions)
+        return self._with_field("author", PersonFetchOptions)
 
     def withAuthorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_author_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
 
 class HistoryEntrySortOptions(SortOptions):
@@ -8061,9 +8010,6 @@ class ObjectKindCriteria(AbstractSearchCriteria):
     def setObjectKinds(self, value: list["ObjectKind"] | None) -> None:
         self.objectKinds = value
 
-    def thatIn(self, *values: Any) -> None:
-        self._set_criterion("thatIn", values)
-
 
 class ObjectKindModificationSearchCriteria(AbstractCompositeSearchCriteria):
     """as.dto.objectkindmodification.search.ObjectKindModificationSearchCriteria"""
@@ -8071,10 +8017,10 @@ class ObjectKindModificationSearchCriteria(AbstractCompositeSearchCriteria):
     JSON_TYPE = "as.dto.objectkindmodification.search.ObjectKindModificationSearchCriteria"
 
     def withObjectKind(self) -> "ObjectKindCriteria":
-        return self._sub("_with_object_kind", ObjectKindCriteria)
+        return self._with_criterion(ObjectKindCriteria)
 
     def withOperationKind(self) -> "OperationKindCriteria":
-        return self._sub("_with_operation_kind", OperationKindCriteria)
+        return self._with_criterion(OperationKindCriteria)
 
 
 class OperationKindCriteria(AbstractSearchCriteria):
@@ -8091,9 +8037,6 @@ class OperationKindCriteria(AbstractSearchCriteria):
 
     def setOperationKinds(self, value: list["OperationKind"] | None) -> None:
         self.operationKinds = value
-
-    def thatIn(self, *values: Any) -> None:
-        self._set_criterion("thatIn", values)
 
 
 class SearchObjectKindModificationsOperation(SearchObjectsOperation):
@@ -8598,28 +8541,28 @@ class OperationExecutionDetailsFetchOptions(FetchOptions):
         self.sort = value
 
     def withError(self) -> "EmptyFetchOptions":
-        return self._sub("_with_error", EmptyFetchOptions)
+        return self._with_field("error", EmptyFetchOptions)
 
     def withErrorUsing(self) -> "EmptyFetchOptions":
-        return self._sub("_with_error_using", EmptyFetchOptions)
+        return self._with_criterion(EmptyFetchOptions)
 
     def withOperations(self) -> "EmptyFetchOptions":
-        return self._sub("_with_operations", EmptyFetchOptions)
+        return self._with_field("operations", EmptyFetchOptions)
 
     def withOperationsUsing(self) -> "EmptyFetchOptions":
-        return self._sub("_with_operations_using", EmptyFetchOptions)
+        return self._with_criterion(EmptyFetchOptions)
 
     def withProgress(self) -> "EmptyFetchOptions":
-        return self._sub("_with_progress", EmptyFetchOptions)
+        return self._with_field("progress", EmptyFetchOptions)
 
     def withProgressUsing(self) -> "EmptyFetchOptions":
-        return self._sub("_with_progress_using", EmptyFetchOptions)
+        return self._with_criterion(EmptyFetchOptions)
 
     def withResults(self) -> "EmptyFetchOptions":
-        return self._sub("_with_results", EmptyFetchOptions)
+        return self._with_field("results", EmptyFetchOptions)
 
     def withResultsUsing(self) -> "EmptyFetchOptions":
-        return self._sub("_with_results_using", EmptyFetchOptions)
+        return self._with_criterion(EmptyFetchOptions)
 
 
 class OperationExecutionDetailsSortOptions(SortOptions):
@@ -8672,28 +8615,28 @@ class OperationExecutionFetchOptions(FetchOptions):
         self.sort = value
 
     def withDetails(self) -> "OperationExecutionDetailsFetchOptions":
-        return self._sub("_with_details", OperationExecutionDetailsFetchOptions)
+        return self._with_field("details", OperationExecutionDetailsFetchOptions)
 
     def withDetailsUsing(self) -> "OperationExecutionDetailsFetchOptions":
-        return self._sub("_with_details_using", OperationExecutionDetailsFetchOptions)
+        return self._with_criterion(OperationExecutionDetailsFetchOptions)
 
     def withNotification(self) -> "OperationExecutionNotificationFetchOptions":
-        return self._sub("_with_notification", OperationExecutionNotificationFetchOptions)
+        return self._with_field("notification", OperationExecutionNotificationFetchOptions)
 
     def withNotificationUsing(self) -> "OperationExecutionNotificationFetchOptions":
-        return self._sub("_with_notification_using", OperationExecutionNotificationFetchOptions)
+        return self._with_criterion(OperationExecutionNotificationFetchOptions)
 
     def withOwner(self) -> "PersonFetchOptions":
-        return self._sub("_with_owner", PersonFetchOptions)
+        return self._with_field("owner", PersonFetchOptions)
 
     def withOwnerUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_owner_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSummary(self) -> "OperationExecutionSummaryFetchOptions":
-        return self._sub("_with_summary", OperationExecutionSummaryFetchOptions)
+        return self._with_field("summary", OperationExecutionSummaryFetchOptions)
 
     def withSummaryUsing(self) -> "OperationExecutionSummaryFetchOptions":
-        return self._sub("_with_summary_using", OperationExecutionSummaryFetchOptions)
+        return self._with_criterion(OperationExecutionSummaryFetchOptions)
 
 
 class OperationExecutionNotificationFetchOptions(FetchOptions):
@@ -8768,28 +8711,28 @@ class OperationExecutionSummaryFetchOptions(FetchOptions):
         self.sort = value
 
     def withError(self) -> "EmptyFetchOptions":
-        return self._sub("_with_error", EmptyFetchOptions)
+        return self._with_field("error", EmptyFetchOptions)
 
     def withErrorUsing(self) -> "EmptyFetchOptions":
-        return self._sub("_with_error_using", EmptyFetchOptions)
+        return self._with_criterion(EmptyFetchOptions)
 
     def withOperations(self) -> "EmptyFetchOptions":
-        return self._sub("_with_operations", EmptyFetchOptions)
+        return self._with_field("operations", EmptyFetchOptions)
 
     def withOperationsUsing(self) -> "EmptyFetchOptions":
-        return self._sub("_with_operations_using", EmptyFetchOptions)
+        return self._with_criterion(EmptyFetchOptions)
 
     def withProgress(self) -> "EmptyFetchOptions":
-        return self._sub("_with_progress", EmptyFetchOptions)
+        return self._with_field("progress", EmptyFetchOptions)
 
     def withProgressUsing(self) -> "EmptyFetchOptions":
-        return self._sub("_with_progress_using", EmptyFetchOptions)
+        return self._with_criterion(EmptyFetchOptions)
 
     def withResults(self) -> "EmptyFetchOptions":
-        return self._sub("_with_results", EmptyFetchOptions)
+        return self._with_field("results", EmptyFetchOptions)
 
     def withResultsUsing(self) -> "EmptyFetchOptions":
-        return self._sub("_with_results_using", EmptyFetchOptions)
+        return self._with_criterion(EmptyFetchOptions)
 
 
 class OperationExecutionSummarySortOptions(SortOptions):
@@ -9086,22 +9029,22 @@ class PersonalAccessTokenFetchOptions(FetchOptions):
         self.sort = value
 
     def withModifier(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier", PersonFetchOptions)
+        return self._with_field("modifier", PersonFetchOptions)
 
     def withModifierUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withOwner(self) -> "PersonFetchOptions":
-        return self._sub("_with_owner", PersonFetchOptions)
+        return self._with_field("owner", PersonFetchOptions)
 
     def withOwnerUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_owner_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
 
 class PersonalAccessTokenSortOptions(SortOptions):
@@ -9140,25 +9083,25 @@ class PersonSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.person.search.PersonSearchCriteria"
 
     def withAndOperator(self) -> "PersonSearchCriteria":
-        return self._sub("_with_and_operator", PersonSearchCriteria)
+        return self._with_criterion(PersonSearchCriteria)
 
     def withEmail(self) -> "EmailSearchCriteria":
-        return self._sub("_with_email", EmailSearchCriteria)
+        return self._with_criterion(EmailSearchCriteria)
 
     def withFirstName(self) -> "FirstNameSearchCriteria":
-        return self._sub("_with_first_name", FirstNameSearchCriteria)
+        return self._with_criterion(FirstNameSearchCriteria)
 
     def withLastName(self) -> "LastNameSearchCriteria":
-        return self._sub("_with_last_name", LastNameSearchCriteria)
+        return self._with_criterion(LastNameSearchCriteria)
 
     def withOrOperator(self) -> "PersonSearchCriteria":
-        return self._sub("_with_or_operator", PersonSearchCriteria)
+        return self._with_criterion(PersonSearchCriteria)
 
     def withUserId(self) -> "UserIdSearchCriteria":
-        return self._sub("_with_user_id", UserIdSearchCriteria)
+        return self._with_criterion(UserIdSearchCriteria)
 
     def withUserIds(self) -> "UserIdsSearchCriteria":
-        return self._sub("_with_user_ids", UserIdsSearchCriteria)
+        return self._with_criterion(UserIdsSearchCriteria)
 
 
 class PersonalAccessTokenOwnerSearchCriteria(PersonSearchCriteria):
@@ -9173,16 +9116,16 @@ class PersonalAccessTokenSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.pat.search.PersonalAccessTokenSearchCriteria"
 
     def withAndOperator(self) -> "PersonalAccessTokenSearchCriteria":
-        return self._sub("_with_and_operator", PersonalAccessTokenSearchCriteria)
+        return self._with_criterion(PersonalAccessTokenSearchCriteria)
 
     def withOrOperator(self) -> "PersonalAccessTokenSearchCriteria":
-        return self._sub("_with_or_operator", PersonalAccessTokenSearchCriteria)
+        return self._with_criterion(PersonalAccessTokenSearchCriteria)
 
     def withOwner(self) -> "PersonalAccessTokenOwnerSearchCriteria":
-        return self._sub("_with_owner", PersonalAccessTokenOwnerSearchCriteria)
+        return self._with_criterion(PersonalAccessTokenOwnerSearchCriteria)
 
     def withSessionName(self) -> "PatSearchPersonalAccessTokenSessionNameSearchCriteria":
-        return self._sub("_with_session_name", PatSearchPersonalAccessTokenSessionNameSearchCriteria)
+        return self._with_criterion(PatSearchPersonalAccessTokenSessionNameSearchCriteria)
 
 
 class PatSearchPersonalAccessTokenSessionNameSearchCriteria(StringFieldSearchCriteria):
@@ -9463,25 +9406,25 @@ class PersonFetchOptions(FetchOptions):
         self.sort = value
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withRoleAssignments(self) -> "RoleAssignmentFetchOptions":
-        return self._sub("_with_role_assignments", RoleAssignmentFetchOptions)
+        return self._with_field("roleAssignments", RoleAssignmentFetchOptions)
 
     def withRoleAssignmentsUsing(self) -> "RoleAssignmentFetchOptions":
-        return self._sub("_with_role_assignments_using", RoleAssignmentFetchOptions)
+        return self._with_criterion(RoleAssignmentFetchOptions)
 
     def withSpace(self) -> "SpaceFetchOptions":
-        return self._sub("_with_space", SpaceFetchOptions)
+        return self._with_field("space", SpaceFetchOptions)
 
     def withSpaceUsing(self) -> "SpaceFetchOptions":
-        return self._sub("_with_space_using", SpaceFetchOptions)
+        return self._with_criterion(SpaceFetchOptions)
 
     def withWebAppSettings(self) -> "WebAppSettingsFetchOptions":
-        return self._sub("_with_web_app_settings", WebAppSettingsFetchOptions)
+        return self._with_field("webAppSettings", WebAppSettingsFetchOptions)
 
 
 class PersonSortOptions(SortOptions):
@@ -9987,16 +9930,16 @@ class PluginFetchOptions(FetchOptions):
         self.script = value
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withScript(self) -> "EmptyFetchOptions":
-        return self._sub("_with_script", EmptyFetchOptions)
+        return self._with_field("script", EmptyFetchOptions)
 
     def withScriptUsing(self) -> "EmptyFetchOptions":
-        return self._sub("_with_script_using", EmptyFetchOptions)
+        return self._with_criterion(EmptyFetchOptions)
 
 
 class PluginSortOptions(SortOptions):
@@ -10041,22 +9984,22 @@ class PluginSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.plugin.search.PluginSearchCriteria"
 
     def withAndOperator(self) -> "PluginSearchCriteria":
-        return self._sub("_with_and_operator", PluginSearchCriteria)
+        return self._with_criterion(PluginSearchCriteria)
 
     def withIds(self) -> "IdsSearchCriteria":
-        return self._sub("_with_ids", IdsSearchCriteria)
+        return self._with_criterion(IdsSearchCriteria)
 
     def withName(self) -> "NameSearchCriteria":
-        return self._sub("_with_name", NameSearchCriteria)
+        return self._with_criterion(NameSearchCriteria)
 
     def withOrOperator(self) -> "PluginSearchCriteria":
-        return self._sub("_with_or_operator", PluginSearchCriteria)
+        return self._with_criterion(PluginSearchCriteria)
 
     def withPluginKind(self) -> "PluginKindSearchCriteria":
-        return self._sub("_with_plugin_kind", PluginKindSearchCriteria)
+        return self._with_criterion(PluginKindSearchCriteria)
 
     def withPluginType(self) -> "PluginTypeSearchCriteria":
-        return self._sub("_with_plugin_type", PluginTypeSearchCriteria)
+        return self._with_criterion(PluginTypeSearchCriteria)
 
 
 class PluginTypeSearchCriteria(EnumFieldSearchCriteria):
@@ -10470,76 +10413,76 @@ class ProjectFetchOptions(FetchOptions):
         self.sort = value
 
     def withAttachments(self) -> "AttachmentFetchOptions":
-        return self._sub("_with_attachments", AttachmentFetchOptions)
+        return self._with_field("attachments", AttachmentFetchOptions)
 
     def withAttachmentsUsing(self) -> "AttachmentFetchOptions":
-        return self._sub("_with_attachments_using", AttachmentFetchOptions)
+        return self._with_criterion(AttachmentFetchOptions)
 
     def withExperiments(self) -> "ExperimentFetchOptions":
-        return self._sub("_with_experiments", ExperimentFetchOptions)
+        return self._with_field("experiments", ExperimentFetchOptions)
 
     def withExperimentsHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_experiments_history", HistoryEntryFetchOptions)
+        return self._with_field("experimentsHistory", HistoryEntryFetchOptions)
 
     def withExperimentsHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_experiments_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withExperimentsUsing(self) -> "ExperimentFetchOptions":
-        return self._sub("_with_experiments_using", ExperimentFetchOptions)
+        return self._with_criterion(ExperimentFetchOptions)
 
     def withHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_history", HistoryEntryFetchOptions)
+        return self._with_field("history", HistoryEntryFetchOptions)
 
     def withHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withLeader(self) -> "PersonFetchOptions":
-        return self._sub("_with_leader", PersonFetchOptions)
+        return self._with_field("leader", PersonFetchOptions)
 
     def withLeaderUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_leader_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withModifier(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier", PersonFetchOptions)
+        return self._with_field("modifier", PersonFetchOptions)
 
     def withModifierUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSamples(self) -> "SampleFetchOptions":
-        return self._sub("_with_samples", SampleFetchOptions)
+        return self._with_field("samples", SampleFetchOptions)
 
     def withSamplesHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_samples_history", HistoryEntryFetchOptions)
+        return self._with_field("samplesHistory", HistoryEntryFetchOptions)
 
     def withSamplesHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_samples_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withSamplesUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_samples_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
     def withSpace(self) -> "SpaceFetchOptions":
-        return self._sub("_with_space", SpaceFetchOptions)
+        return self._with_field("space", SpaceFetchOptions)
 
     def withSpaceHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_space_history", HistoryEntryFetchOptions)
+        return self._with_field("spaceHistory", HistoryEntryFetchOptions)
 
     def withSpaceHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_space_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withSpaceUsing(self) -> "SpaceFetchOptions":
-        return self._sub("_with_space_using", SpaceFetchOptions)
+        return self._with_criterion(SpaceFetchOptions)
 
     def withUnknownHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_unknown_history", HistoryEntryFetchOptions)
+        return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
     def withUnknownHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_unknown_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
 
 class ProjectSortOptions(EntitySortOptions):
@@ -10598,22 +10541,22 @@ class ProjectSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.project.search.ProjectSearchCriteria"
 
     def withAndOperator(self) -> "ProjectSearchCriteria":
-        return self._sub("_with_and_operator", ProjectSearchCriteria)
+        return self._with_criterion(ProjectSearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withOrOperator(self) -> "ProjectSearchCriteria":
-        return self._sub("_with_or_operator", ProjectSearchCriteria)
+        return self._with_criterion(ProjectSearchCriteria)
 
     def withPermId(self) -> "PermIdSearchCriteria":
-        return self._sub("_with_perm_id", PermIdSearchCriteria)
+        return self._with_criterion(PermIdSearchCriteria)
 
     def withSpace(self) -> "SpaceSearchCriteria":
-        return self._sub("_with_space", SpaceSearchCriteria)
+        return self._with_criterion(SpaceSearchCriteria)
 
 
 class SearchProjectsOperation(SearchObjectsOperation):
@@ -11235,34 +11178,34 @@ class PropertyAssignmentFetchOptions(FetchOptions):
         self.plugin = value
 
     def withEntityType(self) -> "EntityTypeFetchOptions":
-        return self._sub("_with_entity_type", EntityTypeFetchOptions)
+        return self._with_field("entityType", EntityTypeFetchOptions)
 
     def withEntityTypeUsing(self) -> "EntityTypeFetchOptions":
-        return self._sub("_with_entity_type_using", EntityTypeFetchOptions)
+        return self._with_criterion(EntityTypeFetchOptions)
 
     def withPlugin(self) -> "PluginFetchOptions":
-        return self._sub("_with_plugin", PluginFetchOptions)
+        return self._with_field("plugin", PluginFetchOptions)
 
     def withPluginUsing(self) -> "PluginFetchOptions":
-        return self._sub("_with_plugin_using", PluginFetchOptions)
+        return self._with_criterion(PluginFetchOptions)
 
     def withPropertyType(self) -> "PropertyTypeFetchOptions":
-        return self._sub("_with_property_type", PropertyTypeFetchOptions)
+        return self._with_field("propertyType", PropertyTypeFetchOptions)
 
     def withPropertyTypeUsing(self) -> "PropertyTypeFetchOptions":
-        return self._sub("_with_property_type_using", PropertyTypeFetchOptions)
+        return self._with_criterion(PropertyTypeFetchOptions)
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSemanticAnnotations(self) -> "SemanticAnnotationFetchOptions":
-        return self._sub("_with_semantic_annotations", SemanticAnnotationFetchOptions)
+        return self._with_field("semanticAnnotations", SemanticAnnotationFetchOptions)
 
     def withSemanticAnnotationsUsing(self) -> "SemanticAnnotationFetchOptions":
-        return self._sub("_with_semantic_annotations_using", SemanticAnnotationFetchOptions)
+        return self._with_criterion(SemanticAnnotationFetchOptions)
 
 
 class PropertyAssignmentSortOptions(SortOptions):
@@ -11321,28 +11264,28 @@ class PropertyTypeFetchOptions(FetchOptions):
         self.sort = value
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSampleType(self) -> "SampleTypeFetchOptions":
-        return self._sub("_with_sample_type", SampleTypeFetchOptions)
+        return self._with_field("sampleType", SampleTypeFetchOptions)
 
     def withSampleTypeUsing(self) -> "SampleTypeFetchOptions":
-        return self._sub("_with_sample_type_using", SampleTypeFetchOptions)
+        return self._with_criterion(SampleTypeFetchOptions)
 
     def withSemanticAnnotations(self) -> "SemanticAnnotationFetchOptions":
-        return self._sub("_with_semantic_annotations", SemanticAnnotationFetchOptions)
+        return self._with_field("semanticAnnotations", SemanticAnnotationFetchOptions)
 
     def withSemanticAnnotationsUsing(self) -> "SemanticAnnotationFetchOptions":
-        return self._sub("_with_semantic_annotations_using", SemanticAnnotationFetchOptions)
+        return self._with_criterion(SemanticAnnotationFetchOptions)
 
     def withVocabulary(self) -> "VocabularyFetchOptions":
-        return self._sub("_with_vocabulary", VocabularyFetchOptions)
+        return self._with_field("vocabulary", VocabularyFetchOptions)
 
     def withVocabularyUsing(self) -> "VocabularyFetchOptions":
-        return self._sub("_with_vocabulary_using", VocabularyFetchOptions)
+        return self._with_criterion(VocabularyFetchOptions)
 
 
 class PropertyTypeSortOptions(SortOptions):
@@ -11410,22 +11353,22 @@ class PropertyAssignmentSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.property.search.PropertyAssignmentSearchCriteria"
 
     def withAndOperator(self) -> "PropertyAssignmentSearchCriteria":
-        return self._sub("_with_and_operator", PropertyAssignmentSearchCriteria)
+        return self._with_criterion(PropertyAssignmentSearchCriteria)
 
     def withEntityType(self) -> "EntityTypeSearchCriteria":
-        return self._sub("_with_entity_type", EntityTypeSearchCriteria)
+        return self._with_criterion(EntityTypeSearchCriteria)
 
     def withIds(self) -> "IdsSearchCriteria":
-        return self._sub("_with_ids", IdsSearchCriteria)
+        return self._with_criterion(IdsSearchCriteria)
 
     def withOrOperator(self) -> "PropertyAssignmentSearchCriteria":
-        return self._sub("_with_or_operator", PropertyAssignmentSearchCriteria)
+        return self._with_criterion(PropertyAssignmentSearchCriteria)
 
     def withPropertyType(self) -> "PropertyTypeSearchCriteria":
-        return self._sub("_with_property_type", PropertyTypeSearchCriteria)
+        return self._with_criterion(PropertyTypeSearchCriteria)
 
     def withSemanticAnnotations(self) -> "SemanticAnnotationSearchCriteria":
-        return self._sub("_with_semantic_annotations", SemanticAnnotationSearchCriteria)
+        return self._with_criterion(SemanticAnnotationSearchCriteria)
 
 
 class PropertyTypeSearchCriteria(AbstractObjectSearchCriteria):
@@ -11434,22 +11377,22 @@ class PropertyTypeSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.property.search.PropertyTypeSearchCriteria"
 
     def withAndOperator(self) -> "PropertyTypeSearchCriteria":
-        return self._sub("_with_and_operator", PropertyTypeSearchCriteria)
+        return self._with_criterion(PropertyTypeSearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withIds(self) -> "IdsSearchCriteria":
-        return self._sub("_with_ids", IdsSearchCriteria)
+        return self._with_criterion(IdsSearchCriteria)
 
     def withOrOperator(self) -> "PropertyTypeSearchCriteria":
-        return self._sub("_with_or_operator", PropertyTypeSearchCriteria)
+        return self._with_criterion(PropertyTypeSearchCriteria)
 
     def withSemanticAnnotations(self) -> "SemanticAnnotationSearchCriteria":
-        return self._sub("_with_semantic_annotations", SemanticAnnotationSearchCriteria)
+        return self._with_criterion(SemanticAnnotationSearchCriteria)
 
 
 class SearchPropertyAssignmentsOperation(SearchObjectsOperation):
@@ -11902,10 +11845,10 @@ class QueryExecutionOptions(DtoBase):
         self.parameters = value
 
     def withParameter(self) -> "QueryExecutionOptions":
-        return self._sub("_with_parameter", QueryExecutionOptions)
+        return self._with_criterion(QueryExecutionOptions)
 
     def withParameters(self) -> "QueryExecutionOptions":
-        return self._sub("_with_parameters", QueryExecutionOptions)
+        return self._with_field("parameters", QueryExecutionOptions)
 
 
 class SqlExecutionOptions(DtoBase):
@@ -11931,13 +11874,13 @@ class SqlExecutionOptions(DtoBase):
         self.parameters = value
 
     def withDatabaseId(self) -> "SqlExecutionOptions":
-        return self._sub("_with_database_id", SqlExecutionOptions)
+        return self._with_field("databaseId", SqlExecutionOptions)
 
     def withParameter(self) -> "SqlExecutionOptions":
-        return self._sub("_with_parameter", SqlExecutionOptions)
+        return self._with_criterion(SqlExecutionOptions)
 
     def withParameters(self) -> "SqlExecutionOptions":
-        return self._sub("_with_parameters", SqlExecutionOptions)
+        return self._with_field("parameters", SqlExecutionOptions)
 
 
 class QueryDatabaseFetchOptions(FetchOptions):
@@ -11963,10 +11906,10 @@ class QueryDatabaseFetchOptions(FetchOptions):
         self.sort = value
 
     def withSpace(self) -> "SpaceFetchOptions":
-        return self._sub("_with_space", SpaceFetchOptions)
+        return self._with_field("space", SpaceFetchOptions)
 
     def withSpaceUsing(self) -> "SpaceFetchOptions":
-        return self._sub("_with_space_using", SpaceFetchOptions)
+        return self._with_criterion(SpaceFetchOptions)
 
 
 class QueryDatabaseSortOptions(SortOptions):
@@ -11998,10 +11941,10 @@ class QueryFetchOptions(FetchOptions):
         self.sort = value
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
 
 class QuerySortOptions(SortOptions):
@@ -12102,10 +12045,10 @@ class QueryDatabaseSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.query.search.QueryDatabaseSearchCriteria"
 
     def withAndOperator(self) -> "QueryDatabaseSearchCriteria":
-        return self._sub("_with_and_operator", QueryDatabaseSearchCriteria)
+        return self._with_criterion(QueryDatabaseSearchCriteria)
 
     def withOrOperator(self) -> "QueryDatabaseSearchCriteria":
-        return self._sub("_with_or_operator", QueryDatabaseSearchCriteria)
+        return self._with_criterion(QueryDatabaseSearchCriteria)
 
 
 class QuerySearchCriteria(AbstractObjectSearchCriteria):
@@ -12114,28 +12057,28 @@ class QuerySearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.query.search.QuerySearchCriteria"
 
     def withAndOperator(self) -> "QuerySearchCriteria":
-        return self._sub("_with_and_operator", QuerySearchCriteria)
+        return self._with_criterion(QuerySearchCriteria)
 
     def withDatabaseId(self) -> "DatabaseIdSearchCriteria":
-        return self._sub("_with_database_id", DatabaseIdSearchCriteria)
+        return self._with_criterion(DatabaseIdSearchCriteria)
 
     def withDescription(self) -> "DescriptionSearchCriteria":
-        return self._sub("_with_description", DescriptionSearchCriteria)
+        return self._with_criterion(DescriptionSearchCriteria)
 
     def withEntityTypeCodePattern(self) -> "EntityTypeCodePatternSearchCriteria":
-        return self._sub("_with_entity_type_code_pattern", EntityTypeCodePatternSearchCriteria)
+        return self._with_criterion(EntityTypeCodePatternSearchCriteria)
 
     def withName(self) -> "NameSearchCriteria":
-        return self._sub("_with_name", NameSearchCriteria)
+        return self._with_criterion(NameSearchCriteria)
 
     def withOrOperator(self) -> "QuerySearchCriteria":
-        return self._sub("_with_or_operator", QuerySearchCriteria)
+        return self._with_criterion(QuerySearchCriteria)
 
     def withQueryType(self) -> "QueryTypeSearchCriteria":
-        return self._sub("_with_query_type", QueryTypeSearchCriteria)
+        return self._with_criterion(QueryTypeSearchCriteria)
 
     def withSql(self) -> "SqlSearchCriteria":
-        return self._sub("_with_sql", SqlSearchCriteria)
+        return self._with_criterion(SqlSearchCriteria)
 
 
 class QueryTypeSearchCriteria(EnumFieldSearchCriteria):
@@ -12516,34 +12459,34 @@ class RoleAssignmentFetchOptions(FetchOptions):
         self.sort = value
 
     def withAuthorizationGroup(self) -> "AuthorizationGroupFetchOptions":
-        return self._sub("_with_authorization_group", AuthorizationGroupFetchOptions)
+        return self._with_field("authorizationGroup", AuthorizationGroupFetchOptions)
 
     def withAuthorizationGroupUsing(self) -> "AuthorizationGroupFetchOptions":
-        return self._sub("_with_authorization_group_using", AuthorizationGroupFetchOptions)
+        return self._with_criterion(AuthorizationGroupFetchOptions)
 
     def withProject(self) -> "ProjectFetchOptions":
-        return self._sub("_with_project", ProjectFetchOptions)
+        return self._with_field("project", ProjectFetchOptions)
 
     def withProjectUsing(self) -> "ProjectFetchOptions":
-        return self._sub("_with_project_using", ProjectFetchOptions)
+        return self._with_criterion(ProjectFetchOptions)
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSpace(self) -> "SpaceFetchOptions":
-        return self._sub("_with_space", SpaceFetchOptions)
+        return self._with_field("space", SpaceFetchOptions)
 
     def withSpaceUsing(self) -> "SpaceFetchOptions":
-        return self._sub("_with_space_using", SpaceFetchOptions)
+        return self._with_criterion(SpaceFetchOptions)
 
     def withUser(self) -> "PersonFetchOptions":
-        return self._sub("_with_user", PersonFetchOptions)
+        return self._with_field("user", PersonFetchOptions)
 
     def withUserUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_user_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
 
 class RoleAssignmentSortOptions(SortOptions):
@@ -12582,22 +12525,22 @@ class RoleAssignmentSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.roleassignment.search.RoleAssignmentSearchCriteria"
 
     def withAndOperator(self) -> "RoleAssignmentSearchCriteria":
-        return self._sub("_with_and_operator", RoleAssignmentSearchCriteria)
+        return self._with_criterion(RoleAssignmentSearchCriteria)
 
     def withAuthorizationGroup(self) -> "AuthorizationGroupSearchCriteria":
-        return self._sub("_with_authorization_group", AuthorizationGroupSearchCriteria)
+        return self._with_criterion(AuthorizationGroupSearchCriteria)
 
     def withOrOperator(self) -> "RoleAssignmentSearchCriteria":
-        return self._sub("_with_or_operator", RoleAssignmentSearchCriteria)
+        return self._with_criterion(RoleAssignmentSearchCriteria)
 
     def withProject(self) -> "ProjectSearchCriteria":
-        return self._sub("_with_project", ProjectSearchCriteria)
+        return self._with_criterion(ProjectSearchCriteria)
 
     def withSpace(self) -> "SpaceSearchCriteria":
-        return self._sub("_with_space", SpaceSearchCriteria)
+        return self._with_criterion(SpaceSearchCriteria)
 
     def withUser(self) -> "PersonSearchCriteria":
-        return self._sub("_with_user", PersonSearchCriteria)
+        return self._with_criterion(PersonSearchCriteria)
 
 
 class SearchRoleAssignmentsOperation(SearchObjectsOperation):
@@ -13501,154 +13444,154 @@ class SampleFetchOptions(AbstractEntityFetchOptions):
         self.sort = value
 
     def withAttachments(self) -> "AttachmentFetchOptions":
-        return self._sub("_with_attachments", AttachmentFetchOptions)
+        return self._with_field("attachments", AttachmentFetchOptions)
 
     def withAttachmentsUsing(self) -> "AttachmentFetchOptions":
-        return self._sub("_with_attachments_using", AttachmentFetchOptions)
+        return self._with_criterion(AttachmentFetchOptions)
 
     def withChildren(self) -> "SampleFetchOptions":
-        return self._sub("_with_children", SampleFetchOptions)
+        return self._with_field("children", SampleFetchOptions)
 
     def withChildrenHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_children_history", HistoryEntryFetchOptions)
+        return self._with_field("childrenHistory", HistoryEntryFetchOptions)
 
     def withChildrenHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_children_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withChildrenUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_children_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
     def withComponents(self) -> "SampleFetchOptions":
-        return self._sub("_with_components", SampleFetchOptions)
+        return self._with_field("components", SampleFetchOptions)
 
     def withComponentsHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_components_history", HistoryEntryFetchOptions)
+        return self._with_field("componentsHistory", HistoryEntryFetchOptions)
 
     def withComponentsHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_components_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withComponentsUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_components_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
     def withContainer(self) -> "SampleFetchOptions":
-        return self._sub("_with_container", SampleFetchOptions)
+        return self._with_field("container", SampleFetchOptions)
 
     def withContainerHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_container_history", HistoryEntryFetchOptions)
+        return self._with_field("containerHistory", HistoryEntryFetchOptions)
 
     def withContainerHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_container_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withContainerUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_container_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
     def withDataSets(self) -> "DataSetFetchOptions":
-        return self._sub("_with_data_sets", DataSetFetchOptions)
+        return self._with_field("dataSets", DataSetFetchOptions)
 
     def withDataSetsHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_data_sets_history", HistoryEntryFetchOptions)
+        return self._with_field("dataSetsHistory", HistoryEntryFetchOptions)
 
     def withDataSetsHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_data_sets_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withDataSetsUsing(self) -> "DataSetFetchOptions":
-        return self._sub("_with_data_sets_using", DataSetFetchOptions)
+        return self._with_criterion(DataSetFetchOptions)
 
     def withExperiment(self) -> "ExperimentFetchOptions":
-        return self._sub("_with_experiment", ExperimentFetchOptions)
+        return self._with_field("experiment", ExperimentFetchOptions)
 
     def withExperimentHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_experiment_history", HistoryEntryFetchOptions)
+        return self._with_field("experimentHistory", HistoryEntryFetchOptions)
 
     def withExperimentHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_experiment_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withExperimentUsing(self) -> "ExperimentFetchOptions":
-        return self._sub("_with_experiment_using", ExperimentFetchOptions)
+        return self._with_criterion(ExperimentFetchOptions)
 
     def withHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_history", HistoryEntryFetchOptions)
+        return self._with_field("history", HistoryEntryFetchOptions)
 
     def withHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withModifier(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier", PersonFetchOptions)
+        return self._with_field("modifier", PersonFetchOptions)
 
     def withModifierUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withParents(self) -> "SampleFetchOptions":
-        return self._sub("_with_parents", SampleFetchOptions)
+        return self._with_field("parents", SampleFetchOptions)
 
     def withParentsHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_parents_history", HistoryEntryFetchOptions)
+        return self._with_field("parentsHistory", HistoryEntryFetchOptions)
 
     def withParentsHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_parents_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withParentsUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_parents_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
     def withProject(self) -> "ProjectFetchOptions":
-        return self._sub("_with_project", ProjectFetchOptions)
+        return self._with_field("project", ProjectFetchOptions)
 
     def withProjectHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_project_history", HistoryEntryFetchOptions)
+        return self._with_field("projectHistory", HistoryEntryFetchOptions)
 
     def withProjectHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_project_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withProjectUsing(self) -> "ProjectFetchOptions":
-        return self._sub("_with_project_using", ProjectFetchOptions)
+        return self._with_criterion(ProjectFetchOptions)
 
     def withPropertiesHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_properties_history", HistoryEntryFetchOptions)
+        return self._with_field("propertiesHistory", HistoryEntryFetchOptions)
 
     def withPropertiesHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_properties_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSampleProperties(self) -> "SampleFetchOptions":
-        return self._sub("_with_sample_properties", SampleFetchOptions)
+        return self._with_field("sampleProperties", SampleFetchOptions)
 
     def withSamplePropertiesUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_sample_properties_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
     def withSpace(self) -> "SpaceFetchOptions":
-        return self._sub("_with_space", SpaceFetchOptions)
+        return self._with_field("space", SpaceFetchOptions)
 
     def withSpaceHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_space_history", HistoryEntryFetchOptions)
+        return self._with_field("spaceHistory", HistoryEntryFetchOptions)
 
     def withSpaceHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_space_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
     def withSpaceUsing(self) -> "SpaceFetchOptions":
-        return self._sub("_with_space_using", SpaceFetchOptions)
+        return self._with_criterion(SpaceFetchOptions)
 
     def withTags(self) -> "TagFetchOptions":
-        return self._sub("_with_tags", TagFetchOptions)
+        return self._with_field("tags", TagFetchOptions)
 
     def withTagsUsing(self) -> "TagFetchOptions":
-        return self._sub("_with_tags_using", TagFetchOptions)
+        return self._with_criterion(TagFetchOptions)
 
     def withType(self) -> "SampleTypeFetchOptions":
-        return self._sub("_with_type", SampleTypeFetchOptions)
+        return self._with_field("type", SampleTypeFetchOptions)
 
     def withTypeUsing(self) -> "SampleTypeFetchOptions":
-        return self._sub("_with_type_using", SampleTypeFetchOptions)
+        return self._with_criterion(SampleTypeFetchOptions)
 
     def withUnknownHistory(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_unknown_history", HistoryEntryFetchOptions)
+        return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
     def withUnknownHistoryUsing(self) -> "HistoryEntryFetchOptions":
-        return self._sub("_with_unknown_history_using", HistoryEntryFetchOptions)
+        return self._with_criterion(HistoryEntryFetchOptions)
 
 
 class SampleSortOptions(EntityWithPropertiesSortOptions):
@@ -13701,28 +13644,28 @@ class SampleTypeFetchOptions(FetchOptions):
         self.sort = value
 
     def withPropertyAssignments(self) -> "PropertyAssignmentFetchOptions":
-        return self._sub("_with_property_assignments", PropertyAssignmentFetchOptions)
+        return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
     def withPropertyAssignmentsUsing(self) -> "PropertyAssignmentFetchOptions":
-        return self._sub("_with_property_assignments_using", PropertyAssignmentFetchOptions)
+        return self._with_criterion(PropertyAssignmentFetchOptions)
 
     def withSemanticAnnotations(self) -> "SemanticAnnotationFetchOptions":
-        return self._sub("_with_semantic_annotations", SemanticAnnotationFetchOptions)
+        return self._with_field("semanticAnnotations", SemanticAnnotationFetchOptions)
 
     def withSemanticAnnotationsUsing(self) -> "SemanticAnnotationFetchOptions":
-        return self._sub("_with_semantic_annotations_using", SemanticAnnotationFetchOptions)
+        return self._with_criterion(SemanticAnnotationFetchOptions)
 
     def withTypeGroupAssignments(self) -> "TypeGroupAssignmentFetchOptions":
-        return self._sub("_with_type_group_assignments", TypeGroupAssignmentFetchOptions)
+        return self._with_field("typeGroupAssignments", TypeGroupAssignmentFetchOptions)
 
     def withTypeGroupAssignmentsUsing(self) -> "TypeGroupAssignmentFetchOptions":
-        return self._sub("_with_type_group_assignments_using", TypeGroupAssignmentFetchOptions)
+        return self._with_criterion(TypeGroupAssignmentFetchOptions)
 
     def withValidationPlugin(self) -> "PluginFetchOptions":
-        return self._sub("_with_validation_plugin", PluginFetchOptions)
+        return self._with_field("validationPlugin", PluginFetchOptions)
 
     def withValidationPluginUsing(self) -> "PluginFetchOptions":
-        return self._sub("_with_validation_plugin_using", PluginFetchOptions)
+        return self._with_criterion(PluginFetchOptions)
 
 
 class SampleTypeSortOptions(SortOptions):
@@ -13802,22 +13745,22 @@ class AbstractSampleSearchCriteria(AbstractEntitySearchCriteria):
         self.relation = value
 
     def withAndOperator(self) -> "AbstractEntitySearchCriteria":
-        return self._sub("_with_and_operator", AbstractEntitySearchCriteria)
+        return self._with_criterion(AbstractEntitySearchCriteria)
 
     def withExperiment(self) -> "ExperimentSearchCriteria":
-        return self._sub("_with_experiment", ExperimentSearchCriteria)
+        return self._with_criterion(ExperimentSearchCriteria)
 
     def withIdentifier(self) -> "IdentifierSearchCriteria":
-        return self._sub("_with_identifier", IdentifierSearchCriteria)
+        return self._with_criterion(IdentifierSearchCriteria)
 
     def withProject(self) -> "ProjectSearchCriteria":
-        return self._sub("_with_project", ProjectSearchCriteria)
+        return self._with_criterion(ProjectSearchCriteria)
 
     def withSpace(self) -> "SpaceSearchCriteria":
-        return self._sub("_with_space", SpaceSearchCriteria)
+        return self._with_criterion(SpaceSearchCriteria)
 
     def withType(self) -> "SampleTypeSearchCriteria":
-        return self._sub("_with_type", SampleTypeSearchCriteria)
+        return self._with_criterion(SampleTypeSearchCriteria)
 
 
 class ListableSampleTypeSearchCriteria(AbstractSearchCriteria):
@@ -13834,9 +13777,6 @@ class ListableSampleTypeSearchCriteria(AbstractSearchCriteria):
 
     def setListable(self, value: bool | None) -> None:
         self.listable = value
-
-    def thatEquals(self, *values: Any) -> None:
-        self._set_criterion("thatEquals", values)
 
 
 class NoSampleSearchCriteria(DtoBase):
@@ -13875,22 +13815,22 @@ class SampleSearchCriteria(AbstractSampleSearchCriteria):
     JSON_TYPE = "as.dto.sample.search.SampleSearchCriteria"
 
     def withChildren(self) -> "SampleChildrenSearchCriteria":
-        return self._sub("_with_children", SampleChildrenSearchCriteria)
+        return self._with_criterion(SampleChildrenSearchCriteria)
 
     def withContainer(self) -> "SampleContainerSearchCriteria":
-        return self._sub("_with_container", SampleContainerSearchCriteria)
+        return self._with_criterion(SampleContainerSearchCriteria)
 
     def withImmutableDataDate(self) -> "ImmutableDataDateSearchCriteria":
-        return self._sub("_with_immutable_data_date", ImmutableDataDateSearchCriteria)
+        return self._with_criterion(ImmutableDataDateSearchCriteria)
 
     def withParents(self) -> "SampleParentsSearchCriteria":
-        return self._sub("_with_parents", SampleParentsSearchCriteria)
+        return self._with_criterion(SampleParentsSearchCriteria)
 
     def withSubcriteria(self) -> "SampleSearchCriteria":
-        return self._sub("_with_subcriteria", SampleSearchCriteria)
+        return self._with_criterion(SampleSearchCriteria)
 
     def withTextAttribute(self) -> "TextAttributeSearchCriteria":
-        return self._sub("_with_text_attribute", TextAttributeSearchCriteria)
+        return self._with_criterion(TextAttributeSearchCriteria)
 
 
 class SampleSearchRelation(str, Enum):
@@ -13908,16 +13848,16 @@ class SampleTypeSearchCriteria(AbstractEntityTypeSearchCriteria):
     JSON_TYPE = "as.dto.sample.search.SampleTypeSearchCriteria"
 
     def withAndOperator(self) -> "SampleTypeSearchCriteria":
-        return self._sub("_with_and_operator", SampleTypeSearchCriteria)
+        return self._with_criterion(SampleTypeSearchCriteria)
 
     def withListable(self) -> "ListableSampleTypeSearchCriteria":
-        return self._sub("_with_listable", ListableSampleTypeSearchCriteria)
+        return self._with_criterion(ListableSampleTypeSearchCriteria)
 
     def withOrOperator(self) -> "SampleTypeSearchCriteria":
-        return self._sub("_with_or_operator", SampleTypeSearchCriteria)
+        return self._with_criterion(SampleTypeSearchCriteria)
 
     def withSemanticAnnotations(self) -> "SemanticAnnotationSearchCriteria":
-        return self._sub("_with_semantic_annotations", SemanticAnnotationSearchCriteria)
+        return self._with_criterion(SemanticAnnotationSearchCriteria)
 
 
 class SearchSampleTypesOperation(SearchObjectsOperation):
@@ -14435,22 +14375,22 @@ class SemanticAnnotationFetchOptions(FetchOptions):
         self.sort = value
 
     def withEntityType(self) -> "EntityTypeFetchOptions":
-        return self._sub("_with_entity_type", EntityTypeFetchOptions)
+        return self._with_field("entityType", EntityTypeFetchOptions)
 
     def withEntityTypeUsing(self) -> "EntityTypeFetchOptions":
-        return self._sub("_with_entity_type_using", EntityTypeFetchOptions)
+        return self._with_criterion(EntityTypeFetchOptions)
 
     def withPropertyAssignment(self) -> "PropertyAssignmentFetchOptions":
-        return self._sub("_with_property_assignment", PropertyAssignmentFetchOptions)
+        return self._with_field("propertyAssignment", PropertyAssignmentFetchOptions)
 
     def withPropertyAssignmentUsing(self) -> "PropertyAssignmentFetchOptions":
-        return self._sub("_with_property_assignment_using", PropertyAssignmentFetchOptions)
+        return self._with_criterion(PropertyAssignmentFetchOptions)
 
     def withPropertyType(self) -> "PropertyTypeFetchOptions":
-        return self._sub("_with_property_type", PropertyTypeFetchOptions)
+        return self._with_field("propertyType", PropertyTypeFetchOptions)
 
     def withPropertyTypeUsing(self) -> "PropertyTypeFetchOptions":
-        return self._sub("_with_property_type_using", PropertyTypeFetchOptions)
+        return self._with_criterion(PropertyTypeFetchOptions)
 
 
 class SemanticAnnotationSortOptions(SortOptions):
@@ -14537,40 +14477,40 @@ class SemanticAnnotationSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.semanticannotation.search.SemanticAnnotationSearchCriteria"
 
     def withAndOperator(self) -> "SemanticAnnotationSearchCriteria":
-        return self._sub("_with_and_operator", SemanticAnnotationSearchCriteria)
+        return self._with_criterion(SemanticAnnotationSearchCriteria)
 
     def withDescriptorAccessionId(self) -> "DescriptorAccessionIdSearchCriteria":
-        return self._sub("_with_descriptor_accession_id", DescriptorAccessionIdSearchCriteria)
+        return self._with_criterion(DescriptorAccessionIdSearchCriteria)
 
     def withDescriptorOntologyId(self) -> "DescriptorOntologyIdSearchCriteria":
-        return self._sub("_with_descriptor_ontology_id", DescriptorOntologyIdSearchCriteria)
+        return self._with_criterion(DescriptorOntologyIdSearchCriteria)
 
     def withDescriptorOntologyVersion(self) -> "DescriptorOntologyVersionSearchCriteria":
-        return self._sub("_with_descriptor_ontology_version", DescriptorOntologyVersionSearchCriteria)
+        return self._with_criterion(DescriptorOntologyVersionSearchCriteria)
 
     def withEntityType(self) -> "EntityTypeSearchCriteria":
-        return self._sub("_with_entity_type", EntityTypeSearchCriteria)
+        return self._with_criterion(EntityTypeSearchCriteria)
 
     def withOrOperator(self) -> "SemanticAnnotationSearchCriteria":
-        return self._sub("_with_or_operator", SemanticAnnotationSearchCriteria)
+        return self._with_criterion(SemanticAnnotationSearchCriteria)
 
     def withPermId(self) -> "PermIdSearchCriteria":
-        return self._sub("_with_perm_id", PermIdSearchCriteria)
+        return self._with_criterion(PermIdSearchCriteria)
 
     def withPredicateAccessionId(self) -> "PredicateAccessionIdSearchCriteria":
-        return self._sub("_with_predicate_accession_id", PredicateAccessionIdSearchCriteria)
+        return self._with_criterion(PredicateAccessionIdSearchCriteria)
 
     def withPredicateOntologyId(self) -> "PredicateOntologyIdSearchCriteria":
-        return self._sub("_with_predicate_ontology_id", PredicateOntologyIdSearchCriteria)
+        return self._with_criterion(PredicateOntologyIdSearchCriteria)
 
     def withPredicateOntologyVersion(self) -> "PredicateOntologyVersionSearchCriteria":
-        return self._sub("_with_predicate_ontology_version", PredicateOntologyVersionSearchCriteria)
+        return self._with_criterion(PredicateOntologyVersionSearchCriteria)
 
     def withPropertyAssignment(self) -> "PropertyAssignmentSearchCriteria":
-        return self._sub("_with_property_assignment", PropertyAssignmentSearchCriteria)
+        return self._with_criterion(PropertyAssignmentSearchCriteria)
 
     def withPropertyType(self) -> "PropertyTypeSearchCriteria":
-        return self._sub("_with_property_type", PropertyTypeSearchCriteria)
+        return self._with_criterion(PropertyTypeSearchCriteria)
 
 
 class SemanticAnnotationUpdate(DtoBase):
@@ -15179,7 +15119,7 @@ class ProcessingServiceExecutionOptions(AbstractExecutionOptionsWithParameters):
         self.dataSetCodes = value
 
     def withDataSets(self) -> "ProcessingServiceExecutionOptions":
-        return self._sub("_with_data_sets", ProcessingServiceExecutionOptions)
+        return self._with_criterion(ProcessingServiceExecutionOptions)
 
 
 class ReportingServiceExecutionOptions(DtoBase):
@@ -15198,7 +15138,7 @@ class ReportingServiceExecutionOptions(DtoBase):
         self.dataSetCodes = value
 
     def withDataSets(self) -> "ReportingServiceExecutionOptions":
-        return self._sub("_with_data_sets", ReportingServiceExecutionOptions)
+        return self._with_criterion(ReportingServiceExecutionOptions)
 
 
 class SearchDomainServiceExecutionOptions(AbstractExecutionOptionsWithParameters):
@@ -15224,10 +15164,10 @@ class SearchDomainServiceExecutionOptions(AbstractExecutionOptionsWithParameters
         self.searchString = value
 
     def withPreferredSearchDomain(self) -> "SearchDomainServiceExecutionOptions":
-        return self._sub("_with_preferred_search_domain", SearchDomainServiceExecutionOptions)
+        return self._with_field("preferredSearchDomain", SearchDomainServiceExecutionOptions)
 
     def withSearchString(self) -> "SearchDomainServiceExecutionOptions":
-        return self._sub("_with_search_string", SearchDomainServiceExecutionOptions)
+        return self._with_field("searchString", SearchDomainServiceExecutionOptions)
 
 
 class AggregationServiceFetchOptions(FetchOptions):
@@ -15380,13 +15320,13 @@ class AggregationServiceSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.service.search.AggregationServiceSearchCriteria"
 
     def withAndOperator(self) -> "AggregationServiceSearchCriteria":
-        return self._sub("_with_and_operator", AggregationServiceSearchCriteria)
+        return self._with_criterion(AggregationServiceSearchCriteria)
 
     def withName(self) -> "NameSearchCriteria":
-        return self._sub("_with_name", NameSearchCriteria)
+        return self._with_criterion(NameSearchCriteria)
 
     def withOrOperator(self) -> "AggregationServiceSearchCriteria":
-        return self._sub("_with_or_operator", AggregationServiceSearchCriteria)
+        return self._with_criterion(AggregationServiceSearchCriteria)
 
 
 class CustomASServiceSearchCriteria(AbstractObjectSearchCriteria):
@@ -15395,16 +15335,16 @@ class CustomASServiceSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.service.search.CustomASServiceSearchCriteria"
 
     def withAndOperator(self) -> "CustomASServiceSearchCriteria":
-        return self._sub("_with_and_operator", CustomASServiceSearchCriteria)
+        return self._with_criterion(CustomASServiceSearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withOrOperator(self) -> "CustomASServiceSearchCriteria":
-        return self._sub("_with_or_operator", CustomASServiceSearchCriteria)
+        return self._with_criterion(CustomASServiceSearchCriteria)
 
 
 class ProcessingServiceSearchCriteria(AbstractObjectSearchCriteria):
@@ -15413,13 +15353,13 @@ class ProcessingServiceSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.service.search.ProcessingServiceSearchCriteria"
 
     def withAndOperator(self) -> "ProcessingServiceSearchCriteria":
-        return self._sub("_with_and_operator", ProcessingServiceSearchCriteria)
+        return self._with_criterion(ProcessingServiceSearchCriteria)
 
     def withName(self) -> "NameSearchCriteria":
-        return self._sub("_with_name", NameSearchCriteria)
+        return self._with_criterion(NameSearchCriteria)
 
     def withOrOperator(self) -> "ProcessingServiceSearchCriteria":
-        return self._sub("_with_or_operator", ProcessingServiceSearchCriteria)
+        return self._with_criterion(ProcessingServiceSearchCriteria)
 
 
 class ReportingServiceSearchCriteria(AbstractObjectSearchCriteria):
@@ -15428,13 +15368,13 @@ class ReportingServiceSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.service.search.ReportingServiceSearchCriteria"
 
     def withAndOperator(self) -> "ReportingServiceSearchCriteria":
-        return self._sub("_with_and_operator", ReportingServiceSearchCriteria)
+        return self._with_criterion(ReportingServiceSearchCriteria)
 
     def withName(self) -> "NameSearchCriteria":
-        return self._sub("_with_name", NameSearchCriteria)
+        return self._with_criterion(NameSearchCriteria)
 
     def withOrOperator(self) -> "ReportingServiceSearchCriteria":
-        return self._sub("_with_or_operator", ReportingServiceSearchCriteria)
+        return self._with_criterion(ReportingServiceSearchCriteria)
 
 
 class SearchAggregationServicesOperation(SearchObjectsOperation):
@@ -15467,13 +15407,13 @@ class SearchDomainServiceSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.service.search.SearchDomainServiceSearchCriteria"
 
     def withAndOperator(self) -> "SearchDomainServiceSearchCriteria":
-        return self._sub("_with_and_operator", SearchDomainServiceSearchCriteria)
+        return self._with_criterion(SearchDomainServiceSearchCriteria)
 
     def withName(self) -> "NameSearchCriteria":
-        return self._sub("_with_name", NameSearchCriteria)
+        return self._with_criterion(NameSearchCriteria)
 
     def withOrOperator(self) -> "SearchDomainServiceSearchCriteria":
-        return self._sub("_with_or_operator", SearchDomainServiceSearchCriteria)
+        return self._with_criterion(SearchDomainServiceSearchCriteria)
 
 
 class SearchProcessingServicesOperation(SearchObjectsOperation):
@@ -15607,16 +15547,16 @@ class SessionInformationFetchOptions(FetchOptions):
         self.sort = value
 
     def withCreatorPerson(self) -> "PersonFetchOptions":
-        return self._sub("_with_creator_person", PersonFetchOptions)
+        return self._with_field("creatorPerson", PersonFetchOptions)
 
     def withCreatorPersonUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_creator_person_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withPerson(self) -> "PersonFetchOptions":
-        return self._sub("_with_person", PersonFetchOptions)
+        return self._with_field("person", PersonFetchOptions)
 
     def withPersonUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_person_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
 
 class SessionInformationSortOptions(SortOptions):
@@ -15689,19 +15629,19 @@ class SessionInformationSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.session.search.SessionInformationSearchCriteria"
 
     def withAndOperator(self) -> "SessionInformationSearchCriteria":
-        return self._sub("_with_and_operator", SessionInformationSearchCriteria)
+        return self._with_criterion(SessionInformationSearchCriteria)
 
     def withOrOperator(self) -> "SessionInformationSearchCriteria":
-        return self._sub("_with_or_operator", SessionInformationSearchCriteria)
+        return self._with_criterion(SessionInformationSearchCriteria)
 
     def withPersonalAccessTokenSession(self) -> "PersonalAccessTokenSessionSearchCriteria":
-        return self._sub("_with_personal_access_token_session", PersonalAccessTokenSessionSearchCriteria)
+        return self._with_criterion(PersonalAccessTokenSessionSearchCriteria)
 
     def withPersonalAccessTokenSessionName(self) -> "SessionSearchPersonalAccessTokenSessionNameSearchCriteria":
-        return self._sub("_with_personal_access_token_session_name", SessionSearchPersonalAccessTokenSessionNameSearchCriteria)
+        return self._with_criterion(SessionSearchPersonalAccessTokenSessionNameSearchCriteria)
 
     def withUserName(self) -> "UserNameSearchCriteria":
-        return self._sub("_with_user_name", UserNameSearchCriteria)
+        return self._with_criterion(UserNameSearchCriteria)
 
 
 class UserNameSearchCriteria(StringFieldSearchCriteria):
@@ -15907,22 +15847,22 @@ class SpaceFetchOptions(FetchOptions):
         self.sort = value
 
     def withProjects(self) -> "ProjectFetchOptions":
-        return self._sub("_with_projects", ProjectFetchOptions)
+        return self._with_field("projects", ProjectFetchOptions)
 
     def withProjectsUsing(self) -> "ProjectFetchOptions":
-        return self._sub("_with_projects_using", ProjectFetchOptions)
+        return self._with_criterion(ProjectFetchOptions)
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSamples(self) -> "SampleFetchOptions":
-        return self._sub("_with_samples", SampleFetchOptions)
+        return self._with_field("samples", SampleFetchOptions)
 
     def withSamplesUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_samples_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
 
 class SpaceSortOptions(EntitySortOptions):
@@ -15985,19 +15925,19 @@ class SpaceSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.space.search.SpaceSearchCriteria"
 
     def withAndOperator(self) -> "SpaceSearchCriteria":
-        return self._sub("_with_and_operator", SpaceSearchCriteria)
+        return self._with_criterion(SpaceSearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withOrOperator(self) -> "SpaceSearchCriteria":
-        return self._sub("_with_or_operator", SpaceSearchCriteria)
+        return self._with_criterion(SpaceSearchCriteria)
 
     def withPermId(self) -> "PermIdSearchCriteria":
-        return self._sub("_with_perm_id", PermIdSearchCriteria)
+        return self._with_criterion(PermIdSearchCriteria)
 
 
 class SpaceUpdate(DtoBase):
@@ -16253,28 +16193,28 @@ class TagFetchOptions(FetchOptions):
         self.sort = value
 
     def withDataSets(self) -> "DataSetFetchOptions":
-        return self._sub("_with_data_sets", DataSetFetchOptions)
+        return self._with_field("dataSets", DataSetFetchOptions)
 
     def withDataSetsUsing(self) -> "DataSetFetchOptions":
-        return self._sub("_with_data_sets_using", DataSetFetchOptions)
+        return self._with_criterion(DataSetFetchOptions)
 
     def withExperiments(self) -> "ExperimentFetchOptions":
-        return self._sub("_with_experiments", ExperimentFetchOptions)
+        return self._with_field("experiments", ExperimentFetchOptions)
 
     def withExperimentsUsing(self) -> "ExperimentFetchOptions":
-        return self._sub("_with_experiments_using", ExperimentFetchOptions)
+        return self._with_criterion(ExperimentFetchOptions)
 
     def withOwner(self) -> "PersonFetchOptions":
-        return self._sub("_with_owner", PersonFetchOptions)
+        return self._with_field("owner", PersonFetchOptions)
 
     def withOwnerUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_owner_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSamples(self) -> "SampleFetchOptions":
-        return self._sub("_with_samples", SampleFetchOptions)
+        return self._with_field("samples", SampleFetchOptions)
 
     def withSamplesUsing(self) -> "SampleFetchOptions":
-        return self._sub("_with_samples_using", SampleFetchOptions)
+        return self._with_criterion(SampleFetchOptions)
 
 
 class TagSortOptions(SortOptions):
@@ -16341,19 +16281,19 @@ class TagSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.tag.search.TagSearchCriteria"
 
     def withAndOperator(self) -> "TagSearchCriteria":
-        return self._sub("_with_and_operator", TagSearchCriteria)
+        return self._with_criterion(TagSearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withOrOperator(self) -> "TagSearchCriteria":
-        return self._sub("_with_or_operator", TagSearchCriteria)
+        return self._with_criterion(TagSearchCriteria)
 
     def withPermId(self) -> "PermIdSearchCriteria":
-        return self._sub("_with_perm_id", PermIdSearchCriteria)
+        return self._with_criterion(PermIdSearchCriteria)
 
 
 class TagUpdate(DtoBase):
@@ -16699,22 +16639,22 @@ class TypeGroupAssignmentFetchOptions(FetchOptions):
         self.sort = value
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withSampleType(self) -> "SampleTypeFetchOptions":
-        return self._sub("_with_sample_type", SampleTypeFetchOptions)
+        return self._with_field("sampleType", SampleTypeFetchOptions)
 
     def withSampleTypeUsing(self) -> "SampleTypeFetchOptions":
-        return self._sub("_with_sample_type_using", SampleTypeFetchOptions)
+        return self._with_criterion(SampleTypeFetchOptions)
 
     def withTypeGroup(self) -> "TypeGroupFetchOptions":
-        return self._sub("_with_type_group", TypeGroupFetchOptions)
+        return self._with_field("typeGroup", TypeGroupFetchOptions)
 
     def withTypeGroupUsing(self) -> "TypeGroupFetchOptions":
-        return self._sub("_with_type_group_using", TypeGroupFetchOptions)
+        return self._with_criterion(TypeGroupFetchOptions)
 
 
 class TypeGroupAssignmentSortOptions(SortOptions):
@@ -16760,22 +16700,22 @@ class TypeGroupFetchOptions(FetchOptions):
         self.sort = value
 
     def withModifier(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier", PersonFetchOptions)
+        return self._with_field("modifier", PersonFetchOptions)
 
     def withModifierUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_modifier_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withTypeGroupAssignments(self) -> "TypeGroupAssignmentFetchOptions":
-        return self._sub("_with_type_group_assignments", TypeGroupAssignmentFetchOptions)
+        return self._with_field("typeGroupAssignments", TypeGroupAssignmentFetchOptions)
 
     def withTypeGroupAssignmentsUsing(self) -> "TypeGroupAssignmentFetchOptions":
-        return self._sub("_with_type_group_assignments_using", TypeGroupAssignmentFetchOptions)
+        return self._with_criterion(TypeGroupAssignmentFetchOptions)
 
 
 class TypeGroupSortOptions(SortOptions):
@@ -16885,16 +16825,16 @@ class TypeGroupAssignmentSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.typegroup.search.TypeGroupAssignmentSearchCriteria"
 
     def withAndOperator(self) -> "TypeGroupSearchCriteria":
-        return self._sub("_with_and_operator", TypeGroupSearchCriteria)
+        return self._with_criterion(TypeGroupSearchCriteria)
 
     def withOrOperator(self) -> "TypeGroupSearchCriteria":
-        return self._sub("_with_or_operator", TypeGroupSearchCriteria)
+        return self._with_criterion(TypeGroupSearchCriteria)
 
     def withSampleType(self) -> "SampleTypeSearchCriteria":
-        return self._sub("_with_sample_type", SampleTypeSearchCriteria)
+        return self._with_criterion(SampleTypeSearchCriteria)
 
     def withTypeGroup(self) -> "TypeGroupSearchCriteria":
-        return self._sub("_with_type_group", TypeGroupSearchCriteria)
+        return self._with_criterion(TypeGroupSearchCriteria)
 
 
 class TypeGroupCodeSearchCriteria(StringFieldSearchCriteria):
@@ -16909,13 +16849,13 @@ class TypeGroupSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.typegroup.search.TypeGroupSearchCriteria"
 
     def withAndOperator(self) -> "TypeGroupSearchCriteria":
-        return self._sub("_with_and_operator", TypeGroupSearchCriteria)
+        return self._with_criterion(TypeGroupSearchCriteria)
 
     def withCode(self) -> "TypeGroupCodeSearchCriteria":
-        return self._sub("_with_code", TypeGroupCodeSearchCriteria)
+        return self._with_criterion(TypeGroupCodeSearchCriteria)
 
     def withOrOperator(self) -> "TypeGroupSearchCriteria":
-        return self._sub("_with_or_operator", TypeGroupSearchCriteria)
+        return self._with_criterion(TypeGroupSearchCriteria)
 
 
 class TypeGroupUpdate(DtoBase):
@@ -17371,16 +17311,16 @@ class VocabularyFetchOptions(FetchOptions):
         self.sort = value
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withTerms(self) -> "VocabularyTermFetchOptions":
-        return self._sub("_with_terms", VocabularyTermFetchOptions)
+        return self._with_field("terms", VocabularyTermFetchOptions)
 
     def withTermsUsing(self) -> "VocabularyTermFetchOptions":
-        return self._sub("_with_terms_using", VocabularyTermFetchOptions)
+        return self._with_criterion(VocabularyTermFetchOptions)
 
 
 class VocabularySortOptions(SortOptions):
@@ -17419,16 +17359,16 @@ class VocabularyTermFetchOptions(FetchOptions):
         self.sort = value
 
     def withRegistrator(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator", PersonFetchOptions)
+        return self._with_field("registrator", PersonFetchOptions)
 
     def withRegistratorUsing(self) -> "PersonFetchOptions":
-        return self._sub("_with_registrator_using", PersonFetchOptions)
+        return self._with_criterion(PersonFetchOptions)
 
     def withVocabulary(self) -> "VocabularyFetchOptions":
-        return self._sub("_with_vocabulary", VocabularyFetchOptions)
+        return self._with_field("vocabulary", VocabularyFetchOptions)
 
     def withVocabularyUsing(self) -> "VocabularyFetchOptions":
-        return self._sub("_with_vocabulary_using", VocabularyFetchOptions)
+        return self._with_criterion(VocabularyFetchOptions)
 
 
 class VocabularyTermSortOptions(SortOptions):
@@ -17532,19 +17472,19 @@ class VocabularySearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.vocabulary.search.VocabularySearchCriteria"
 
     def withAndOperator(self) -> "VocabularySearchCriteria":
-        return self._sub("_with_and_operator", VocabularySearchCriteria)
+        return self._with_criterion(VocabularySearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withOrOperator(self) -> "VocabularySearchCriteria":
-        return self._sub("_with_or_operator", VocabularySearchCriteria)
+        return self._with_criterion(VocabularySearchCriteria)
 
     def withPermId(self) -> "PermIdSearchCriteria":
-        return self._sub("_with_perm_id", PermIdSearchCriteria)
+        return self._with_criterion(PermIdSearchCriteria)
 
 
 class VocabularyTermSearchCriteria(AbstractObjectSearchCriteria):
@@ -17553,22 +17493,22 @@ class VocabularyTermSearchCriteria(AbstractObjectSearchCriteria):
     JSON_TYPE = "as.dto.vocabulary.search.VocabularyTermSearchCriteria"
 
     def withAndOperator(self) -> "VocabularyTermSearchCriteria":
-        return self._sub("_with_and_operator", VocabularyTermSearchCriteria)
+        return self._with_criterion(VocabularyTermSearchCriteria)
 
     def withCode(self) -> "CodeSearchCriteria":
-        return self._sub("_with_code", CodeSearchCriteria)
+        return self._with_criterion(CodeSearchCriteria)
 
     def withCodes(self) -> "CodesSearchCriteria":
-        return self._sub("_with_codes", CodesSearchCriteria)
+        return self._with_criterion(CodesSearchCriteria)
 
     def withOrOperator(self) -> "VocabularyTermSearchCriteria":
-        return self._sub("_with_or_operator", VocabularyTermSearchCriteria)
+        return self._with_criterion(VocabularyTermSearchCriteria)
 
     def withPermId(self) -> "PermIdSearchCriteria":
-        return self._sub("_with_perm_id", PermIdSearchCriteria)
+        return self._with_criterion(PermIdSearchCriteria)
 
     def withVocabulary(self) -> "VocabularySearchCriteria":
-        return self._sub("_with_vocabulary", VocabularySearchCriteria)
+        return self._with_criterion(VocabularySearchCriteria)
 
 
 class UpdateVocabulariesOperation(UpdateObjectsOperation):
@@ -17794,9 +17734,6 @@ class WebAppSettingsFetchOptions(FetchOptions):
 
     def setSort(self, value: "WebAppSettingsSortOptions" | None) -> None:
         self.sort = value
-
-    def withSetting(self, *values: Any) -> None:
-        self._set_criterion("withSetting", values)
 
 
 class WebAppSettingsSortOptions(SortOptions):
@@ -18067,7 +18004,7 @@ class FastDownloadSessionOptions(DtoBase):
         self.wishedNumberOfStreams = value
 
     def withWishedNumberOfStreams(self) -> "FastDownloadSessionOptions":
-        return self._sub("_with_wished_number_of_streams", FastDownloadSessionOptions)
+        return self._with_field("wishedNumberOfStreams", FastDownloadSessionOptions)
 
 
 class DataSetFileFetchOptions(FetchOptions):
@@ -18127,13 +18064,13 @@ class DataSetFileSearchCriteria(AbstractCompositeSearchCriteria):
     JSON_TYPE = "dss.dto.datasetfile.search.DataSetFileSearchCriteria"
 
     def withAndOperator(self) -> "DataSetFileSearchCriteria":
-        return self._sub("_with_and_operator", DataSetFileSearchCriteria)
+        return self._with_criterion(DataSetFileSearchCriteria)
 
     def withDataSet(self) -> "DataSetSearchCriteria":
-        return self._sub("_with_data_set", DataSetSearchCriteria)
+        return self._with_criterion(DataSetSearchCriteria)
 
     def withOrOperator(self) -> "DataSetFileSearchCriteria":
-        return self._sub("_with_or_operator", DataSetFileSearchCriteria)
+        return self._with_criterion(DataSetFileSearchCriteria)
 
 
 class CustomDSSService(DtoBase):

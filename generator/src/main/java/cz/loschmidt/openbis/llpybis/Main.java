@@ -22,15 +22,16 @@ public class Main
 
     public static void main(String[] args) throws Exception
     {
-        if (args.length < 2)
+        if (args.length < 3)
         {
-            System.err.println("usage: Main <api-jar> <output-dir> [extra-classpath...]");
+            System.err.println("usage: Main <api-jar> <output-dir> <api-source-root> [extra-classpath...]");
             System.exit(2);
         }
         File jar = new File(args[0]);
         Path out = Paths.get(args[1]);
+        Path apiSource = Paths.get(args[2]);
         List<File> extra = new ArrayList<>();
-        for (int i = 2; i < args.length; i++)
+        for (int i = 3; i < args.length; i++)
         {
             extra.add(new File(args[i]));
         }
@@ -59,7 +60,16 @@ public class Main
                     "parameter names missing - recompile the API interfaces with -parameters");
         }
 
-        Emitter e = new Emitter(out, types);
+        Path searchPackage = apiSource.resolve(
+                "ch/ethz/sis/openbis/generic/asapi/v3/dto/common/search");
+        Map<String, Map<String, String>> criterionValues = CriterionValues.parse(searchPackage);
+        System.err.println("  criterion value classes: " + criterionValues.size() + " base types");
+        if (criterionValues.isEmpty())
+        {
+            throw new IllegalStateException("no that*-to-value mappings parsed from " + searchPackage);
+        }
+
+        Emitter e = new Emitter(out, types, criterionValues);
         e.emitTypeTable();
         e.emitDtos();
         e.emitFacade(as, dss);

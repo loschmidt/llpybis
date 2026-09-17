@@ -32,18 +32,37 @@ class DtoBase:
 
         return set(FIELD_TYPES.get(cls.JSON_TYPE, {}))
 
-    def _sub(self, slot: str, factory: type) -> Any:
-        """Lazily create and remember a fluent sub-object, mirroring the Java builders."""
-        existing = getattr(self, slot, None)
+    def _with_field(self, field: str, factory: type) -> Any:
+        """A fetch option: lazily create the sub-object and store it in its real field.
+
+        Mirrors ``SampleFetchOptions.withType()``, which assigns the ``type`` field.
+        """
+        existing = getattr(self, field, None)
         if existing is None:
             existing = factory()
-            setattr(self, slot, existing)
+            setattr(self, field, existing)
         return existing
 
-    def _set_criterion(self, name: str, values: tuple[Any, ...]) -> None:
-        """Record a terminal ``that*`` call. Java returns void here, so the chain ends."""
-        criteria = self.__dict__.setdefault("_criteria", [])
-        criteria.append((name, values[0] if len(values) == 1 else values))
+    def _with_criterion(self, factory: type) -> Any:
+        """A search criterion: append to the inherited ``criteria`` list and return it.
+
+        Mirrors ``AbstractCompositeSearchCriteria.with()``. Unlike a fetch option this may be
+        called repeatedly, each call adding another criterion.
+        """
+        criteria = getattr(self, "criteria", None)
+        if criteria is None:
+            criteria = []
+            self.criteria = criteria
+        criterion = factory()
+        criteria.append(criterion)
+        return criterion
+
+    def _set_field_value(self, factory: type, value: Any) -> None:
+        """A terminal ``that*``: wrap the value in its typed value object.
+
+        Java returns void here, so the chain ends — this returns None deliberately.
+        """
+        self.fieldValue = factory(value=value)
 
     def __repr__(self) -> str:
         shown = {

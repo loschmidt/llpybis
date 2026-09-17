@@ -19,10 +19,15 @@ public class Emitter
 
     private final Map<String, TypeModel> types;
 
-    public Emitter(Path out, Map<String, TypeModel> types)
+    /** {criteria class: {that*-method: value class}}, parsed from the Java sources. */
+    private final Map<String, Map<String, String>> criterionValues;
+
+    public Emitter(Path out, Map<String, TypeModel> types,
+            Map<String, Map<String, String>> criterionValues)
     {
         this.out = out;
         this.types = types;
+        this.criterionValues = criterionValues;
     }
 
     /**
@@ -155,7 +160,8 @@ public class Emitter
         sb.append("    \"\"\"").append(m.jsonType).append("\"\"\"\n\n");
         sb.append("    JSON_TYPE = ").append(q(m.jsonType)).append("\n");
 
-        if (m.fields.isEmpty() && m.builders.isEmpty())
+        Map<String, String> values = criterionValues.get(m.pythonName);
+        if (m.fields.isEmpty() && m.builders.isEmpty() && values == null)
         {
             sb.append("\n");
             return;
@@ -185,36 +191,58 @@ public class Emitter
             }
         }
 
-        emitBuilders(sb, m);
+        java.util.Set<String> inherited = new java.util.HashSet<>();
+        for (TypeModel c = m.superJavaName == null ? null : types.get(m.superJavaName);
+                c != null; c = c.superJavaName == null ? null : types.get(c.superJavaName))
+        {
+            inherited.addAll(c.fields.keySet());
+        }
+        emitBuilders(sb, m, inherited);
+
+        if (values != null)
+        {
+            for (Map.Entry<String, String> e : values.entrySet())
+            {
+                sb.append("\n    def ").append(e.getKey()).append("(self, value: Any) -> None:\n");
+                sb.append("        self._set_field_value(").append(e.getValue()).append(", value)\n");
+            }
+        }
         sb.append("\n");
     }
 
     /**
-     * Fluent builders mirror the Java client. A {@code with*} returning a DTO lazily creates and
-     * stores that sub-object; a {@code that*} returning {@code void} terminates the chain, so it
-     * must return {@code None} rather than fake a fluent return.
+     * Two different Java behaviours hide behind a {@code with*} name, and conflating them silently
+     * produces requests the server ignores:
+     * <ul>
+     * <li>a fetch option assigns a real field lazily ({@code SampleFetchOptions.withType()} sets
+     * {@code type}), so it must be emitted as a lazily-created attribute;</li>
+     * <li>a search criterion appends to the inherited {@code criteria} list
+     * ({@code withCode()} -> {@code with(new CodeSearchCriteria())}).</li>
+     * </ul>
+     * A terminal {@code that*} returns void in Java and sets {@code fieldValue}.
      */
-    private void emitBuilders(StringBuilder sb, TypeModel m)
+    private void emitBuilders(StringBuilder sb, TypeModel m, java.util.Set<String> inherited)
     {
         for (Map.Entry<String, String> b : m.builders.entrySet())
         {
             String name = b.getKey();
             String ret = b.getValue();
-            if (m.fields.containsKey(uncapitalize(name.startsWith("with") ? name.substring(4) : name))
-                    && name.startsWith("with") && !Naming.isDto(ret))
+            if (!Naming.isDto(ret))
             {
                 continue;
             }
-            if (Naming.isDto(ret))
+            String cls = Naming.pythonClassName(ret);
+            String field = uncapitalize(name.startsWith("with") ? name.substring(4) : name);
+            boolean isField = m.fields.containsKey(field) || inherited.contains(field);
+
+            sb.append("\n    def ").append(name).append("(self) -> \"").append(cls).append("\":\n");
+            if (isField)
             {
-                String cls = Naming.pythonClassName(ret);
-                String slot = "_" + Naming.snake(name);
-                sb.append("\n    def ").append(name).append("(self) -> \"").append(cls).append("\":\n");
-                sb.append("        return self._sub(").append(q(slot)).append(", ").append(cls).append(")\n");
-            } else if (ret.equals("void"))
+                sb.append("        return self._with_field(").append(q(field)).append(", ")
+                  .append(cls).append(")\n");
+            } else
             {
-                sb.append("\n    def ").append(name).append("(self, *values: Any) -> None:\n");
-                sb.append("        self._set_criterion(").append(q(name)).append(", values)\n");
+                sb.append("        return self._with_criterion(").append(cls).append(")\n");
             }
         }
     }

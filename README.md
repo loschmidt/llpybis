@@ -33,6 +33,28 @@ rule needs no list at all:
 
 `Map<String, Serializable>` (user property values) is excluded automatically.
 
+## Fluent builders
+
+Two different Java behaviours share the `with*` spelling, and conflating them produces requests
+the server silently ignores (an unfiltered search, or fetch options that fetch nothing):
+
+- a **fetch option** assigns a real field — `SampleFetchOptions.withType()` sets `type`;
+- a **search criterion** appends to the inherited `criteria` list — `withCode()` is
+  `with(new CodeSearchCriteria())`.
+
+A terminal `that*` returns `void` in Java and sets `fieldValue` to a typed value object
+(`thatEquals("x")` → `StringEqualToValue`). That mapping exists only inside Java method bodies, so
+it is parsed from the `*FieldSearchCriteria` sources at generation time rather than hardcoded.
+
+```python
+c = SampleSearchCriteria(); c.withCode().thatEquals("HIER_1")
+```
+```json
+{"@type": "as.dto.sample.search.SampleSearchCriteria", "criteria": [
+  {"@type": "as.dto.common.search.CodeSearchCriteria",
+   "fieldValue": {"@type": "as.dto.common.search.StringEqualToValue", "value": "HIER_1"}}]}
+```
+
 ## Layout
 
 ```

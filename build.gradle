@@ -85,6 +85,7 @@ tasks.register('generate', JavaExec) {
     argumentProviders.add({
         [resolveApiJar().absolutePath,
          file("${projectDir}/src/llpybis/_generated").absolutePath,
+         apiSrc.absolutePath,
          paramsDir.get().asFile.absolutePath]
     } as org.gradle.process.CommandLineArgumentProvider)
 }
