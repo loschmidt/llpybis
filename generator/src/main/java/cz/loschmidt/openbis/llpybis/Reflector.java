@@ -43,11 +43,18 @@ public class Reflector
             for (Enumeration<JarEntry> e = jar.entries(); e.hasMoreElements(); )
             {
                 String n = e.nextElement().getName();
-                if (n.endsWith(".class") && !n.contains("$")
-                        && (n.contains("asapi/v3/dto") || n.contains("dssapi/v3/dto")))
+                if (!n.endsWith(".class")
+                        || !(n.contains("asapi/v3/dto") || n.contains("dssapi/v3/dto")))
                 {
-                    classNames.add(n.replace('/', '.').substring(0, n.length() - 6));
+                    continue;
                 }
+                // Keep named nested classes (ListUpdateValue$ListUpdateActionAdd and friends are
+                // needed for every metaData/relationship update); drop anonymous ones.
+                if (n.matches(".*\\$\\d.*"))
+                {
+                    continue;
+                }
+                classNames.add(n.replace('/', '.').substring(0, n.length() - 6));
             }
         }
         Collections.sort(classNames);

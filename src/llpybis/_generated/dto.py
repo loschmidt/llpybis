@@ -268,12 +268,12 @@ class ListUpdateValue(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.actions: list["ListUpdateValue$ListUpdateAction"] | None = kwargs.get("actions")
+        self.actions: list["ListUpdateAction"] | None = kwargs.get("actions")
 
-    def getActions(self) -> list["ListUpdateValue$ListUpdateAction"] | None:
+    def getActions(self) -> list["ListUpdateAction"] | None:
         return self.actions
 
-    def setActions(self, value: list["ListUpdateValue$ListUpdateAction"] | None) -> None:
+    def setActions(self, value: list["ListUpdateAction"] | None) -> None:
         self.actions = value
 
 
@@ -2294,6 +2294,40 @@ class ListUpdateMapValues(ListUpdateValue):
     """as.dto.common.update.ListUpdateMapValues"""
 
     JSON_TYPE = "as.dto.common.update.ListUpdateMapValues"
+
+
+class ListUpdateAction(DtoBase):
+    """as.dto.common.update.ListUpdateAction"""
+
+    JSON_TYPE = "as.dto.common.update.ListUpdateAction"
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.items: list[Any] | None = kwargs.get("items")
+
+    def getItems(self) -> list[Any] | None:
+        return self.items
+
+    def setItems(self, value: list[Any] | None) -> None:
+        self.items = value
+
+
+class ListUpdateActionAdd(ListUpdateAction):
+    """as.dto.common.update.ListUpdateActionAdd"""
+
+    JSON_TYPE = "as.dto.common.update.ListUpdateActionAdd"
+
+
+class ListUpdateActionRemove(ListUpdateAction):
+    """as.dto.common.update.ListUpdateActionRemove"""
+
+    JSON_TYPE = "as.dto.common.update.ListUpdateActionRemove"
+
+
+class ListUpdateActionSet(ListUpdateAction):
+    """as.dto.common.update.ListUpdateActionSet"""
+
+    JSON_TYPE = "as.dto.common.update.ListUpdateActionSet"
 
 
 class RelationshipUpdate(DtoBase):
@@ -18714,6 +18748,10 @@ __all__ = [
     "LinkedDataSearchCriteria",
     "LinkedDataSortOptions",
     "LinkedDataUpdate",
+    "ListUpdateAction",
+    "ListUpdateActionAdd",
+    "ListUpdateActionRemove",
+    "ListUpdateActionSet",
     "ListUpdateMapValues",
     "ListUpdateValue",
     "ListableSampleTypeSearchCriteria",

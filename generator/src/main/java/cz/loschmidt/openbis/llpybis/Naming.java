@@ -68,7 +68,11 @@ public final class Naming
         {
             return explicit;
         }
-        return name.substring(name.lastIndexOf('.') + 1);
+        name = name.substring(name.lastIndexOf('.') + 1);
+        // A nested class arrives as Outer$Inner; Python has no '$' in identifiers and the inner
+        // name is already unique here (ListUpdateValue$ListUpdateActionAdd).
+        int dollar = name.lastIndexOf('$');
+        return dollar >= 0 ? name.substring(dollar + 1) : name;
     }
 
     public static boolean isDto(String javaTypeName)

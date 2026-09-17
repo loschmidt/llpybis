@@ -604,6 +604,18 @@ FIELD_TYPES: dict[str, dict[str, str]] = {
     "as.dto.common.update.IdListUpdateValue": {
         "actions": "java.util.List<ch.ethz.sis.openbis.generic.asapi.v3.dto.common.update.ListUpdateValue$ListUpdateAction<ACTION>>",
     },
+    "as.dto.common.update.ListUpdateAction": {
+        "items": "java.util.Collection<? extends T>",
+    },
+    "as.dto.common.update.ListUpdateActionAdd": {
+        "items": "java.util.Collection<? extends T>",
+    },
+    "as.dto.common.update.ListUpdateActionRemove": {
+        "items": "java.util.Collection<? extends T>",
+    },
+    "as.dto.common.update.ListUpdateActionSet": {
+        "items": "java.util.Collection<? extends T>",
+    },
     "as.dto.common.update.ListUpdateMapValues": {
         "actions": "java.util.List<ch.ethz.sis.openbis.generic.asapi.v3.dto.common.update.ListUpdateValue$ListUpdateAction<ACTION>>",
     },
@@ -4481,6 +4493,10 @@ TYPE_TO_CLASS: dict[str, str] = {
     "as.dto.common.update.IObjectUpdate": "IObjectUpdate",
     "as.dto.common.update.IUpdate": "IUpdate",
     "as.dto.common.update.IdListUpdateValue": "IdListUpdateValue",
+    "as.dto.common.update.ListUpdateAction": "ListUpdateAction",
+    "as.dto.common.update.ListUpdateActionAdd": "ListUpdateActionAdd",
+    "as.dto.common.update.ListUpdateActionRemove": "ListUpdateActionRemove",
+    "as.dto.common.update.ListUpdateActionSet": "ListUpdateActionSet",
     "as.dto.common.update.ListUpdateMapValues": "ListUpdateMapValues",
     "as.dto.common.update.ListUpdateValue": "ListUpdateValue",
     "as.dto.common.update.RelationshipUpdate": "RelationshipUpdate",

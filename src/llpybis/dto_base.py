@@ -57,6 +57,41 @@ class DtoBase:
         criteria.append(criterion)
         return criterion
 
+    # -- list updates ----------------------------------------------------------
+    # openBIS models a collection update as a list of typed actions rather than a plain value.
+    # Passing a bare dict/list is accepted by the wire format and then silently ignored, so these
+    # helpers exist to make the correct shape the easy one. They are only meaningful on the
+    # generated ListUpdateValue subclasses.
+
+    def _action(self, kind: str, items: Any) -> "DtoBase":
+        from ._generated import dto
+
+        cls = getattr(dto, f"ListUpdateAction{kind}")
+        action = cls()
+        action.setItems(items if isinstance(items, list) else [items])
+        actions = getattr(self, "actions", None)
+        if actions is None:
+            actions = []
+            self.actions = actions
+        actions.append(action)
+        return self
+
+    def set(self, items: Any) -> "DtoBase":
+        """Replace the whole collection."""
+        return self._action("Set", items)
+
+    def add(self, items: Any) -> "DtoBase":
+        """Add to the collection, leaving existing entries alone."""
+        return self._action("Add", items)
+
+    def remove(self, items: Any) -> "DtoBase":
+        """Remove from the collection."""
+        return self._action("Remove", items)
+
+    def put(self, key: str, value: str) -> "DtoBase":
+        """Add one map entry, mirroring ``ListUpdateMapValues.put``."""
+        return self._action("Add", [{key: value}])
+
     def _set_field_value(self, factory: type, value: Any) -> None:
         """A terminal ``that*``: wrap the value in its typed value object.
 
