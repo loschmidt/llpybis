@@ -1,0 +1,90 @@
+/*
+ * llpybis
+ * =======
+ * An openBIS V3 Python client whose core is GENERATED from the Java DTOs, plus a
+ * pybis-compatible layer on top so existing code keeps working as a drop-in.
+ *
+ * The generator reflects over the openBIS API jar and emits src/llpybis/_generated/.
+ * That output is COMMITTED, so day-to-day work and CI need no JVM - regeneration is a
+ * deliberate step taken when openBIS itself is upgraded:
+ *
+ *     ./gradlew :llpybis:generate
+ *
+ * Two things are worth knowing about the generation step:
+ *
+ *   1. The published API jar is compiled WITHOUT -parameters, so reflecting on it yields
+ *      arg0/arg1/... for every facade method. The `compileApiWithParameters` task recompiles
+ *      just the two API interfaces from the linked sources with -parameters, and those classes
+ *      are placed AHEAD of the jar on the generator's classpath.
+ *   2. Because the jar is also on the generator's own classpath, the reflecting classloader
+ *      uses the platform loader as its parent - otherwise parent-first delegation would shadow
+ *      the -parameters classes. See Reflector.
+ */
+
+plugins {
+    id 'java'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+// The linked openBIS checkout (parent of ll-openbis-extension).
+def openbisRoot = file("${projectDir}/../..")
+def apiSrc = file("${openbisRoot}/api-openbis-java/source/java")
+def apiLibs = file("${openbisRoot}/api-openbis-java/targets/gradle/libs")
+
+/** Newest built openBIS API jar with dependencies included. */
+def resolveApiJar = {
+    if (!apiLibs.isDirectory()) {
+        throw new GradleException(
+                "openBIS API jars not found at ${apiLibs}. Build the main openBIS project first " +
+                "(./gradlew :api-openbis-java:jar from ${openbisRoot}).")
+    }
+    def jars = apiLibs.listFiles().findAll {
+        it.name.startsWith('openbis-java-api-dependencies-included-') && it.name.endsWith('.jar')
+    }.sort { -it.lastModified() }
+    if (jars.isEmpty()) {
+        throw new GradleException("No openbis-java-api-dependencies-included-*.jar in ${apiLibs}")
+    }
+    return jars.first()
+}
+
+sourceSets {
+    main {
+        java { srcDirs = ['generator/src/main/java'] }
+    }
+}
+
+dependencies {
+    implementation files(provider { resolveApiJar() })
+}
+
+def paramsDir = layout.buildDirectory.dir('api-parameters')
+
+// Recompile the facade interfaces with -parameters so reflection sees real argument names.
+tasks.register('compileApiWithParameters', JavaCompile) {
+    description = 'Recompiles the V3 API interfaces with -parameters for name-preserving reflection.'
+    source = files(
+            "${apiSrc}/ch/ethz/sis/openbis/generic/asapi/v3/IApplicationServerApi.java",
+            "${apiSrc}/ch/ethz/sis/openbis/generic/dssapi/v3/IDataStoreServerApi.java")
+    classpath = files(provider { resolveApiJar() })
+    destinationDirectory = paramsDir
+    options.compilerArgs << '-parameters' << '-nowarn'
+    sourceCompatibility = '21'
+    targetCompatibility = '21'
+}
+
+tasks.register('generate', JavaExec) {
+    group = 'build'
+    description = 'Regenerates src/llpybis/_generated from the openBIS Java DTOs.'
+    dependsOn tasks.named('classes'), tasks.named('compileApiWithParameters')
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'cz.loschmidt.openbis.llpybis.Main'
+    argumentProviders.add({
+        [resolveApiJar().absolutePath,
+         file("${projectDir}/src/llpybis/_generated").absolutePath,
+         paramsDir.get().asFile.absolutePath]
+    } as org.gradle.process.CommandLineArgumentProvider)
+}

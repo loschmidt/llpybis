@@ -1,0 +1,72 @@
+# llpybis
+
+An openBIS V3 Python client whose core is **generated from the openBIS Java DTOs**, with a
+pybis-compatible layer on top so existing code keeps working as a drop-in.
+
+```python
+o = Openbis(url); o.login(user, pw)
+
+o.get_samples(type="PROCESS")            # legacy pybis surface
+
+c = SampleSearchCriteria(); c.withCode().thatEquals("S1")
+fo = SampleFetchOptions(); fo.withType(); fo.withRegistrator()
+res = o.v3.searchSamples(c, fo)          # generated API, mirrors the Java client
+res.getObjects()[0].getRegistrator()
+```
+
+## Why not patch pybis
+
+openBIS serializes a repeated object once, tagging it `"@id": N`; every later occurrence is the
+bare integer `N`. Reversing that safely needs **type information** — an integer is a
+back-reference only where the field's declared Java type is a DTO.
+
+pybis instead guesses from a hardcoded field-name allowlist (`pybis/utils.py:59-90`), which fails
+two ways: a field not on the list keeps a raw integer, and on a cache miss
+`graph[key] = found.get(value)` overwrites the reference with `None`. Both are reproduced in
+`tests/test_serialization.py`, which passes here and fails against upstream pybis.
+
+The naive fix — dereference every integer — is worse: it corrupts genuine numbers such as a
+`Date` or a user property value. That is *why* the allowlist exists. With the generated table the
+rule needs no list at all:
+
+> dereference an integer iff the field's declared Java type is an openBIS DTO
+
+`Map<String, Serializable>` (user property values) is excluded automatically.
+
+## Layout
+
+```
+generator/src/main/java/…/llpybis/   Main, Reflector, Emitter, Naming
+src/llpybis/_generated/              dto.py, types.py, facade.py   (committed; do not edit)
+src/llpybis/                         dto_base.py, serialization.py
+tests/
+```
+
+988 DTOs, 157 AS + 8 DSS facade methods.
+
+## Regenerating
+
+Only needed when openBIS itself is upgraded. The generated files are committed so day-to-day work
+and CI need no JVM.
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew :llpybis:generate
+```
+
+Gradle 8.14 cannot read Java 25 class files, and the machine default is 25 — hence the explicit
+`JAVA_HOME`. Output is byte-stable: regenerating twice must leave an empty `git diff`.
+
+Two constraints are worth knowing before touching the generator:
+
+- The published API jar is compiled **without `-parameters`**, so reflecting on it yields
+  `arg0`, `arg1`, …. The build recompiles the two API interfaces from the linked sources with
+  `-parameters` and places them ahead of the jar.
+- The reflecting classloader uses the **platform** loader as its parent. The jar is also on the
+  generator's own classpath, and parent-first delegation would otherwise shadow those
+  `-parameters` classes.
+
+## Tests
+
+```bash
+PYTHONPATH=src pytest tests
+```

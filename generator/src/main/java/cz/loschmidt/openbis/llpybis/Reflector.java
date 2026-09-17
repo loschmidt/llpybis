@@ -1,0 +1,157 @@
+package cz.loschmidt.openbis.llpybis;
+
+import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.Parameter;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
+
+/** Reads the openBIS V3 DTOs and facade interfaces out of the compiled API jar. */
+public class Reflector
+{
+    /** Marks a DTO and carries its wire discriminator; looked up by name to avoid a hard dependency. */
+    private static final String JSON_OBJECT_ANNOTATION = "ch.systemsx.cisd.base.annotation.JsonObject";
+
+    private final ClassLoader loader;
+
+    private final List<String> classNames = new ArrayList<>();
+
+    public Reflector(File apiJar, List<File> extraClasspath) throws Exception
+    {
+        List<URL> urls = new ArrayList<>();
+        for (File f : extraClasspath)
+        {
+            urls.add(f.toURI().toURL());
+        }
+        urls.add(apiJar.toURI().toURL());
+        // Parent is the platform loader, not the app loader: the jar is also on the app classpath,
+        // and parent-first delegation would otherwise shadow the -parameters classes in `extra`.
+        loader = new URLClassLoader(urls.toArray(new URL[0]), ClassLoader.getPlatformClassLoader());
+
+        try (JarFile jar = new JarFile(apiJar))
+        {
+            for (Enumeration<JarEntry> e = jar.entries(); e.hasMoreElements(); )
+            {
+                String n = e.nextElement().getName();
+                if (n.endsWith(".class") && !n.contains("$")
+                        && (n.contains("asapi/v3/dto") || n.contains("dssapi/v3/dto")))
+                {
+                    classNames.add(n.replace('/', '.').substring(0, n.length() - 6));
+                }
+            }
+        }
+        Collections.sort(classNames);
+    }
+
+    public Class<?> load(String name)
+    {
+        try
+        {
+            return Class.forName(name, false, loader);
+        } catch (Throwable t)
+        {
+            return null;
+        }
+    }
+
+    /** All DTOs annotated with {@code @JsonObject}, keyed by Java class name. */
+    public Map<String, TypeModel> reflectTypes() throws Exception
+    {
+        Class<?> jsonObject = load(JSON_OBJECT_ANNOTATION);
+        if (jsonObject == null)
+        {
+            throw new IllegalStateException("@JsonObject not found on the classpath");
+        }
+        Method valueMethod = jsonObject.getMethod("value");
+
+        Map<String, TypeModel> models = new LinkedHashMap<>();
+        for (String name : classNames)
+        {
+            Class<?> c = load(name);
+            if (c == null || c.isAnonymousClass())
+            {
+                continue;
+            }
+            Object ann = c.getAnnotation((Class) jsonObject);
+            if (ann == null)
+            {
+                continue;
+            }
+            String jsonType = (String) valueMethod.invoke(ann);
+            TypeModel m = new TypeModel(name, jsonType, Naming.pythonClassName(name));
+
+            Class<?> sup = c.getSuperclass();
+            if (sup != null && sup != Object.class && sup.getAnnotation((Class) jsonObject) != null)
+            {
+                m.superJavaName = sup.getName();
+            }
+
+            // Only declared fields: inherited ones come from the generated Python base class.
+            for (Field f : c.getDeclaredFields())
+            {
+                if (Modifier.isStatic(f.getModifiers()) || f.isSynthetic())
+                {
+                    continue;
+                }
+                m.fields.put(f.getName(), f.getGenericType().getTypeName());
+            }
+
+            for (Method meth : c.getMethods())
+            {
+                String mn = meth.getName();
+                if ((mn.startsWith("with") || mn.startsWith("that")) && meth.getDeclaringClass() == c)
+                {
+                    m.builders.put(mn, meth.getGenericReturnType().getTypeName());
+                }
+            }
+
+            if (c.isEnum())
+            {
+                for (Object constant : c.getEnumConstants())
+                {
+                    m.enumConstants.add(((Enum<?>) constant).name());
+                }
+            }
+            models.put(name, m);
+        }
+        return models;
+    }
+
+    /** Facade methods of an API interface, sorted for deterministic output. */
+    public List<MethodModel> reflectFacade(String interfaceName)
+    {
+        Class<?> api = load(interfaceName);
+        if (api == null)
+        {
+            throw new IllegalStateException("interface not found: " + interfaceName);
+        }
+        List<MethodModel> out = new ArrayList<>();
+        for (Method m : api.getMethods())
+        {
+            MethodModel mm = new MethodModel(m.getName());
+            for (Parameter p : m.getParameters())
+            {
+                mm.paramNames.add(p.getName());
+                mm.paramTypes.add(p.getParameterizedType().getTypeName());
+            }
+            mm.returnType = m.getGenericReturnType().getTypeName();
+            out.add(mm);
+        }
+        out.sort((a, b) ->
+        {
+            int c = a.name.compareTo(b.name);
+            return c != 0 ? c : Integer.compare(a.paramTypes.size(), b.paramTypes.size());
+        });
+        return out;
+    }
+}
