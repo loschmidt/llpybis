@@ -26,9 +26,9 @@ class DtoBase:
 
     @classmethod
     def _field_names(cls) -> set[str]:
-        from ._generated.types import FIELD_TYPES
+        from .typeinfo import fields_for
 
-        return set(FIELD_TYPES.get(cls.JSON_TYPE, {}))
+        return set(fields_for(cls))
 
     def _with_field(self, field: str, factory: type[_D]) -> _D:
         """A fetch option: lazily create the sub-object and store it in its real field.

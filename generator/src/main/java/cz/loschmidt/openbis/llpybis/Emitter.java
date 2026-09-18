@@ -79,46 +79,21 @@ public class Emitter
     }
 
     /**
-     * The field -> declared-type table that drives dereferencing. Keyed by wire {@code @type} and
-     * flattened over the superclass chain, so a lookup needs no inheritance walk at runtime.
+     * The small lookup maps the runtime needs. The per-field type information is <em>not</em>
+     * emitted here: the generated classes carry it on their own getter annotations, and
+     * {@code llpybis.typeinfo} derives it from them, so there is no parallel table to drift.
      */
     public void emitTypeTable() throws IOException
     {
         StringBuilder sb = new StringBuilder(HEADER);
-        sb.append("\n# {wire @type: {field: declared java type}}\n");
-        sb.append("FIELD_TYPES: dict[str, dict[str, str]] = {\n");
 
         Map<String, TypeModel> byJson = new TreeMap<>();
         for (TypeModel m : types.values())
         {
             byJson.put(m.jsonType, m);
         }
-        for (TypeModel m : byJson.values())
-        {
-            Map<String, String> flat = new TreeMap<>();
-            for (TypeModel c = m; c != null; c = c.superJavaName == null ? null : types.get(c.superJavaName))
-            {
-                for (Map.Entry<String, String> e : c.fields.entrySet())
-                {
-                    flat.putIfAbsent(e.getKey(), e.getValue());
-                }
-            }
-            sb.append("    ").append(q(m.jsonType)).append(": {");
-            if (flat.isEmpty())
-            {
-                sb.append("},\n");
-                continue;
-            }
-            sb.append("\n");
-            for (Map.Entry<String, String> e : flat.entrySet())
-            {
-                sb.append("        ").append(q(e.getKey())).append(": ").append(q(e.getValue())).append(",\n");
-            }
-            sb.append("    },\n");
-        }
-        sb.append("}\n\n");
 
-        sb.append("# wire @type -> generated class name\n");
+        sb.append("\n# wire @type -> generated class name\n");
         sb.append("TYPE_TO_CLASS: dict[str, str] = {\n");
         for (TypeModel m : byJson.values())
         {

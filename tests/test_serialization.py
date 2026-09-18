@@ -60,6 +60,35 @@ def test_genuine_numbers_are_not_dereferenced():
     assert payload["properties"]["COPY_NUMBER"] == 7
 
 
+def test_enum_field_is_never_dereferenced():
+    """An enum is a @JsonObject in Java but goes over the wire as a bare string.
+
+    Deriving reference-ness from the Java type name classified enums as objects, so an integer in
+    an enum-typed field could be replaced by an unrelated object that happened to share the id.
+    """
+    payload = {
+        "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+        "registrator": {
+            "@id": 3,
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+        },
+        "cacheMode": 3,
+    }
+    parse_response(payload)
+    assert payload["cacheMode"] == 3
+
+
+def test_map_of_references_is_resolved_without_replacing_nested_objects():
+    """Only a map's *values* may be references; a nested object is a dict too and must survive."""
+    payload = {
+        "@type": "as.dto.sample.Sample",
+        "registrator": {"@id": 5, "@type": "as.dto.person.Person", "userId": "alice"},
+        "modifier": 5,
+    }
+    parse_response(payload)
+    assert payload["modifier"] is payload["registrator"]
+
+
 def test_cycles_terminate_and_resolve_both_ways():
     parent = {"@id": 1, "@type": "as.dto.sample.Sample", "code": "P", "children": [2]}
     child = {"@id": 2, "@type": "as.dto.sample.Sample", "code": "C", "parents": [1]}

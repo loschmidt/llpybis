@@ -26,12 +26,17 @@ two ways: a field not on the list keeps a raw integer, and on a cache miss
 `tests/test_serialization.py`, which passes here and fails against upstream pybis.
 
 The naive fix — dereference every integer — is worse: it corrupts genuine numbers such as a
-`Date` or a user property value. That is *why* the allowlist exists. With the generated table the
-rule needs no list at all:
+`Date` or a user property value. That is *why* the allowlist exists. The rule needs no list at all:
 
-> dereference an integer iff the field's declared Java type is an openBIS DTO
+> dereference an integer iff the field's declared type is an openBIS DTO
 
-`Map<String, Serializable>` (user property values) is excluded automatically.
+`dict[str, Any]` (user property values) is excluded automatically, and so are enums: an enum is a
+`@JsonObject` in Java but travels as a bare string and is never an `@id` target.
+
+The type information is **derived from the generated classes' own annotations** (`typeinfo.py`),
+not from a parallel table — every field has a getter annotated with its real type, so `dto.py` is
+the single source of truth. Derivation is cached per class and costs ~20 ms if every type is
+touched, usually far less.
 
 ## Fluent builders
 
@@ -60,6 +65,7 @@ c = SampleSearchCriteria(); c.withCode().thatEquals("HIER_1")
 ```
 generator/src/main/java/…/llpybis/   Main, Reflector, Emitter, Naming
 src/llpybis/_generated/              dto.py, types.py, facade.py   (committed; do not edit)
+src/llpybis/typeinfo.py              per-field wire info, derived from dto.py's annotations
 src/llpybis/                         dto_base.py, serialization.py
 tests/
 ```
