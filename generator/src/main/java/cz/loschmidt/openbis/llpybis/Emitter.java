@@ -237,9 +237,18 @@ public class Emitter
             sb.append("        super().__init__(**kwargs)\n");
             for (Map.Entry<String, String> f : m.fields.entrySet())
             {
-                sb.append("        self.").append(Naming.attr(f.getKey())).append(": ")
+                String attr = Naming.attr(f.getKey());
+                String def = m.defaults.get(f.getKey());
+                sb.append("        self.").append(attr).append(": ")
                   .append(hint(f.getValue()))
-                  .append(" | None = kwargs.get(").append(q(f.getKey())).append(")\n");
+                  .append(" | None = kwargs.get(").append(q(f.getKey()));
+                // Java initializes some update fields inline, so getParentIds().add(...) works
+                // on a fresh object rather than failing on None.
+                if (def != null && emittedNames.contains(def))
+                {
+                    sb.append(", ").append(def).append("()");
+                }
+                sb.append(")\n");
             }
 
             for (Map.Entry<String, String> f : m.fields.entrySet())

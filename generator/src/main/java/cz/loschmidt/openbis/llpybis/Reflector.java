@@ -129,10 +129,56 @@ public class Reflector
                 {
                     m.enumConstants.add(((Enum<?>) constant).name());
                 }
+            } else
+            {
+                collectDefaults(c, m);
             }
             models.put(name, m);
         }
         return models;
+    }
+
+    /**
+     * Records which fields Java initializes inline, by instantiating the DTO and reading them
+     * back. Only DTO-valued defaults matter: {@code parentIds = new IdListUpdateValue()} is what
+     * makes {@code update.getParentIds().add(…)} work instead of failing on a null.
+     */
+    private void collectDefaults(Class<?> c, TypeModel m)
+    {
+        Object instance;
+        try
+        {
+            java.lang.reflect.Constructor<?> ctor = c.getDeclaredConstructor();
+            ctor.setAccessible(true);
+            instance = ctor.newInstance();
+        } catch (Throwable t)
+        {
+            return;
+        }
+        for (Field f : c.getDeclaredFields())
+        {
+            if (Modifier.isStatic(f.getModifiers()) || f.isSynthetic())
+            {
+                continue;
+            }
+            try
+            {
+                f.setAccessible(true);
+                Object value = f.get(instance);
+                if (value == null)
+                {
+                    continue;
+                }
+                String type = value.getClass().getName();
+                if (Naming.isDto(type))
+                {
+                    m.defaults.put(f.getName(), Naming.pythonClassName(type));
+                }
+            } catch (Throwable ignored)
+            {
+                // A field we cannot read simply has no recorded default.
+            }
+        }
     }
 
     /** Facade methods of an API interface, sorted for deterministic output. */

@@ -788,9 +788,9 @@ class AuthorizationGroupUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.groupId: IAuthorizationGroupId | None = kwargs.get("groupId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.userIds: IdListUpdateValue[IPersonId] | None = kwargs.get("userIds")
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.userIds: IdListUpdateValue[IPersonId] | None = kwargs.get("userIds", IdListUpdateValue())
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
 
     def getGroupId(self) -> IAuthorizationGroupId | None:
         return self.groupId
@@ -2342,8 +2342,8 @@ class RelationshipUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.childAnnotations: ListUpdateMapValues | None = kwargs.get("childAnnotations")
-        self.parentAnnotations: ListUpdateMapValues | None = kwargs.get("parentAnnotations")
+        self.childAnnotations: ListUpdateMapValues | None = kwargs.get("childAnnotations", ListUpdateMapValues())
+        self.parentAnnotations: ListUpdateMapValues | None = kwargs.get("parentAnnotations", ListUpdateMapValues())
 
     def getChildAnnotations(self) -> ListUpdateMapValues | None:
         return self.childAnnotations
@@ -4591,14 +4591,14 @@ class DataSetTypeUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.typeId: IEntityTypeId | None = kwargs.get("typeId")
-        self.mainDataSetPattern: FieldUpdateValue[str] | None = kwargs.get("mainDataSetPattern")
-        self.mainDataSetPath: FieldUpdateValue[str] | None = kwargs.get("mainDataSetPath")
-        self.disallowDeletion: FieldUpdateValue[bool] | None = kwargs.get("disallowDeletion")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId")
-        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments")
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
+        self.mainDataSetPattern: FieldUpdateValue[str] | None = kwargs.get("mainDataSetPattern", FieldUpdateValue())
+        self.mainDataSetPath: FieldUpdateValue[str] | None = kwargs.get("mainDataSetPath", FieldUpdateValue())
+        self.disallowDeletion: FieldUpdateValue[bool] | None = kwargs.get("disallowDeletion", FieldUpdateValue())
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId", FieldUpdateValue())
+        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments", PropertyAssignmentListUpdateValue())
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
 
     def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
@@ -4668,17 +4668,17 @@ class DataSetUpdate(AbstractEntityUpdate):
         self.freezeForParents: bool | None = kwargs.get("freezeForParents")
         self.freezeForComponents: bool | None = kwargs.get("freezeForComponents")
         self.freezeForContainers: bool | None = kwargs.get("freezeForContainers")
-        self.experimentId: FieldUpdateValue[IExperimentId] | None = kwargs.get("experimentId")
-        self.sampleId: FieldUpdateValue[ISampleId] | None = kwargs.get("sampleId")
-        self.physicalData: FieldUpdateValue[PhysicalDataUpdate] | None = kwargs.get("physicalData")
-        self.linkedData: FieldUpdateValue[LinkedDataUpdate] | None = kwargs.get("linkedData")
-        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds")
-        self.containerIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("containerIds")
-        self.componentIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("componentIds")
-        self.parentIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("parentIds")
-        self.childIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("childIds")
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
-        self.accessDate: FieldUpdateValue[datetime] | None = kwargs.get("accessDate")
+        self.experimentId: FieldUpdateValue[IExperimentId] | None = kwargs.get("experimentId", FieldUpdateValue())
+        self.sampleId: FieldUpdateValue[ISampleId] | None = kwargs.get("sampleId", FieldUpdateValue())
+        self.physicalData: FieldUpdateValue[PhysicalDataUpdate] | None = kwargs.get("physicalData", FieldUpdateValue())
+        self.linkedData: FieldUpdateValue[LinkedDataUpdate] | None = kwargs.get("linkedData", FieldUpdateValue())
+        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds", IdListUpdateValue())
+        self.containerIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("containerIds", IdListUpdateValue())
+        self.componentIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("componentIds", IdListUpdateValue())
+        self.parentIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("parentIds", IdListUpdateValue())
+        self.childIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("childIds", IdListUpdateValue())
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
+        self.accessDate: FieldUpdateValue[datetime] | None = kwargs.get("accessDate", FieldUpdateValue())
 
     def getDataSetId(self) -> IDataSetId | None:
         return self.dataSetId
@@ -4790,9 +4790,9 @@ class LinkedDataUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.externalCode: FieldUpdateValue[str] | None = kwargs.get("externalCode")
-        self.externalDmsId: FieldUpdateValue[IExternalDmsId] | None = kwargs.get("externalDmsId")
-        self.contentCopies: ContentCopyListUpdateValue | None = kwargs.get("contentCopies")
+        self.externalCode: FieldUpdateValue[str] | None = kwargs.get("externalCode", FieldUpdateValue())
+        self.externalDmsId: FieldUpdateValue[IExternalDmsId] | None = kwargs.get("externalDmsId", FieldUpdateValue())
+        self.contentCopies: ContentCopyListUpdateValue | None = kwargs.get("contentCopies", ContentCopyListUpdateValue())
 
     def getExternalCode(self) -> FieldUpdateValue[str] | None:
         return self.externalCode
@@ -4820,12 +4820,12 @@ class PhysicalDataUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.archivingRequested: FieldUpdateValue[bool] | None = kwargs.get("archivingRequested")
-        self.unarchivingRequested: FieldUpdateValue[bool] | None = kwargs.get("unarchivingRequested")
-        self.presentInArchive: FieldUpdateValue[bool] | None = kwargs.get("presentInArchive")
-        self.status: FieldUpdateValue[ArchivingStatus] | None = kwargs.get("status")
-        self.shareId: FieldUpdateValue[str] | None = kwargs.get("shareId")
-        self.size: FieldUpdateValue[int] | None = kwargs.get("size")
+        self.archivingRequested: FieldUpdateValue[bool] | None = kwargs.get("archivingRequested", FieldUpdateValue())
+        self.unarchivingRequested: FieldUpdateValue[bool] | None = kwargs.get("unarchivingRequested", FieldUpdateValue())
+        self.presentInArchive: FieldUpdateValue[bool] | None = kwargs.get("presentInArchive", FieldUpdateValue())
+        self.status: FieldUpdateValue[ArchivingStatus] | None = kwargs.get("status", FieldUpdateValue())
+        self.shareId: FieldUpdateValue[str] | None = kwargs.get("shareId", FieldUpdateValue())
+        self.size: FieldUpdateValue[int] | None = kwargs.get("size", FieldUpdateValue())
 
     def getArchivingRequested(self) -> FieldUpdateValue[bool] | None:
         return self.archivingRequested
@@ -6682,11 +6682,11 @@ class ExperimentTypeUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.typeId: IEntityTypeId | None = kwargs.get("typeId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId")
-        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments")
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId", FieldUpdateValue())
+        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments", PropertyAssignmentListUpdateValue())
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
 
     def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
@@ -6736,10 +6736,10 @@ class ExperimentUpdate(AbstractEntityUpdate):
         self.freeze: bool | None = kwargs.get("freeze")
         self.freezeForDataSets: bool | None = kwargs.get("freezeForDataSets")
         self.freezeForSamples: bool | None = kwargs.get("freezeForSamples")
-        self.projectId: FieldUpdateValue[IProjectId] | None = kwargs.get("projectId")
-        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds")
-        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments")
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
+        self.projectId: FieldUpdateValue[IProjectId] | None = kwargs.get("projectId", FieldUpdateValue())
+        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds", IdListUpdateValue())
+        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments", AttachmentListUpdateValue())
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
         self.immutableData: bool | None = kwargs.get("immutableData")
 
     def getExperimentId(self) -> IExperimentId | None:
@@ -7351,8 +7351,8 @@ class ExternalDmsUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.externalDmsId: IExternalDmsId | None = kwargs.get("externalDmsId")
-        self.label: FieldUpdateValue[str] | None = kwargs.get("label")
-        self.address: FieldUpdateValue[str] | None = kwargs.get("address")
+        self.label: FieldUpdateValue[str] | None = kwargs.get("label", FieldUpdateValue())
+        self.address: FieldUpdateValue[str] | None = kwargs.get("address", FieldUpdateValue())
 
     def getExternalDmsId(self) -> IExternalDmsId | None:
         return self.externalDmsId
@@ -8830,7 +8830,7 @@ class OperationExecutionUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.executionId: IOperationExecutionId | None = kwargs.get("executionId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
         self.deleteSummaryRequested: bool | None = kwargs.get("deleteSummaryRequested")
         self.deleteDetailsRequested: bool | None = kwargs.get("deleteDetailsRequested")
 
@@ -9193,7 +9193,7 @@ class PersonalAccessTokenUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.personalAccessTokenId: IPersonalAccessTokenId | None = kwargs.get("personalAccessTokenId")
-        self.accessDate: FieldUpdateValue[datetime] | None = kwargs.get("accessDate")
+        self.accessDate: FieldUpdateValue[datetime] | None = kwargs.get("accessDate", FieldUpdateValue())
 
     def getPersonalAccessTokenId(self) -> IPersonalAccessTokenId | None:
         return self.personalAccessTokenId
@@ -9564,11 +9564,11 @@ class PersonUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.userId: IPersonId | None = kwargs.get("userId")
-        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId")
-        self.active: FieldUpdateValue[bool] | None = kwargs.get("active")
+        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId", FieldUpdateValue())
+        self.active: FieldUpdateValue[bool] | None = kwargs.get("active", FieldUpdateValue())
         self.webAppSettings: dict[str, WebAppSettingsUpdateValue] | None = kwargs.get("webAppSettings")
-        self.expiryDate: FieldUpdateValue[datetime] | None = kwargs.get("expiryDate")
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
+        self.expiryDate: FieldUpdateValue[datetime] | None = kwargs.get("expiryDate", FieldUpdateValue())
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
 
     def getUserId(self) -> IPersonId | None:
         return self.userId
@@ -10067,9 +10067,9 @@ class PluginUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.pluginId: IPluginId | None = kwargs.get("pluginId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.script: FieldUpdateValue[str] | None = kwargs.get("script")
-        self.available: FieldUpdateValue[bool] | None = kwargs.get("available")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.script: FieldUpdateValue[str] | None = kwargs.get("script", FieldUpdateValue())
+        self.available: FieldUpdateValue[bool] | None = kwargs.get("available", FieldUpdateValue())
 
     def getPluginId(self) -> IPluginId | None:
         return self.pluginId
@@ -10621,9 +10621,9 @@ class ProjectUpdate(DtoBase):
         self.freeze: bool | None = kwargs.get("freeze")
         self.freezeForExperiments: bool | None = kwargs.get("freezeForExperiments")
         self.freezeForSamples: bool | None = kwargs.get("freezeForSamples")
-        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments")
+        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId", FieldUpdateValue())
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments", AttachmentListUpdateValue())
 
     def getProjectId(self) -> IProjectId | None:
         return self.projectId
@@ -11467,12 +11467,12 @@ class PropertyTypeUpdate(DtoBase):
         super().__init__(**kwargs)
         self.typeId: IPropertyTypeId | None = kwargs.get("typeId")
         self.dataType: DataType | None = kwargs.get("dataType")
-        self.label: FieldUpdateValue[str] | None = kwargs.get("label")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.schema: FieldUpdateValue[str] | None = kwargs.get("schema")
-        self.transformation: FieldUpdateValue[str] | None = kwargs.get("transformation")
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
+        self.label: FieldUpdateValue[str] | None = kwargs.get("label", FieldUpdateValue())
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.schema: FieldUpdateValue[str] | None = kwargs.get("schema", FieldUpdateValue())
+        self.transformation: FieldUpdateValue[str] | None = kwargs.get("transformation", FieldUpdateValue())
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
 
     def getTypeId(self) -> IPropertyTypeId | None:
         return self.typeId
@@ -12164,13 +12164,13 @@ class QueryUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.queryId: IQueryId | None = kwargs.get("queryId")
-        self.name: FieldUpdateValue[str] | None = kwargs.get("name")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.databaseId: FieldUpdateValue[IQueryDatabaseId] | None = kwargs.get("databaseId")
-        self.queryType: FieldUpdateValue[QueryType] | None = kwargs.get("queryType")
-        self.entityTypeCodePattern: FieldUpdateValue[str] | None = kwargs.get("entityTypeCodePattern")
-        self.sql: FieldUpdateValue[str] | None = kwargs.get("sql")
-        self.publicFlag: FieldUpdateValue[bool] | None = kwargs.get("publicFlag")
+        self.name: FieldUpdateValue[str] | None = kwargs.get("name", FieldUpdateValue())
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.databaseId: FieldUpdateValue[IQueryDatabaseId] | None = kwargs.get("databaseId", FieldUpdateValue())
+        self.queryType: FieldUpdateValue[QueryType] | None = kwargs.get("queryType", FieldUpdateValue())
+        self.entityTypeCodePattern: FieldUpdateValue[str] | None = kwargs.get("entityTypeCodePattern", FieldUpdateValue())
+        self.sql: FieldUpdateValue[str] | None = kwargs.get("sql", FieldUpdateValue())
+        self.publicFlag: FieldUpdateValue[bool] | None = kwargs.get("publicFlag", FieldUpdateValue())
 
     def getQueryId(self) -> IQueryId | None:
         return self.queryId
@@ -13931,18 +13931,18 @@ class SampleTypeUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.typeId: IEntityTypeId | None = kwargs.get("typeId")
-        self.autoGeneratedCode: FieldUpdateValue[bool] | None = kwargs.get("autoGeneratedCode")
-        self.generatedCodePrefix: FieldUpdateValue[str] | None = kwargs.get("generatedCodePrefix")
-        self.subcodeUnique: FieldUpdateValue[bool] | None = kwargs.get("subcodeUnique")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.listable: FieldUpdateValue[bool] | None = kwargs.get("listable")
-        self.showContainer: FieldUpdateValue[bool] | None = kwargs.get("showContainer")
-        self.showParents: FieldUpdateValue[bool] | None = kwargs.get("showParents")
-        self.showParentMetadata: FieldUpdateValue[bool] | None = kwargs.get("showParentMetadata")
-        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId")
-        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments")
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
+        self.autoGeneratedCode: FieldUpdateValue[bool] | None = kwargs.get("autoGeneratedCode", FieldUpdateValue())
+        self.generatedCodePrefix: FieldUpdateValue[str] | None = kwargs.get("generatedCodePrefix", FieldUpdateValue())
+        self.subcodeUnique: FieldUpdateValue[bool] | None = kwargs.get("subcodeUnique", FieldUpdateValue())
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.listable: FieldUpdateValue[bool] | None = kwargs.get("listable", FieldUpdateValue())
+        self.showContainer: FieldUpdateValue[bool] | None = kwargs.get("showContainer", FieldUpdateValue())
+        self.showParents: FieldUpdateValue[bool] | None = kwargs.get("showParents", FieldUpdateValue())
+        self.showParentMetadata: FieldUpdateValue[bool] | None = kwargs.get("showParentMetadata", FieldUpdateValue())
+        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId", FieldUpdateValue())
+        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments", PropertyAssignmentListUpdateValue())
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
 
     def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
@@ -14036,17 +14036,17 @@ class SampleUpdate(AbstractEntityUpdate):
         self.freezeForChildren: bool | None = kwargs.get("freezeForChildren")
         self.freezeForParents: bool | None = kwargs.get("freezeForParents")
         self.freezeForDataSets: bool | None = kwargs.get("freezeForDataSets")
-        self.experimentId: FieldUpdateValue[IExperimentId] | None = kwargs.get("experimentId")
-        self.projectId: FieldUpdateValue[IProjectId] | None = kwargs.get("projectId")
-        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId")
-        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds")
-        self.containerId: FieldUpdateValue[ISampleId] | None = kwargs.get("containerId")
-        self.componentIds: IdListUpdateValue[ISampleId] | None = kwargs.get("componentIds")
-        self.parentIds: IdListUpdateValue[ISampleId] | None = kwargs.get("parentIds")
-        self.childIds: IdListUpdateValue[ISampleId] | None = kwargs.get("childIds")
+        self.experimentId: FieldUpdateValue[IExperimentId] | None = kwargs.get("experimentId", FieldUpdateValue())
+        self.projectId: FieldUpdateValue[IProjectId] | None = kwargs.get("projectId", FieldUpdateValue())
+        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId", FieldUpdateValue())
+        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds", IdListUpdateValue())
+        self.containerId: FieldUpdateValue[ISampleId] | None = kwargs.get("containerId", FieldUpdateValue())
+        self.componentIds: IdListUpdateValue[ISampleId] | None = kwargs.get("componentIds", IdListUpdateValue())
+        self.parentIds: IdListUpdateValue[ISampleId] | None = kwargs.get("parentIds", IdListUpdateValue())
+        self.childIds: IdListUpdateValue[ISampleId] | None = kwargs.get("childIds", IdListUpdateValue())
         self.relationships: dict[str, RelationshipUpdate] | None = kwargs.get("relationships")
-        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments")
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
+        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments", AttachmentListUpdateValue())
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
         self.immutableData: bool | None = kwargs.get("immutableData")
 
     def getSampleId(self) -> ISampleId | None:
@@ -14560,12 +14560,12 @@ class SemanticAnnotationUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.semanticAnnotationId: ISemanticAnnotationId | None = kwargs.get("semanticAnnotationId")
-        self.predicateOntologyId: FieldUpdateValue[str] | None = kwargs.get("predicateOntologyId")
-        self.predicateOntologyVersion: FieldUpdateValue[str] | None = kwargs.get("predicateOntologyVersion")
-        self.predicateAccessionId: FieldUpdateValue[str] | None = kwargs.get("predicateAccessionId")
-        self.descriptorOntologyId: FieldUpdateValue[str] | None = kwargs.get("descriptorOntologyId")
-        self.descriptorOntologyVersion: FieldUpdateValue[str] | None = kwargs.get("descriptorOntologyVersion")
-        self.descriptorAccessionId: FieldUpdateValue[str] | None = kwargs.get("descriptorAccessionId")
+        self.predicateOntologyId: FieldUpdateValue[str] | None = kwargs.get("predicateOntologyId", FieldUpdateValue())
+        self.predicateOntologyVersion: FieldUpdateValue[str] | None = kwargs.get("predicateOntologyVersion", FieldUpdateValue())
+        self.predicateAccessionId: FieldUpdateValue[str] | None = kwargs.get("predicateAccessionId", FieldUpdateValue())
+        self.descriptorOntologyId: FieldUpdateValue[str] | None = kwargs.get("descriptorOntologyId", FieldUpdateValue())
+        self.descriptorOntologyVersion: FieldUpdateValue[str] | None = kwargs.get("descriptorOntologyVersion", FieldUpdateValue())
+        self.descriptorAccessionId: FieldUpdateValue[str] | None = kwargs.get("descriptorAccessionId", FieldUpdateValue())
 
     def getSemanticAnnotationId(self) -> ISemanticAnnotationId | None:
         return self.semanticAnnotationId
@@ -15987,7 +15987,7 @@ class SpaceUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.spaceId: ISpaceId | None = kwargs.get("spaceId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
         self.freeze: bool | None = kwargs.get("freeze")
         self.freezeForProjects: bool | None = kwargs.get("freezeForProjects")
         self.freezeForSamples: bool | None = kwargs.get("freezeForSamples")
@@ -16343,10 +16343,10 @@ class TagUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.tagId: ITagId | None = kwargs.get("tagId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.experimentIds: IdListUpdateValue[IExperimentId] | None = kwargs.get("experimentIds")
-        self.sampleIds: IdListUpdateValue[ISampleId] | None = kwargs.get("sampleIds")
-        self.dataSetIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("dataSetIds")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.experimentIds: IdListUpdateValue[IExperimentId] | None = kwargs.get("experimentIds", IdListUpdateValue())
+        self.sampleIds: IdListUpdateValue[ISampleId] | None = kwargs.get("sampleIds", IdListUpdateValue())
+        self.dataSetIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("dataSetIds", IdListUpdateValue())
 
     def getTagId(self) -> ITagId | None:
         return self.tagId
@@ -16905,9 +16905,9 @@ class TypeGroupUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.typeGroupId: ITypeGroupId | None = kwargs.get("typeGroupId")
-        self.code: FieldUpdateValue[str] | None = kwargs.get("code")
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
+        self.code: FieldUpdateValue[str] | None = kwargs.get("code", FieldUpdateValue())
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
 
     def getTypeGroupId(self) -> ITypeGroupId | None:
         return self.typeGroupId
@@ -17582,11 +17582,11 @@ class VocabularyTermUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.vocabularyTermId: IVocabularyTermId | None = kwargs.get("vocabularyTermId")
-        self.label: FieldUpdateValue[str] | None = kwargs.get("label")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.previousTermId: FieldUpdateValue[IVocabularyTermId] | None = kwargs.get("previousTermId")
-        self.official: FieldUpdateValue[bool] | None = kwargs.get("official")
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
+        self.label: FieldUpdateValue[str] | None = kwargs.get("label", FieldUpdateValue())
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.previousTermId: FieldUpdateValue[IVocabularyTermId] | None = kwargs.get("previousTermId", FieldUpdateValue())
+        self.official: FieldUpdateValue[bool] | None = kwargs.get("official", FieldUpdateValue())
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
 
     def getVocabularyTermId(self) -> IVocabularyTermId | None:
         return self.vocabularyTermId
@@ -17633,10 +17633,10 @@ class VocabularyUpdate(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.vocabularyId: IVocabularyId | None = kwargs.get("vocabularyId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
-        self.chosenFromList: FieldUpdateValue[bool] | None = kwargs.get("chosenFromList")
-        self.urlTemplate: FieldUpdateValue[str] | None = kwargs.get("urlTemplate")
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
+        self.chosenFromList: FieldUpdateValue[bool] | None = kwargs.get("chosenFromList", FieldUpdateValue())
+        self.urlTemplate: FieldUpdateValue[str] | None = kwargs.get("urlTemplate", FieldUpdateValue())
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
 
     def getVocabularyId(self) -> IVocabularyId | None:
         return self.vocabularyId

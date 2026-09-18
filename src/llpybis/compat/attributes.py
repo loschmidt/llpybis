@@ -47,6 +47,28 @@ def _as_list(value: Any) -> list[Any]:
     return [value]
 
 
+def _relation_key(related: Any) -> str:
+    """Stable key for a related entity, however it was referred to.
+
+    A relationship map is keyed by the related sample, which may arrive as a permId string, an
+    identifier, a generated id DTO or an entity object; all of these must address the same edge.
+    """
+    if isinstance(related, str):
+        return related
+    for attr in ("permId", "identifier", "code"):
+        value = getattr(related, attr, None)
+        if value is None:
+            continue
+        # A permId DTO nests the string one level down.
+        inner = getattr(value, "permId", None) or getattr(value, "identifier", None)
+        return str(inner if inner is not None else value)
+    if isinstance(related, dict):
+        for attr in ("permId", "identifier", "code"):
+            if related.get(attr):
+                return str(related[attr])
+    return str(related)
+
+
 class AttrHolder:
     """``entity.a`` — attributes and relationships of one entity.
 
@@ -62,6 +84,8 @@ class AttrHolder:
         # Relationship edits are recorded rather than applied, so a save can express them as the
         # set/add/remove actions the V3 API expects.
         self.__dict__["_edits"] = {}
+        # Per-edge annotation edits, keyed by the related entity: {related: {side: {...}}}.
+        self.__dict__["_annotations"] = {}
 
     # -- raw access ------------------------------------------------------------
 
@@ -119,6 +143,75 @@ class AttrHolder:
 
     def clear_edits(self) -> None:
         self.__dict__["_edits"] = {}
+        self.clear_annotations()
+
+    # -- relationship annotations ---------------------------------------------
+    # openBIS stores annotations on the parent<->child *edge*, not on either sample: one
+    # RelationshipUpdate per related entity, carrying a `parentAnnotations` and a
+    # `childAnnotations` map that label the two ends of that single edge. The server decides
+    # which sample is the parent, so these are addressed per edge rather than per direction.
+
+    def _annotation_edit(self, related: Any, side: str) -> dict[str, Any]:
+        key = _relation_key(related)
+        edges: dict[Any, dict[str, dict[str, Any]]] = self.__dict__["_annotations"]
+        edge = edges.setdefault(key, {})
+        return edge.setdefault(side, {"add": {}, "remove": [], "set": None})
+
+    def set_parent_metadata(self, parent: Any, annotations: dict[str, str]) -> None:
+        """Replace the parent-side annotations on the edge to ``parent``."""
+        self._annotation_edit(parent, "parent")["set"] = dict(annotations)
+
+    def set_child_metadata(self, child: Any, annotations: dict[str, str]) -> None:
+        """Replace the child-side annotations on the edge to ``child``."""
+        self._annotation_edit(child, "child")["set"] = dict(annotations)
+
+    def add_parent_metadata(self, parent: Any, annotations: dict[str, str]) -> None:
+        """Merge keys into the parent-side annotations, leaving others untouched."""
+        self._annotation_edit(parent, "parent")["add"].update(annotations)
+
+    def add_child_metadata(self, child: Any, annotations: dict[str, str]) -> None:
+        """Merge keys into the child-side annotations, leaving others untouched."""
+        self._annotation_edit(child, "child")["add"].update(annotations)
+
+    def del_parent_metadata(self, parent: Any, keys: Iterable[str] | str) -> None:
+        self._annotation_edit(parent, "parent")["remove"].extend(_as_list(keys))
+
+    def del_child_metadata(self, child: Any, keys: Iterable[str] | str) -> None:
+        self._annotation_edit(child, "child")["remove"].extend(_as_list(keys))
+
+    def get_parent_metadata(self, parent: Any) -> dict[str, str]:
+        """Parent-side annotations as last read from the server."""
+        return self._stored_annotations("parentsRelationships", parent, "parentAnnotations")
+
+    def get_child_metadata(self, child: Any) -> dict[str, str]:
+        """Child-side annotations as last read from the server."""
+        return self._stored_annotations("childrenRelationships", child, "childAnnotations")
+
+    def _stored_annotations(self, field: str, related: Any, side: str) -> dict[str, str]:
+        relationships = self.__dict__["_data"].get(field) or {}
+        wanted = _relation_key(related)
+        for key, relationship in relationships.items():
+            if _relation_key(key) != wanted:
+                continue
+            rel = relationship if isinstance(relationship, dict) else vars(relationship)
+            return dict(rel.get(side) or {})
+        return {}
+
+    def pending_annotations(self) -> dict[Any, dict[str, dict[str, Any]]]:
+        """Recorded annotation changes, for the owning entity's save."""
+        edges: dict[Any, dict[str, dict[str, Any]]] = self.__dict__["_annotations"]
+        return {
+            related: {
+                side: edit
+                for side, edit in sides.items()
+                if edit["add"] or edit["remove"] or edit["set"] is not None
+            }
+            for related, sides in edges.items()
+            if any(e["add"] or e["remove"] or e["set"] is not None for e in sides.values())
+        }
+
+    def clear_annotations(self) -> None:
+        self.__dict__["_annotations"] = {}
 
     def get_relationship(self, field: str) -> list[Any]:
         if field not in RELATIONSHIPS:

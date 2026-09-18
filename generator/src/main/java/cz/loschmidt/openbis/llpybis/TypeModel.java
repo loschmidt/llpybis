@@ -37,6 +37,13 @@ public class TypeModel
     /** Number of Java type parameters, so the Python class can declare itself Generic. */
     public int typeParameterCount;
 
+    /**
+     * Fields Java initializes inline ({@code private IdListUpdateValue parentIds = new …}).
+     * Maps field name -> Python class to construct, so {@code update.getParentIds().add(…)} works
+     * rather than failing on {@code None}.
+     */
+    public final Map<String, String> defaults = new LinkedHashMap<>();
+
     public TypeModel(String javaName, String jsonType, String pythonName)
     {
         this.javaName = javaName;
