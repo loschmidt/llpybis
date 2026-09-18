@@ -9,11 +9,29 @@ from __future__ import annotations
 
 from .attributes import AttrHolder
 from .base import OpenBisObject
+from .entities import (
+    Collection,
+    DataSet,
+    Experiment,
+    Object,
+    Project,
+    Sample,
+    Space,
+)
 from .properties import PropertyHolder, PropertyTypeInfo
+from .things import Things
 
 __all__ = [
     "AttrHolder",
+    "Collection",
+    "DataSet",
+    "Experiment",
+    "Object",
     "OpenBisObject",
+    "Project",
     "PropertyHolder",
     "PropertyTypeInfo",
+    "Sample",
+    "Space",
+    "Things",
 ]

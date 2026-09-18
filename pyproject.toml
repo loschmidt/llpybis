@@ -23,5 +23,10 @@ pythonpath = ["src"]
 python_version = "3.11"
 strict = true
 files = ["src/llpybis"]
+
+# pandas is optional - only Things.df needs it, imported lazily.
+[[tool.mypy.overrides]]
+module = ["pandas", "pandas.*"]
+ignore_missing_imports = true
 # The generated modules are checked too: a typing regression there is a generator bug, and
 # `./gradlew :llpybis:generate` is the fix rather than an edit.

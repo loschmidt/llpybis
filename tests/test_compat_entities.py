@@ -1,0 +1,233 @@
+"""Entity classes and ``Things``.
+
+The interesting behaviour is what a save *sends*: pybis re-submits every property on every update
+(``_all_props()``), which can turn a single value into a two-element list, and it strips
+``metaData`` unless the server reports a SNAPSHOT version.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from llpybis._generated import dto
+from llpybis.compat import PropertyTypeInfo, Sample, Space, Things
+from llpybis.compat.properties import PropertyHolder
+from llpybis.errors import LLPybisError
+from llpybis.serialization import serialize
+
+
+class FakeApi:
+    """Records the DTOs handed to the V3 facade."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, list]] = []
+
+    def createSamples(self, creations):
+        self.calls.append(("createSamples", creations))
+        return [dto.SamplePermId(permId="NEW-1")]
+
+    def updateSamples(self, updates):
+        self.calls.append(("updateSamples", updates))
+        return None
+
+    def createSpaces(self, creations):
+        self.calls.append(("createSpaces", creations))
+        return [dto.SpacePermId(permId="S")]
+
+
+class FakeClient:
+    def __init__(self) -> None:
+        self.v3 = FakeApi()
+
+    def get_sample(self, *_args, **_kwargs):
+        return None
+
+    def get_space(self, *_args, **_kwargs):
+        return None
+
+
+def sample_type(**props: str):
+    """A stand-in entity type carrying property assignments."""
+    assignments = [
+        {"propertyType": {"code": code, "dataType": dt}, "mandatory": False}
+        for code, dt in props.items()
+    ]
+    return type("T", (), {"code": "HIERARCHY", "property_assignments": assignments})()
+
+
+def test_create_sends_properties_and_type():
+    client = FakeClient()
+    s = Sample(client, type_=sample_type(NAME="VARCHAR"), code="S1", space="SP")
+    s.p["name"] = "hello"
+    s.save()
+
+    method, (creation,) = client.v3.calls[0]
+    assert method == "createSamples"
+    wire = serialize(creation)
+    assert wire["code"] == "S1"
+    assert wire["properties"] == {"NAME": "hello"}
+    assert wire["typeId"]["permId"] == "HIERARCHY"
+    assert wire["spaceId"]["permId"] == "SP"
+
+
+def test_update_sends_only_changed_properties():
+    """pybis re-submits every property here, which duplicates multi-valued ones."""
+    client = FakeClient()
+    s = Sample(
+        client,
+        type_=sample_type(A="VARCHAR", B="VARCHAR"),
+        data={"permId": "X", "properties": {"A": "unchanged", "B": "also unchanged"}},
+    )
+    s.p["B"] = "new value"
+    s.save()
+
+    _, (update,) = client.v3.calls[0]
+    assert serialize(update)["properties"] == {"B": "new value"}
+
+
+def test_update_with_no_property_change_sends_none():
+    client = FakeClient()
+    s = Sample(client, data={"permId": "X", "properties": {"A": "v"}})
+    s.save()
+    assert "properties" not in serialize(client.v3.calls[0][1][0])
+
+
+def test_saving_marks_properties_clean():
+    client = FakeClient()
+    s = Sample(client, type_=sample_type(A="VARCHAR"), data={"permId": "X"})
+    s.p["A"] = "1"
+    s.save()
+    s.save()
+    assert "properties" not in serialize(client.v3.calls[1][1][0])
+
+
+def test_metadata_is_always_sent():
+    """pybis deletes metaData unless the server version looks like a SNAPSHOT."""
+    client = FakeClient()
+    s = Sample(client, data={"permId": "X", "metaData": {"k": "v"}})
+    s.save()
+
+    wire = serialize(client.v3.calls[0][1][0])
+    (action,) = wire["metaData"]["actions"]
+    assert action["items"] == [{"k": "v"}]
+
+
+def test_mandatory_property_is_checked_on_create():
+    client = FakeClient()
+    type_ = type(
+        "T",
+        (),
+        {
+            "code": "T",
+            "property_assignments": [
+                {"propertyType": {"code": "NEED", "dataType": "VARCHAR"}, "mandatory": True}
+            ],
+        },
+    )()
+    s = Sample(client, type_=type_, code="S1")
+    with pytest.raises(LLPybisError, match="NEED"):
+        s.save()
+
+
+def test_relationship_edits_reach_the_update():
+    client = FakeClient()
+    s = Sample(client, data={"permId": "X"})
+    s.a.add_parents(["PARENT-1"])
+    s.save()
+
+    wire = serialize(client.v3.calls[0][1][0])
+    (action,) = wire["parentIds"]["actions"]
+    assert action["items"][0]["permId"] == "PARENT-1"
+
+
+def test_relationship_annotations_reach_the_update():
+    client = FakeClient()
+    s = Sample(client, data={"permId": "X"})
+    s.a.add_parent_metadata("P", {"ll_rel:a:b": "1"})
+    s.save()
+
+    wire = serialize(client.v3.calls[0][1][0])
+    assert wire["relationships"]["P"]["parentAnnotations"]["actions"][0]["items"] == [
+        {"ll_rel:a:b": "1"}
+    ]
+
+
+def test_identifier_parents_use_an_identifier_id():
+    client = FakeClient()
+    s = Sample(client, data={"permId": "X"})
+    s.a.add_parents(["/SPACE/PROJ/CODE"])
+    s.save()
+    action = serialize(client.v3.calls[0][1][0])["parentIds"]["actions"][0]
+    assert action["items"][0]["@type"] == "as.dto.sample.id.SampleIdentifier"
+
+
+def test_edits_are_cleared_after_save():
+    client = FakeClient()
+    s = Sample(client, data={"permId": "X"})
+    s.a.add_parents(["P"])
+    s.save()
+    assert s.a.pending_edits() == {}
+
+
+def test_space_uses_its_own_creation_type():
+    client = FakeClient()
+    Space(client, code="SP").save()
+    method, (creation,) = client.v3.calls[0]
+    assert method == "createSpaces"
+    assert serialize(creation)["@type"] == "as.dto.space.create.SpaceCreation"
+
+
+# -- Things -------------------------------------------------------------------
+
+
+def things_of(*codes: str) -> Things:
+    objects = [dto.Sample(code=c, permId=dto.SamplePermId(permId=f"id-{c}")) for c in codes]
+    return Things(None, "sample", objects=objects, totalCount=len(codes))
+
+
+def test_things_is_a_sequence():
+    t = things_of("A", "B")
+    assert len(t) == 2
+    assert [s.getCode() for s in t] == ["A", "B"]
+    assert t[0].getCode() == "A"
+    assert bool(t)
+
+
+def test_things_lookup_by_identifier():
+    t = things_of("A", "B")
+    assert t["a"].getCode() == "A"
+    with pytest.raises(KeyError):
+        t["MISSING"]
+
+
+def test_things_reports_total_count():
+    t = Things(None, "sample", objects=[], totalCount=9074)
+    assert t.totalCount == 9074
+    assert len(t) == 0
+    assert not t
+
+
+def test_things_df_is_lazy():
+    """pandas is optional, so the DataFrame must only be built when asked for."""
+    t = things_of("A")
+    assert not t.is_df_initialised()
+    pytest.importorskip("pandas")
+    assert list(t.df["code"]) == ["A"]
+    assert t.is_df_initialised()
+
+
+def test_things_df_includes_requested_properties():
+    pytest.importorskip("pandas")
+    obj = dto.Sample(code="A", properties={"NAME": "n"})
+    t = Things(None, "sample", objects=[obj], props=["NAME"])
+    assert list(t.df["NAME"]) == ["n"]
+
+
+def test_property_holder_tracks_dirty_codes():
+    p = PropertyHolder(None, {"A": PropertyTypeInfo(code="A", data_type="VARCHAR")})
+    p._set_raw("A", "from server")
+    assert p.changed() == {}
+    p["a"] = "written"
+    assert p.changed() == {"A": "written"}
+    p.mark_clean()
+    assert p.changed() == {}

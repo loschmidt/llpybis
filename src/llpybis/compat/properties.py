@@ -55,6 +55,9 @@ class PropertyHolder:
         self.__dict__["_openbis"] = openbis_obj
         self.__dict__["_types"] = {}
         self.__dict__["_values"] = {}
+        # Codes written since the last save. An update sends only these: pybis re-submits every
+        # property via _all_props(), which duplicates multi-valued ones.
+        self.__dict__["_dirty"] = set()
         for code, info in (property_types or {}).items():
             self.__dict__["_types"][code.upper()] = info
 
@@ -68,8 +71,26 @@ class PropertyHolder:
         return info
 
     def _set_raw(self, code: str, value: Any) -> None:
-        """Load a value from the server without validation."""
+        """Load a value from the server without validation, leaving it clean."""
         self.__dict__["_values"][code.upper()] = value
+        self.__dict__["_dirty"].discard(code.upper())
+
+    def changed(self) -> dict[str, Any]:
+        """Properties written since the last save."""
+        values = self.__dict__["_values"]
+        return {code: values.get(code) for code in sorted(self.__dict__["_dirty"])}
+
+    def mark_clean(self) -> None:
+        self.__dict__["_dirty"] = set()
+
+    def mandatory_missing(self) -> list[str]:
+        """Mandatory property codes with no value, checked before a create."""
+        values = self.__dict__["_values"]
+        return [
+            code
+            for code, info in sorted(self.__dict__["_types"].items())
+            if info.mandatory and values.get(code) in (None, "")
+        ]
 
     # -- mapping-ish surface ---------------------------------------------------
 
@@ -121,6 +142,7 @@ class PropertyHolder:
             allowed = ", ".join(sorted(self.__dict__["_types"]))
             raise KeyError(f"No such property: «{key}». Allowed properties are: {allowed}")
         self.__dict__["_values"][code] = _coerce(info, value)
+        self.__dict__["_dirty"].add(code)
 
     def __getattr__(self, name: str) -> Any:
         if name.startswith("_"):
