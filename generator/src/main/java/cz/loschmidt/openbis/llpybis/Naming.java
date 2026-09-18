@@ -29,6 +29,44 @@ public final class Naming
             "ch.ethz.sis.openbis.generic.dssapi.v3.dto.service.execute.AbstractExecutionOptionsWithParameters",
             "DssAbstractExecutionOptionsWithParameters");
 
+    /** Hard Python keywords; a field or method with one of these names must be escaped. */
+    private static final java.util.Set<String> PYTHON_KEYWORDS = java.util.Set.of(
+            "False",
+            "None",
+            "True",
+            "and",
+            "as",
+            "assert",
+            "async",
+            "await",
+            "break",
+            "class",
+            "continue",
+            "def",
+            "del",
+            "elif",
+            "else",
+            "except",
+            "finally",
+            "for",
+            "from",
+            "global",
+            "if",
+            "import",
+            "in",
+            "is",
+            "lambda",
+            "nonlocal",
+            "not",
+            "or",
+            "pass",
+            "raise",
+            "return",
+            "try",
+            "while",
+            "with",
+            "yield");
+
     private Naming()
     {
     }
@@ -39,24 +77,7 @@ public final class Naming
      */
     public static String attr(String field)
     {
-        switch (field)
-        {
-            case "from":
-            case "import":
-            case "class":
-            case "def":
-            case "return":
-            case "lambda":
-            case "global":
-            case "pass":
-            case "raise":
-            case "None":
-            case "True":
-            case "False":
-                return field + "_";
-            default:
-                return field;
-        }
+        return PYTHON_KEYWORDS.contains(field) ? field + "_" : field;
     }
 
     public static String pythonClassName(String javaName)

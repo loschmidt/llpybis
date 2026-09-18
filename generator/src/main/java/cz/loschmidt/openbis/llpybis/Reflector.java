@@ -146,7 +146,8 @@ public class Reflector
 
             for (Method meth : c.getMethods())
             {
-                if (meth.getParameterCount() == 0 && m.fields.containsKey(meth.getName()))
+                // Any arity: FetchOptions has both a `count` field and count(int).
+                if (m.fields.containsKey(meth.getName()))
                 {
                     m.shadowedFields.add(meth.getName());
                 }

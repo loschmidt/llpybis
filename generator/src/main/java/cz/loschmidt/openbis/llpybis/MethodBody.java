@@ -58,6 +58,12 @@ public class MethodBody
     /** Raw body lines, kept so an UNKNOWN can be reported usefully. */
     public final List<String> lines;
 
+    /** Declared parameter names, so an UNKNOWN stub keeps the real signature. */
+    public List<String> paramNames = List.of();
+
+    /** Class the method was found on, for the stub's pointer back to the Java source. */
+    public String declaringClass = "";
+
     public MethodBody(Kind kind, String field, String constructedType, String target,
             List<String> lines)
     {

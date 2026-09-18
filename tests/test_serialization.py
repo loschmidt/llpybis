@@ -141,8 +141,36 @@ def test_round_trip_preserves_identity():
     assert restored.getRegistrator().getUserId() == "alice"
 
 
-def test_keyword_field_round_trips_under_wire_name():
-    """`from` is a Python keyword; it is stored as `from_` but must go out as `from`."""
-    from llpybis._generated.types import ATTR_TO_WIRE
+def test_escaped_fields_round_trip_under_their_wire_names():
+    """An escaped attribute must still reach the server under its real name.
 
-    assert ATTR_TO_WIRE["from_"] == "from"
+    ``from`` is a Python keyword and ``FetchOptions`` also has a ``from(int)`` method, so the
+    field cannot be called either ``from`` or ``from_``; ``count`` collides with ``count(int)``.
+    """
+    fetch_options = dto.SampleFetchOptions()
+    fetch_options.setFrom(10)
+    fetch_options.setCount(5)
+
+    wire = serialize(fetch_options)
+    assert wire["from"] == 10
+    assert wire["count"] == 5
+    assert fetch_options.getFrom() == 10 and fetch_options.getCount() == 5
+
+
+def test_unported_methods_exist_and_say_so():
+    """A body the generator cannot recognise becomes a stub, not a missing attribute.
+
+    Leaving it out turns a missing port into an AttributeError at some later call site; the stub
+    keeps the signature and names the Java source to port from.
+    """
+    sample = dto.Sample()
+    assert hasattr(sample, "getIntegerProperty")
+    with pytest.raises(NotImplementedError, match="getIntegerProperty is not ported"):
+        sample.getIntegerProperty("COUNT")
+
+
+def test_hand_written_list_update_helpers_are_not_stubbed():
+    """DtoBase implements set/add/remove/put; a stub must not shadow them."""
+    values = dto.ListUpdateMapValues()
+    values.put("k", "v")
+    assert serialize(values)["actions"][0]["items"] == [{"k": "v"}]

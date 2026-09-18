@@ -110,12 +110,11 @@ public class Emitter
             {
                 for (String f : c.fields.keySet())
                 {
-                    if (c.shadowedFields.contains(f))
+                    // Same rule the class body uses, so the map cannot drift from it.
+                    String attr = attrFor(c, f);
+                    if (!attr.equals(f))
                     {
-                        esc.put(f + "_", f);
-                    } else if (!Naming.attr(f).equals(f))
-                    {
-                        esc.put(Naming.attr(f), f);
+                        esc.put(attr, f);
                     }
                 }
             }
@@ -299,7 +298,7 @@ public class Emitter
             sb.append("        super().__init__(**kwargs)\n");
             for (Map.Entry<String, String> e : inheritedConstants.entrySet())
             {
-                sb.append("        self.").append(Naming.attr(e.getKey()))
+                sb.append("        self.").append(inheritedAttr(m, e.getKey()))
                   .append(" = kwargs.get(").append(q(e.getKey())).append(", ")
                   .append(e.getValue()).append(")\n");
             }
@@ -379,6 +378,7 @@ public class Emitter
                 case SET_FIELD_VALUE -> emitSetFieldValue(sb, m, name, body);
                 case SET_OPERATOR -> emitSetOperator(sb, m, name, body);
                 case ASSIGN_AND_RETURN -> emitAssignAndReturn(sb, name, returnType, body);
+                case UNKNOWN -> emitUnimplemented(sb, name, body);
                 default -> { }
             }
         }
@@ -403,6 +403,12 @@ public class Emitter
                 }
                 case HAS_CHECK -> emitHasCheck(sb, name, body);
                 case FIELD_UPDATE_SET -> emitFieldUpdateSet(sb, name, body);
+                case UNKNOWN -> {
+                    if (!m.builders.containsKey(name) && !isAccessorOf(m, name))
+                    {
+                        emitUnimplemented(sb, name, body);
+                    }
+                }
                 default -> { }
             }
         }
@@ -573,9 +579,30 @@ public class Emitter
      * Attribute a field is stored under. A field whose name is also a method's would shadow it,
      * so it is escaped and mapped back to the wire name by ATTR_TO_WIRE.
      */
+    /** Escape of an inherited field, decided by the class that declares it. */
+    private String inheritedAttr(TypeModel m, String field)
+    {
+        for (TypeModel c = m; c != null;
+                c = c.superJavaName == null ? null : types.get(c.superJavaName))
+        {
+            if (c.fields.containsKey(field))
+            {
+                return attrFor(c, field);
+            }
+        }
+        return attrFor(m, field);
+    }
+
     private String attrFor(TypeModel m, String field)
     {
-        return m.shadowedFields.contains(field) ? field + "_" : Naming.attr(field);
+        if (!m.shadowedFields.contains(field))
+        {
+            return Naming.attr(field);
+        }
+        // A keyword field already escapes to name_, which is what the shadowing method escapes
+        // to as well (FetchOptions has a `from` field and a from(int) method), so it needs its
+        // own suffix.
+        return Naming.attr(field).equals(field) ? field + "_" : field + "_field";
     }
 
     /**
@@ -591,6 +618,51 @@ public class Emitter
             return fromReturn;
         }
         return simpleName;
+    }
+
+    /**
+     * A method whose Java body the generator does not recognise still exists, and says so.
+     *
+     * <p>Leaving it out turns a missing port into an {@code AttributeError} at some later call
+     * site; this way the signature is real and the failure names the Java source to port from.
+     * These are genuinely bespoke methods (typed property accessors, spreadsheet cells) that the
+     * compat layer implements by hand.
+     */
+    /** Methods DtoBase implements by hand; a stub must not shadow them. */
+    private static final java.util.Set<String> HAND_WRITTEN = java.util.Set.of(
+            "set", "add", "remove", "put");
+
+    private void emitUnimplemented(StringBuilder sb, String name, MethodBody body)
+    {
+        if (HAND_WRITTEN.contains(name))
+        {
+            return;
+        }
+        // A method can be named after a Python keyword (FetchOptions.from), same as a field.
+        sb.append("\n    def ").append(Naming.attr(name)).append("(self");
+        for (String param : body.paramNames)
+        {
+            sb.append(", ").append(Naming.attr(param)).append(": Any");
+        }
+        sb.append(") -> Any:\n");
+        sb.append("        raise NotImplementedError(\n");
+        sb.append("            ").append(q(body.declaringClass + "." + name
+                + " is not ported: its Java body has a shape the generator does not recognise."))
+          .append("\n        )\n");
+    }
+
+    /** Whether a name is already emitted as a plain field accessor. */
+    private boolean isAccessorOf(TypeModel m, String name)
+    {
+        for (String field : m.fields.keySet())
+        {
+            String cap = capitalize(field);
+            if (name.equals("get" + cap) || name.equals("set" + cap) || name.equals("is" + cap))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private MethodBody bodyOf(TypeModel m, String method)

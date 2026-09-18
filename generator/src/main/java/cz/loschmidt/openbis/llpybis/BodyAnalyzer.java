@@ -141,6 +141,8 @@ public class BodyAnalyzer
                 continue;
             }
             MethodBody body = classify(name, lines);
+            body.paramNames = parseParamNames(m.group(2));
+            body.declaringClass = className;
             // Overloads differ by argument type and wrap the value differently:
             // thatIsLaterThanOrEqualTo(Date) -> DateObjectLaterThanOrEqualToValue,
             // (String) -> DateLaterThanOrEqualToValue. Python passes strings, so the String
@@ -260,6 +262,25 @@ public class BodyAnalyzer
         }
 
         return new MethodBody(MethodBody.Kind.UNKNOWN, null, null, null, lines);
+    }
+
+    /** Parameter names from a Java signature, so a stub can keep the real arity. */
+    private static List<String> parseParamNames(String params)
+    {
+        List<String> names = new ArrayList<>();
+        if (params == null || params.isBlank())
+        {
+            return names;
+        }
+        for (String part : params.split(","))
+        {
+            String[] words = part.strip().replace("final ", "").split("\\s+");
+            if (words.length >= 2)
+            {
+                names.add(words[words.length - 1].replace("...", ""));
+            }
+        }
+        return names;
     }
 
     /** The field a guarded getter returns on the happy path. */

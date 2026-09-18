@@ -171,27 +171,42 @@ class FetchOptions(DtoBase, Generic[_T0]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.count: int | None = kwargs.get("count")
-        self.from_: int | None = kwargs.get("from")
-        self.cacheMode: CacheMode | None = kwargs.get("cacheMode")
+        self.count_: int | None = kwargs.get("count")
+        self.from_field: int | None = kwargs.get("from")
+        self.cacheMode_: CacheMode | None = kwargs.get("cacheMode")
 
     def getCount(self) -> int | None:
-        return self.count
+        return self.count_
 
     def setCount(self, value: int | None) -> None:
-        self.count = value
+        self.count_ = value
 
     def getFrom(self) -> int | None:
-        return self.from_
+        return self.from_field
 
     def setFrom(self, value: int | None) -> None:
-        self.from_ = value
+        self.from_field = value
 
     def getCacheMode(self) -> CacheMode | None:
-        return self.cacheMode
+        return self.cacheMode_
 
     def setCacheMode(self, value: CacheMode | None) -> None:
-        self.cacheMode = value
+        self.cacheMode_ = value
+
+    def cacheMode(self, mode: Any) -> Any:
+        raise NotImplementedError(
+            "FetchOptions.cacheMode is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def count(self, count: Any) -> Any:
+        raise NotImplementedError(
+            "FetchOptions.count is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def from_(self, from_: Any) -> Any:
+        raise NotImplementedError(
+            "FetchOptions.from is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class AttachmentFetchOptions(FetchOptions[Any]):
@@ -201,7 +216,7 @@ class AttachmentFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.previousVersion: AttachmentFetchOptions | None = kwargs.get("previousVersion")
         self.content: EmptyFetchOptions | None = kwargs.get("content")
@@ -277,6 +292,11 @@ class SortOptions(DtoBase, Generic[_T0]):
     def setSortings(self, value: list[Sorting] | None) -> None:
         self.sortings = value
 
+    def getSorting(self, field: Any) -> Any:
+        raise NotImplementedError(
+            "SortOptions.getSorting is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class AttachmentSortOptions(SortOptions[Any]):
     """as.dto.attachment.fetchoptions.AttachmentSortOptions"""
@@ -326,6 +346,31 @@ class ListUpdateValue(DtoBase, Generic[_T0, _T1, _T2, _T3]):
 
     def setActions(self, value: list[ListUpdateAction[Any]] | None) -> None:
         self.actions = value
+
+    def clearActions(self) -> Any:
+        raise NotImplementedError(
+            "ListUpdateValue.clearActions is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getAdded(self) -> Any:
+        raise NotImplementedError(
+            "ListUpdateValue.getAdded is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getRemoved(self) -> Any:
+        raise NotImplementedError(
+            "ListUpdateValue.getRemoved is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getSet(self) -> Any:
+        raise NotImplementedError(
+            "ListUpdateValue.getSet is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def hasActions(self) -> Any:
+        raise NotImplementedError(
+            "ListUpdateValue.hasActions is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class AttachmentListUpdateValue(ListUpdateValue[Any, Any, Any, Any]):
@@ -609,7 +654,7 @@ class AuthorizationGroupFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.users: PersonFetchOptions | None = kwargs.get("users")
         self.roleAssignments: RoleAssignmentFetchOptions | None = kwargs.get("roleAssignments")
@@ -727,6 +772,11 @@ class GetObjectsOperationResult(IOperationResult, DtoBase, Generic[_T0, _T1]):
     def setObjects(self, value: list[Any] | None) -> None:
         self.objects = value
 
+    def getObjectMap(self) -> Any:
+        raise NotImplementedError(
+            "GetObjectsOperationResult.getObjectMap is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class GetAuthorizationGroupsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.authorizationgroup.get.GetAuthorizationGroupsOperationResult"""
@@ -795,6 +845,11 @@ class AbstractCompositeSearchCriteria(AbstractSearchCriteria):
 
     def setOperator(self, value: SearchOperator | None) -> None:
         self.operator = value
+
+    def with_(self, criterion: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractCompositeSearchCriteria.with is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class AbstractObjectSearchCriteria(AbstractCompositeSearchCriteria, Generic[_T0]):
@@ -1139,6 +1194,216 @@ class AbstractEntityPropertyHolder(IPropertiesHolder, DtoBase):
     def setProperties(self, value: dict[str, Any] | None) -> None:
         self.properties = value
 
+    def getBooleanProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getBooleanProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getIntegerArrayProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getIntegerArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getIntegerProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getIntegerProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueBooleanProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueBooleanProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueControlledVocabularyProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueControlledVocabularyProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueHyperlinkProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueHyperlinkProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueIntegerArrayProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueIntegerArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueIntegerProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueIntegerProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueJsonProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueJsonProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueRealArrayProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueRealArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueRealProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueRealProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueSampleProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueSampleProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueStringArrayProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueStringArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueStringProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueStringProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueTimestampArrayProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueTimestampArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueTimestampProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueTimestampProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getMultiValueXmlProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getMultiValueXmlProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getRealArrayProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getRealArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getRealProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getRealProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getSampleProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getSampleProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getSpreadsheetProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getSpreadsheetProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getStringArrayProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getStringArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getTimestampArrayProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getTimestampArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getTimestampProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.getTimestampProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueBooleanProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueBooleanProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueControlledVocabularyProperty(self, propertyName: Any, propertyValues: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueControlledVocabularyProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueHyperlinkProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueHyperlinkProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueIntegerArrayProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueIntegerArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueIntegerProperty(self, propertyName: Any, propertyValues: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueIntegerProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueJsonProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueJsonProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueRealArrayProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueRealArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueRealProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueRealProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueSampleProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueSampleProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueStringArrayProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueStringArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueStringProperty(self, propertyName: Any, propertyValues: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueStringProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueTimestampArrayProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueTimestampArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueTimestampProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueTimestampProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setMultiValueXmlProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setMultiValueXmlProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setSpreadsheetProperty(self, propertyName: Any, spreadsheet: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setSpreadsheetProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setTimestampArrayProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setTimestampArrayProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setTimestampProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractEntityPropertyHolder.setTimestampProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class AbstractEntity(AbstractEntityPropertyHolder, Generic[_T0]):
     """as.dto.common.entity.AbstractEntity"""
@@ -1213,7 +1478,7 @@ class EmptyFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
 
 
 class EntitySortOptions(SortOptions[Any], Generic[_T0]):
@@ -1226,6 +1491,31 @@ class EntityWithPropertiesSortOptions(EntitySortOptions[Any], Generic[_T0]):
     """as.dto.common.fetchoptions.EntityWithPropertiesSortOptions"""
 
     JSON_TYPE = "as.dto.common.fetchoptions.EntityWithPropertiesSortOptions"
+
+    def fetchedFieldsScore(self) -> Any:
+        raise NotImplementedError(
+            "EntityWithPropertiesSortOptions.fetchedFieldsScore is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def stringMatchAnyPropertyScore(self, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "EntityWithPropertiesSortOptions.stringMatchAnyPropertyScore is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def stringMatchPropertyScore(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "EntityWithPropertiesSortOptions.stringMatchPropertyScore is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def stringPrefixMatchAnyPropertyScore(self, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "EntityWithPropertiesSortOptions.stringPrefixMatchAnyPropertyScore is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def stringPrefixMatchPropertyScore(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "EntityWithPropertiesSortOptions.stringPrefixMatchPropertyScore is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class SortOrder(DtoBase):
@@ -1242,6 +1532,16 @@ class SortOrder(DtoBase):
 
     def setAsc(self, value: bool | None) -> None:
         self.asc_ = value
+
+    def asc(self) -> Any:
+        raise NotImplementedError(
+            "SortOrder.asc is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def desc(self) -> Any:
+        raise NotImplementedError(
+            "SortOrder.desc is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class SortParameter(str, Enum):
@@ -1627,6 +1927,51 @@ class Spreadsheet(DtoBase):
     def setMeta(self, value: dict[str, str] | None) -> None:
         self.meta = value
 
+    def addColumn(self, label: Any) -> Any:
+        raise NotImplementedError(
+            "Spreadsheet.addColumn is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def addRow(self) -> Any:
+        raise NotImplementedError(
+            "Spreadsheet.addRow is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def cell(self, columnHeader: Any, rowNumber: Any) -> Any:
+        raise NotImplementedError(
+            "Spreadsheet.cell is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def column(self, columnHeader: Any) -> Any:
+        raise NotImplementedError(
+            "Spreadsheet.column is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def deleteColumn(self, label: Any) -> Any:
+        raise NotImplementedError(
+            "Spreadsheet.deleteColumn is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def deleteRow(self, rowNumber: Any) -> Any:
+        raise NotImplementedError(
+            "Spreadsheet.deleteRow is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getColumnCount(self) -> Any:
+        raise NotImplementedError(
+            "Spreadsheet.getColumnCount is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getFormulas(self) -> Any:
+        raise NotImplementedError(
+            "Spreadsheet.getFormulas is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def getRowCount(self) -> Any:
+        raise NotImplementedError(
+            "Spreadsheet.getRowCount is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class AbstractValue(DtoBase, Generic[_T0]):
     """as.dto.common.search.AbstractValue"""
@@ -1654,6 +1999,11 @@ class AbstractDateObjectValue(IDate, AbstractValue[Any]):
     """as.dto.common.search.AbstractDateObjectValue"""
 
     JSON_TYPE = "as.dto.common.search.AbstractDateObjectValue"
+
+    def getFormattedValue(self) -> Any:
+        raise NotImplementedError(
+            "AbstractDateObjectValue.getFormattedValue is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class AbstractDateValue(IDate, AbstractValue[Any]):
@@ -1740,6 +2090,11 @@ class AbstractEntitySearchCriteria(AbstractObjectSearchCriteria[Any], Generic[_T
     def withVocabularyProperty(self, value: str) -> ControlledVocabularyPropertySearchCriteria:
         return self._with_criterion(ControlledVocabularyPropertySearchCriteria, value)
 
+    def negate(self) -> Any:
+        raise NotImplementedError(
+            "AbstractEntitySearchCriteria.negate is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class AbstractFieldSearchCriteria(AbstractSearchCriteria, Generic[_T0]):
     """as.dto.common.search.AbstractFieldSearchCriteria"""
@@ -1812,6 +2167,16 @@ class DateFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
 
     def thatIsLaterThanOrEqualTo(self, value: Any) -> None:
         self._set_field_value(DateLaterThanOrEqualToValue, value)
+
+    def formatValue(self, value: Any, dateFormat: Any) -> Any:
+        raise NotImplementedError(
+            "DateFieldSearchCriteria.formatValue is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setFieldValue(self, value: Any) -> Any:
+        raise NotImplementedError(
+            "DateFieldSearchCriteria.setFieldValue is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class AccessDateSearchCriteria(DateFieldSearchCriteria):
@@ -2180,6 +2545,11 @@ class LongDateFormat(IDateFormat, DtoBase):
 
     JSON_TYPE = "as.dto.common.search.LongDateFormat"
 
+    def getFormat(self) -> Any:
+        raise NotImplementedError(
+            "LongDateFormat.getFormat is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class ModificationDateSearchCriteria(DateFieldSearchCriteria):
     """as.dto.common.search.ModificationDateSearchCriteria"""
@@ -2208,6 +2578,11 @@ class NormalDateFormat(IDateFormat, DtoBase):
     """as.dto.common.search.NormalDateFormat"""
 
     JSON_TYPE = "as.dto.common.search.NormalDateFormat"
+
+    def getFormat(self) -> Any:
+        raise NotImplementedError(
+            "NormalDateFormat.getFormat is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class NumberEqualToValue(AbstractNumberValue):
@@ -2332,6 +2707,11 @@ class ShortDateFormat(IDateFormat, DtoBase):
     """as.dto.common.search.ShortDateFormat"""
 
     JSON_TYPE = "as.dto.common.search.ShortDateFormat"
+
+    def getFormat(self) -> Any:
+        raise NotImplementedError(
+            "ShortDateFormat.getFormat is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class StrictlyStringPropertySearchCriteria(StringFieldSearchCriteria):
@@ -2556,6 +2936,31 @@ class RelationshipUpdate(DtoBase):
 
     def setParentAnnotations(self, value: ListUpdateMapValues | None) -> None:
         self.parentAnnotations = value
+
+    def addChildAnnotation(self, key: Any, value: Any) -> Any:
+        raise NotImplementedError(
+            "RelationshipUpdate.addChildAnnotation is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def addParentAnnotation(self, key: Any, value: Any) -> Any:
+        raise NotImplementedError(
+            "RelationshipUpdate.addParentAnnotation is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def removeChildAnnotations(self, keys: Any) -> Any:
+        raise NotImplementedError(
+            "RelationshipUpdate.removeChildAnnotations is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def removeParentAnnotations(self, keys: Any) -> Any:
+        raise NotImplementedError(
+            "RelationshipUpdate.removeParentAnnotations is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setRelationship(self, relationship: Any) -> Any:
+        raise NotImplementedError(
+            "RelationshipUpdate.setRelationship is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class ArchivingStatus(str, Enum):
@@ -3308,6 +3713,11 @@ class DataSetArchiveOptions(DtoBase):
     def setOptions(self, value: dict[str, str] | None) -> None:
         self.options = value
 
+    def withOption(self, option: Any, value: Any) -> Any:
+        raise NotImplementedError(
+            "DataSetArchiveOptions.withOption is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class ContentCopyCreation(ICreation, DtoBase):
     """as.dto.dataset.create.ContentCopyCreation"""
@@ -3763,7 +4173,7 @@ class DataSetFetchOptions(AbstractEntityFetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.type: DataSetTypeFetchOptions | None = kwargs.get("type")
         self.dataStore: DataStoreFetchOptions | None = kwargs.get("dataStore")
         self.physicalData: PhysicalDataFetchOptions | None = kwargs.get("physicalData")
@@ -4194,7 +4604,7 @@ class DataSetTypeFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.propertyAssignments: PropertyAssignmentFetchOptions | None = kwargs.get("propertyAssignments")
         self.validationPlugin: PluginFetchOptions | None = kwargs.get("validationPlugin")
         self.sort: DataSetTypeSortOptions | None = kwargs.get("sort")
@@ -4251,7 +4661,7 @@ class LinkedDataFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.externalDms: ExternalDmsFetchOptions | None = kwargs.get("externalDms")
         self.sort: LinkedDataSortOptions | None = kwargs.get("sort")
 
@@ -4291,7 +4701,7 @@ class LocatorTypeFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: LocatorTypeSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> LocatorTypeSortOptions | None:
@@ -4314,7 +4724,7 @@ class PhysicalDataFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.storageFormat: StorageFormatFetchOptions | None = kwargs.get("storageFormat")
         self.locatorType: LocatorTypeFetchOptions | None = kwargs.get("locatorType")
         self.sort: PhysicalDataSortOptions | None = kwargs.get("sort")
@@ -4371,7 +4781,7 @@ class StorageFormatFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: StorageFormatSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> StorageFormatSortOptions | None:
@@ -5504,7 +5914,7 @@ class DataStoreFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: DataStoreSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> DataStoreSortOptions | None:
@@ -5742,7 +6152,7 @@ class DeletedObjectFetchOptions(EmptyFetchOptions):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
 
 
 class DeletionFetchOptions(FetchOptions[Any]):
@@ -5752,7 +6162,7 @@ class DeletionFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.deletedObjects: DeletedObjectFetchOptions | None = kwargs.get("deletedObjects")
         self.sort: DeletionSortOptions | None = kwargs.get("sort")
 
@@ -5942,7 +6352,7 @@ class EntityTypeFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.propertyAssignments: PropertyAssignmentFetchOptions | None = kwargs.get("propertyAssignments")
         self.sort: EntityTypeSortOptions | None = kwargs.get("sort")
 
@@ -6203,7 +6613,7 @@ class EventFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.sort: EventSortOptions | None = kwargs.get("sort")
 
@@ -6919,7 +7329,7 @@ class ExperimentFetchOptions(AbstractEntityFetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.type: ExperimentTypeFetchOptions | None = kwargs.get("type")
         self.project: ProjectFetchOptions | None = kwargs.get("project")
         self.dataSets: DataSetFetchOptions | None = kwargs.get("dataSets")
@@ -7197,7 +7607,7 @@ class ExperimentTypeFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.propertyAssignments: PropertyAssignmentFetchOptions | None = kwargs.get("propertyAssignments")
         self.validationPlugin: PluginFetchOptions | None = kwargs.get("validationPlugin")
         self.sort: ExperimentTypeSortOptions | None = kwargs.get("sort")
@@ -7984,7 +8394,7 @@ class ExternalDmsFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: ExternalDmsSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> ExternalDmsSortOptions | None:
@@ -8205,7 +8615,7 @@ class GlobalSearchObjectFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.experiment: ExperimentFetchOptions | None = kwargs.get("experiment")
         self.sample: SampleFetchOptions | None = kwargs.get("sample")
         self.dataSet: DataSetFetchOptions | None = kwargs.get("dataSet")
@@ -8296,7 +8706,7 @@ class MatchFetchOptions(EmptyFetchOptions):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
 
 
 class GlobalSearchCriteria(AbstractCompositeSearchCriteria):
@@ -8547,7 +8957,7 @@ class HistoryEntryFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.author: PersonFetchOptions | None = kwargs.get("author")
         self.sort: HistoryEntrySortOptions | None = kwargs.get("sort")
 
@@ -8804,7 +9214,7 @@ class ObjectKindModificationFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: ObjectKindModificationSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> ObjectKindModificationSortOptions | None:
@@ -9350,7 +9760,7 @@ class OperationExecutionDetailsFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.operations: EmptyFetchOptions | None = kwargs.get("operations")
         self.progress: EmptyFetchOptions | None = kwargs.get("progress")
         self.error: EmptyFetchOptions | None = kwargs.get("error")
@@ -9441,7 +9851,7 @@ class OperationExecutionFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.owner: PersonFetchOptions | None = kwargs.get("owner")
         self.notification: OperationExecutionNotificationFetchOptions | None = kwargs.get("notification")
         self.summary: OperationExecutionSummaryFetchOptions | None = kwargs.get("summary")
@@ -9526,7 +9936,7 @@ class OperationExecutionNotificationFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: OperationExecutionNotificationSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> OperationExecutionNotificationSortOptions | None:
@@ -9555,7 +9965,7 @@ class OperationExecutionSummaryFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.operations: EmptyFetchOptions | None = kwargs.get("operations")
         self.progress: EmptyFetchOptions | None = kwargs.get("progress")
         self.error: EmptyFetchOptions | None = kwargs.get("error")
@@ -9664,7 +10074,7 @@ class OperationExecutionPermId(IOperationExecutionId, ObjectPermId):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.permId = kwargs.get("permId", "f03200a2-f829-4952-8e12-20967d92e0b8")
+        self.permId = kwargs.get("permId", "421e164a-e68f-45c1-ae7b-80264a98308e")
 
 
 class OperationExecutionSearchCriteria(AbstractCompositeSearchCriteria):
@@ -9908,7 +10318,7 @@ class PersonalAccessTokenFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.owner: PersonFetchOptions | None = kwargs.get("owner")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.modifier: PersonFetchOptions | None = kwargs.get("modifier")
@@ -10309,7 +10719,7 @@ class PersonFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.space: SpaceFetchOptions | None = kwargs.get("space")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.roleAssignments: RoleAssignmentFetchOptions | None = kwargs.get("roleAssignments")
@@ -10393,6 +10803,11 @@ class PersonFetchOptions(FetchOptions[Any]):
 
     def hasSpace(self) -> bool:
         return getattr(self, "space", None) is not None
+
+    def hasWebAppSettings(self, webAppId: Any) -> Any:
+        raise NotImplementedError(
+            "PersonFetchOptions.hasWebAppSettings is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class PersonSortOptions(SortOptions[Any]):
@@ -10796,6 +11211,11 @@ class PluginEvaluationOptions(DtoBase):
     def setPluginScript(self, value: str | None) -> None:
         self.pluginScript = value
 
+    def toObjectToString(self) -> Any:
+        raise NotImplementedError(
+            "PluginEvaluationOptions.toObjectToString is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class DynamicPropertyPluginEvaluationOptions(PluginEvaluationOptions):
     """as.dto.plugin.evaluate.DynamicPropertyPluginEvaluationOptions"""
@@ -10920,7 +11340,7 @@ class PluginFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.sort: PluginSortOptions | None = kwargs.get("sort")
         self.script: EmptyFetchOptions | None = kwargs.get("script")
@@ -11370,7 +11790,7 @@ class ProjectFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.experiments: ExperimentFetchOptions | None = kwargs.get("experiments")
         self.samples: SampleFetchOptions | None = kwargs.get("samples")
         self.history: HistoryEntryFetchOptions | None = kwargs.get("history")
@@ -12254,7 +12674,7 @@ class PropertyAssignmentFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.entityType: EntityTypeFetchOptions | None = kwargs.get("entityType")
         self.propertyType: PropertyTypeFetchOptions | None = kwargs.get("propertyType")
         self.semanticAnnotations: SemanticAnnotationFetchOptions | None = kwargs.get("semanticAnnotations")
@@ -12362,7 +12782,7 @@ class PropertyFetchOptions(EmptyFetchOptions):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
 
 
 class PropertyTypeFetchOptions(FetchOptions[Any]):
@@ -12372,7 +12792,7 @@ class PropertyTypeFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.vocabulary: VocabularyFetchOptions | None = kwargs.get("vocabulary")
         self.sampleType: SampleTypeFetchOptions | None = kwargs.get("sampleType")
         self.semanticAnnotations: SemanticAnnotationFetchOptions | None = kwargs.get("semanticAnnotations")
@@ -13020,6 +13440,11 @@ class QueryExecutionOptions(DtoBase):
     def setParameters(self, value: dict[str, str] | None) -> None:
         self.parameters = value
 
+    def withParameter(self, parameterName: Any, value: Any) -> Any:
+        raise NotImplementedError(
+            "QueryExecutionOptions.withParameter is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class SqlExecutionOptions(DtoBase):
     """as.dto.query.execute.SqlExecutionOptions"""
@@ -13043,6 +13468,11 @@ class SqlExecutionOptions(DtoBase):
     def setParameters(self, value: dict[str, str] | None) -> None:
         self.parameters = value
 
+    def withParameter(self, parameterName: Any, value: Any) -> Any:
+        raise NotImplementedError(
+            "SqlExecutionOptions.withParameter is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class QueryDatabaseFetchOptions(FetchOptions[Any]):
     """as.dto.query.fetchoptions.QueryDatabaseFetchOptions"""
@@ -13051,7 +13481,7 @@ class QueryDatabaseFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.space: SpaceFetchOptions | None = kwargs.get("space")
         self.sort: QueryDatabaseSortOptions | None = kwargs.get("sort")
 
@@ -13091,7 +13521,7 @@ class QueryFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.sort: QuerySortOptions | None = kwargs.get("sort")
 
@@ -13428,7 +13858,7 @@ class RightsFetchOptions(EmptyFetchOptions):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
 
 
 class GetRightsOperation(GetObjectsOperation[Any, Any]):
@@ -13627,7 +14057,7 @@ class RoleAssignmentFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.user: PersonFetchOptions | None = kwargs.get("user")
         self.authorizationGroup: AuthorizationGroupFetchOptions | None = kwargs.get("authorizationGroup")
@@ -13998,6 +14428,11 @@ class Sample(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHolder
         self._require_fetched("hasAttachments", "attachments")
         return self.attachments
 
+    def getChildRelationship(self, childId: Any) -> Any:
+        raise NotImplementedError(
+            "Sample.getChildRelationship is not ported: its Java body has a shape the generator does not recognise."
+        )
+
     def getChildren(self) -> list[Sample] | None:
         self._require_fetched("hasChildren", "children")
         return self.children
@@ -14049,6 +14484,11 @@ class Sample(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHolder
     def getModifier(self) -> Person | None:
         self._require_fetched("hasModifier", "modifier")
         return self.modifier
+
+    def getParentRelationship(self, parentId: Any) -> Any:
+        raise NotImplementedError(
+            "Sample.getParentRelationship is not ported: its Java body has a shape the generator does not recognise."
+        )
 
     def getParents(self) -> list[Sample] | None:
         self._require_fetched("hasParents", "parents")
@@ -14533,7 +14973,7 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.type: SampleTypeFetchOptions | None = kwargs.get("type")
         self.project: ProjectFetchOptions | None = kwargs.get("project")
         self.space: SpaceFetchOptions | None = kwargs.get("space")
@@ -14981,7 +15421,7 @@ class SampleTypeFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.propertyAssignments: PropertyAssignmentFetchOptions | None = kwargs.get("propertyAssignments")
         self.semanticAnnotations: SemanticAnnotationFetchOptions | None = kwargs.get("semanticAnnotations")
         self.typeGroupAssignments: TypeGroupAssignmentFetchOptions | None = kwargs.get("typeGroupAssignments")
@@ -15792,7 +16232,7 @@ class SemanticAnnotationFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.entityType: EntityTypeFetchOptions | None = kwargs.get("entityType")
         self.propertyType: PropertyTypeFetchOptions | None = kwargs.get("propertyType")
         self.propertyAssignment: PropertyAssignmentFetchOptions | None = kwargs.get("propertyAssignment")
@@ -16179,6 +16619,11 @@ class AbstractExecutionOptionsWithParameters(DtoBase, Generic[_T0, _T1]):
 
     def setParameters(self, value: dict[str, Any] | None) -> None:
         self.parameters = value
+
+    def withParameter(self, parameterName: Any, value: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractExecutionOptionsWithParameters.withParameter is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class CustomASServiceExecutionOptions(AbstractExecutionOptionsWithParameters[Any, Any]):
@@ -16667,7 +17112,7 @@ class AggregationServiceFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: AggregationServiceSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> AggregationServiceSortOptions | None:
@@ -16690,7 +17135,7 @@ class CustomASServiceFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: CustomASServiceSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> CustomASServiceSortOptions | None:
@@ -16713,7 +17158,7 @@ class ProcessingServiceFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: ProcessingServiceSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> ProcessingServiceSortOptions | None:
@@ -16736,7 +17181,7 @@ class ReportingServiceFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: ReportingServiceSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> ReportingServiceSortOptions | None:
@@ -16759,7 +17204,7 @@ class SearchDomainServiceFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: SearchDomainServiceSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> SearchDomainServiceSortOptions | None:
@@ -17051,7 +17496,7 @@ class SessionInformationFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.person: PersonFetchOptions | None = kwargs.get("person")
         self.creatorPerson: PersonFetchOptions | None = kwargs.get("creatorPerson")
         self.sort: SessionInformationSortOptions | None = kwargs.get("sort")
@@ -17379,7 +17824,7 @@ class SpaceFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.samples: SampleFetchOptions | None = kwargs.get("samples")
         self.projects: ProjectFetchOptions | None = kwargs.get("projects")
@@ -17462,6 +17907,11 @@ class SpacePermId(ISpaceId, ObjectPermId):
     """as.dto.space.id.SpacePermId"""
 
     JSON_TYPE = "as.dto.space.id.SpacePermId"
+
+    def getPermId(self) -> Any:
+        raise NotImplementedError(
+            "SpacePermId.getPermId is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class SpaceTechId(ISpaceId, ObjectTechId):
@@ -17743,7 +18193,7 @@ class TagFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.experiments: ExperimentFetchOptions | None = kwargs.get("experiments")
         self.samples: SampleFetchOptions | None = kwargs.get("samples")
         self.dataSets: DataSetFetchOptions | None = kwargs.get("dataSets")
@@ -18220,7 +18670,7 @@ class TypeGroupAssignmentFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.typeGroup: TypeGroupFetchOptions | None = kwargs.get("typeGroup")
         self.sampleType: SampleTypeFetchOptions | None = kwargs.get("sampleType")
@@ -18294,7 +18744,7 @@ class TypeGroupFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.modifier: PersonFetchOptions | None = kwargs.get("modifier")
         self.typeGroupAssignments: TypeGroupAssignmentFetchOptions | None = kwargs.get("typeGroupAssignments")
@@ -18634,6 +19084,11 @@ class Vocabulary(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IRegi
     def setTerms(self, value: list[VocabularyTerm] | None) -> None:
         self.terms = value
 
+    def getPermId(self) -> Any:
+        raise NotImplementedError(
+            "Vocabulary.getPermId is not ported: its Java body has a shape the generator does not recognise."
+        )
+
     def getRegistrator(self) -> Person | None:
         self._require_fetched("hasRegistrator", "registrator")
         return self.registrator
@@ -18916,6 +19371,11 @@ class VocabularyTermDeletionOptions(AbstractObjectDeletionOptions[Any]):
     def setReplacements(self, value: list[VocabularyTermReplacement] | None) -> None:
         self.replacements = value
 
+    def replace(self, replacedId: Any, replacementId: Any) -> Any:
+        raise NotImplementedError(
+            "VocabularyTermDeletionOptions.replace is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class VocabularyTermReplacement(DtoBase):
     """as.dto.vocabulary.delete.VocabularyTermReplacement"""
@@ -18947,7 +19407,7 @@ class VocabularyFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.terms: VocabularyTermFetchOptions | None = kwargs.get("terms")
         self.sort: VocabularySortOptions | None = kwargs.get("sort")
@@ -19004,7 +19464,7 @@ class VocabularyTermFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.vocabulary: VocabularyFetchOptions | None = kwargs.get("vocabulary")
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.sort: VocabularyTermSortOptions | None = kwargs.get("sort")
@@ -19371,6 +19831,11 @@ class WebAppSettings(DtoBase):
     def setSettings(self, value: dict[str, WebAppSetting] | None) -> None:
         self.settings = value
 
+    def getSetting(self, setting: Any) -> Any:
+        raise NotImplementedError(
+            "WebAppSettings.getSetting is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class WebAppSettingCreation(ICreation, IObjectCreation, DtoBase):
     """as.dto.webapp.create.WebAppSettingCreation"""
@@ -19402,7 +19867,7 @@ class WebAppSettingsFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.settings: list[str] | None = kwargs.get("settings")
         self.allSettings: bool | None = kwargs.get("allSettings", False)
         self.sort: WebAppSettingsSortOptions | None = kwargs.get("sort")
@@ -19435,6 +19900,11 @@ class WebAppSettingsFetchOptions(FetchOptions[Any]):
     def withSettingsUsing(self, value: list[str]) -> list[str]:
         setattr(self, "settings", value)
         return value
+
+    def hasSetting(self, setting: Any) -> Any:
+        raise NotImplementedError(
+            "WebAppSettingsFetchOptions.hasSetting is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class WebAppSettingsSortOptions(SortOptions[Any]):
@@ -19712,7 +20182,7 @@ class DataSetFileFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: DataSetFileSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> DataSetFileSortOptions | None:
@@ -19849,7 +20319,7 @@ class CustomDSSServiceFetchOptions(FetchOptions[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.cacheMode = kwargs.get("cacheMode", "NO_CACHE")
+        self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.sort: CustomDSSServiceSortOptions | None = kwargs.get("sort")
 
     def getSort(self) -> CustomDSSServiceSortOptions | None:

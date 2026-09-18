@@ -21,11 +21,14 @@ public class Main
     private static final String DSS_API = "ch.ethz.sis.openbis.generic.dssapi.v3.IDataStoreServerApi";
 
     /**
-     * Bodies whose shape the generator does not recognise. These are genuinely bespoke methods
-     * (typed property accessors, Spreadsheet cells) that the compat layer hand-writes. The budget
-     * exists so a *new* unrecognised shape fails the build instead of being silently dropped.
+     * Methods whose Java body the generator does not recognise, recorded exactly.
+     *
+     * <p>These are genuinely bespoke (typed property accessors, spreadsheet cells) and are
+     * emitted as stubs that raise {@code NotImplementedError}; the compat layer implements the
+     * ones that matter by hand. The baseline is an exact set rather than a count, so a *new*
+     * unrecognised shape fails the build even if openBIS drops an old one at the same time.
      */
-    private static final int UNKNOWN_BODY_BUDGET = 200;
+    private static final String BASELINE = "unknown-bodies.txt";
 
     public static void main(String[] args) throws Exception
     {
@@ -70,27 +73,77 @@ public class Main
         // Behaviour comes from the Java bodies, not from method names: see BodyAnalyzer.
         Path dtoRoot = apiSource.resolve("ch/ethz/sis/openbis/generic/asapi/v3/dto");
         BodyAnalyzer analyzer = new BodyAnalyzer(dtoRoot);
-        int unknown = analyzer.unknownMethods().size();
-        System.err.println("  method bodies: " + analyzer.size() + " analysed, " + unknown
-                + " of unrecognised shape");
+        // Overloads share a Class#method key, so the distinct count is what the baseline tracks.
+        long distinctUnknown = analyzer.unknownMethods().stream()
+                .map(u -> u.split(" {2}")[0]).distinct().count();
+        System.err.println("  method bodies: " + analyzer.size() + " analysed, "
+                + distinctUnknown + " of unrecognised shape");
         if (analyzer.size() < 2000)
         {
             throw new IllegalStateException("implausibly few method bodies parsed from " + dtoRoot);
         }
-        if (unknown > UNKNOWN_BODY_BUDGET)
-        {
-            System.err.println("  unrecognised shapes (first 20):");
-            analyzer.unknownMethods().stream().limit(20)
-                    .forEach(u -> System.err.println("    " + u));
-            throw new IllegalStateException(
-                    "too many unrecognised method bodies: " + unknown + " > " + UNKNOWN_BODY_BUDGET
-                            + ". Teach BodyAnalyzer the new shape rather than guessing at it.");
-        }
+        checkBaseline(out.resolveSibling(BASELINE), analyzer);
 
         Emitter e = new Emitter(out, types, analyzer);
         e.emitTypeTable();
         e.emitDtos();
         e.emitFacade(as, dss);
         System.err.println("done -> " + out);
+    }
+
+    /**
+     * Compares the unrecognised-body set against the checked-in baseline.
+     *
+     * <p>A method that disappears upstream is fine and the baseline is rewritten; a *new* one
+     * fails, because it means openBIS introduced a shape the generator would silently skip.
+     */
+    private static void checkBaseline(Path baselineFile, BodyAnalyzer analyzer) throws Exception
+    {
+        java.util.SortedSet<String> current = new java.util.TreeSet<>();
+        for (String entry : analyzer.unknownMethods())
+        {
+            current.add(entry.split(" {2}")[0]);
+        }
+
+        java.util.SortedSet<String> known = new java.util.TreeSet<>();
+        if (java.nio.file.Files.exists(baselineFile))
+        {
+            for (String line : java.nio.file.Files.readAllLines(baselineFile))
+            {
+                String t = line.strip();
+                if (!t.isEmpty() && !t.startsWith("#"))
+                {
+                    known.add(t);
+                }
+            }
+        }
+
+        java.util.SortedSet<String> added = new java.util.TreeSet<>(current);
+        added.removeAll(known);
+        if (!added.isEmpty() && !known.isEmpty())
+        {
+            added.forEach(a -> System.err.println("    NEW unrecognised body: " + a));
+            throw new IllegalStateException(added.size()
+                    + " method body shape(s) the generator does not recognise appeared upstream. "
+                    + "Teach BodyAnalyzer the shape, or add them to " + baselineFile.getFileName()
+                    + " if a NotImplementedError stub is the right answer.");
+        }
+
+        java.util.SortedSet<String> gone = new java.util.TreeSet<>(known);
+        gone.removeAll(current);
+        if (!gone.isEmpty())
+        {
+            System.err.println("  " + gone.size() + " previously unrecognised method(s) are gone");
+        }
+        if (!current.equals(known))
+        {
+            StringBuilder sb = new StringBuilder(
+                    "# Methods whose Java body BodyAnalyzer does not recognise.\n"
+                    + "# They are emitted as stubs raising NotImplementedError.\n"
+                    + "# Regenerated by :llpybis:generate; a NEW entry fails the build.\n");
+            current.forEach(c -> sb.append(c).append("\n"));
+            java.nio.file.Files.writeString(baselineFile, sb.toString());
+            System.err.println("  baseline updated: " + baselineFile.getFileName());
+        }
     }
 }
