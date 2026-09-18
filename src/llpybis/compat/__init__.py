@@ -18,6 +18,7 @@ from .entities import (
     Sample,
     Space,
 )
+from .facade import Openbis
 from .properties import PropertyHolder, PropertyTypeInfo
 from .things import Things
 
@@ -28,6 +29,7 @@ __all__ = [
     "Experiment",
     "Object",
     "OpenBisObject",
+    "Openbis",
     "Project",
     "PropertyHolder",
     "PropertyTypeInfo",

@@ -41,11 +41,13 @@ class DtoBase:
             setattr(self, field, existing)
         return cast(_D, existing)
 
-    def _with_criterion(self, factory: type[_D]) -> _D:
+    def _with_criterion(self, factory: type[_D], field_name: Any = None) -> _D:
         """A search criterion: append to the inherited ``criteria`` list and return it.
 
         Mirrors ``AbstractCompositeSearchCriteria.with()``. Unlike a fetch option this may be
-        called repeatedly, each call adding another criterion.
+        called repeatedly, each call adding another criterion. ``field_name`` carries the
+        argument of builders like ``withProperty("CODE")``, which names the field the criterion
+        applies to.
         """
         # setattr, not `self.criteria = …`: a direct assignment would declare the attribute on
         # DtoBase as list[Any] and clash with the precise type each generated subclass gives it.
@@ -54,6 +56,8 @@ class DtoBase:
             criteria = []
             setattr(self, "criteria", criteria)
         criterion = factory()
+        if field_name is not None:
+            setattr(criterion, "fieldName", field_name)
         criteria.append(criterion)
         return criterion
 

@@ -208,6 +208,54 @@ public class Emitter
                 base = base + "[" + args + "]";
             }
         }
+        // Java interfaces are used as parameter types, so they have to be real base classes here.
+        // They come *before* the concrete base: an interface also derives from DtoBase, and
+        // listing DtoBase first makes the MRO inconsistent.
+        // An interface the superclass already provides must not be repeated as a sibling, or the
+        // MRO is inconsistent (AbstractEntity vs AbstractEntityPropertyHolder/IPropertiesHolder).
+        java.util.Set<String> alreadyImplied = new java.util.HashSet<>();
+        for (TypeModel c = m.superJavaName == null ? null : types.get(m.superJavaName);
+                c != null; c = c.superJavaName == null ? null : types.get(c.superJavaName))
+        {
+            collectInterfaces(c, alreadyImplied);
+        }
+
+        // Likewise an interface implied by a *sibling* interface: IEntityType already extends
+        // ICodeHolder, so naming both flat is inconsistent. Keep only the most derived ones.
+        for (String iface : m.interfaceJavaNames)
+        {
+            TypeModel model = types.get(iface);
+            if (model != null)
+            {
+                collectInterfaces(model, alreadyImplied);
+            }
+        }
+
+        StringBuilder bases = new StringBuilder();
+        for (String iface : m.interfaceJavaNames)
+        {
+            TypeModel model = types.get(iface);
+            if (model == null || alreadyImplied.contains(iface))
+            {
+                continue;
+            }
+            if (!model.pythonName.equals(base))
+            {
+                bases.append(model.pythonName);
+                // A generic interface needs its parameters filled in, as a generic base does.
+                if (model.typeParameterCount > 0)
+                {
+                    bases.append("[");
+                    for (int i = 0; i < model.typeParameterCount; i++)
+                    {
+                        bases.append(i == 0 ? "" : ", ").append("Any");
+                    }
+                    bases.append("]");
+                }
+                bases.append(", ");
+            }
+        }
+        base = bases + base;
         // A Java generic (SearchResult<OBJECT>) must declare its parameters, or every
         // SearchResult[Sample] hint is an error. The parameters are unconstrained here: the
         // element type is carried by the wire @type, not by the annotation.
@@ -224,21 +272,41 @@ public class Emitter
         sb.append("    \"\"\"").append(m.jsonType).append("\"\"\"\n\n");
         sb.append("    JSON_TYPE = ").append(q(m.jsonType)).append("\n");
 
+        // A subclass may declare no fields of its own yet still fix an inherited constant:
+        // StringPropertySearchCriteria sets fieldType = PROPERTY from its constructor, and the
+        // server needs it to interpret the criterion.
+        Map<String, String> inheritedConstants = new TreeMap<>();
+        for (Map.Entry<String, String> e : m.constantDefaults.entrySet())
+        {
+            if (!m.fields.containsKey(e.getKey()))
+            {
+                inheritedConstants.put(e.getKey(), e.getValue());
+            }
+        }
+
         Map<String, String> values = criterionValues.get(m.pythonName);
-        if (m.fields.isEmpty() && m.builders.isEmpty() && values == null)
+        if (m.fields.isEmpty() && m.builders.isEmpty() && values == null
+                && inheritedConstants.isEmpty())
         {
             sb.append("\n");
             return;
         }
 
-        if (!m.fields.isEmpty())
+        if (!m.fields.isEmpty() || !inheritedConstants.isEmpty())
         {
             sb.append("\n    def __init__(self, **kwargs: Any) -> None:\n");
             sb.append("        super().__init__(**kwargs)\n");
+            for (Map.Entry<String, String> e : inheritedConstants.entrySet())
+            {
+                sb.append("        self.").append(Naming.attr(e.getKey()))
+                  .append(" = kwargs.get(").append(q(e.getKey())).append(", ")
+                  .append(e.getValue()).append(")\n");
+            }
             for (Map.Entry<String, String> f : m.fields.entrySet())
             {
                 String attr = Naming.attr(f.getKey());
                 String def = m.defaults.get(f.getKey());
+                String constant = m.constantDefaults.get(f.getKey());
                 sb.append("        self.").append(attr).append(": ")
                   .append(hint(f.getValue()))
                   .append(" | None = kwargs.get(").append(q(f.getKey()));
@@ -247,6 +315,9 @@ public class Emitter
                 if (def != null && emittedNames.contains(def))
                 {
                     sb.append(", ").append(def).append("()");
+                } else if (constant != null)
+                {
+                    sb.append(", ").append(constant);
                 }
                 sb.append(")\n");
             }
@@ -307,10 +378,53 @@ public class Emitter
             String cls = Naming.pythonClassName(ret);
             String field = uncapitalize(name.startsWith("with") ? name.substring(4) : name);
             boolean isField = m.fields.containsKey(field) || inherited.contains(field);
+            String argType = m.builderArgs.get(name);
+
+            // `withXUsing(fetchOptions)` assigns the sub-options rather than creating them.
+            if (argType != null && name.endsWith("Using"))
+            {
+                String target = uncapitalize(name.substring(4, name.length() - 5));
+                sb.append("\n    def ").append(name).append("(self, value: ")
+                  .append(hint(argType)).append(") -> None:\n");
+                sb.append("        setattr(self, ").append(q(target)).append(", value)\n");
+                continue;
+            }
+
+            // withOrOperator()/withAndOperator() return *self* to set the composite operator;
+            // treating them as criterion factories would append a bogus criterion.
+            if (name.equals("withOrOperator") || name.equals("withAndOperator"))
+            {
+                String op = name.equals("withOrOperator") ? "OR" : "AND";
+                StringBuilder selfHint = new StringBuilder(m.pythonName);
+                if (m.typeParameterCount > 0)
+                {
+                    selfHint.append("[");
+                    for (int i = 0; i < m.typeParameterCount; i++)
+                    {
+                        selfHint.append(i == 0 ? "" : ", ").append("Any");
+                    }
+                    selfHint.append("]");
+                }
+                sb.append("\n    def ").append(name).append("(self) -> \"")
+                  .append(selfHint).append("\":\n");
+                sb.append("        setattr(self, \"operator\", ").append(q(op)).append(")\n");
+                sb.append("        return self\n");
+                continue;
+            }
 
             // The annotation may need type arguments; the constructor call must not have them.
-            sb.append("\n    def ").append(name).append("(self) -> ").append(hint(ret)).append(":\n");
-            if (isField)
+            sb.append("\n    def ").append(name).append("(self");
+            if (argType != null)
+            {
+                sb.append(", value: ").append(hint(argType));
+            }
+            sb.append(") -> ").append(hint(ret)).append(":\n");
+            if (argType != null)
+            {
+                // withProperty("CODE") names the field the criterion applies to.
+                sb.append("        return self._with_criterion(").append(cls)
+                  .append(", value)\n");
+            } else if (isField)
             {
                 sb.append("        return self._with_field(").append(q(field)).append(", ")
                   .append(cls).append(")\n");
@@ -345,6 +459,10 @@ public class Emitter
         if (m.superJavaName != null)
         {
             visit(m.superJavaName, byName, done, out, stack);
+        }
+        for (String iface : m.interfaceJavaNames)
+        {
+            visit(iface, byName, done, out, stack);
         }
         if (done.add(name))
         {
@@ -415,6 +533,22 @@ public class Emitter
             sb.append(String.join(", ", pass));
             sb.append("], ").append(rt).append(")");
             sb.append(cast ? ")\n" : "\n");
+        }
+    }
+
+    /** Every interface this model provides, transitively. */
+    private void collectInterfaces(TypeModel m, java.util.Set<String> out)
+    {
+        for (String iface : m.interfaceJavaNames)
+        {
+            if (out.add(iface))
+            {
+                TypeModel model = types.get(iface);
+                if (model != null)
+                {
+                    collectInterfaces(model, out);
+                }
+            }
         }
     }
 

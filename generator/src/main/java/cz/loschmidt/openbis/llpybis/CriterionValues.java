@@ -51,10 +51,18 @@ public final class CriterionValues
                 while (m.find())
                 {
                     Matcher v = VALUE.matcher(m.group(3));
-                    if (v.find())
+                    if (!v.find())
                     {
-                        // An overload (thatEquals(Date) / thatEquals(String)) keeps the first.
-                        methods.putIfAbsent(m.group(1), v.group(1));
+                        continue;
+                    }
+                    // Overloads differ by argument type and wrap the value differently:
+                    // thatIsLaterThanOrEqualTo(Date) -> DateObjectLaterThanOrEqualToValue,
+                    // (String) -> DateLaterThanOrEqualToValue. Python hands over a string, so the
+                    // String overload is the correct one and must win.
+                    boolean takesString = m.group(2).contains("String");
+                    if (takesString || !methods.containsKey(m.group(1)))
+                    {
+                        methods.put(m.group(1), v.group(1));
                     }
                 }
                 if (!methods.isEmpty())

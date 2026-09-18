@@ -8,6 +8,7 @@ import java.lang.reflect.Parameter;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.LinkedHashMap;
@@ -103,6 +104,13 @@ public class Reflector
             {
                 m.superJavaName = sup.getName();
             }
+            for (Class<?> iface : c.getInterfaces())
+            {
+                if (iface.getAnnotation((Class) jsonObject) != null)
+                {
+                    m.interfaceJavaNames.add(iface.getName());
+                }
+            }
 
             // Only declared fields: inherited ones come from the generated Python base class.
             for (Field f : c.getDeclaredFields())
@@ -117,9 +125,18 @@ public class Reflector
             for (Method meth : c.getMethods())
             {
                 String mn = meth.getName();
-                if ((mn.startsWith("with") || mn.startsWith("that")) && meth.getDeclaringClass() == c)
+                if (!(mn.startsWith("with") || mn.startsWith("that")) || meth.getDeclaringClass() != c)
                 {
-                    m.builders.put(mn, meth.getGenericReturnType().getTypeName());
+                    continue;
+                }
+                if (meth.getParameterCount() > 1)
+                {
+                    continue;
+                }
+                m.builders.put(mn, meth.getGenericReturnType().getTypeName());
+                if (meth.getParameterCount() == 1)
+                {
+                    m.builderArgs.put(mn, meth.getGenericParameterTypes()[0].getTypeName());
                 }
             }
 
@@ -155,7 +172,15 @@ public class Reflector
         {
             return;
         }
-        for (Field f : c.getDeclaredFields())
+        // Walk the whole chain: a constant like fieldType is *declared* on an abstract base but
+        // *set* by the concrete subclass's constructor, so scanning declared fields alone
+        // finds nothing on either.
+        List<Field> fields = new ArrayList<>();
+        for (Class<?> k = c; k != null && k != Object.class; k = k.getSuperclass())
+        {
+            fields.addAll(Arrays.asList(k.getDeclaredFields()));
+        }
+        for (Field f : fields)
         {
             if (Modifier.isStatic(f.getModifiers()) || f.isSynthetic())
             {
@@ -170,7 +195,19 @@ public class Reflector
                     continue;
                 }
                 String type = value.getClass().getName();
-                if (Naming.isDto(type))
+                if (value instanceof Enum<?>)
+                {
+                    // fieldType and friends: a constant the server needs, set by a
+                    // package-private constructor and invisible to a field-type scan.
+                    m.constantDefaults.put(f.getName(), "\"" + ((Enum<?>) value).name() + "\"");
+                } else if (value instanceof String)
+                {
+                    m.constantDefaults.put(f.getName(),
+                            "\"" + ((String) value).replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
+                } else if (value instanceof Boolean)
+                {
+                    m.constantDefaults.put(f.getName(), ((Boolean) value) ? "True" : "False");
+                } else if (Naming.isDto(type))
                 {
                     m.defaults.put(f.getName(), Naming.pythonClassName(type));
                 }

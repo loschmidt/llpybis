@@ -23,6 +23,13 @@ public class TypeModel
 
     public String superJavaName;
 
+    /**
+     * {@code @JsonObject} interfaces this class implements. Java uses these as parameter types
+     * ({@code executeCustomASService(ICustomASServiceId, …)}), so they must become Python base
+     * classes or every such hint rejects the concrete argument.
+     */
+    public final java.util.List<String> interfaceJavaNames = new java.util.ArrayList<>();
+
     public final Map<String, String> fields = new LinkedHashMap<>();
 
     /**
@@ -31,6 +38,13 @@ public class TypeModel
      * be byte-stable across runs.
      */
     public final Map<String, String> builders = new java.util.TreeMap<>();
+
+    /**
+     * Builders that take an argument, e.g. {@code withProperty(String propertyName)}. Maps method
+     * name -> the single parameter's declared type. Dropping the parameter would make the
+     * property code unsettable through the fluent API.
+     */
+    public final Map<String, String> builderArgs = new java.util.TreeMap<>();
 
     public final Set<String> enumConstants = new LinkedHashSet<>();
 
@@ -43,6 +57,13 @@ public class TypeModel
      * rather than failing on {@code None}.
      */
     public final Map<String, String> defaults = new LinkedHashMap<>();
+
+    /**
+     * Fields whose default is a constant rather than a constructed object, emitted as a Python
+     * literal. Notably {@code fieldType}, which Java sets from a package-private constructor
+     * ({@code SearchFieldType.PROPERTY}) and the server relies on to interpret a criterion.
+     */
+    public final Map<String, String> constantDefaults = new LinkedHashMap<>();
 
     public TypeModel(String javaName, String jsonType, String pythonName)
     {
