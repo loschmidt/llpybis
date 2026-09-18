@@ -63,12 +63,31 @@ c = SampleSearchCriteria(); c.withCode().thatEquals("HIER_1")
 ## Layout
 
 ```
-generator/src/main/java/…/llpybis/   Main, Reflector, Emitter, Naming
+generator/src/main/java/…/llpybis/   Main, Reflector, BodyAnalyzer, Emitter, Naming
 src/llpybis/_generated/              dto.py, types.py, facade.py   (committed; do not edit)
+src/llpybis/_generated/              unknown-bodies.txt            (see below)
 src/llpybis/typeinfo.py              per-field wire info, derived from dto.py's annotations
 src/llpybis/                         dto_base.py, serialization.py
 tests/
 ```
+
+## Behaviour is ported, not guessed
+
+Reflection gives signatures but not behaviour. Inferring behaviour from a method's *name* is what
+produced a run of wrong emissions — an operator method treated as a criterion factory, a property
+builder that dropped the code it applies to, a missing `fieldType`. So `BodyAnalyzer` reads the
+Java bodies and classifies what each method actually does, and the emitter emits from that.
+
+Of the 3541 public methods with bodies, 79% are a bare return or assign; the rest are a handful of
+shapes (lazy init, guarded getter, has-check, `that*`→value, `with*`→criterion, multi-field setter,
+delegation). **163 are not recognised** — genuinely bespoke methods such as the typed property
+accessors and `Spreadsheet` cells, which the compat layer implements by hand. Those are emitted as
+stubs that raise `NotImplementedError` naming the Java source, so a missing port is never a bare
+`AttributeError`.
+
+`_generated/unknown-bodies.txt` is that exact set, written by the generator and committed. A method
+dropping off the list just rewrites it; a **new** one fails the build and is named, so an openBIS
+upgrade that introduces an unfamiliar shape cannot pass unnoticed — and the diff shows what changed.
 
 988 DTOs, 157 AS + 8 DSS facade methods.
 

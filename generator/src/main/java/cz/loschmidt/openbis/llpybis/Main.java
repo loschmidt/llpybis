@@ -27,6 +27,9 @@ public class Main
      * emitted as stubs that raise {@code NotImplementedError}; the compat layer implements the
      * ones that matter by hand. The baseline is an exact set rather than a count, so a *new*
      * unrecognised shape fails the build even if openBIS drops an old one at the same time.
+     *
+     * <p>It lives with the generated output and is committed, so an openBIS upgrade shows up as a
+     * reviewable diff of what became unported or stopped being so.
      */
     private static final String BASELINE = "unknown-bodies.txt";
 
@@ -82,7 +85,7 @@ public class Main
         {
             throw new IllegalStateException("implausibly few method bodies parsed from " + dtoRoot);
         }
-        checkBaseline(out.resolveSibling(BASELINE), analyzer);
+        checkBaseline(out.resolve(BASELINE), analyzer);
 
         Emitter e = new Emitter(out, types, analyzer);
         e.emitTypeTable();

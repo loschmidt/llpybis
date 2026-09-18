@@ -176,11 +176,15 @@ public class Reflector
     private void collectDefaults(Class<?> c, TypeModel m)
     {
         Object instance;
+        Object second;
         try
         {
             java.lang.reflect.Constructor<?> ctor = c.getDeclaredConstructor();
             ctor.setAccessible(true);
             instance = ctor.newInstance();
+            // A second instance exposes per-object defaults: OperationExecutionPermId seeds
+            // itself with UUID.randomUUID(), which must not be baked in as a constant.
+            second = ctor.newInstance();
         } catch (Throwable t)
         {
             return;
@@ -205,6 +209,16 @@ public class Reflector
                 Object value = f.get(instance);
                 if (value == null)
                 {
+                    continue;
+                }
+                // Only a *constant* may be baked in. Two fresh DTOs are never equal(), so the
+                // check applies to the value kinds that can be: enums, strings and booleans.
+                Object other = f.get(second);
+                boolean isConstantKind = value instanceof Enum<?> || value instanceof String
+                        || value instanceof Boolean;
+                if (isConstantKind && other != null && !value.equals(other))
+                {
+                    // Differs per instance (OperationExecutionPermId seeds a random UUID).
                     continue;
                 }
                 String type = value.getClass().getName();

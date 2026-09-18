@@ -10072,10 +10072,6 @@ class OperationExecutionPermId(IOperationExecutionId, ObjectPermId):
 
     JSON_TYPE = "as.dto.operation.id.OperationExecutionPermId"
 
-    def __init__(self, **kwargs: Any) -> None:
-        super().__init__(**kwargs)
-        self.permId = kwargs.get("permId", "421e164a-e68f-45c1-ae7b-80264a98308e")
-
 
 class OperationExecutionSearchCriteria(AbstractCompositeSearchCriteria):
     """as.dto.operation.search.OperationExecutionSearchCriteria"""
