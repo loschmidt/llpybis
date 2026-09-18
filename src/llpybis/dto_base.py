@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, TypeVar, cast
+
+_D = TypeVar("_D", bound="DtoBase")
 
 
 class DtoBase:
@@ -14,10 +16,6 @@ class DtoBase:
     """
 
     JSON_TYPE: str = ""
-
-    def __class_getitem__(cls, item: Any) -> type:
-        """Allow generic spellings such as ``SearchResult[Sample]`` in the generated hints."""
-        return cls
 
     def __init__(self, **kwargs: Any) -> None:
         unknown = set(kwargs) - set(self._field_names())
@@ -32,7 +30,7 @@ class DtoBase:
 
         return set(FIELD_TYPES.get(cls.JSON_TYPE, {}))
 
-    def _with_field(self, field: str, factory: type) -> Any:
+    def _with_field(self, field: str, factory: type[_D]) -> _D:
         """A fetch option: lazily create the sub-object and store it in its real field.
 
         Mirrors ``SampleFetchOptions.withType()``, which assigns the ``type`` field.
@@ -41,18 +39,20 @@ class DtoBase:
         if existing is None:
             existing = factory()
             setattr(self, field, existing)
-        return existing
+        return cast(_D, existing)
 
-    def _with_criterion(self, factory: type) -> Any:
+    def _with_criterion(self, factory: type[_D]) -> _D:
         """A search criterion: append to the inherited ``criteria`` list and return it.
 
         Mirrors ``AbstractCompositeSearchCriteria.with()``. Unlike a fetch option this may be
         called repeatedly, each call adding another criterion.
         """
+        # setattr, not `self.criteria = …`: a direct assignment would declare the attribute on
+        # DtoBase as list[Any] and clash with the precise type each generated subclass gives it.
         criteria = getattr(self, "criteria", None)
         if criteria is None:
             criteria = []
-            self.criteria = criteria
+            setattr(self, "criteria", criteria)
         criterion = factory()
         criteria.append(criterion)
         return criterion
@@ -72,7 +72,7 @@ class DtoBase:
         actions = getattr(self, "actions", None)
         if actions is None:
             actions = []
-            self.actions = actions
+            setattr(self, "actions", actions)
         actions.append(action)
         return self
 
@@ -97,7 +97,7 @@ class DtoBase:
 
         Java returns void here, so the chain ends — this returns None deliberately.
         """
-        self.fieldValue = factory(value=value)
+        setattr(self, "fieldValue", factory(value=value))
 
     def __repr__(self) -> str:
         shown = {

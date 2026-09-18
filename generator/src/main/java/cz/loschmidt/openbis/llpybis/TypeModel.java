@@ -34,6 +34,9 @@ public class TypeModel
 
     public final Set<String> enumConstants = new LinkedHashSet<>();
 
+    /** Number of Java type parameters, so the Python class can declare itself Generic. */
+    public int typeParameterCount;
+
     public TypeModel(String javaName, String jsonType, String pythonName)
     {
         this.javaName = javaName;

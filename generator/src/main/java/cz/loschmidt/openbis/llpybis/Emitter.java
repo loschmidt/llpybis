@@ -22,12 +22,60 @@ public class Emitter
     /** {criteria class: {that*-method: value class}}, parsed from the Java sources. */
     private final Map<String, Map<String, String>> criterionValues;
 
+    /** Python names actually emitted, so a hint never names a class that does not exist. */
+    private final java.util.Set<String> emittedNames = new java.util.HashSet<>();
+
     public Emitter(Path out, Map<String, TypeModel> types,
             Map<String, Map<String, String>> criterionValues)
     {
         this.out = out;
         this.types = types;
         this.criterionValues = criterionValues;
+        for (TypeModel m : types.values())
+        {
+            emittedNames.add(m.pythonName);
+        }
+    }
+
+    /**
+     * A hint is only safe if the class was generated. Some classes referenced by the facade are
+     * plain Serializables without {@code @JsonObject} (DataSetFileDownloadOptions), so they are
+     * not DTOs and must degrade to {@code Any}.
+     */
+    private String hint(String javaType)
+    {
+        String h = Naming.pythonHint(javaType);
+        // A Java generic used without arguments (a bare `FetchOptions`) is an error under strict
+        // checking; fill in Any for each declared parameter.
+        for (TypeModel m : types.values())
+        {
+            if (m.typeParameterCount == 0)
+            {
+                continue;
+            }
+            StringBuilder args = new StringBuilder();
+            for (int i = 0; i < m.typeParameterCount; i++)
+            {
+                args.append(i == 0 ? "" : ", ").append("Any");
+            }
+            h = h.replaceAll("\\b" + java.util.regex.Pattern.quote(m.pythonName) + "\\b(?!\\s*\\[)",
+                    java.util.regex.Matcher.quoteReplacement(m.pythonName + "[" + args + "]"));
+        }
+        for (String token : h.split("[\\[\\], ]+"))
+        {
+            if (token.isEmpty() || token.equals("list") || token.equals("dict")
+                    || token.equals("str") || token.equals("int") || token.equals("float")
+                    || token.equals("bool") || token.equals("Any") || token.equals("None")
+                    || token.equals("datetime"))
+            {
+                continue;
+            }
+            if (!emittedNames.contains(token))
+            {
+                return "Any";
+            }
+        }
+        return h;
     }
 
     /**
@@ -112,8 +160,22 @@ public class Emitter
         sb.append("\nfrom __future__ import annotations\n\n");
         sb.append("from datetime import datetime  # noqa: F401\n");
         sb.append("from enum import Enum\n");
-        sb.append("from typing import Any  # noqa: F401\n\n");
+        sb.append("from typing import Any, Generic, TypeVar  # noqa: F401\n\n");
         sb.append("from ..dto_base import DtoBase\n\n");
+
+        int maxParams = 0;
+        for (TypeModel m : ordered)
+        {
+            maxParams = Math.max(maxParams, m.typeParameterCount);
+        }
+        for (int i = 0; i < maxParams; i++)
+        {
+            sb.append("_T").append(i).append(" = TypeVar(\"_T").append(i).append("\")\n");
+        }
+        if (maxParams > 0)
+        {
+            sb.append("\n");
+        }
 
         for (TypeModel m : ordered)
         {
@@ -154,8 +216,35 @@ public class Emitter
 
     private void emitClass(StringBuilder sb, TypeModel m)
     {
-        String base = m.superJavaName != null && types.containsKey(m.superJavaName)
-                ? types.get(m.superJavaName).pythonName : "DtoBase";
+        String base = "DtoBase";
+        if (m.superJavaName != null && types.containsKey(m.superJavaName))
+        {
+            TypeModel sup = types.get(m.superJavaName);
+            base = sup.pythonName;
+            // A generic superclass must be subscripted, or the subclass inherits an unparameterized
+            // generic. The arguments are Any: the element type lives in the wire @type.
+            if (sup.typeParameterCount > 0)
+            {
+                StringBuilder args = new StringBuilder();
+                for (int i = 0; i < sup.typeParameterCount; i++)
+                {
+                    args.append(i == 0 ? "" : ", ").append("Any");
+                }
+                base = base + "[" + args + "]";
+            }
+        }
+        // A Java generic (SearchResult<OBJECT>) must declare its parameters, or every
+        // SearchResult[Sample] hint is an error. The parameters are unconstrained here: the
+        // element type is carried by the wire @type, not by the annotation.
+        if (m.typeParameterCount > 0)
+        {
+            StringBuilder params = new StringBuilder();
+            for (int i = 0; i < m.typeParameterCount; i++)
+            {
+                params.append(i == 0 ? "" : ", ").append("_T").append(i);
+            }
+            base = base + ", Generic[" + params + "]";
+        }
         sb.append("\nclass ").append(m.pythonName).append("(").append(base).append("):\n");
         sb.append("    \"\"\"").append(m.jsonType).append("\"\"\"\n\n");
         sb.append("    JSON_TYPE = ").append(q(m.jsonType)).append("\n");
@@ -174,7 +263,7 @@ public class Emitter
             for (Map.Entry<String, String> f : m.fields.entrySet())
             {
                 sb.append("        self.").append(Naming.attr(f.getKey())).append(": ")
-                  .append(Naming.pythonHint(f.getValue()))
+                  .append(hint(f.getValue()))
                   .append(" | None = kwargs.get(").append(q(f.getKey())).append(")\n");
             }
 
@@ -182,7 +271,7 @@ public class Emitter
             {
                 String cap = capitalize(f.getKey());
                 String attr = Naming.attr(f.getKey());
-                String hint = Naming.pythonHint(f.getValue());
+                String hint = hint(f.getValue());
                 sb.append("\n    def get").append(cap).append("(self) -> ").append(hint).append(" | None:\n");
                 sb.append("        return self.").append(attr).append("\n");
                 sb.append("\n    def set").append(cap).append("(self, value: ").append(hint)
@@ -235,7 +324,8 @@ public class Emitter
             String field = uncapitalize(name.startsWith("with") ? name.substring(4) : name);
             boolean isField = m.fields.containsKey(field) || inherited.contains(field);
 
-            sb.append("\n    def ").append(name).append("(self) -> \"").append(cls).append("\":\n");
+            // The annotation may need type arguments; the constructor call must not have them.
+            sb.append("\n    def ").append(name).append("(self) -> ").append(hint(ret)).append(":\n");
             if (isField)
             {
                 sb.append("        return self._with_field(").append(q(field)).append(", ")
@@ -283,7 +373,7 @@ public class Emitter
         StringBuilder sb = new StringBuilder(HEADER);
         sb.append("\nfrom __future__ import annotations\n\n");
         sb.append("from datetime import datetime  # noqa: F401\n");
-        sb.append("from typing import Any  # noqa: F401\n\n");
+        sb.append("from typing import Any, cast  # noqa: F401\n\n");
         sb.append("from .dto import *  # noqa: F401,F403\n\n\n");
         emitFacadeClass(sb, "GeneratedApplicationServerApi", as);
         sb.append("\n\n");
@@ -294,8 +384,10 @@ public class Emitter
     private void emitFacadeClass(StringBuilder sb, String cls, List<MethodModel> methods)
     {
         sb.append("class ").append(cls).append(":\n");
-        sb.append("    \"\"\"Generated V3 methods. ``_call`` is supplied by the concrete client.\"\"\"\n\n");
+        sb.append("    \"\"\"Generated V3 methods. The concrete client supplies the two hooks.\"\"\"\n\n");
         sb.append("    def _call(self, method: str, params: list[Any], return_type: str | None) -> Any:\n");
+        sb.append("        raise NotImplementedError\n\n");
+        sb.append("    def _session_token(self) -> str:\n");
         sb.append("        raise NotImplementedError\n");
 
         for (MethodModel m : methods)
@@ -311,10 +403,10 @@ public class Emitter
                     continue;
                 }
                 String pn = Naming.snake(m.paramNames.get(i));
-                sig.add(pn + ": " + Naming.pythonHint(m.paramTypes.get(i)) + " | None = None");
+                sig.add(pn + ": " + hint(m.paramTypes.get(i)) + " | None = None");
                 pass.add(pn);
             }
-            String ret = Naming.pythonHint(m.returnType);
+            String ret = hint(m.returnType);
             sb.append("\n    def ").append(m.name).append("(self");
             for (String s : sig)
             {
@@ -327,9 +419,18 @@ public class Emitter
             String rt = Naming.isDto(outer) ? q(Naming.pythonClassName(outer))
                     : (Naming.isDto(Naming.elementType(m.returnType))
                             ? q(Naming.pythonClassName(Naming.elementType(m.returnType))) : "None");
-            sb.append("        return self._call(").append(q(m.name)).append(", [");
+            // _call is untyped by necessity (it dispatches on a runtime name), so the declared
+            // return type is asserted here rather than leaking Any into every call site.
+            boolean cast = !ret.equals("Any") && !ret.equals("None");
+            sb.append("        ").append(ret.equals("None") ? "" : "return ");
+            if (cast)
+            {
+                sb.append("cast(").append(ret).append(", ");
+            }
+            sb.append("self._call(").append(q(m.name)).append(", [");
             sb.append(String.join(", ", pass));
-            sb.append("], ").append(rt).append(")\n");
+            sb.append("], ").append(rt).append(")");
+            sb.append(cast ? ")\n" : "\n");
         }
     }
 

@@ -59,14 +59,14 @@ def _is_reference_field(java_type: str | None) -> bool:
 
 def parse_response(payload: Any) -> Any:
     """Resolve ``@id`` back-references in a decoded JSON-RPC result, in place."""
-    index: dict[int, dict] = {}
+    index: dict[int, dict[str, Any]] = {}
     _index_objects(payload, index)
     if index:
         _resolve(payload, index, set())
     return payload
 
 
-def _index_objects(node: Any, index: dict[int, dict]) -> None:
+def _index_objects(node: Any, index: dict[int, dict[str, Any]]) -> None:
     """Cache every ``@id``-bearing object, wherever it appears."""
     if isinstance(node, list):
         for item in node:
@@ -79,7 +79,7 @@ def _index_objects(node: Any, index: dict[int, dict]) -> None:
             _index_objects(value, index)
 
 
-def _resolve(node: Any, index: dict[int, dict], seen: set[int]) -> None:
+def _resolve(node: Any, index: dict[int, dict[str, Any]], seen: set[int]) -> None:
     if id(node) in seen:
         return
     seen.add(id(node))
@@ -92,7 +92,7 @@ def _resolve(node: Any, index: dict[int, dict], seen: set[int]) -> None:
     if not isinstance(node, dict):
         return
 
-    fields = FIELD_TYPES.get(node.get("@type"), {})
+    fields = FIELD_TYPES.get(str(node.get("@type", "")), {})
     for key, value in list(node.items()):
         if key == "@id":
             continue
@@ -153,11 +153,12 @@ def _instantiate(node: Any, built: dict[int, Any]) -> Any:
     # each of which points back at the parent).
     built[key] = instance
 
-    fields = FIELD_TYPES.get(json_type, {})
+    fields = FIELD_TYPES.get(str(json_type), {})
     for k, v in node.items():
         if k in ("@id", "@type"):
             continue
-        setattr(instance, WIRE_TO_ATTR.get(k, k), _convert(v, fields.get(k), built))
+        name = str(k)
+        setattr(instance, WIRE_TO_ATTR.get(name, name), _convert(v, fields.get(name), built))
     for name in fields:
         attr = WIRE_TO_ATTR.get(name, name)
         if not hasattr(instance, attr):

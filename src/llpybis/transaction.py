@@ -86,7 +86,7 @@ class Transaction:
     def __enter__(self) -> "Transaction":
         return self
 
-    def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
         # Detach first: a failing rollback must not leave the client stuck in transaction mode.
         self._client._clear_transaction(self)
         if exc_type is None:
@@ -96,4 +96,3 @@ class Transaction:
                 self.rollback()
             except Exception:
                 logger.exception("rollback of transaction %s failed", self.transaction_id)
-        return False

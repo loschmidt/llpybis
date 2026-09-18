@@ -22,7 +22,12 @@ public final class Naming
             "ch.ethz.sis.openbis.generic.asapi.v3.dto.externaldms.search.ExternalDmsSearchCriteria",
             "ExternaldmsExternalDmsSearchCriteria",
             "ch.ethz.sis.openbis.generic.asapi.v3.dto.dataset.search.ExternalDmsSearchCriteria",
-            "DatasetExternalDmsSearchCriteria");
+            "DatasetExternalDmsSearchCriteria",
+            // Present in both the AS and DSS trees.
+            "ch.ethz.sis.openbis.generic.dssapi.v3.dto.common.operation.IOperationResult",
+            "DssIOperationResult",
+            "ch.ethz.sis.openbis.generic.dssapi.v3.dto.service.execute.AbstractExecutionOptionsWithParameters",
+            "DssAbstractExecutionOptionsWithParameters");
 
     private Naming()
     {
@@ -112,7 +117,15 @@ public final class Naming
         return t.trim().replace("[]", "");
     }
 
-    /** Python type hint for a declared Java type. */
+    /**
+     * Python type hint for a declared Java type.
+     *
+     * <p>Class names are emitted <em>unquoted</em>. The generated modules start with
+     * {@code from __future__ import annotations}, so every annotation is already lazy and a
+     * forward reference needs no quotes. Quoting the name instead would produce
+     * {@code "Person" | None}, which is not a valid union — it breaks type checkers and
+     * {@code typing.get_type_hints()} alike.
+     */
     public static String pythonHint(String javaType)
     {
         String raw = javaType;
@@ -130,9 +143,9 @@ public final class Naming
                 String innerHint = scalarHint(inner);
                 if (innerHint == null)
                 {
-                    innerHint = isDto(inner) ? "\"" + pythonClassName(inner) + "\"" : "Any";
+                    innerHint = isDto(inner) ? pythonClassName(inner) : "Any";
                 }
-                return "\"" + pythonClassName(outer) + "\"[" + innerHint + "]";
+                return pythonClassName(outer) + "[" + innerHint + "]";
             }
         }
 
@@ -140,7 +153,7 @@ public final class Naming
         String base = scalarHint(element);
         if (base == null)
         {
-            base = isDto(element) ? "\"" + pythonClassName(element) + "\"" : "Any";
+            base = isDto(element) ? pythonClassName(element) : "Any";
         }
         if (map)
         {

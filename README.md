@@ -87,8 +87,23 @@ Two constraints are worth knowing before touching the generator:
   generator's own classpath, and parent-first delegation would otherwise shadow those
   `-parameters` classes.
 
-## Tests
+## Tests and type checking
 
 ```bash
 PYTHONPATH=src pytest tests
+mypy                      # strict; config in pyproject.toml
 ```
+
+The generated modules are type-checked too — a typing error there is a *generator* bug, so the fix
+is to change the emitter and regenerate, never to edit `_generated/`.
+
+Two rules the emitter follows, both learned from `mypy --strict`:
+
+- **Class names in hints are never quoted.** Every generated module starts with
+  `from __future__ import annotations`, so annotations are already lazy. Quoting would produce
+  `"Person" | None`, which is not a valid union — it breaks type checkers *and*
+  `typing.get_type_hints()` at runtime. It also needs no version cap: unquoted forward references
+  under the future import work on any supported Python.
+- **Java generics are declared and parameterized.** `SearchResult<OBJECT>` becomes
+  `class SearchResult(DtoBase, Generic[_T0])`, and a bare use in a hint or base-class list is
+  filled with `Any`. The element type is carried by the wire `@type`, not by the annotation.

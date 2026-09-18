@@ -96,6 +96,7 @@ public class Reflector
             }
             String jsonType = (String) valueMethod.invoke(ann);
             TypeModel m = new TypeModel(name, jsonType, Naming.pythonClassName(name));
+            m.typeParameterCount = c.getTypeParameters().length;
 
             Class<?> sup = c.getSuperclass();
             if (sup != null && sup != Object.class && sup.getAnnotation((Class) jsonObject) != null)

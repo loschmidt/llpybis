@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["requests>=2.31"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "mypy>=1.11"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -18,3 +18,10 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/llpybis"]
+# The generated modules are checked too: a typing regression there is a generator bug, and
+# `./gradlew :llpybis:generate` is the fix rather than an edit.

@@ -4,9 +4,14 @@ from __future__ import annotations
 
 from datetime import datetime  # noqa: F401
 from enum import Enum
-from typing import Any  # noqa: F401
+from typing import Any, Generic, TypeVar  # noqa: F401
 
 from ..dto_base import DtoBase
+
+_T0 = TypeVar("_T0")
+_T1 = TypeVar("_T1")
+_T2 = TypeVar("_T2")
+_T3 = TypeVar("_T3")
 
 
 class Attachment(DtoBase):
@@ -16,7 +21,7 @@ class Attachment(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "AttachmentFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: AttachmentFetchOptions | None = kwargs.get("fetchOptions")
         self.fileName: str | None = kwargs.get("fileName")
         self.title: str | None = kwargs.get("title")
         self.description: str | None = kwargs.get("description")
@@ -24,14 +29,14 @@ class Attachment(DtoBase):
         self.latestVersionPermlink: str | None = kwargs.get("latestVersionPermlink")
         self.version: int | None = kwargs.get("version")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.registrator: "Person" | None = kwargs.get("registrator")
-        self.previousVersion: "Attachment" | None = kwargs.get("previousVersion")
+        self.registrator: Person | None = kwargs.get("registrator")
+        self.previousVersion: Attachment | None = kwargs.get("previousVersion")
         self.content: list[Any] | None = kwargs.get("content")
 
-    def getFetchOptions(self) -> "AttachmentFetchOptions" | None:
+    def getFetchOptions(self) -> AttachmentFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "AttachmentFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: AttachmentFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getFileName(self) -> str | None:
@@ -76,16 +81,16 @@ class Attachment(DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
-    def getPreviousVersion(self) -> "Attachment" | None:
+    def getPreviousVersion(self) -> Attachment | None:
         return self.previousVersion
 
-    def setPreviousVersion(self, value: "Attachment" | None) -> None:
+    def setPreviousVersion(self, value: Attachment | None) -> None:
         self.previousVersion = value
 
     def getContent(self) -> list[Any] | None:
@@ -132,7 +137,7 @@ class AttachmentCreation(DtoBase):
         self.content = value
 
 
-class FetchOptions(DtoBase):
+class FetchOptions(DtoBase, Generic[_T0]):
     """as.dto.common.fetchoptions.FetchOptions"""
 
     JSON_TYPE = "as.dto.common.fetchoptions.FetchOptions"
@@ -141,7 +146,7 @@ class FetchOptions(DtoBase):
         super().__init__(**kwargs)
         self.count: int | None = kwargs.get("count")
         self.from_: int | None = kwargs.get("from")
-        self.cacheMode: "CacheMode" | None = kwargs.get("cacheMode")
+        self.cacheMode: CacheMode | None = kwargs.get("cacheMode")
 
     def getCount(self) -> int | None:
         return self.count
@@ -155,85 +160,85 @@ class FetchOptions(DtoBase):
     def setFrom(self, value: int | None) -> None:
         self.from_ = value
 
-    def getCacheMode(self) -> "CacheMode" | None:
+    def getCacheMode(self) -> CacheMode | None:
         return self.cacheMode
 
-    def setCacheMode(self, value: "CacheMode" | None) -> None:
+    def setCacheMode(self, value: CacheMode | None) -> None:
         self.cacheMode = value
 
 
-class AttachmentFetchOptions(FetchOptions):
+class AttachmentFetchOptions(FetchOptions[Any]):
     """as.dto.attachment.fetchoptions.AttachmentFetchOptions"""
 
     JSON_TYPE = "as.dto.attachment.fetchoptions.AttachmentFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.previousVersion: "AttachmentFetchOptions" | None = kwargs.get("previousVersion")
-        self.content: "EmptyFetchOptions" | None = kwargs.get("content")
-        self.sort: "AttachmentSortOptions" | None = kwargs.get("sort")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.previousVersion: AttachmentFetchOptions | None = kwargs.get("previousVersion")
+        self.content: EmptyFetchOptions | None = kwargs.get("content")
+        self.sort: AttachmentSortOptions | None = kwargs.get("sort")
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getPreviousVersion(self) -> "AttachmentFetchOptions" | None:
+    def getPreviousVersion(self) -> AttachmentFetchOptions | None:
         return self.previousVersion
 
-    def setPreviousVersion(self, value: "AttachmentFetchOptions" | None) -> None:
+    def setPreviousVersion(self, value: AttachmentFetchOptions | None) -> None:
         self.previousVersion = value
 
-    def getContent(self) -> "EmptyFetchOptions" | None:
+    def getContent(self) -> EmptyFetchOptions | None:
         return self.content
 
-    def setContent(self, value: "EmptyFetchOptions" | None) -> None:
+    def setContent(self, value: EmptyFetchOptions | None) -> None:
         self.content = value
 
-    def getSort(self) -> "AttachmentSortOptions" | None:
+    def getSort(self) -> AttachmentSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "AttachmentSortOptions" | None) -> None:
+    def setSort(self, value: AttachmentSortOptions | None) -> None:
         self.sort = value
 
-    def withContent(self) -> "EmptyFetchOptions":
+    def withContent(self) -> EmptyFetchOptions:
         return self._with_field("content", EmptyFetchOptions)
 
-    def withContentUsing(self) -> "EmptyFetchOptions":
+    def withContentUsing(self) -> EmptyFetchOptions:
         return self._with_criterion(EmptyFetchOptions)
 
-    def withPreviousVersion(self) -> "AttachmentFetchOptions":
+    def withPreviousVersion(self) -> AttachmentFetchOptions:
         return self._with_field("previousVersion", AttachmentFetchOptions)
 
-    def withPreviousVersionUsing(self) -> "AttachmentFetchOptions":
+    def withPreviousVersionUsing(self) -> AttachmentFetchOptions:
         return self._with_criterion(AttachmentFetchOptions)
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
 
-class SortOptions(DtoBase):
+class SortOptions(DtoBase, Generic[_T0]):
     """as.dto.common.fetchoptions.SortOptions"""
 
     JSON_TYPE = "as.dto.common.fetchoptions.SortOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sortings: list["Sorting"] | None = kwargs.get("sortings")
+        self.sortings: list[Sorting] | None = kwargs.get("sortings")
 
-    def getSortings(self) -> list["Sorting"] | None:
+    def getSortings(self) -> list[Sorting] | None:
         return self.sortings
 
-    def setSortings(self, value: list["Sorting"] | None) -> None:
+    def setSortings(self, value: list[Sorting] | None) -> None:
         self.sortings = value
 
 
-class AttachmentSortOptions(SortOptions):
+class AttachmentSortOptions(SortOptions[Any]):
     """as.dto.attachment.fetchoptions.AttachmentSortOptions"""
 
     JSON_TYPE = "as.dto.attachment.fetchoptions.AttachmentSortOptions"
@@ -261,23 +266,23 @@ class IAttachmentId(DtoBase):
     JSON_TYPE = "as.dto.attachment.id.IAttachmentId"
 
 
-class ListUpdateValue(DtoBase):
+class ListUpdateValue(DtoBase, Generic[_T0, _T1, _T2, _T3]):
     """as.dto.common.update.ListUpdateValue"""
 
     JSON_TYPE = "as.dto.common.update.ListUpdateValue"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.actions: list["ListUpdateAction"] | None = kwargs.get("actions")
+        self.actions: list[ListUpdateAction[Any]] | None = kwargs.get("actions")
 
-    def getActions(self) -> list["ListUpdateAction"] | None:
+    def getActions(self) -> list[ListUpdateAction[Any]] | None:
         return self.actions
 
-    def setActions(self, value: list["ListUpdateAction"] | None) -> None:
+    def setActions(self, value: list[ListUpdateAction[Any]] | None) -> None:
         self.actions = value
 
 
-class AttachmentListUpdateValue(ListUpdateValue):
+class AttachmentListUpdateValue(ListUpdateValue[Any, Any, Any, Any]):
     """as.dto.attachment.update.AttachmentListUpdateValue"""
 
     JSON_TYPE = "as.dto.attachment.update.AttachmentListUpdateValue"
@@ -290,27 +295,27 @@ class AuthorizationGroup(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "AuthorizationGroupFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "AuthorizationGroupPermId" | None = kwargs.get("permId")
+        self.fetchOptions: AuthorizationGroupFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: AuthorizationGroupPermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.users: list["Person"] | None = kwargs.get("users")
-        self.roleAssignments: list["RoleAssignment"] | None = kwargs.get("roleAssignments")
+        self.users: list[Person] | None = kwargs.get("users")
+        self.roleAssignments: list[RoleAssignment] | None = kwargs.get("roleAssignments")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
 
-    def getFetchOptions(self) -> "AuthorizationGroupFetchOptions" | None:
+    def getFetchOptions(self) -> AuthorizationGroupFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "AuthorizationGroupFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: AuthorizationGroupFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "AuthorizationGroupPermId" | None:
+    def getPermId(self) -> AuthorizationGroupPermId | None:
         return self.permId
 
-    def setPermId(self, value: "AuthorizationGroupPermId" | None) -> None:
+    def setPermId(self, value: AuthorizationGroupPermId | None) -> None:
         self.permId = value
 
     def getCode(self) -> str | None:
@@ -331,10 +336,10 @@ class AuthorizationGroup(DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getModificationDate(self) -> datetime | None:
@@ -343,16 +348,16 @@ class AuthorizationGroup(DtoBase):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getUsers(self) -> list["Person"] | None:
+    def getUsers(self) -> list[Person] | None:
         return self.users
 
-    def setUsers(self, value: list["Person"] | None) -> None:
+    def setUsers(self, value: list[Person] | None) -> None:
         self.users = value
 
-    def getRoleAssignments(self) -> list["RoleAssignment"] | None:
+    def getRoleAssignments(self) -> list[RoleAssignment] | None:
         return self.roleAssignments
 
-    def setRoleAssignments(self, value: list["RoleAssignment"] | None) -> None:
+    def setRoleAssignments(self, value: list[RoleAssignment] | None) -> None:
         self.roleAssignments = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -399,7 +404,7 @@ class AuthorizationGroupCreation(DtoBase):
         self.metaData = value
 
 
-class CreateObjectsOperation(DtoBase):
+class CreateObjectsOperation(DtoBase, Generic[_T0]):
     """as.dto.common.create.CreateObjectsOperation"""
 
     JSON_TYPE = "as.dto.common.create.CreateObjectsOperation"
@@ -415,13 +420,13 @@ class CreateObjectsOperation(DtoBase):
         self.creations = value
 
 
-class CreateAuthorizationGroupsOperation(CreateObjectsOperation):
+class CreateAuthorizationGroupsOperation(CreateObjectsOperation[Any]):
     """as.dto.authorizationgroup.create.CreateAuthorizationGroupsOperation"""
 
     JSON_TYPE = "as.dto.authorizationgroup.create.CreateAuthorizationGroupsOperation"
 
 
-class CreateObjectsOperationResult(DtoBase):
+class CreateObjectsOperationResult(DtoBase, Generic[_T0]):
     """as.dto.common.create.CreateObjectsOperationResult"""
 
     JSON_TYPE = "as.dto.common.create.CreateObjectsOperationResult"
@@ -437,13 +442,13 @@ class CreateObjectsOperationResult(DtoBase):
         self.objectIds = value
 
 
-class CreateAuthorizationGroupsOperationResult(CreateObjectsOperationResult):
+class CreateAuthorizationGroupsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.authorizationgroup.create.CreateAuthorizationGroupsOperationResult"""
 
     JSON_TYPE = "as.dto.authorizationgroup.create.CreateAuthorizationGroupsOperationResult"
 
 
-class AbstractObjectDeletionOptions(DtoBase):
+class AbstractObjectDeletionOptions(DtoBase, Generic[_T0]):
     """as.dto.deletion.AbstractObjectDeletionOptions"""
 
     JSON_TYPE = "as.dto.deletion.AbstractObjectDeletionOptions"
@@ -459,13 +464,13 @@ class AbstractObjectDeletionOptions(DtoBase):
         self.reason = value
 
 
-class AuthorizationGroupDeletionOptions(AbstractObjectDeletionOptions):
+class AuthorizationGroupDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.authorizationgroup.delete.AuthorizationGroupDeletionOptions"""
 
     JSON_TYPE = "as.dto.authorizationgroup.delete.AuthorizationGroupDeletionOptions"
 
 
-class DeleteObjectsOperation(DtoBase):
+class DeleteObjectsOperation(DtoBase, Generic[_T0, _T1]):
     """as.dto.common.delete.DeleteObjectsOperation"""
 
     JSON_TYPE = "as.dto.common.delete.DeleteObjectsOperation"
@@ -488,7 +493,7 @@ class DeleteObjectsOperation(DtoBase):
         self.options = value
 
 
-class DeleteAuthorizationGroupsOperation(DeleteObjectsOperation):
+class DeleteAuthorizationGroupsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.authorizationgroup.delete.DeleteAuthorizationGroupsOperation"""
 
     JSON_TYPE = "as.dto.authorizationgroup.delete.DeleteAuthorizationGroupsOperation"
@@ -512,68 +517,68 @@ class DeleteAuthorizationGroupsOperationResult(DeleteObjectsWithoutTrashOperatio
     JSON_TYPE = "as.dto.authorizationgroup.delete.DeleteAuthorizationGroupsOperationResult"
 
 
-class AuthorizationGroupFetchOptions(FetchOptions):
+class AuthorizationGroupFetchOptions(FetchOptions[Any]):
     """as.dto.authorizationgroup.fetchoptions.AuthorizationGroupFetchOptions"""
 
     JSON_TYPE = "as.dto.authorizationgroup.fetchoptions.AuthorizationGroupFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.users: "PersonFetchOptions" | None = kwargs.get("users")
-        self.roleAssignments: "RoleAssignmentFetchOptions" | None = kwargs.get("roleAssignments")
-        self.sort: "AuthorizationGroupSortOptions" | None = kwargs.get("sort")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.users: PersonFetchOptions | None = kwargs.get("users")
+        self.roleAssignments: RoleAssignmentFetchOptions | None = kwargs.get("roleAssignments")
+        self.sort: AuthorizationGroupSortOptions | None = kwargs.get("sort")
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getUsers(self) -> "PersonFetchOptions" | None:
+    def getUsers(self) -> PersonFetchOptions | None:
         return self.users
 
-    def setUsers(self, value: "PersonFetchOptions" | None) -> None:
+    def setUsers(self, value: PersonFetchOptions | None) -> None:
         self.users = value
 
-    def getRoleAssignments(self) -> "RoleAssignmentFetchOptions" | None:
+    def getRoleAssignments(self) -> RoleAssignmentFetchOptions | None:
         return self.roleAssignments
 
-    def setRoleAssignments(self, value: "RoleAssignmentFetchOptions" | None) -> None:
+    def setRoleAssignments(self, value: RoleAssignmentFetchOptions | None) -> None:
         self.roleAssignments = value
 
-    def getSort(self) -> "AuthorizationGroupSortOptions" | None:
+    def getSort(self) -> AuthorizationGroupSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "AuthorizationGroupSortOptions" | None) -> None:
+    def setSort(self, value: AuthorizationGroupSortOptions | None) -> None:
         self.sort = value
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withRoleAssignments(self) -> "RoleAssignmentFetchOptions":
+    def withRoleAssignments(self) -> RoleAssignmentFetchOptions:
         return self._with_field("roleAssignments", RoleAssignmentFetchOptions)
 
-    def withRoleAssignmentsUsing(self) -> "RoleAssignmentFetchOptions":
+    def withRoleAssignmentsUsing(self) -> RoleAssignmentFetchOptions:
         return self._with_criterion(RoleAssignmentFetchOptions)
 
-    def withUsers(self) -> "PersonFetchOptions":
+    def withUsers(self) -> PersonFetchOptions:
         return self._with_field("users", PersonFetchOptions)
 
-    def withUsersUsing(self) -> "PersonFetchOptions":
+    def withUsersUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
 
-class AuthorizationGroupSortOptions(SortOptions):
+class AuthorizationGroupSortOptions(SortOptions[Any]):
     """as.dto.authorizationgroup.fetchoptions.AuthorizationGroupSortOptions"""
 
     JSON_TYPE = "as.dto.authorizationgroup.fetchoptions.AuthorizationGroupSortOptions"
 
 
-class GetObjectsOperation(DtoBase):
+class GetObjectsOperation(DtoBase, Generic[_T0, _T1]):
     """as.dto.common.get.GetObjectsOperation"""
 
     JSON_TYPE = "as.dto.common.get.GetObjectsOperation"
@@ -596,13 +601,13 @@ class GetObjectsOperation(DtoBase):
         self.fetchOptions = value
 
 
-class GetAuthorizationGroupsOperation(GetObjectsOperation):
+class GetAuthorizationGroupsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.authorizationgroup.get.GetAuthorizationGroupsOperation"""
 
     JSON_TYPE = "as.dto.authorizationgroup.get.GetAuthorizationGroupsOperation"
 
 
-class GetObjectsOperationResult(DtoBase):
+class GetObjectsOperationResult(DtoBase, Generic[_T0, _T1]):
     """as.dto.common.get.GetObjectsOperationResult"""
 
     JSON_TYPE = "as.dto.common.get.GetObjectsOperationResult"
@@ -625,7 +630,7 @@ class GetObjectsOperationResult(DtoBase):
         self.objects = value
 
 
-class GetAuthorizationGroupsOperationResult(GetObjectsOperationResult):
+class GetAuthorizationGroupsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.authorizationgroup.get.GetAuthorizationGroupsOperationResult"""
 
     JSON_TYPE = "as.dto.authorizationgroup.get.GetAuthorizationGroupsOperationResult"
@@ -672,59 +677,59 @@ class AbstractCompositeSearchCriteria(AbstractSearchCriteria):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.criteria: list["ISearchCriteria"] | None = kwargs.get("criteria")
-        self.operator: "SearchOperator" | None = kwargs.get("operator")
+        self.criteria: list[ISearchCriteria] | None = kwargs.get("criteria")
+        self.operator: SearchOperator | None = kwargs.get("operator")
 
-    def getCriteria(self) -> list["ISearchCriteria"] | None:
+    def getCriteria(self) -> list[ISearchCriteria] | None:
         return self.criteria
 
-    def setCriteria(self, value: list["ISearchCriteria"] | None) -> None:
+    def setCriteria(self, value: list[ISearchCriteria] | None) -> None:
         self.criteria = value
 
-    def getOperator(self) -> "SearchOperator" | None:
+    def getOperator(self) -> SearchOperator | None:
         return self.operator
 
-    def setOperator(self, value: "SearchOperator" | None) -> None:
+    def setOperator(self, value: SearchOperator | None) -> None:
         self.operator = value
 
-    def withOperator(self) -> "AbstractCompositeSearchCriteria":
+    def withOperator(self) -> AbstractCompositeSearchCriteria:
         return self._with_field("operator", AbstractCompositeSearchCriteria)
 
 
-class AbstractObjectSearchCriteria(AbstractCompositeSearchCriteria):
+class AbstractObjectSearchCriteria(AbstractCompositeSearchCriteria, Generic[_T0]):
     """as.dto.common.search.AbstractObjectSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.AbstractObjectSearchCriteria"
 
-    def withId(self) -> "IdSearchCriteria":
+    def withId(self) -> IdSearchCriteria[Any]:
         return self._with_criterion(IdSearchCriteria)
 
 
-class AuthorizationGroupSearchCriteria(AbstractObjectSearchCriteria):
+class AuthorizationGroupSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.authorizationgroup.search.AuthorizationGroupSearchCriteria"""
 
     JSON_TYPE = "as.dto.authorizationgroup.search.AuthorizationGroupSearchCriteria"
 
-    def withAndOperator(self) -> "AuthorizationGroupSearchCriteria":
+    def withAndOperator(self) -> AuthorizationGroupSearchCriteria:
         return self._with_criterion(AuthorizationGroupSearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withOrOperator(self) -> "AuthorizationGroupSearchCriteria":
+    def withOrOperator(self) -> AuthorizationGroupSearchCriteria:
         return self._with_criterion(AuthorizationGroupSearchCriteria)
 
-    def withPermId(self) -> "PermIdSearchCriteria":
+    def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
-    def withUser(self) -> "PersonSearchCriteria":
+    def withUser(self) -> PersonSearchCriteria:
         return self._with_criterion(PersonSearchCriteria)
 
 
-class SearchObjectsOperation(DtoBase):
+class SearchObjectsOperation(DtoBase, Generic[_T0, _T1]):
     """as.dto.common.search.SearchObjectsOperation"""
 
     JSON_TYPE = "as.dto.common.search.SearchObjectsOperation"
@@ -747,29 +752,29 @@ class SearchObjectsOperation(DtoBase):
         self.fetchOptions = value
 
 
-class SearchAuthorizationGroupsOperation(SearchObjectsOperation):
+class SearchAuthorizationGroupsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.authorizationgroup.search.SearchAuthorizationGroupsOperation"""
 
     JSON_TYPE = "as.dto.authorizationgroup.search.SearchAuthorizationGroupsOperation"
 
 
-class SearchObjectsOperationResult(DtoBase):
+class SearchObjectsOperationResult(DtoBase, Generic[_T0]):
     """as.dto.common.search.SearchObjectsOperationResult"""
 
     JSON_TYPE = "as.dto.common.search.SearchObjectsOperationResult"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.searchResult: "SearchResult"[Any] | None = kwargs.get("searchResult")
+        self.searchResult: SearchResult[Any] | None = kwargs.get("searchResult")
 
-    def getSearchResult(self) -> "SearchResult"[Any] | None:
+    def getSearchResult(self) -> SearchResult[Any] | None:
         return self.searchResult
 
-    def setSearchResult(self, value: "SearchResult"[Any] | None) -> None:
+    def setSearchResult(self, value: SearchResult[Any] | None) -> None:
         self.searchResult = value
 
 
-class SearchAuthorizationGroupsOperationResult(SearchObjectsOperationResult):
+class SearchAuthorizationGroupsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.authorizationgroup.search.SearchAuthorizationGroupsOperationResult"""
 
     JSON_TYPE = "as.dto.authorizationgroup.search.SearchAuthorizationGroupsOperationResult"
@@ -782,37 +787,37 @@ class AuthorizationGroupUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.groupId: "IAuthorizationGroupId" | None = kwargs.get("groupId")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.userIds: "IdListUpdateValue"["IPersonId"] | None = kwargs.get("userIds")
-        self.metaData: "ListUpdateMapValues" | None = kwargs.get("metaData")
+        self.groupId: IAuthorizationGroupId | None = kwargs.get("groupId")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.userIds: IdListUpdateValue[IPersonId] | None = kwargs.get("userIds")
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
 
-    def getGroupId(self) -> "IAuthorizationGroupId" | None:
+    def getGroupId(self) -> IAuthorizationGroupId | None:
         return self.groupId
 
-    def setGroupId(self, value: "IAuthorizationGroupId" | None) -> None:
+    def setGroupId(self, value: IAuthorizationGroupId | None) -> None:
         self.groupId = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getUserIds(self) -> "IdListUpdateValue"["IPersonId"] | None:
+    def getUserIds(self) -> IdListUpdateValue[IPersonId] | None:
         return self.userIds
 
-    def setUserIds(self, value: "IdListUpdateValue"["IPersonId"] | None) -> None:
+    def setUserIds(self, value: IdListUpdateValue[IPersonId] | None) -> None:
         self.userIds = value
 
-    def getMetaData(self) -> "ListUpdateMapValues" | None:
+    def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
-    def setMetaData(self, value: "ListUpdateMapValues" | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
 
 
-class UpdateObjectsOperation(DtoBase):
+class UpdateObjectsOperation(DtoBase, Generic[_T0]):
     """as.dto.common.update.UpdateObjectsOperation"""
 
     JSON_TYPE = "as.dto.common.update.UpdateObjectsOperation"
@@ -828,13 +833,13 @@ class UpdateObjectsOperation(DtoBase):
         self.updates = value
 
 
-class UpdateAuthorizationGroupsOperation(UpdateObjectsOperation):
+class UpdateAuthorizationGroupsOperation(UpdateObjectsOperation[Any]):
     """as.dto.authorizationgroup.update.UpdateAuthorizationGroupsOperation"""
 
     JSON_TYPE = "as.dto.authorizationgroup.update.UpdateAuthorizationGroupsOperation"
 
 
-class UpdateObjectsOperationResult(DtoBase):
+class UpdateObjectsOperationResult(DtoBase, Generic[_T0]):
     """as.dto.common.update.UpdateObjectsOperationResult"""
 
     JSON_TYPE = "as.dto.common.update.UpdateObjectsOperationResult"
@@ -850,7 +855,7 @@ class UpdateObjectsOperationResult(DtoBase):
         self.objectIds = value
 
 
-class UpdateAuthorizationGroupsOperationResult(UpdateObjectsOperationResult):
+class UpdateAuthorizationGroupsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.authorizationgroup.update.UpdateAuthorizationGroupsOperationResult"""
 
     JSON_TYPE = "as.dto.authorizationgroup.update.UpdateAuthorizationGroupsOperationResult"
@@ -940,13 +945,13 @@ class TableModel(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.columns: list["TableColumn"] | None = kwargs.get("columns")
+        self.columns: list[TableColumn] | None = kwargs.get("columns")
         self.rows: list[Any] | None = kwargs.get("rows")
 
-    def getColumns(self) -> list["TableColumn"] | None:
+    def getColumns(self) -> list[TableColumn] | None:
         return self.columns
 
-    def setColumns(self, value: list["TableColumn"] | None) -> None:
+    def setColumns(self, value: list[TableColumn] | None) -> None:
         self.columns = value
 
     def getRows(self) -> list[Any] | None:
@@ -991,12 +996,12 @@ class DeleteObjectsWithTrashOperationResult(DeleteObjectsOperationResult):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.deletionId: "IDeletionId" | None = kwargs.get("deletionId")
+        self.deletionId: IDeletionId | None = kwargs.get("deletionId")
 
-    def getDeletionId(self) -> "IDeletionId" | None:
+    def getDeletionId(self) -> IDeletionId | None:
         return self.deletionId
 
-    def setDeletionId(self, value: "IDeletionId" | None) -> None:
+    def setDeletionId(self, value: IDeletionId | None) -> None:
         self.deletionId = value
 
 
@@ -1016,19 +1021,19 @@ class AbstractEntityPropertyHolder(DtoBase):
         self.properties = value
 
 
-class AbstractEntity(AbstractEntityPropertyHolder):
+class AbstractEntity(AbstractEntityPropertyHolder, Generic[_T0]):
     """as.dto.common.entity.AbstractEntity"""
 
     JSON_TYPE = "as.dto.common.entity.AbstractEntity"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "AbstractEntityFetchOptions"[Any] | None = kwargs.get("fetchOptions")
+        self.fetchOptions: AbstractEntityFetchOptions[Any] | None = kwargs.get("fetchOptions")
 
-    def getFetchOptions(self) -> "AbstractEntityFetchOptions"[Any] | None:
+    def getFetchOptions(self) -> AbstractEntityFetchOptions[Any] | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "AbstractEntityFetchOptions"[Any] | None) -> None:
+    def setFetchOptions(self, value: AbstractEntityFetchOptions[Any] | None) -> None:
         self.fetchOptions = value
 
 
@@ -1044,25 +1049,25 @@ class AbstractEntityUpdate(AbstractEntityPropertyHolder):
     JSON_TYPE = "as.dto.common.entity.AbstractEntityUpdate"
 
 
-class AbstractEntityFetchOptions(FetchOptions):
+class AbstractEntityFetchOptions(FetchOptions[Any], Generic[_T0]):
     """as.dto.common.fetchoptions.AbstractEntityFetchOptions"""
 
     JSON_TYPE = "as.dto.common.fetchoptions.AbstractEntityFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.properties: "PropertyFetchOptions" | None = kwargs.get("properties")
+        self.properties: PropertyFetchOptions | None = kwargs.get("properties")
 
-    def getProperties(self) -> "PropertyFetchOptions" | None:
+    def getProperties(self) -> PropertyFetchOptions | None:
         return self.properties
 
-    def setProperties(self, value: "PropertyFetchOptions" | None) -> None:
+    def setProperties(self, value: PropertyFetchOptions | None) -> None:
         self.properties = value
 
-    def withProperties(self) -> "PropertyFetchOptions":
+    def withProperties(self) -> PropertyFetchOptions:
         return self._with_field("properties", PropertyFetchOptions)
 
-    def withPropertiesUsing(self) -> "PropertyFetchOptions":
+    def withPropertiesUsing(self) -> PropertyFetchOptions:
         return self._with_criterion(PropertyFetchOptions)
 
 
@@ -1074,19 +1079,19 @@ class CacheMode(str, Enum):
     RELOAD_AND_CACHE = "RELOAD_AND_CACHE"
 
 
-class EmptyFetchOptions(FetchOptions):
+class EmptyFetchOptions(FetchOptions[Any]):
     """as.dto.common.fetchoptions.EmptyFetchOptions"""
 
     JSON_TYPE = "as.dto.common.fetchoptions.EmptyFetchOptions"
 
 
-class EntitySortOptions(SortOptions):
+class EntitySortOptions(SortOptions[Any], Generic[_T0]):
     """as.dto.common.fetchoptions.EntitySortOptions"""
 
     JSON_TYPE = "as.dto.common.fetchoptions.EntitySortOptions"
 
 
-class EntityWithPropertiesSortOptions(EntitySortOptions):
+class EntityWithPropertiesSortOptions(EntitySortOptions[Any], Generic[_T0]):
     """as.dto.common.fetchoptions.EntityWithPropertiesSortOptions"""
 
     JSON_TYPE = "as.dto.common.fetchoptions.EntityWithPropertiesSortOptions"
@@ -1128,7 +1133,7 @@ class Sorting(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.field: str | None = kwargs.get("field")
-        self.order: "SortOrder" | None = kwargs.get("order")
+        self.order: SortOrder | None = kwargs.get("order")
         self.parameters: dict[str, str] | None = kwargs.get("parameters")
 
     def getField(self) -> str | None:
@@ -1137,10 +1142,10 @@ class Sorting(DtoBase):
     def setField(self, value: str | None) -> None:
         self.field = value
 
-    def getOrder(self) -> "SortOrder" | None:
+    def getOrder(self) -> SortOrder | None:
         return self.order
 
-    def setOrder(self, value: "SortOrder" | None) -> None:
+    def setOrder(self, value: SortOrder | None) -> None:
         self.order = value
 
     def getParameters(self) -> dict[str, str] | None:
@@ -1356,7 +1361,7 @@ class IOwnerHolder(DtoBase):
     JSON_TYPE = "as.dto.common.interfaces.IOwnerHolder"
 
 
-class IParentChildrenHolder(DtoBase):
+class IParentChildrenHolder(DtoBase, Generic[_T0]):
     """as.dto.common.interfaces.IParentChildrenHolder"""
 
     JSON_TYPE = "as.dto.common.interfaces.IParentChildrenHolder"
@@ -1528,7 +1533,7 @@ class Spreadsheet(DtoBase):
         self.meta = value
 
 
-class AbstractValue(DtoBase):
+class AbstractValue(DtoBase, Generic[_T0]):
     """as.dto.common.search.AbstractValue"""
 
     JSON_TYPE = "as.dto.common.search.AbstractValue"
@@ -1544,19 +1549,19 @@ class AbstractValue(DtoBase):
         self.value = value
 
 
-class AbstractDateObjectValue(AbstractValue):
+class AbstractDateObjectValue(AbstractValue[Any]):
     """as.dto.common.search.AbstractDateObjectValue"""
 
     JSON_TYPE = "as.dto.common.search.AbstractDateObjectValue"
 
 
-class AbstractDateValue(AbstractValue):
+class AbstractDateValue(AbstractValue[Any]):
     """as.dto.common.search.AbstractDateValue"""
 
     JSON_TYPE = "as.dto.common.search.AbstractDateValue"
 
 
-class AbstractEntitySearchCriteria(AbstractObjectSearchCriteria):
+class AbstractEntitySearchCriteria(AbstractObjectSearchCriteria[Any], Generic[_T0]):
     """as.dto.common.search.AbstractEntitySearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.AbstractEntitySearchCriteria"
@@ -1571,77 +1576,77 @@ class AbstractEntitySearchCriteria(AbstractObjectSearchCriteria):
     def setNegated(self, value: bool | None) -> None:
         self.negated = value
 
-    def withAndOperator(self) -> "AbstractEntitySearchCriteria":
+    def withAndOperator(self) -> AbstractEntitySearchCriteria[Any]:
         return self._with_criterion(AbstractEntitySearchCriteria)
 
-    def withAnyBooleanProperty(self) -> "AnyBooleanPropertySearchCriteria":
+    def withAnyBooleanProperty(self) -> AnyBooleanPropertySearchCriteria:
         return self._with_criterion(AnyBooleanPropertySearchCriteria)
 
-    def withAnyDateProperty(self) -> "AnyDatePropertySearchCriteria":
+    def withAnyDateProperty(self) -> AnyDatePropertySearchCriteria:
         return self._with_criterion(AnyDatePropertySearchCriteria)
 
-    def withAnyField(self) -> "AnyFieldSearchCriteria":
+    def withAnyField(self) -> AnyFieldSearchCriteria:
         return self._with_criterion(AnyFieldSearchCriteria)
 
-    def withAnyNumberProperty(self) -> "AnyNumberPropertySearchCriteria":
+    def withAnyNumberProperty(self) -> AnyNumberPropertySearchCriteria:
         return self._with_criterion(AnyNumberPropertySearchCriteria)
 
-    def withAnyProperty(self) -> "AnyPropertySearchCriteria":
+    def withAnyProperty(self) -> AnyPropertySearchCriteria:
         return self._with_criterion(AnyPropertySearchCriteria)
 
-    def withAnyStringProperty(self) -> "AnyStringPropertySearchCriteria":
+    def withAnyStringProperty(self) -> AnyStringPropertySearchCriteria:
         return self._with_criterion(AnyStringPropertySearchCriteria)
 
-    def withBooleanProperty(self) -> "BooleanPropertySearchCriteria":
+    def withBooleanProperty(self) -> BooleanPropertySearchCriteria:
         return self._with_criterion(BooleanPropertySearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withDateProperty(self) -> "DatePropertySearchCriteria":
+    def withDateProperty(self) -> DatePropertySearchCriteria:
         return self._with_criterion(DatePropertySearchCriteria)
 
-    def withModificationDate(self) -> "ModificationDateSearchCriteria":
+    def withModificationDate(self) -> ModificationDateSearchCriteria:
         return self._with_criterion(ModificationDateSearchCriteria)
 
-    def withModifier(self) -> "ModifierSearchCriteria":
+    def withModifier(self) -> ModifierSearchCriteria:
         return self._with_criterion(ModifierSearchCriteria)
 
-    def withNumberProperty(self) -> "NumberPropertySearchCriteria":
+    def withNumberProperty(self) -> NumberPropertySearchCriteria:
         return self._with_criterion(NumberPropertySearchCriteria)
 
-    def withOrOperator(self) -> "AbstractEntitySearchCriteria":
+    def withOrOperator(self) -> AbstractEntitySearchCriteria[Any]:
         return self._with_criterion(AbstractEntitySearchCriteria)
 
-    def withPermId(self) -> "PermIdSearchCriteria":
+    def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
-    def withProperty(self) -> "StringPropertySearchCriteria":
+    def withProperty(self) -> StringPropertySearchCriteria:
         return self._with_criterion(StringPropertySearchCriteria)
 
-    def withRegistrationDate(self) -> "RegistrationDateSearchCriteria":
+    def withRegistrationDate(self) -> RegistrationDateSearchCriteria:
         return self._with_criterion(RegistrationDateSearchCriteria)
 
-    def withRegistrator(self) -> "RegistratorSearchCriteria":
+    def withRegistrator(self) -> RegistratorSearchCriteria:
         return self._with_criterion(RegistratorSearchCriteria)
 
-    def withSampleProperty(self) -> "SamplePropertySearchCriteria":
+    def withSampleProperty(self) -> SamplePropertySearchCriteria:
         return self._with_criterion(SamplePropertySearchCriteria)
 
-    def withStringProperty(self) -> "StrictlyStringPropertySearchCriteria":
+    def withStringProperty(self) -> StrictlyStringPropertySearchCriteria:
         return self._with_criterion(StrictlyStringPropertySearchCriteria)
 
-    def withTag(self) -> "TagSearchCriteria":
+    def withTag(self) -> TagSearchCriteria:
         return self._with_criterion(TagSearchCriteria)
 
-    def withVocabularyProperty(self) -> "ControlledVocabularyPropertySearchCriteria":
+    def withVocabularyProperty(self) -> ControlledVocabularyPropertySearchCriteria:
         return self._with_criterion(ControlledVocabularyPropertySearchCriteria)
 
 
-class AbstractFieldSearchCriteria(AbstractSearchCriteria):
+class AbstractFieldSearchCriteria(AbstractSearchCriteria, Generic[_T0]):
     """as.dto.common.search.AbstractFieldSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.AbstractFieldSearchCriteria"
@@ -1649,7 +1654,7 @@ class AbstractFieldSearchCriteria(AbstractSearchCriteria):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.fieldName: str | None = kwargs.get("fieldName")
-        self.fieldType: "SearchFieldType" | None = kwargs.get("fieldType")
+        self.fieldType: SearchFieldType | None = kwargs.get("fieldType")
         self.fieldValue: Any | None = kwargs.get("fieldValue")
 
     def getFieldName(self) -> str | None:
@@ -1658,10 +1663,10 @@ class AbstractFieldSearchCriteria(AbstractSearchCriteria):
     def setFieldName(self, value: str | None) -> None:
         self.fieldName = value
 
-    def getFieldType(self) -> "SearchFieldType" | None:
+    def getFieldType(self) -> SearchFieldType | None:
         return self.fieldType
 
-    def setFieldType(self, value: "SearchFieldType" | None) -> None:
+    def setFieldType(self, value: SearchFieldType | None) -> None:
         self.fieldType = value
 
     def getFieldValue(self) -> Any | None:
@@ -1671,37 +1676,37 @@ class AbstractFieldSearchCriteria(AbstractSearchCriteria):
         self.fieldValue = value
 
 
-class AbstractNumberValue(AbstractValue):
+class AbstractNumberValue(AbstractValue[Any]):
     """as.dto.common.search.AbstractNumberValue"""
 
     JSON_TYPE = "as.dto.common.search.AbstractNumberValue"
 
 
-class AbstractStringValue(AbstractValue):
+class AbstractStringValue(AbstractValue[Any]):
     """as.dto.common.search.AbstractStringValue"""
 
     JSON_TYPE = "as.dto.common.search.AbstractStringValue"
 
 
-class DateFieldSearchCriteria(AbstractFieldSearchCriteria):
+class DateFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
     """as.dto.common.search.DateFieldSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.DateFieldSearchCriteria"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.timeZone: "ITimeZone" | None = kwargs.get("timeZone")
+        self.timeZone: ITimeZone | None = kwargs.get("timeZone")
 
-    def getTimeZone(self) -> "ITimeZone" | None:
+    def getTimeZone(self) -> ITimeZone | None:
         return self.timeZone
 
-    def setTimeZone(self, value: "ITimeZone" | None) -> None:
+    def setTimeZone(self, value: ITimeZone | None) -> None:
         self.timeZone = value
 
-    def withServerTimeZone(self) -> "DateFieldSearchCriteria":
+    def withServerTimeZone(self) -> DateFieldSearchCriteria:
         return self._with_criterion(DateFieldSearchCriteria)
 
-    def withTimeZone(self) -> "DateFieldSearchCriteria":
+    def withTimeZone(self) -> DateFieldSearchCriteria:
         return self._with_field("timeZone", DateFieldSearchCriteria)
 
     def thatEquals(self, value: Any) -> None:
@@ -1726,7 +1731,7 @@ class AccessDateSearchCriteria(DateFieldSearchCriteria):
     JSON_TYPE = "as.dto.common.search.AccessDateSearchCriteria"
 
 
-class BooleanFieldSearchCriteria(AbstractFieldSearchCriteria):
+class BooleanFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
     """as.dto.common.search.BooleanFieldSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.BooleanFieldSearchCriteria"
@@ -1744,7 +1749,7 @@ class AnyDatePropertySearchCriteria(DateFieldSearchCriteria):
     JSON_TYPE = "as.dto.common.search.AnyDatePropertySearchCriteria"
 
 
-class StringFieldSearchCriteria(AbstractFieldSearchCriteria):
+class StringFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
     """as.dto.common.search.StringFieldSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.StringFieldSearchCriteria"
@@ -1759,10 +1764,10 @@ class StringFieldSearchCriteria(AbstractFieldSearchCriteria):
     def setUseWildcards(self, value: bool | None) -> None:
         self.useWildcards = value
 
-    def withWildcards(self) -> "StringFieldSearchCriteria":
+    def withWildcards(self) -> StringFieldSearchCriteria:
         return self._with_criterion(StringFieldSearchCriteria)
 
-    def withoutWildcards(self) -> "StringFieldSearchCriteria":
+    def withoutWildcards(self) -> StringFieldSearchCriteria:
         return self._with_criterion(StringFieldSearchCriteria)
 
     def thatEquals(self, value: Any) -> None:
@@ -1799,7 +1804,7 @@ class AnyFieldSearchCriteria(StringFieldSearchCriteria):
         self._set_field_value(StringMatchesValue, value)
 
 
-class NumberFieldSearchCriteria(AbstractFieldSearchCriteria):
+class NumberFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
     """as.dto.common.search.NumberFieldSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.NumberFieldSearchCriteria"
@@ -1856,19 +1861,19 @@ class CodeSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.common.search.CodeSearchCriteria"
 
 
-class CollectionFieldSearchCriteria(AbstractFieldSearchCriteria):
+class CollectionFieldSearchCriteria(AbstractFieldSearchCriteria[Any], Generic[_T0]):
     """as.dto.common.search.CollectionFieldSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.CollectionFieldSearchCriteria"
 
 
-class CodesSearchCriteria(CollectionFieldSearchCriteria):
+class CodesSearchCriteria(CollectionFieldSearchCriteria[Any]):
     """as.dto.common.search.CodesSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.CodesSearchCriteria"
 
 
-class ControlledVocabularyPropertySearchCriteria(AbstractFieldSearchCriteria):
+class ControlledVocabularyPropertySearchCriteria(AbstractFieldSearchCriteria[Any]):
     """as.dto.common.search.ControlledVocabularyPropertySearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.ControlledVocabularyPropertySearchCriteria"
@@ -1946,7 +1951,7 @@ class DescriptionSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.common.search.DescriptionSearchCriteria"
 
 
-class EnumFieldSearchCriteria(AbstractFieldSearchCriteria):
+class EnumFieldSearchCriteria(AbstractFieldSearchCriteria[Any], Generic[_T0]):
     """as.dto.common.search.EnumFieldSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.EnumFieldSearchCriteria"
@@ -1976,7 +1981,7 @@ class ITimeZone(DtoBase):
     JSON_TYPE = "as.dto.common.search.ITimeZone"
 
 
-class IdSearchCriteria(AbstractSearchCriteria):
+class IdSearchCriteria(AbstractSearchCriteria, Generic[_T0]):
     """as.dto.common.search.IdSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.IdSearchCriteria"
@@ -1998,7 +2003,7 @@ class IdentifierSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.common.search.IdentifierSearchCriteria"
 
 
-class IdsSearchCriteria(CollectionFieldSearchCriteria):
+class IdsSearchCriteria(CollectionFieldSearchCriteria[Any], Generic[_T0]):
     """as.dto.common.search.IdsSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.IdsSearchCriteria"
@@ -2082,7 +2087,7 @@ class RegistrationDateSearchCriteria(DateFieldSearchCriteria):
     JSON_TYPE = "as.dto.common.search.RegistrationDateSearchCriteria"
 
 
-class SamplePropertySearchCriteria(AbstractFieldSearchCriteria):
+class SamplePropertySearchCriteria(AbstractFieldSearchCriteria[Any]):
     """as.dto.common.search.SamplePropertySearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.SamplePropertySearchCriteria"
@@ -2104,7 +2109,7 @@ class SearchOperator(str, Enum):
     OR = "OR"
 
 
-class SearchResult(DtoBase):
+class SearchResult(DtoBase, Generic[_T0]):
     """as.dto.common.search.SearchResult"""
 
     JSON_TYPE = "as.dto.common.search.SearchResult"
@@ -2224,12 +2229,12 @@ class TextAttributeSearchCriteria(AbstractSearchCriteria):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fieldValue: "AbstractStringValue" | None = kwargs.get("fieldValue")
+        self.fieldValue: AbstractStringValue | None = kwargs.get("fieldValue")
 
-    def getFieldValue(self) -> "AbstractStringValue" | None:
+    def getFieldValue(self) -> AbstractStringValue | None:
         return self.fieldValue
 
-    def setFieldValue(self, value: "AbstractStringValue" | None) -> None:
+    def setFieldValue(self, value: AbstractStringValue | None) -> None:
         self.fieldValue = value
 
 
@@ -2249,7 +2254,7 @@ class TimeZone(DtoBase):
         self.hourOffset = value
 
 
-class FieldUpdateValue(DtoBase):
+class FieldUpdateValue(DtoBase, Generic[_T0]):
     """as.dto.common.update.FieldUpdateValue"""
 
     JSON_TYPE = "as.dto.common.update.FieldUpdateValue"
@@ -2272,7 +2277,7 @@ class FieldUpdateValue(DtoBase):
         self.value = value
 
 
-class IObjectUpdate(DtoBase):
+class IObjectUpdate(DtoBase, Generic[_T0]):
     """as.dto.common.update.IObjectUpdate"""
 
     JSON_TYPE = "as.dto.common.update.IObjectUpdate"
@@ -2284,19 +2289,19 @@ class IUpdate(DtoBase):
     JSON_TYPE = "as.dto.common.update.IUpdate"
 
 
-class IdListUpdateValue(ListUpdateValue):
+class IdListUpdateValue(ListUpdateValue[Any, Any, Any, Any], Generic[_T0]):
     """as.dto.common.update.IdListUpdateValue"""
 
     JSON_TYPE = "as.dto.common.update.IdListUpdateValue"
 
 
-class ListUpdateMapValues(ListUpdateValue):
+class ListUpdateMapValues(ListUpdateValue[Any, Any, Any, Any]):
     """as.dto.common.update.ListUpdateMapValues"""
 
     JSON_TYPE = "as.dto.common.update.ListUpdateMapValues"
 
 
-class ListUpdateAction(DtoBase):
+class ListUpdateAction(DtoBase, Generic[_T0]):
     """as.dto.common.update.ListUpdateAction"""
 
     JSON_TYPE = "as.dto.common.update.ListUpdateAction"
@@ -2312,19 +2317,19 @@ class ListUpdateAction(DtoBase):
         self.items = value
 
 
-class ListUpdateActionAdd(ListUpdateAction):
+class ListUpdateActionAdd(ListUpdateAction[Any], Generic[_T0]):
     """as.dto.common.update.ListUpdateActionAdd"""
 
     JSON_TYPE = "as.dto.common.update.ListUpdateActionAdd"
 
 
-class ListUpdateActionRemove(ListUpdateAction):
+class ListUpdateActionRemove(ListUpdateAction[Any], Generic[_T0]):
     """as.dto.common.update.ListUpdateActionRemove"""
 
     JSON_TYPE = "as.dto.common.update.ListUpdateActionRemove"
 
 
-class ListUpdateActionSet(ListUpdateAction):
+class ListUpdateActionSet(ListUpdateAction[Any], Generic[_T0]):
     """as.dto.common.update.ListUpdateActionSet"""
 
     JSON_TYPE = "as.dto.common.update.ListUpdateActionSet"
@@ -2337,19 +2342,19 @@ class RelationshipUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.childAnnotations: "ListUpdateMapValues" | None = kwargs.get("childAnnotations")
-        self.parentAnnotations: "ListUpdateMapValues" | None = kwargs.get("parentAnnotations")
+        self.childAnnotations: ListUpdateMapValues | None = kwargs.get("childAnnotations")
+        self.parentAnnotations: ListUpdateMapValues | None = kwargs.get("parentAnnotations")
 
-    def getChildAnnotations(self) -> "ListUpdateMapValues" | None:
+    def getChildAnnotations(self) -> ListUpdateMapValues | None:
         return self.childAnnotations
 
-    def setChildAnnotations(self, value: "ListUpdateMapValues" | None) -> None:
+    def setChildAnnotations(self, value: ListUpdateMapValues | None) -> None:
         self.childAnnotations = value
 
-    def getParentAnnotations(self) -> "ListUpdateMapValues" | None:
+    def getParentAnnotations(self) -> ListUpdateMapValues | None:
         return self.parentAnnotations
 
-    def setParentAnnotations(self, value: "ListUpdateMapValues" | None) -> None:
+    def setParentAnnotations(self, value: ListUpdateMapValues | None) -> None:
         self.parentAnnotations = value
 
 
@@ -2379,23 +2384,23 @@ class ContentCopy(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.id: "ContentCopyPermId" | None = kwargs.get("id")
-        self.externalDms: "ExternalDms" | None = kwargs.get("externalDms")
+        self.id: ContentCopyPermId | None = kwargs.get("id")
+        self.externalDms: ExternalDms | None = kwargs.get("externalDms")
         self.externalCode: str | None = kwargs.get("externalCode")
         self.path: str | None = kwargs.get("path")
         self.gitCommitHash: str | None = kwargs.get("gitCommitHash")
         self.gitRepositoryId: str | None = kwargs.get("gitRepositoryId")
 
-    def getId(self) -> "ContentCopyPermId" | None:
+    def getId(self) -> ContentCopyPermId | None:
         return self.id
 
-    def setId(self, value: "ContentCopyPermId" | None) -> None:
+    def setId(self, value: ContentCopyPermId | None) -> None:
         self.id = value
 
-    def getExternalDms(self) -> "ExternalDms" | None:
+    def getExternalDms(self) -> ExternalDms | None:
         return self.externalDms
 
-    def setExternalDms(self, value: "ExternalDms" | None) -> None:
+    def setExternalDms(self, value: ExternalDms | None) -> None:
         self.externalDms = value
 
     def getExternalCode(self) -> str | None:
@@ -2423,58 +2428,58 @@ class ContentCopy(DtoBase):
         self.gitRepositoryId = value
 
 
-class DataSet(AbstractEntity):
+class DataSet(AbstractEntity[Any]):
     """as.dto.dataset.DataSet"""
 
     JSON_TYPE = "as.dto.dataset.DataSet"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.permId: "DataSetPermId" | None = kwargs.get("permId")
+        self.permId: DataSetPermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.frozen: bool | None = kwargs.get("frozen")
         self.frozenForChildren: bool | None = kwargs.get("frozenForChildren")
         self.frozenForParents: bool | None = kwargs.get("frozenForParents")
         self.frozenForComponents: bool | None = kwargs.get("frozenForComponents")
         self.frozenForContainers: bool | None = kwargs.get("frozenForContainers")
-        self.type: "DataSetType" | None = kwargs.get("type")
-        self.kind: "DataSetKind" | None = kwargs.get("kind")
-        self.dataStore: "DataStore" | None = kwargs.get("dataStore")
+        self.type: DataSetType | None = kwargs.get("type")
+        self.kind: DataSetKind | None = kwargs.get("kind")
+        self.dataStore: DataStore | None = kwargs.get("dataStore")
         self.measured: bool | None = kwargs.get("measured")
         self.postRegistered: bool | None = kwargs.get("postRegistered")
-        self.physicalData: "PhysicalData" | None = kwargs.get("physicalData")
-        self.linkedData: "LinkedData" | None = kwargs.get("linkedData")
-        self.experiment: "Experiment" | None = kwargs.get("experiment")
-        self.sample: "Sample" | None = kwargs.get("sample")
-        self.sampleProperties: dict[str, "Sample"] | None = kwargs.get("sampleProperties")
-        self.parents: list["DataSet"] | None = kwargs.get("parents")
-        self.children: list["DataSet"] | None = kwargs.get("children")
-        self.containers: list["DataSet"] | None = kwargs.get("containers")
-        self.components: list["DataSet"] | None = kwargs.get("components")
-        self.tags: list["Tag"] | None = kwargs.get("tags")
-        self.history: list["HistoryEntry"] | None = kwargs.get("history")
-        self.propertiesHistory: list["HistoryEntry"] | None = kwargs.get("propertiesHistory")
-        self.experimentHistory: list["HistoryEntry"] | None = kwargs.get("experimentHistory")
-        self.sampleHistory: list["HistoryEntry"] | None = kwargs.get("sampleHistory")
-        self.parentsHistory: list["HistoryEntry"] | None = kwargs.get("parentsHistory")
-        self.childrenHistory: list["HistoryEntry"] | None = kwargs.get("childrenHistory")
-        self.containersHistory: list["HistoryEntry"] | None = kwargs.get("containersHistory")
-        self.componentsHistory: list["HistoryEntry"] | None = kwargs.get("componentsHistory")
-        self.contentCopiesHistory: list["HistoryEntry"] | None = kwargs.get("contentCopiesHistory")
-        self.unknownHistory: list["HistoryEntry"] | None = kwargs.get("unknownHistory")
+        self.physicalData: PhysicalData | None = kwargs.get("physicalData")
+        self.linkedData: LinkedData | None = kwargs.get("linkedData")
+        self.experiment: Experiment | None = kwargs.get("experiment")
+        self.sample: Sample | None = kwargs.get("sample")
+        self.sampleProperties: dict[str, Sample] | None = kwargs.get("sampleProperties")
+        self.parents: list[DataSet] | None = kwargs.get("parents")
+        self.children: list[DataSet] | None = kwargs.get("children")
+        self.containers: list[DataSet] | None = kwargs.get("containers")
+        self.components: list[DataSet] | None = kwargs.get("components")
+        self.tags: list[Tag] | None = kwargs.get("tags")
+        self.history: list[HistoryEntry] | None = kwargs.get("history")
+        self.propertiesHistory: list[HistoryEntry] | None = kwargs.get("propertiesHistory")
+        self.experimentHistory: list[HistoryEntry] | None = kwargs.get("experimentHistory")
+        self.sampleHistory: list[HistoryEntry] | None = kwargs.get("sampleHistory")
+        self.parentsHistory: list[HistoryEntry] | None = kwargs.get("parentsHistory")
+        self.childrenHistory: list[HistoryEntry] | None = kwargs.get("childrenHistory")
+        self.containersHistory: list[HistoryEntry] | None = kwargs.get("containersHistory")
+        self.componentsHistory: list[HistoryEntry] | None = kwargs.get("componentsHistory")
+        self.contentCopiesHistory: list[HistoryEntry] | None = kwargs.get("contentCopiesHistory")
+        self.unknownHistory: list[HistoryEntry] | None = kwargs.get("unknownHistory")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.modifier: "Person" | None = kwargs.get("modifier")
+        self.modifier: Person | None = kwargs.get("modifier")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.dataProducer: str | None = kwargs.get("dataProducer")
         self.dataProductionDate: datetime | None = kwargs.get("dataProductionDate")
         self.accessDate: datetime | None = kwargs.get("accessDate")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
 
-    def getPermId(self) -> "DataSetPermId" | None:
+    def getPermId(self) -> DataSetPermId | None:
         return self.permId
 
-    def setPermId(self, value: "DataSetPermId" | None) -> None:
+    def setPermId(self, value: DataSetPermId | None) -> None:
         self.permId = value
 
     def getCode(self) -> str | None:
@@ -2513,22 +2518,22 @@ class DataSet(AbstractEntity):
     def setFrozenForContainers(self, value: bool | None) -> None:
         self.frozenForContainers = value
 
-    def getType(self) -> "DataSetType" | None:
+    def getType(self) -> DataSetType | None:
         return self.type
 
-    def setType(self, value: "DataSetType" | None) -> None:
+    def setType(self, value: DataSetType | None) -> None:
         self.type = value
 
-    def getKind(self) -> "DataSetKind" | None:
+    def getKind(self) -> DataSetKind | None:
         return self.kind
 
-    def setKind(self, value: "DataSetKind" | None) -> None:
+    def setKind(self, value: DataSetKind | None) -> None:
         self.kind = value
 
-    def getDataStore(self) -> "DataStore" | None:
+    def getDataStore(self) -> DataStore | None:
         return self.dataStore
 
-    def setDataStore(self, value: "DataStore" | None) -> None:
+    def setDataStore(self, value: DataStore | None) -> None:
         self.dataStore = value
 
     def getMeasured(self) -> bool | None:
@@ -2543,124 +2548,124 @@ class DataSet(AbstractEntity):
     def setPostRegistered(self, value: bool | None) -> None:
         self.postRegistered = value
 
-    def getPhysicalData(self) -> "PhysicalData" | None:
+    def getPhysicalData(self) -> PhysicalData | None:
         return self.physicalData
 
-    def setPhysicalData(self, value: "PhysicalData" | None) -> None:
+    def setPhysicalData(self, value: PhysicalData | None) -> None:
         self.physicalData = value
 
-    def getLinkedData(self) -> "LinkedData" | None:
+    def getLinkedData(self) -> LinkedData | None:
         return self.linkedData
 
-    def setLinkedData(self, value: "LinkedData" | None) -> None:
+    def setLinkedData(self, value: LinkedData | None) -> None:
         self.linkedData = value
 
-    def getExperiment(self) -> "Experiment" | None:
+    def getExperiment(self) -> Experiment | None:
         return self.experiment
 
-    def setExperiment(self, value: "Experiment" | None) -> None:
+    def setExperiment(self, value: Experiment | None) -> None:
         self.experiment = value
 
-    def getSample(self) -> "Sample" | None:
+    def getSample(self) -> Sample | None:
         return self.sample
 
-    def setSample(self, value: "Sample" | None) -> None:
+    def setSample(self, value: Sample | None) -> None:
         self.sample = value
 
-    def getSampleProperties(self) -> dict[str, "Sample"] | None:
+    def getSampleProperties(self) -> dict[str, Sample] | None:
         return self.sampleProperties
 
-    def setSampleProperties(self, value: dict[str, "Sample"] | None) -> None:
+    def setSampleProperties(self, value: dict[str, Sample] | None) -> None:
         self.sampleProperties = value
 
-    def getParents(self) -> list["DataSet"] | None:
+    def getParents(self) -> list[DataSet] | None:
         return self.parents
 
-    def setParents(self, value: list["DataSet"] | None) -> None:
+    def setParents(self, value: list[DataSet] | None) -> None:
         self.parents = value
 
-    def getChildren(self) -> list["DataSet"] | None:
+    def getChildren(self) -> list[DataSet] | None:
         return self.children
 
-    def setChildren(self, value: list["DataSet"] | None) -> None:
+    def setChildren(self, value: list[DataSet] | None) -> None:
         self.children = value
 
-    def getContainers(self) -> list["DataSet"] | None:
+    def getContainers(self) -> list[DataSet] | None:
         return self.containers
 
-    def setContainers(self, value: list["DataSet"] | None) -> None:
+    def setContainers(self, value: list[DataSet] | None) -> None:
         self.containers = value
 
-    def getComponents(self) -> list["DataSet"] | None:
+    def getComponents(self) -> list[DataSet] | None:
         return self.components
 
-    def setComponents(self, value: list["DataSet"] | None) -> None:
+    def setComponents(self, value: list[DataSet] | None) -> None:
         self.components = value
 
-    def getTags(self) -> list["Tag"] | None:
+    def getTags(self) -> list[Tag] | None:
         return self.tags
 
-    def setTags(self, value: list["Tag"] | None) -> None:
+    def setTags(self, value: list[Tag] | None) -> None:
         self.tags = value
 
-    def getHistory(self) -> list["HistoryEntry"] | None:
+    def getHistory(self) -> list[HistoryEntry] | None:
         return self.history
 
-    def setHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setHistory(self, value: list[HistoryEntry] | None) -> None:
         self.history = value
 
-    def getPropertiesHistory(self) -> list["HistoryEntry"] | None:
+    def getPropertiesHistory(self) -> list[HistoryEntry] | None:
         return self.propertiesHistory
 
-    def setPropertiesHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setPropertiesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.propertiesHistory = value
 
-    def getExperimentHistory(self) -> list["HistoryEntry"] | None:
+    def getExperimentHistory(self) -> list[HistoryEntry] | None:
         return self.experimentHistory
 
-    def setExperimentHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setExperimentHistory(self, value: list[HistoryEntry] | None) -> None:
         self.experimentHistory = value
 
-    def getSampleHistory(self) -> list["HistoryEntry"] | None:
+    def getSampleHistory(self) -> list[HistoryEntry] | None:
         return self.sampleHistory
 
-    def setSampleHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setSampleHistory(self, value: list[HistoryEntry] | None) -> None:
         self.sampleHistory = value
 
-    def getParentsHistory(self) -> list["HistoryEntry"] | None:
+    def getParentsHistory(self) -> list[HistoryEntry] | None:
         return self.parentsHistory
 
-    def setParentsHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setParentsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.parentsHistory = value
 
-    def getChildrenHistory(self) -> list["HistoryEntry"] | None:
+    def getChildrenHistory(self) -> list[HistoryEntry] | None:
         return self.childrenHistory
 
-    def setChildrenHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setChildrenHistory(self, value: list[HistoryEntry] | None) -> None:
         self.childrenHistory = value
 
-    def getContainersHistory(self) -> list["HistoryEntry"] | None:
+    def getContainersHistory(self) -> list[HistoryEntry] | None:
         return self.containersHistory
 
-    def setContainersHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setContainersHistory(self, value: list[HistoryEntry] | None) -> None:
         self.containersHistory = value
 
-    def getComponentsHistory(self) -> list["HistoryEntry"] | None:
+    def getComponentsHistory(self) -> list[HistoryEntry] | None:
         return self.componentsHistory
 
-    def setComponentsHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setComponentsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.componentsHistory = value
 
-    def getContentCopiesHistory(self) -> list["HistoryEntry"] | None:
+    def getContentCopiesHistory(self) -> list[HistoryEntry] | None:
         return self.contentCopiesHistory
 
-    def setContentCopiesHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setContentCopiesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.contentCopiesHistory = value
 
-    def getUnknownHistory(self) -> list["HistoryEntry"] | None:
+    def getUnknownHistory(self) -> list[HistoryEntry] | None:
         return self.unknownHistory
 
-    def setUnknownHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setUnknownHistory(self, value: list[HistoryEntry] | None) -> None:
         self.unknownHistory = value
 
     def getModificationDate(self) -> datetime | None:
@@ -2669,10 +2674,10 @@ class DataSet(AbstractEntity):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getModifier(self) -> "Person" | None:
+    def getModifier(self) -> Person | None:
         return self.modifier
 
-    def setModifier(self, value: "Person" | None) -> None:
+    def setModifier(self, value: Person | None) -> None:
         self.modifier = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -2681,10 +2686,10 @@ class DataSet(AbstractEntity):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getDataProducer(self) -> str | None:
@@ -2727,29 +2732,29 @@ class DataSetType(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "DataSetTypeFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "EntityTypePermId" | None = kwargs.get("permId")
+        self.fetchOptions: DataSetTypeFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: EntityTypePermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
         self.mainDataSetPattern: str | None = kwargs.get("mainDataSetPattern")
         self.mainDataSetPath: str | None = kwargs.get("mainDataSetPath")
         self.disallowDeletion: bool | None = kwargs.get("disallowDeletion")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.propertyAssignments: list["PropertyAssignment"] | None = kwargs.get("propertyAssignments")
-        self.validationPlugin: "Plugin" | None = kwargs.get("validationPlugin")
+        self.propertyAssignments: list[PropertyAssignment] | None = kwargs.get("propertyAssignments")
+        self.validationPlugin: Plugin | None = kwargs.get("validationPlugin")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
 
-    def getFetchOptions(self) -> "DataSetTypeFetchOptions" | None:
+    def getFetchOptions(self) -> DataSetTypeFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "DataSetTypeFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: DataSetTypeFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "EntityTypePermId" | None:
+    def getPermId(self) -> EntityTypePermId | None:
         return self.permId
 
-    def setPermId(self, value: "EntityTypePermId" | None) -> None:
+    def setPermId(self, value: EntityTypePermId | None) -> None:
         self.permId = value
 
     def getCode(self) -> str | None:
@@ -2788,16 +2793,16 @@ class DataSetType(DtoBase):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getPropertyAssignments(self) -> list["PropertyAssignment"] | None:
+    def getPropertyAssignments(self) -> list[PropertyAssignment] | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: list["PropertyAssignment"] | None) -> None:
+    def setPropertyAssignments(self, value: list[PropertyAssignment] | None) -> None:
         self.propertyAssignments = value
 
-    def getValidationPlugin(self) -> "Plugin" | None:
+    def getValidationPlugin(self) -> Plugin | None:
         return self.validationPlugin
 
-    def setValidationPlugin(self, value: "Plugin" | None) -> None:
+    def setValidationPlugin(self, value: Plugin | None) -> None:
         self.validationPlugin = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -2820,15 +2825,15 @@ class LinkedData(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "LinkedDataFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: LinkedDataFetchOptions | None = kwargs.get("fetchOptions")
         self.externalCode: str | None = kwargs.get("externalCode")
-        self.externalDms: "ExternalDms" | None = kwargs.get("externalDms")
-        self.contentCopies: list["ContentCopy"] | None = kwargs.get("contentCopies")
+        self.externalDms: ExternalDms | None = kwargs.get("externalDms")
+        self.contentCopies: list[ContentCopy] | None = kwargs.get("contentCopies")
 
-    def getFetchOptions(self) -> "LinkedDataFetchOptions" | None:
+    def getFetchOptions(self) -> LinkedDataFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "LinkedDataFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: LinkedDataFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getExternalCode(self) -> str | None:
@@ -2837,16 +2842,16 @@ class LinkedData(DtoBase):
     def setExternalCode(self, value: str | None) -> None:
         self.externalCode = value
 
-    def getExternalDms(self) -> "ExternalDms" | None:
+    def getExternalDms(self) -> ExternalDms | None:
         return self.externalDms
 
-    def setExternalDms(self, value: "ExternalDms" | None) -> None:
+    def setExternalDms(self, value: ExternalDms | None) -> None:
         self.externalDms = value
 
-    def getContentCopies(self) -> list["ContentCopy"] | None:
+    def getContentCopies(self) -> list[ContentCopy] | None:
         return self.contentCopies
 
-    def setContentCopies(self, value: list["ContentCopy"] | None) -> None:
+    def setContentCopies(self, value: list[ContentCopy] | None) -> None:
         self.contentCopies = value
 
 
@@ -2857,14 +2862,14 @@ class LocatorType(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "LocatorTypeFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: LocatorTypeFetchOptions | None = kwargs.get("fetchOptions")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
 
-    def getFetchOptions(self) -> "LocatorTypeFetchOptions" | None:
+    def getFetchOptions(self) -> LocatorTypeFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "LocatorTypeFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: LocatorTypeFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getCode(self) -> str | None:
@@ -2887,14 +2892,14 @@ class PhysicalData(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "PhysicalDataFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: PhysicalDataFetchOptions | None = kwargs.get("fetchOptions")
         self.shareId: str | None = kwargs.get("shareId")
         self.location: str | None = kwargs.get("location")
         self.size: int | None = kwargs.get("size")
-        self.storageFormat: "StorageFormat" | None = kwargs.get("storageFormat")
-        self.locatorType: "LocatorType" | None = kwargs.get("locatorType")
-        self.complete: "Complete" | None = kwargs.get("complete")
-        self.status: "ArchivingStatus" | None = kwargs.get("status")
+        self.storageFormat: StorageFormat | None = kwargs.get("storageFormat")
+        self.locatorType: LocatorType | None = kwargs.get("locatorType")
+        self.complete: Complete | None = kwargs.get("complete")
+        self.status: ArchivingStatus | None = kwargs.get("status")
         self.presentInArchive: bool | None = kwargs.get("presentInArchive")
         self.storageConfirmation: bool | None = kwargs.get("storageConfirmation")
         self.speedHint: int | None = kwargs.get("speedHint")
@@ -2903,10 +2908,10 @@ class PhysicalData(DtoBase):
         self.h5Folders: bool | None = kwargs.get("h5Folders")
         self.h5arFolders: bool | None = kwargs.get("h5arFolders")
 
-    def getFetchOptions(self) -> "PhysicalDataFetchOptions" | None:
+    def getFetchOptions(self) -> PhysicalDataFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "PhysicalDataFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: PhysicalDataFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getShareId(self) -> str | None:
@@ -2927,28 +2932,28 @@ class PhysicalData(DtoBase):
     def setSize(self, value: int | None) -> None:
         self.size = value
 
-    def getStorageFormat(self) -> "StorageFormat" | None:
+    def getStorageFormat(self) -> StorageFormat | None:
         return self.storageFormat
 
-    def setStorageFormat(self, value: "StorageFormat" | None) -> None:
+    def setStorageFormat(self, value: StorageFormat | None) -> None:
         self.storageFormat = value
 
-    def getLocatorType(self) -> "LocatorType" | None:
+    def getLocatorType(self) -> LocatorType | None:
         return self.locatorType
 
-    def setLocatorType(self, value: "LocatorType" | None) -> None:
+    def setLocatorType(self, value: LocatorType | None) -> None:
         self.locatorType = value
 
-    def getComplete(self) -> "Complete" | None:
+    def getComplete(self) -> Complete | None:
         return self.complete
 
-    def setComplete(self, value: "Complete" | None) -> None:
+    def setComplete(self, value: Complete | None) -> None:
         self.complete = value
 
-    def getStatus(self) -> "ArchivingStatus" | None:
+    def getStatus(self) -> ArchivingStatus | None:
         return self.status
 
-    def setStatus(self, value: "ArchivingStatus" | None) -> None:
+    def setStatus(self, value: ArchivingStatus | None) -> None:
         self.status = value
 
     def getPresentInArchive(self) -> bool | None:
@@ -3001,14 +3006,14 @@ class StorageFormat(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "StorageFormatFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: StorageFormatFetchOptions | None = kwargs.get("fetchOptions")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
 
-    def getFetchOptions(self) -> "StorageFormatFetchOptions" | None:
+    def getFetchOptions(self) -> StorageFormatFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "StorageFormatFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: StorageFormatFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getCode(self) -> str | None:
@@ -3032,7 +3037,7 @@ class ArchiveDataSetsOperation(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.dataSetIds: list[Any] | None = kwargs.get("dataSetIds")
-        self.options: "DataSetArchiveOptions" | None = kwargs.get("options")
+        self.options: DataSetArchiveOptions | None = kwargs.get("options")
 
     def getDataSetIds(self) -> list[Any] | None:
         return self.dataSetIds
@@ -3040,10 +3045,10 @@ class ArchiveDataSetsOperation(DtoBase):
     def setDataSetIds(self, value: list[Any] | None) -> None:
         self.dataSetIds = value
 
-    def getOptions(self) -> "DataSetArchiveOptions" | None:
+    def getOptions(self) -> DataSetArchiveOptions | None:
         return self.options
 
-    def setOptions(self, value: "DataSetArchiveOptions" | None) -> None:
+    def setOptions(self, value: DataSetArchiveOptions | None) -> None:
         self.options = value
 
 
@@ -3075,7 +3080,7 @@ class DataSetArchiveOptions(DtoBase):
     def setOptions(self, value: dict[str, str] | None) -> None:
         self.options = value
 
-    def withOption(self) -> "DataSetArchiveOptions":
+    def withOption(self) -> DataSetArchiveOptions:
         return self._with_criterion(DataSetArchiveOptions)
 
 
@@ -3090,7 +3095,7 @@ class ContentCopyCreation(DtoBase):
         self.path: str | None = kwargs.get("path")
         self.gitCommitHash: str | None = kwargs.get("gitCommitHash")
         self.gitRepositoryId: str | None = kwargs.get("gitRepositoryId")
-        self.externalDmsId: "IExternalDmsId" | None = kwargs.get("externalDmsId")
+        self.externalDmsId: IExternalDmsId | None = kwargs.get("externalDmsId")
 
     def getExternalId(self) -> str | None:
         return self.externalId
@@ -3116,32 +3121,32 @@ class ContentCopyCreation(DtoBase):
     def setGitRepositoryId(self, value: str | None) -> None:
         self.gitRepositoryId = value
 
-    def getExternalDmsId(self) -> "IExternalDmsId" | None:
+    def getExternalDmsId(self) -> IExternalDmsId | None:
         return self.externalDmsId
 
-    def setExternalDmsId(self, value: "IExternalDmsId" | None) -> None:
+    def setExternalDmsId(self, value: IExternalDmsId | None) -> None:
         self.externalDmsId = value
 
 
-class CreateDataSetTypesOperation(CreateObjectsOperation):
+class CreateDataSetTypesOperation(CreateObjectsOperation[Any]):
     """as.dto.dataset.create.CreateDataSetTypesOperation"""
 
     JSON_TYPE = "as.dto.dataset.create.CreateDataSetTypesOperation"
 
 
-class CreateDataSetTypesOperationResult(CreateObjectsOperationResult):
+class CreateDataSetTypesOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.dataset.create.CreateDataSetTypesOperationResult"""
 
     JSON_TYPE = "as.dto.dataset.create.CreateDataSetTypesOperationResult"
 
 
-class CreateDataSetsOperation(CreateObjectsOperation):
+class CreateDataSetsOperation(CreateObjectsOperation[Any]):
     """as.dto.dataset.create.CreateDataSetsOperation"""
 
     JSON_TYPE = "as.dto.dataset.create.CreateDataSetsOperation"
 
 
-class CreateDataSetsOperationResult(CreateObjectsOperationResult):
+class CreateDataSetsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.dataset.create.CreateDataSetsOperationResult"""
 
     JSON_TYPE = "as.dto.dataset.create.CreateDataSetsOperationResult"
@@ -3154,49 +3159,49 @@ class DataSetCreation(AbstractEntityCreation):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.typeId: "IEntityTypeId" | None = kwargs.get("typeId")
-        self.experimentId: "IExperimentId" | None = kwargs.get("experimentId")
-        self.sampleId: "ISampleId" | None = kwargs.get("sampleId")
-        self.dataStoreId: "IDataStoreId" | None = kwargs.get("dataStoreId")
+        self.typeId: IEntityTypeId | None = kwargs.get("typeId")
+        self.experimentId: IExperimentId | None = kwargs.get("experimentId")
+        self.sampleId: ISampleId | None = kwargs.get("sampleId")
+        self.dataStoreId: IDataStoreId | None = kwargs.get("dataStoreId")
         self.code: str | None = kwargs.get("code")
-        self.dataSetKind: "DataSetKind" | None = kwargs.get("dataSetKind")
+        self.dataSetKind: DataSetKind | None = kwargs.get("dataSetKind")
         self.measured: bool | None = kwargs.get("measured")
         self.dataProducer: str | None = kwargs.get("dataProducer")
         self.dataProductionDate: datetime | None = kwargs.get("dataProductionDate")
-        self.physicalData: "PhysicalDataCreation" | None = kwargs.get("physicalData")
-        self.linkedData: "LinkedDataCreation" | None = kwargs.get("linkedData")
+        self.physicalData: PhysicalDataCreation | None = kwargs.get("physicalData")
+        self.linkedData: LinkedDataCreation | None = kwargs.get("linkedData")
         self.tagIds: list[Any] | None = kwargs.get("tagIds")
         self.containerIds: list[Any] | None = kwargs.get("containerIds")
         self.componentIds: list[Any] | None = kwargs.get("componentIds")
         self.parentIds: list[Any] | None = kwargs.get("parentIds")
         self.childIds: list[Any] | None = kwargs.get("childIds")
-        self.creationId: "CreationId" | None = kwargs.get("creationId")
+        self.creationId: CreationId | None = kwargs.get("creationId")
         self.autoGeneratedCode: bool | None = kwargs.get("autoGeneratedCode")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.afsData: bool | None = kwargs.get("afsData")
 
-    def getTypeId(self) -> "IEntityTypeId" | None:
+    def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
 
-    def setTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setTypeId(self, value: IEntityTypeId | None) -> None:
         self.typeId = value
 
-    def getExperimentId(self) -> "IExperimentId" | None:
+    def getExperimentId(self) -> IExperimentId | None:
         return self.experimentId
 
-    def setExperimentId(self, value: "IExperimentId" | None) -> None:
+    def setExperimentId(self, value: IExperimentId | None) -> None:
         self.experimentId = value
 
-    def getSampleId(self) -> "ISampleId" | None:
+    def getSampleId(self) -> ISampleId | None:
         return self.sampleId
 
-    def setSampleId(self, value: "ISampleId" | None) -> None:
+    def setSampleId(self, value: ISampleId | None) -> None:
         self.sampleId = value
 
-    def getDataStoreId(self) -> "IDataStoreId" | None:
+    def getDataStoreId(self) -> IDataStoreId | None:
         return self.dataStoreId
 
-    def setDataStoreId(self, value: "IDataStoreId" | None) -> None:
+    def setDataStoreId(self, value: IDataStoreId | None) -> None:
         self.dataStoreId = value
 
     def getCode(self) -> str | None:
@@ -3205,10 +3210,10 @@ class DataSetCreation(AbstractEntityCreation):
     def setCode(self, value: str | None) -> None:
         self.code = value
 
-    def getDataSetKind(self) -> "DataSetKind" | None:
+    def getDataSetKind(self) -> DataSetKind | None:
         return self.dataSetKind
 
-    def setDataSetKind(self, value: "DataSetKind" | None) -> None:
+    def setDataSetKind(self, value: DataSetKind | None) -> None:
         self.dataSetKind = value
 
     def getMeasured(self) -> bool | None:
@@ -3229,16 +3234,16 @@ class DataSetCreation(AbstractEntityCreation):
     def setDataProductionDate(self, value: datetime | None) -> None:
         self.dataProductionDate = value
 
-    def getPhysicalData(self) -> "PhysicalDataCreation" | None:
+    def getPhysicalData(self) -> PhysicalDataCreation | None:
         return self.physicalData
 
-    def setPhysicalData(self, value: "PhysicalDataCreation" | None) -> None:
+    def setPhysicalData(self, value: PhysicalDataCreation | None) -> None:
         self.physicalData = value
 
-    def getLinkedData(self) -> "LinkedDataCreation" | None:
+    def getLinkedData(self) -> LinkedDataCreation | None:
         return self.linkedData
 
-    def setLinkedData(self, value: "LinkedDataCreation" | None) -> None:
+    def setLinkedData(self, value: LinkedDataCreation | None) -> None:
         self.linkedData = value
 
     def getTagIds(self) -> list[Any] | None:
@@ -3271,10 +3276,10 @@ class DataSetCreation(AbstractEntityCreation):
     def setChildIds(self, value: list[Any] | None) -> None:
         self.childIds = value
 
-    def getCreationId(self) -> "CreationId" | None:
+    def getCreationId(self) -> CreationId | None:
         return self.creationId
 
-    def setCreationId(self, value: "CreationId" | None) -> None:
+    def setCreationId(self, value: CreationId | None) -> None:
         self.creationId = value
 
     def getAutoGeneratedCode(self) -> bool | None:
@@ -3308,8 +3313,8 @@ class DataSetTypeCreation(DtoBase):
         self.mainDataSetPattern: str | None = kwargs.get("mainDataSetPattern")
         self.mainDataSetPath: str | None = kwargs.get("mainDataSetPath")
         self.disallowDeletion: bool | None = kwargs.get("disallowDeletion")
-        self.validationPluginId: "IPluginId" | None = kwargs.get("validationPluginId")
-        self.propertyAssignments: list["PropertyAssignmentCreation"] | None = kwargs.get("propertyAssignments")
+        self.validationPluginId: IPluginId | None = kwargs.get("validationPluginId")
+        self.propertyAssignments: list[PropertyAssignmentCreation] | None = kwargs.get("propertyAssignments")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
 
@@ -3343,16 +3348,16 @@ class DataSetTypeCreation(DtoBase):
     def setDisallowDeletion(self, value: bool | None) -> None:
         self.disallowDeletion = value
 
-    def getValidationPluginId(self) -> "IPluginId" | None:
+    def getValidationPluginId(self) -> IPluginId | None:
         return self.validationPluginId
 
-    def setValidationPluginId(self, value: "IPluginId" | None) -> None:
+    def setValidationPluginId(self, value: IPluginId | None) -> None:
         self.validationPluginId = value
 
-    def getPropertyAssignments(self) -> list["PropertyAssignmentCreation"] | None:
+    def getPropertyAssignments(self) -> list[PropertyAssignmentCreation] | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: list["PropertyAssignmentCreation"] | None) -> None:
+    def setPropertyAssignments(self, value: list[PropertyAssignmentCreation] | None) -> None:
         self.propertyAssignments = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -3376,8 +3381,8 @@ class LinkedDataCreation(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.externalCode: str | None = kwargs.get("externalCode")
-        self.externalDmsId: "IExternalDmsId" | None = kwargs.get("externalDmsId")
-        self.contentCopies: list["ContentCopyCreation"] | None = kwargs.get("contentCopies")
+        self.externalDmsId: IExternalDmsId | None = kwargs.get("externalDmsId")
+        self.contentCopies: list[ContentCopyCreation] | None = kwargs.get("contentCopies")
 
     def getExternalCode(self) -> str | None:
         return self.externalCode
@@ -3385,16 +3390,16 @@ class LinkedDataCreation(DtoBase):
     def setExternalCode(self, value: str | None) -> None:
         self.externalCode = value
 
-    def getExternalDmsId(self) -> "IExternalDmsId" | None:
+    def getExternalDmsId(self) -> IExternalDmsId | None:
         return self.externalDmsId
 
-    def setExternalDmsId(self, value: "IExternalDmsId" | None) -> None:
+    def setExternalDmsId(self, value: IExternalDmsId | None) -> None:
         self.externalDmsId = value
 
-    def getContentCopies(self) -> list["ContentCopyCreation"] | None:
+    def getContentCopies(self) -> list[ContentCopyCreation] | None:
         return self.contentCopies
 
-    def setContentCopies(self, value: list["ContentCopyCreation"] | None) -> None:
+    def setContentCopies(self, value: list[ContentCopyCreation] | None) -> None:
         self.contentCopies = value
 
 
@@ -3408,9 +3413,9 @@ class PhysicalDataCreation(DtoBase):
         self.shareId: str | None = kwargs.get("shareId")
         self.location: str | None = kwargs.get("location")
         self.size: int | None = kwargs.get("size")
-        self.storageFormatId: "IStorageFormatId" | None = kwargs.get("storageFormatId")
-        self.locatorTypeId: "ILocatorTypeId" | None = kwargs.get("locatorTypeId")
-        self.complete: "Complete" | None = kwargs.get("complete")
+        self.storageFormatId: IStorageFormatId | None = kwargs.get("storageFormatId")
+        self.locatorTypeId: ILocatorTypeId | None = kwargs.get("locatorTypeId")
+        self.complete: Complete | None = kwargs.get("complete")
         self.speedHint: int | None = kwargs.get("speedHint")
         self.h5Folders: bool | None = kwargs.get("h5Folders")
         self.h5arFolders: bool | None = kwargs.get("h5arFolders")
@@ -3435,22 +3440,22 @@ class PhysicalDataCreation(DtoBase):
     def setSize(self, value: int | None) -> None:
         self.size = value
 
-    def getStorageFormatId(self) -> "IStorageFormatId" | None:
+    def getStorageFormatId(self) -> IStorageFormatId | None:
         return self.storageFormatId
 
-    def setStorageFormatId(self, value: "IStorageFormatId" | None) -> None:
+    def setStorageFormatId(self, value: IStorageFormatId | None) -> None:
         self.storageFormatId = value
 
-    def getLocatorTypeId(self) -> "ILocatorTypeId" | None:
+    def getLocatorTypeId(self) -> ILocatorTypeId | None:
         return self.locatorTypeId
 
-    def setLocatorTypeId(self, value: "ILocatorTypeId" | None) -> None:
+    def setLocatorTypeId(self, value: ILocatorTypeId | None) -> None:
         self.locatorTypeId = value
 
-    def getComplete(self) -> "Complete" | None:
+    def getComplete(self) -> Complete | None:
         return self.complete
 
-    def setComplete(self, value: "Complete" | None) -> None:
+    def setComplete(self, value: Complete | None) -> None:
         self.complete = value
 
     def getSpeedHint(self) -> int | None:
@@ -3484,19 +3489,19 @@ class PhysicalDataCreation(DtoBase):
         self.unarchivingRequested = value
 
 
-class DataSetDeletionOptions(AbstractObjectDeletionOptions):
+class DataSetDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.dataset.delete.DataSetDeletionOptions"""
 
     JSON_TYPE = "as.dto.dataset.delete.DataSetDeletionOptions"
 
 
-class DataSetTypeDeletionOptions(AbstractObjectDeletionOptions):
+class DataSetTypeDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.dataset.delete.DataSetTypeDeletionOptions"""
 
     JSON_TYPE = "as.dto.dataset.delete.DataSetTypeDeletionOptions"
 
 
-class DeleteDataSetTypesOperation(DeleteObjectsOperation):
+class DeleteDataSetTypesOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.dataset.delete.DeleteDataSetTypesOperation"""
 
     JSON_TYPE = "as.dto.dataset.delete.DeleteDataSetTypesOperation"
@@ -3508,7 +3513,7 @@ class DeleteDataSetTypesOperationResult(DeleteObjectsWithoutTrashOperationResult
     JSON_TYPE = "as.dto.dataset.delete.DeleteDataSetTypesOperationResult"
 
 
-class DeleteDataSetsOperation(DeleteObjectsOperation):
+class DeleteDataSetsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.dataset.delete.DeleteDataSetsOperation"""
 
     JSON_TYPE = "as.dto.dataset.delete.DeleteDataSetsOperation"
@@ -3520,534 +3525,534 @@ class DeleteDataSetsOperationResult(DeleteObjectsWithTrashOperationResult):
     JSON_TYPE = "as.dto.dataset.delete.DeleteDataSetsOperationResult"
 
 
-class DataSetFetchOptions(AbstractEntityFetchOptions):
+class DataSetFetchOptions(AbstractEntityFetchOptions[Any]):
     """as.dto.dataset.fetchoptions.DataSetFetchOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.DataSetFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.type: "DataSetTypeFetchOptions" | None = kwargs.get("type")
-        self.dataStore: "DataStoreFetchOptions" | None = kwargs.get("dataStore")
-        self.physicalData: "PhysicalDataFetchOptions" | None = kwargs.get("physicalData")
-        self.linkedData: "LinkedDataFetchOptions" | None = kwargs.get("linkedData")
-        self.experiment: "ExperimentFetchOptions" | None = kwargs.get("experiment")
-        self.sample: "SampleFetchOptions" | None = kwargs.get("sample")
-        self.sampleProperties: "SampleFetchOptions" | None = kwargs.get("sampleProperties")
-        self.parents: "DataSetFetchOptions" | None = kwargs.get("parents")
-        self.children: "DataSetFetchOptions" | None = kwargs.get("children")
-        self.containers: "DataSetFetchOptions" | None = kwargs.get("containers")
-        self.components: "DataSetFetchOptions" | None = kwargs.get("components")
-        self.tags: "TagFetchOptions" | None = kwargs.get("tags")
-        self.history: "HistoryEntryFetchOptions" | None = kwargs.get("history")
-        self.propertiesHistory: "HistoryEntryFetchOptions" | None = kwargs.get("propertiesHistory")
-        self.experimentHistory: "HistoryEntryFetchOptions" | None = kwargs.get("experimentHistory")
-        self.sampleHistory: "HistoryEntryFetchOptions" | None = kwargs.get("sampleHistory")
-        self.parentsHistory: "HistoryEntryFetchOptions" | None = kwargs.get("parentsHistory")
-        self.childrenHistory: "HistoryEntryFetchOptions" | None = kwargs.get("childrenHistory")
-        self.containersHistory: "HistoryEntryFetchOptions" | None = kwargs.get("containersHistory")
-        self.componentsHistory: "HistoryEntryFetchOptions" | None = kwargs.get("componentsHistory")
-        self.contentCopiesHistory: "HistoryEntryFetchOptions" | None = kwargs.get("contentCopiesHistory")
-        self.unknownHistory: "HistoryEntryFetchOptions" | None = kwargs.get("unknownHistory")
-        self.modifier: "PersonFetchOptions" | None = kwargs.get("modifier")
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.sort: "DataSetSortOptions" | None = kwargs.get("sort")
+        self.type: DataSetTypeFetchOptions | None = kwargs.get("type")
+        self.dataStore: DataStoreFetchOptions | None = kwargs.get("dataStore")
+        self.physicalData: PhysicalDataFetchOptions | None = kwargs.get("physicalData")
+        self.linkedData: LinkedDataFetchOptions | None = kwargs.get("linkedData")
+        self.experiment: ExperimentFetchOptions | None = kwargs.get("experiment")
+        self.sample: SampleFetchOptions | None = kwargs.get("sample")
+        self.sampleProperties: SampleFetchOptions | None = kwargs.get("sampleProperties")
+        self.parents: DataSetFetchOptions | None = kwargs.get("parents")
+        self.children: DataSetFetchOptions | None = kwargs.get("children")
+        self.containers: DataSetFetchOptions | None = kwargs.get("containers")
+        self.components: DataSetFetchOptions | None = kwargs.get("components")
+        self.tags: TagFetchOptions | None = kwargs.get("tags")
+        self.history: HistoryEntryFetchOptions | None = kwargs.get("history")
+        self.propertiesHistory: HistoryEntryFetchOptions | None = kwargs.get("propertiesHistory")
+        self.experimentHistory: HistoryEntryFetchOptions | None = kwargs.get("experimentHistory")
+        self.sampleHistory: HistoryEntryFetchOptions | None = kwargs.get("sampleHistory")
+        self.parentsHistory: HistoryEntryFetchOptions | None = kwargs.get("parentsHistory")
+        self.childrenHistory: HistoryEntryFetchOptions | None = kwargs.get("childrenHistory")
+        self.containersHistory: HistoryEntryFetchOptions | None = kwargs.get("containersHistory")
+        self.componentsHistory: HistoryEntryFetchOptions | None = kwargs.get("componentsHistory")
+        self.contentCopiesHistory: HistoryEntryFetchOptions | None = kwargs.get("contentCopiesHistory")
+        self.unknownHistory: HistoryEntryFetchOptions | None = kwargs.get("unknownHistory")
+        self.modifier: PersonFetchOptions | None = kwargs.get("modifier")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.sort: DataSetSortOptions | None = kwargs.get("sort")
 
-    def getType(self) -> "DataSetTypeFetchOptions" | None:
+    def getType(self) -> DataSetTypeFetchOptions | None:
         return self.type
 
-    def setType(self, value: "DataSetTypeFetchOptions" | None) -> None:
+    def setType(self, value: DataSetTypeFetchOptions | None) -> None:
         self.type = value
 
-    def getDataStore(self) -> "DataStoreFetchOptions" | None:
+    def getDataStore(self) -> DataStoreFetchOptions | None:
         return self.dataStore
 
-    def setDataStore(self, value: "DataStoreFetchOptions" | None) -> None:
+    def setDataStore(self, value: DataStoreFetchOptions | None) -> None:
         self.dataStore = value
 
-    def getPhysicalData(self) -> "PhysicalDataFetchOptions" | None:
+    def getPhysicalData(self) -> PhysicalDataFetchOptions | None:
         return self.physicalData
 
-    def setPhysicalData(self, value: "PhysicalDataFetchOptions" | None) -> None:
+    def setPhysicalData(self, value: PhysicalDataFetchOptions | None) -> None:
         self.physicalData = value
 
-    def getLinkedData(self) -> "LinkedDataFetchOptions" | None:
+    def getLinkedData(self) -> LinkedDataFetchOptions | None:
         return self.linkedData
 
-    def setLinkedData(self, value: "LinkedDataFetchOptions" | None) -> None:
+    def setLinkedData(self, value: LinkedDataFetchOptions | None) -> None:
         self.linkedData = value
 
-    def getExperiment(self) -> "ExperimentFetchOptions" | None:
+    def getExperiment(self) -> ExperimentFetchOptions | None:
         return self.experiment
 
-    def setExperiment(self, value: "ExperimentFetchOptions" | None) -> None:
+    def setExperiment(self, value: ExperimentFetchOptions | None) -> None:
         self.experiment = value
 
-    def getSample(self) -> "SampleFetchOptions" | None:
+    def getSample(self) -> SampleFetchOptions | None:
         return self.sample
 
-    def setSample(self, value: "SampleFetchOptions" | None) -> None:
+    def setSample(self, value: SampleFetchOptions | None) -> None:
         self.sample = value
 
-    def getSampleProperties(self) -> "SampleFetchOptions" | None:
+    def getSampleProperties(self) -> SampleFetchOptions | None:
         return self.sampleProperties
 
-    def setSampleProperties(self, value: "SampleFetchOptions" | None) -> None:
+    def setSampleProperties(self, value: SampleFetchOptions | None) -> None:
         self.sampleProperties = value
 
-    def getParents(self) -> "DataSetFetchOptions" | None:
+    def getParents(self) -> DataSetFetchOptions | None:
         return self.parents
 
-    def setParents(self, value: "DataSetFetchOptions" | None) -> None:
+    def setParents(self, value: DataSetFetchOptions | None) -> None:
         self.parents = value
 
-    def getChildren(self) -> "DataSetFetchOptions" | None:
+    def getChildren(self) -> DataSetFetchOptions | None:
         return self.children
 
-    def setChildren(self, value: "DataSetFetchOptions" | None) -> None:
+    def setChildren(self, value: DataSetFetchOptions | None) -> None:
         self.children = value
 
-    def getContainers(self) -> "DataSetFetchOptions" | None:
+    def getContainers(self) -> DataSetFetchOptions | None:
         return self.containers
 
-    def setContainers(self, value: "DataSetFetchOptions" | None) -> None:
+    def setContainers(self, value: DataSetFetchOptions | None) -> None:
         self.containers = value
 
-    def getComponents(self) -> "DataSetFetchOptions" | None:
+    def getComponents(self) -> DataSetFetchOptions | None:
         return self.components
 
-    def setComponents(self, value: "DataSetFetchOptions" | None) -> None:
+    def setComponents(self, value: DataSetFetchOptions | None) -> None:
         self.components = value
 
-    def getTags(self) -> "TagFetchOptions" | None:
+    def getTags(self) -> TagFetchOptions | None:
         return self.tags
 
-    def setTags(self, value: "TagFetchOptions" | None) -> None:
+    def setTags(self, value: TagFetchOptions | None) -> None:
         self.tags = value
 
-    def getHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getHistory(self) -> HistoryEntryFetchOptions | None:
         return self.history
 
-    def setHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.history = value
 
-    def getPropertiesHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getPropertiesHistory(self) -> HistoryEntryFetchOptions | None:
         return self.propertiesHistory
 
-    def setPropertiesHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setPropertiesHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.propertiesHistory = value
 
-    def getExperimentHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getExperimentHistory(self) -> HistoryEntryFetchOptions | None:
         return self.experimentHistory
 
-    def setExperimentHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setExperimentHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.experimentHistory = value
 
-    def getSampleHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getSampleHistory(self) -> HistoryEntryFetchOptions | None:
         return self.sampleHistory
 
-    def setSampleHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setSampleHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.sampleHistory = value
 
-    def getParentsHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getParentsHistory(self) -> HistoryEntryFetchOptions | None:
         return self.parentsHistory
 
-    def setParentsHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setParentsHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.parentsHistory = value
 
-    def getChildrenHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getChildrenHistory(self) -> HistoryEntryFetchOptions | None:
         return self.childrenHistory
 
-    def setChildrenHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setChildrenHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.childrenHistory = value
 
-    def getContainersHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getContainersHistory(self) -> HistoryEntryFetchOptions | None:
         return self.containersHistory
 
-    def setContainersHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setContainersHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.containersHistory = value
 
-    def getComponentsHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getComponentsHistory(self) -> HistoryEntryFetchOptions | None:
         return self.componentsHistory
 
-    def setComponentsHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setComponentsHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.componentsHistory = value
 
-    def getContentCopiesHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getContentCopiesHistory(self) -> HistoryEntryFetchOptions | None:
         return self.contentCopiesHistory
 
-    def setContentCopiesHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setContentCopiesHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.contentCopiesHistory = value
 
-    def getUnknownHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getUnknownHistory(self) -> HistoryEntryFetchOptions | None:
         return self.unknownHistory
 
-    def setUnknownHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setUnknownHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.unknownHistory = value
 
-    def getModifier(self) -> "PersonFetchOptions" | None:
+    def getModifier(self) -> PersonFetchOptions | None:
         return self.modifier
 
-    def setModifier(self, value: "PersonFetchOptions" | None) -> None:
+    def setModifier(self, value: PersonFetchOptions | None) -> None:
         self.modifier = value
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getSort(self) -> "DataSetSortOptions" | None:
+    def getSort(self) -> DataSetSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "DataSetSortOptions" | None) -> None:
+    def setSort(self, value: DataSetSortOptions | None) -> None:
         self.sort = value
 
-    def withChildren(self) -> "DataSetFetchOptions":
+    def withChildren(self) -> DataSetFetchOptions:
         return self._with_field("children", DataSetFetchOptions)
 
-    def withChildrenHistory(self) -> "HistoryEntryFetchOptions":
+    def withChildrenHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("childrenHistory", HistoryEntryFetchOptions)
 
-    def withChildrenHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withChildrenHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withChildrenUsing(self) -> "DataSetFetchOptions":
+    def withChildrenUsing(self) -> DataSetFetchOptions:
         return self._with_criterion(DataSetFetchOptions)
 
-    def withComponents(self) -> "DataSetFetchOptions":
+    def withComponents(self) -> DataSetFetchOptions:
         return self._with_field("components", DataSetFetchOptions)
 
-    def withComponentsHistory(self) -> "HistoryEntryFetchOptions":
+    def withComponentsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("componentsHistory", HistoryEntryFetchOptions)
 
-    def withComponentsHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withComponentsHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withComponentsUsing(self) -> "DataSetFetchOptions":
+    def withComponentsUsing(self) -> DataSetFetchOptions:
         return self._with_criterion(DataSetFetchOptions)
 
-    def withContainers(self) -> "DataSetFetchOptions":
+    def withContainers(self) -> DataSetFetchOptions:
         return self._with_field("containers", DataSetFetchOptions)
 
-    def withContainersHistory(self) -> "HistoryEntryFetchOptions":
+    def withContainersHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("containersHistory", HistoryEntryFetchOptions)
 
-    def withContainersHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withContainersHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withContainersUsing(self) -> "DataSetFetchOptions":
+    def withContainersUsing(self) -> DataSetFetchOptions:
         return self._with_criterion(DataSetFetchOptions)
 
-    def withContentCopiesHistory(self) -> "HistoryEntryFetchOptions":
+    def withContentCopiesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("contentCopiesHistory", HistoryEntryFetchOptions)
 
-    def withContentCopiesHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withContentCopiesHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withDataStore(self) -> "DataStoreFetchOptions":
+    def withDataStore(self) -> DataStoreFetchOptions:
         return self._with_field("dataStore", DataStoreFetchOptions)
 
-    def withDataStoreUsing(self) -> "DataStoreFetchOptions":
+    def withDataStoreUsing(self) -> DataStoreFetchOptions:
         return self._with_criterion(DataStoreFetchOptions)
 
-    def withExperiment(self) -> "ExperimentFetchOptions":
+    def withExperiment(self) -> ExperimentFetchOptions:
         return self._with_field("experiment", ExperimentFetchOptions)
 
-    def withExperimentHistory(self) -> "HistoryEntryFetchOptions":
+    def withExperimentHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("experimentHistory", HistoryEntryFetchOptions)
 
-    def withExperimentHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withExperimentHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withExperimentUsing(self) -> "ExperimentFetchOptions":
+    def withExperimentUsing(self) -> ExperimentFetchOptions:
         return self._with_criterion(ExperimentFetchOptions)
 
-    def withHistory(self) -> "HistoryEntryFetchOptions":
+    def withHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("history", HistoryEntryFetchOptions)
 
-    def withHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withLinkedData(self) -> "LinkedDataFetchOptions":
+    def withLinkedData(self) -> LinkedDataFetchOptions:
         return self._with_field("linkedData", LinkedDataFetchOptions)
 
-    def withLinkedDataUsing(self) -> "LinkedDataFetchOptions":
+    def withLinkedDataUsing(self) -> LinkedDataFetchOptions:
         return self._with_criterion(LinkedDataFetchOptions)
 
-    def withModifier(self) -> "PersonFetchOptions":
+    def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self) -> "PersonFetchOptions":
+    def withModifierUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withParents(self) -> "DataSetFetchOptions":
+    def withParents(self) -> DataSetFetchOptions:
         return self._with_field("parents", DataSetFetchOptions)
 
-    def withParentsHistory(self) -> "HistoryEntryFetchOptions":
+    def withParentsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("parentsHistory", HistoryEntryFetchOptions)
 
-    def withParentsHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withParentsHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withParentsUsing(self) -> "DataSetFetchOptions":
+    def withParentsUsing(self) -> DataSetFetchOptions:
         return self._with_criterion(DataSetFetchOptions)
 
-    def withPhysicalData(self) -> "PhysicalDataFetchOptions":
+    def withPhysicalData(self) -> PhysicalDataFetchOptions:
         return self._with_field("physicalData", PhysicalDataFetchOptions)
 
-    def withPhysicalDataUsing(self) -> "PhysicalDataFetchOptions":
+    def withPhysicalDataUsing(self) -> PhysicalDataFetchOptions:
         return self._with_criterion(PhysicalDataFetchOptions)
 
-    def withPropertiesHistory(self) -> "HistoryEntryFetchOptions":
+    def withPropertiesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("propertiesHistory", HistoryEntryFetchOptions)
 
-    def withPropertiesHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withPropertiesHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSample(self) -> "SampleFetchOptions":
+    def withSample(self) -> SampleFetchOptions:
         return self._with_field("sample", SampleFetchOptions)
 
-    def withSampleHistory(self) -> "HistoryEntryFetchOptions":
+    def withSampleHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("sampleHistory", HistoryEntryFetchOptions)
 
-    def withSampleHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withSampleHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withSampleProperties(self) -> "SampleFetchOptions":
+    def withSampleProperties(self) -> SampleFetchOptions:
         return self._with_field("sampleProperties", SampleFetchOptions)
 
-    def withSamplePropertiesUsing(self) -> "SampleFetchOptions":
+    def withSamplePropertiesUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
-    def withSampleUsing(self) -> "SampleFetchOptions":
+    def withSampleUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
-    def withTags(self) -> "TagFetchOptions":
+    def withTags(self) -> TagFetchOptions:
         return self._with_field("tags", TagFetchOptions)
 
-    def withTagsUsing(self) -> "TagFetchOptions":
+    def withTagsUsing(self) -> TagFetchOptions:
         return self._with_criterion(TagFetchOptions)
 
-    def withType(self) -> "DataSetTypeFetchOptions":
+    def withType(self) -> DataSetTypeFetchOptions:
         return self._with_field("type", DataSetTypeFetchOptions)
 
-    def withTypeUsing(self) -> "DataSetTypeFetchOptions":
+    def withTypeUsing(self) -> DataSetTypeFetchOptions:
         return self._with_criterion(DataSetTypeFetchOptions)
 
-    def withUnknownHistory(self) -> "HistoryEntryFetchOptions":
+    def withUnknownHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
-    def withUnknownHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withUnknownHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
 
-class DataSetSortOptions(EntityWithPropertiesSortOptions):
+class DataSetSortOptions(EntityWithPropertiesSortOptions[Any]):
     """as.dto.dataset.fetchoptions.DataSetSortOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.DataSetSortOptions"
 
 
-class DataSetTypeFetchOptions(FetchOptions):
+class DataSetTypeFetchOptions(FetchOptions[Any]):
     """as.dto.dataset.fetchoptions.DataSetTypeFetchOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.DataSetTypeFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.propertyAssignments: "PropertyAssignmentFetchOptions" | None = kwargs.get("propertyAssignments")
-        self.validationPlugin: "PluginFetchOptions" | None = kwargs.get("validationPlugin")
-        self.sort: "DataSetTypeSortOptions" | None = kwargs.get("sort")
+        self.propertyAssignments: PropertyAssignmentFetchOptions | None = kwargs.get("propertyAssignments")
+        self.validationPlugin: PluginFetchOptions | None = kwargs.get("validationPlugin")
+        self.sort: DataSetTypeSortOptions | None = kwargs.get("sort")
 
-    def getPropertyAssignments(self) -> "PropertyAssignmentFetchOptions" | None:
+    def getPropertyAssignments(self) -> PropertyAssignmentFetchOptions | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: "PropertyAssignmentFetchOptions" | None) -> None:
+    def setPropertyAssignments(self, value: PropertyAssignmentFetchOptions | None) -> None:
         self.propertyAssignments = value
 
-    def getValidationPlugin(self) -> "PluginFetchOptions" | None:
+    def getValidationPlugin(self) -> PluginFetchOptions | None:
         return self.validationPlugin
 
-    def setValidationPlugin(self, value: "PluginFetchOptions" | None) -> None:
+    def setValidationPlugin(self, value: PluginFetchOptions | None) -> None:
         self.validationPlugin = value
 
-    def getSort(self) -> "DataSetTypeSortOptions" | None:
+    def getSort(self) -> DataSetTypeSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "DataSetTypeSortOptions" | None) -> None:
+    def setSort(self, value: DataSetTypeSortOptions | None) -> None:
         self.sort = value
 
-    def withPropertyAssignments(self) -> "PropertyAssignmentFetchOptions":
+    def withPropertyAssignments(self) -> PropertyAssignmentFetchOptions:
         return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
-    def withPropertyAssignmentsUsing(self) -> "PropertyAssignmentFetchOptions":
+    def withPropertyAssignmentsUsing(self) -> PropertyAssignmentFetchOptions:
         return self._with_criterion(PropertyAssignmentFetchOptions)
 
-    def withValidationPlugin(self) -> "PluginFetchOptions":
+    def withValidationPlugin(self) -> PluginFetchOptions:
         return self._with_field("validationPlugin", PluginFetchOptions)
 
-    def withValidationPluginUsing(self) -> "PluginFetchOptions":
+    def withValidationPluginUsing(self) -> PluginFetchOptions:
         return self._with_criterion(PluginFetchOptions)
 
 
-class DataSetTypeSortOptions(SortOptions):
+class DataSetTypeSortOptions(SortOptions[Any]):
     """as.dto.dataset.fetchoptions.DataSetTypeSortOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.DataSetTypeSortOptions"
 
 
-class LinkedDataFetchOptions(FetchOptions):
+class LinkedDataFetchOptions(FetchOptions[Any]):
     """as.dto.dataset.fetchoptions.LinkedDataFetchOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.LinkedDataFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.externalDms: "ExternalDmsFetchOptions" | None = kwargs.get("externalDms")
-        self.sort: "LinkedDataSortOptions" | None = kwargs.get("sort")
+        self.externalDms: ExternalDmsFetchOptions | None = kwargs.get("externalDms")
+        self.sort: LinkedDataSortOptions | None = kwargs.get("sort")
 
-    def getExternalDms(self) -> "ExternalDmsFetchOptions" | None:
+    def getExternalDms(self) -> ExternalDmsFetchOptions | None:
         return self.externalDms
 
-    def setExternalDms(self, value: "ExternalDmsFetchOptions" | None) -> None:
+    def setExternalDms(self, value: ExternalDmsFetchOptions | None) -> None:
         self.externalDms = value
 
-    def getSort(self) -> "LinkedDataSortOptions" | None:
+    def getSort(self) -> LinkedDataSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "LinkedDataSortOptions" | None) -> None:
+    def setSort(self, value: LinkedDataSortOptions | None) -> None:
         self.sort = value
 
-    def withExternalDms(self) -> "ExternalDmsFetchOptions":
+    def withExternalDms(self) -> ExternalDmsFetchOptions:
         return self._with_field("externalDms", ExternalDmsFetchOptions)
 
-    def withExternalDmsUsing(self) -> "ExternalDmsFetchOptions":
+    def withExternalDmsUsing(self) -> ExternalDmsFetchOptions:
         return self._with_criterion(ExternalDmsFetchOptions)
 
 
-class LinkedDataSortOptions(SortOptions):
+class LinkedDataSortOptions(SortOptions[Any]):
     """as.dto.dataset.fetchoptions.LinkedDataSortOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.LinkedDataSortOptions"
 
 
-class LocatorTypeFetchOptions(FetchOptions):
+class LocatorTypeFetchOptions(FetchOptions[Any]):
     """as.dto.dataset.fetchoptions.LocatorTypeFetchOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.LocatorTypeFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "LocatorTypeSortOptions" | None = kwargs.get("sort")
+        self.sort: LocatorTypeSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "LocatorTypeSortOptions" | None:
+    def getSort(self) -> LocatorTypeSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "LocatorTypeSortOptions" | None) -> None:
+    def setSort(self, value: LocatorTypeSortOptions | None) -> None:
         self.sort = value
 
 
-class LocatorTypeSortOptions(SortOptions):
+class LocatorTypeSortOptions(SortOptions[Any]):
     """as.dto.dataset.fetchoptions.LocatorTypeSortOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.LocatorTypeSortOptions"
 
 
-class PhysicalDataFetchOptions(FetchOptions):
+class PhysicalDataFetchOptions(FetchOptions[Any]):
     """as.dto.dataset.fetchoptions.PhysicalDataFetchOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.PhysicalDataFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.storageFormat: "StorageFormatFetchOptions" | None = kwargs.get("storageFormat")
-        self.locatorType: "LocatorTypeFetchOptions" | None = kwargs.get("locatorType")
-        self.sort: "PhysicalDataSortOptions" | None = kwargs.get("sort")
+        self.storageFormat: StorageFormatFetchOptions | None = kwargs.get("storageFormat")
+        self.locatorType: LocatorTypeFetchOptions | None = kwargs.get("locatorType")
+        self.sort: PhysicalDataSortOptions | None = kwargs.get("sort")
 
-    def getStorageFormat(self) -> "StorageFormatFetchOptions" | None:
+    def getStorageFormat(self) -> StorageFormatFetchOptions | None:
         return self.storageFormat
 
-    def setStorageFormat(self, value: "StorageFormatFetchOptions" | None) -> None:
+    def setStorageFormat(self, value: StorageFormatFetchOptions | None) -> None:
         self.storageFormat = value
 
-    def getLocatorType(self) -> "LocatorTypeFetchOptions" | None:
+    def getLocatorType(self) -> LocatorTypeFetchOptions | None:
         return self.locatorType
 
-    def setLocatorType(self, value: "LocatorTypeFetchOptions" | None) -> None:
+    def setLocatorType(self, value: LocatorTypeFetchOptions | None) -> None:
         self.locatorType = value
 
-    def getSort(self) -> "PhysicalDataSortOptions" | None:
+    def getSort(self) -> PhysicalDataSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "PhysicalDataSortOptions" | None) -> None:
+    def setSort(self, value: PhysicalDataSortOptions | None) -> None:
         self.sort = value
 
-    def withLocatorType(self) -> "LocatorTypeFetchOptions":
+    def withLocatorType(self) -> LocatorTypeFetchOptions:
         return self._with_field("locatorType", LocatorTypeFetchOptions)
 
-    def withLocatorTypeUsing(self) -> "LocatorTypeFetchOptions":
+    def withLocatorTypeUsing(self) -> LocatorTypeFetchOptions:
         return self._with_criterion(LocatorTypeFetchOptions)
 
-    def withStorageFormat(self) -> "StorageFormatFetchOptions":
+    def withStorageFormat(self) -> StorageFormatFetchOptions:
         return self._with_field("storageFormat", StorageFormatFetchOptions)
 
-    def withStorageFormatUsing(self) -> "StorageFormatFetchOptions":
+    def withStorageFormatUsing(self) -> StorageFormatFetchOptions:
         return self._with_criterion(StorageFormatFetchOptions)
 
 
-class PhysicalDataSortOptions(SortOptions):
+class PhysicalDataSortOptions(SortOptions[Any]):
     """as.dto.dataset.fetchoptions.PhysicalDataSortOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.PhysicalDataSortOptions"
 
 
-class StorageFormatFetchOptions(FetchOptions):
+class StorageFormatFetchOptions(FetchOptions[Any]):
     """as.dto.dataset.fetchoptions.StorageFormatFetchOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.StorageFormatFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "StorageFormatSortOptions" | None = kwargs.get("sort")
+        self.sort: StorageFormatSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "StorageFormatSortOptions" | None:
+    def getSort(self) -> StorageFormatSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "StorageFormatSortOptions" | None) -> None:
+    def setSort(self, value: StorageFormatSortOptions | None) -> None:
         self.sort = value
 
 
-class StorageFormatSortOptions(SortOptions):
+class StorageFormatSortOptions(SortOptions[Any]):
     """as.dto.dataset.fetchoptions.StorageFormatSortOptions"""
 
     JSON_TYPE = "as.dto.dataset.fetchoptions.StorageFormatSortOptions"
 
 
-class GetDataSetTypesOperation(GetObjectsOperation):
+class GetDataSetTypesOperation(GetObjectsOperation[Any, Any]):
     """as.dto.dataset.get.GetDataSetTypesOperation"""
 
     JSON_TYPE = "as.dto.dataset.get.GetDataSetTypesOperation"
 
 
-class GetDataSetTypesOperationResult(GetObjectsOperationResult):
+class GetDataSetTypesOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.dataset.get.GetDataSetTypesOperationResult"""
 
     JSON_TYPE = "as.dto.dataset.get.GetDataSetTypesOperationResult"
 
 
-class GetDataSetsOperation(GetObjectsOperation):
+class GetDataSetsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.dataset.get.GetDataSetsOperation"""
 
     JSON_TYPE = "as.dto.dataset.get.GetDataSetsOperation"
 
 
-class GetDataSetsOperationResult(GetObjectsOperationResult):
+class GetDataSetsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.dataset.get.GetDataSetsOperationResult"""
 
     JSON_TYPE = "as.dto.dataset.get.GetDataSetsOperationResult"
@@ -4144,7 +4149,7 @@ class LockDataSetsOperation(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.dataSetIds: list[Any] | None = kwargs.get("dataSetIds")
-        self.options: "DataSetLockOptions" | None = kwargs.get("options")
+        self.options: DataSetLockOptions | None = kwargs.get("options")
 
     def getDataSetIds(self) -> list[Any] | None:
         return self.dataSetIds
@@ -4152,10 +4157,10 @@ class LockDataSetsOperation(DtoBase):
     def setDataSetIds(self, value: list[Any] | None) -> None:
         self.dataSetIds = value
 
-    def getOptions(self) -> "DataSetLockOptions" | None:
+    def getOptions(self) -> DataSetLockOptions | None:
         return self.options
 
-    def setOptions(self, value: "DataSetLockOptions" | None) -> None:
+    def setOptions(self, value: DataSetLockOptions | None) -> None:
         self.options = value
 
 
@@ -4165,40 +4170,40 @@ class LockDataSetsOperationResult(DtoBase):
     JSON_TYPE = "as.dto.dataset.lock.LockDataSetsOperationResult"
 
 
-class AbstractDataSetSearchCriteria(AbstractEntitySearchCriteria):
+class AbstractDataSetSearchCriteria(AbstractEntitySearchCriteria[Any], Generic[_T0]):
     """as.dto.dataset.search.AbstractDataSetSearchCriteria"""
 
     JSON_TYPE = "as.dto.dataset.search.AbstractDataSetSearchCriteria"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.relation: "DataSetSearchRelation" | None = kwargs.get("relation")
+        self.relation: DataSetSearchRelation | None = kwargs.get("relation")
 
-    def getRelation(self) -> "DataSetSearchRelation" | None:
+    def getRelation(self) -> DataSetSearchRelation | None:
         return self.relation
 
-    def setRelation(self, value: "DataSetSearchRelation" | None) -> None:
+    def setRelation(self, value: DataSetSearchRelation | None) -> None:
         self.relation = value
 
-    def withAccessDate(self) -> "AccessDateSearchCriteria":
+    def withAccessDate(self) -> AccessDateSearchCriteria:
         return self._with_criterion(AccessDateSearchCriteria)
 
-    def withAndOperator(self) -> "AbstractEntitySearchCriteria":
+    def withAndOperator(self) -> AbstractEntitySearchCriteria[Any]:
         return self._with_criterion(AbstractEntitySearchCriteria)
 
-    def withExperiment(self) -> "ExperimentSearchCriteria":
+    def withExperiment(self) -> ExperimentSearchCriteria:
         return self._with_criterion(ExperimentSearchCriteria)
 
-    def withLinkedData(self) -> "LinkedDataSearchCriteria":
+    def withLinkedData(self) -> LinkedDataSearchCriteria:
         return self._with_criterion(LinkedDataSearchCriteria)
 
-    def withPhysicalData(self) -> "PhysicalDataSearchCriteria":
+    def withPhysicalData(self) -> PhysicalDataSearchCriteria:
         return self._with_criterion(PhysicalDataSearchCriteria)
 
-    def withSample(self) -> "SampleSearchCriteria":
+    def withSample(self) -> SampleSearchCriteria:
         return self._with_criterion(SampleSearchCriteria)
 
-    def withType(self) -> "DataSetTypeSearchCriteria":
+    def withType(self) -> DataSetTypeSearchCriteria:
         return self._with_criterion(DataSetTypeSearchCriteria)
 
 
@@ -4208,72 +4213,72 @@ class ArchivingRequestedSearchCriteria(BooleanFieldSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.ArchivingRequestedSearchCriteria"
 
 
-class CompleteSearchCriteria(EnumFieldSearchCriteria):
+class CompleteSearchCriteria(EnumFieldSearchCriteria[Any]):
     """as.dto.dataset.search.CompleteSearchCriteria"""
 
     JSON_TYPE = "as.dto.dataset.search.CompleteSearchCriteria"
 
 
-class ContentCopySearchCriteria(AbstractObjectSearchCriteria):
+class ContentCopySearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.dataset.search.ContentCopySearchCriteria"""
 
     JSON_TYPE = "as.dto.dataset.search.ContentCopySearchCriteria"
 
-    def withExternalCode(self) -> "ExternalCodeSearchCriteria":
+    def withExternalCode(self) -> ExternalCodeSearchCriteria:
         return self._with_criterion(ExternalCodeSearchCriteria)
 
-    def withExternalDms(self) -> "DatasetExternalDmsSearchCriteria":
+    def withExternalDms(self) -> DatasetExternalDmsSearchCriteria:
         return self._with_criterion(DatasetExternalDmsSearchCriteria)
 
-    def withGitCommitHash(self) -> "GitCommitHashSearchCriteria":
+    def withGitCommitHash(self) -> GitCommitHashSearchCriteria:
         return self._with_criterion(GitCommitHashSearchCriteria)
 
-    def withGitRepositoryId(self) -> "GitRepositoryIdSearchCriteria":
+    def withGitRepositoryId(self) -> GitRepositoryIdSearchCriteria:
         return self._with_criterion(GitRepositoryIdSearchCriteria)
 
-    def withPath(self) -> "PathSearchCriteria":
+    def withPath(self) -> PathSearchCriteria:
         return self._with_criterion(PathSearchCriteria)
 
 
-class DataSetChildrenSearchCriteria(AbstractDataSetSearchCriteria):
+class DataSetChildrenSearchCriteria(AbstractDataSetSearchCriteria[Any]):
     """as.dto.dataset.search.DataSetChildrenSearchCriteria"""
 
     JSON_TYPE = "as.dto.dataset.search.DataSetChildrenSearchCriteria"
 
 
-class DataSetContainerSearchCriteria(AbstractDataSetSearchCriteria):
+class DataSetContainerSearchCriteria(AbstractDataSetSearchCriteria[Any]):
     """as.dto.dataset.search.DataSetContainerSearchCriteria"""
 
     JSON_TYPE = "as.dto.dataset.search.DataSetContainerSearchCriteria"
 
 
-class DataSetParentsSearchCriteria(AbstractDataSetSearchCriteria):
+class DataSetParentsSearchCriteria(AbstractDataSetSearchCriteria[Any]):
     """as.dto.dataset.search.DataSetParentsSearchCriteria"""
 
     JSON_TYPE = "as.dto.dataset.search.DataSetParentsSearchCriteria"
 
 
-class DataSetSearchCriteria(AbstractDataSetSearchCriteria):
+class DataSetSearchCriteria(AbstractDataSetSearchCriteria[Any]):
     """as.dto.dataset.search.DataSetSearchCriteria"""
 
     JSON_TYPE = "as.dto.dataset.search.DataSetSearchCriteria"
 
-    def withChildren(self) -> "DataSetChildrenSearchCriteria":
+    def withChildren(self) -> DataSetChildrenSearchCriteria:
         return self._with_criterion(DataSetChildrenSearchCriteria)
 
-    def withContainer(self) -> "DataSetContainerSearchCriteria":
+    def withContainer(self) -> DataSetContainerSearchCriteria:
         return self._with_criterion(DataSetContainerSearchCriteria)
 
-    def withDataStore(self) -> "DataStoreSearchCriteria":
+    def withDataStore(self) -> DataStoreSearchCriteria:
         return self._with_criterion(DataStoreSearchCriteria)
 
-    def withParents(self) -> "DataSetParentsSearchCriteria":
+    def withParents(self) -> DataSetParentsSearchCriteria:
         return self._with_criterion(DataSetParentsSearchCriteria)
 
-    def withSubcriteria(self) -> "DataSetSearchCriteria":
+    def withSubcriteria(self) -> DataSetSearchCriteria:
         return self._with_criterion(DataSetSearchCriteria)
 
-    def withTextAttribute(self) -> "TextAttributeSearchCriteria":
+    def withTextAttribute(self) -> TextAttributeSearchCriteria:
         return self._with_criterion(TextAttributeSearchCriteria)
 
 
@@ -4286,24 +4291,24 @@ class DataSetSearchRelation(str, Enum):
     CONTAINER = "CONTAINER"
 
 
-class AbstractEntityTypeSearchCriteria(AbstractObjectSearchCriteria):
+class AbstractEntityTypeSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.entitytype.search.AbstractEntityTypeSearchCriteria"""
 
     JSON_TYPE = "as.dto.entitytype.search.AbstractEntityTypeSearchCriteria"
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withIds(self) -> "IdsSearchCriteria":
+    def withIds(self) -> IdsSearchCriteria[IEntityTypeId]:
         return self._with_criterion(IdsSearchCriteria)
 
-    def withPermId(self) -> "PermIdSearchCriteria":
+    def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
-    def withPropertyAssignments(self) -> "PropertyAssignmentSearchCriteria":
+    def withPropertyAssignments(self) -> PropertyAssignmentSearchCriteria:
         return self._with_criterion(PropertyAssignmentSearchCriteria)
 
 
@@ -4312,10 +4317,10 @@ class DataSetTypeSearchCriteria(AbstractEntityTypeSearchCriteria):
 
     JSON_TYPE = "as.dto.dataset.search.DataSetTypeSearchCriteria"
 
-    def withAndOperator(self) -> "DataSetTypeSearchCriteria":
+    def withAndOperator(self) -> DataSetTypeSearchCriteria:
         return self._with_criterion(DataSetTypeSearchCriteria)
 
-    def withOrOperator(self) -> "DataSetTypeSearchCriteria":
+    def withOrOperator(self) -> DataSetTypeSearchCriteria:
         return self._with_criterion(DataSetTypeSearchCriteria)
 
 
@@ -4325,24 +4330,24 @@ class ExternalCodeSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.ExternalCodeSearchCriteria"
 
 
-class DatasetExternalDmsSearchCriteria(AbstractObjectSearchCriteria):
+class DatasetExternalDmsSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.dataset.search.ExternalDmsSearchCriteria"""
 
     JSON_TYPE = "as.dto.dataset.search.ExternalDmsSearchCriteria"
 
-    def withAddress(self) -> "AddressSearchCriteria":
+    def withAddress(self) -> AddressSearchCriteria:
         return self._with_criterion(AddressSearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withLabel(self) -> "LabelSearchCriteria":
+    def withLabel(self) -> LabelSearchCriteria:
         return self._with_criterion(LabelSearchCriteria)
 
-    def withType(self) -> "ExternalDmsTypeSearchCriteria":
+    def withType(self) -> ExternalDmsTypeSearchCriteria:
         return self._with_criterion(ExternalDmsTypeSearchCriteria)
 
 
@@ -4363,13 +4368,13 @@ class LinkedDataSearchCriteria(AbstractCompositeSearchCriteria):
 
     JSON_TYPE = "as.dto.dataset.search.LinkedDataSearchCriteria"
 
-    def withCopy(self) -> "ContentCopySearchCriteria":
+    def withCopy(self) -> ContentCopySearchCriteria:
         return self._with_criterion(ContentCopySearchCriteria)
 
-    def withExternalCode(self) -> "ExternalCodeSearchCriteria":
+    def withExternalCode(self) -> ExternalCodeSearchCriteria:
         return self._with_criterion(ExternalCodeSearchCriteria)
 
-    def withExternalDms(self) -> "DatasetExternalDmsSearchCriteria":
+    def withExternalDms(self) -> DatasetExternalDmsSearchCriteria:
         return self._with_criterion(DatasetExternalDmsSearchCriteria)
 
 
@@ -4384,7 +4389,7 @@ class LocatorTypeSearchCriteria(AbstractCompositeSearchCriteria):
 
     JSON_TYPE = "as.dto.dataset.search.LocatorTypeSearchCriteria"
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
 
@@ -4399,37 +4404,37 @@ class PhysicalDataSearchCriteria(AbstractCompositeSearchCriteria):
 
     JSON_TYPE = "as.dto.dataset.search.PhysicalDataSearchCriteria"
 
-    def withArchivingRequested(self) -> "ArchivingRequestedSearchCriteria":
+    def withArchivingRequested(self) -> ArchivingRequestedSearchCriteria:
         return self._with_criterion(ArchivingRequestedSearchCriteria)
 
-    def withComplete(self) -> "CompleteSearchCriteria":
+    def withComplete(self) -> CompleteSearchCriteria:
         return self._with_criterion(CompleteSearchCriteria)
 
-    def withLocation(self) -> "LocationSearchCriteria":
+    def withLocation(self) -> LocationSearchCriteria:
         return self._with_criterion(LocationSearchCriteria)
 
-    def withLocatorType(self) -> "LocatorTypeSearchCriteria":
+    def withLocatorType(self) -> LocatorTypeSearchCriteria:
         return self._with_criterion(LocatorTypeSearchCriteria)
 
-    def withPresentInArchive(self) -> "PresentInArchiveSearchCriteria":
+    def withPresentInArchive(self) -> PresentInArchiveSearchCriteria:
         return self._with_criterion(PresentInArchiveSearchCriteria)
 
-    def withShareId(self) -> "ShareIdSearchCriteria":
+    def withShareId(self) -> ShareIdSearchCriteria:
         return self._with_criterion(ShareIdSearchCriteria)
 
-    def withSize(self) -> "SizeSearchCriteria":
+    def withSize(self) -> SizeSearchCriteria:
         return self._with_criterion(SizeSearchCriteria)
 
-    def withSpeedHint(self) -> "SpeedHintSearchCriteria":
+    def withSpeedHint(self) -> SpeedHintSearchCriteria:
         return self._with_criterion(SpeedHintSearchCriteria)
 
-    def withStatus(self) -> "StatusSearchCriteria":
+    def withStatus(self) -> StatusSearchCriteria:
         return self._with_criterion(StatusSearchCriteria)
 
-    def withStorageConfirmation(self) -> "StorageConfirmationSearchCriteria":
+    def withStorageConfirmation(self) -> StorageConfirmationSearchCriteria:
         return self._with_criterion(StorageConfirmationSearchCriteria)
 
-    def withStorageFormat(self) -> "StorageFormatSearchCriteria":
+    def withStorageFormat(self) -> StorageFormatSearchCriteria:
         return self._with_criterion(StorageFormatSearchCriteria)
 
 
@@ -4439,25 +4444,25 @@ class PresentInArchiveSearchCriteria(BooleanFieldSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.PresentInArchiveSearchCriteria"
 
 
-class SearchDataSetTypesOperation(SearchObjectsOperation):
+class SearchDataSetTypesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.dataset.search.SearchDataSetTypesOperation"""
 
     JSON_TYPE = "as.dto.dataset.search.SearchDataSetTypesOperation"
 
 
-class SearchDataSetTypesOperationResult(SearchObjectsOperationResult):
+class SearchDataSetTypesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.dataset.search.SearchDataSetTypesOperationResult"""
 
     JSON_TYPE = "as.dto.dataset.search.SearchDataSetTypesOperationResult"
 
 
-class SearchDataSetsOperation(SearchObjectsOperation):
+class SearchDataSetsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.dataset.search.SearchDataSetsOperation"""
 
     JSON_TYPE = "as.dto.dataset.search.SearchDataSetsOperation"
 
 
-class SearchDataSetsOperationResult(SearchObjectsOperationResult):
+class SearchDataSetsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.dataset.search.SearchDataSetsOperationResult"""
 
     JSON_TYPE = "as.dto.dataset.search.SearchDataSetsOperationResult"
@@ -4481,7 +4486,7 @@ class SpeedHintSearchCriteria(NumberFieldSearchCriteria):
     JSON_TYPE = "as.dto.dataset.search.SpeedHintSearchCriteria"
 
 
-class StatusSearchCriteria(EnumFieldSearchCriteria):
+class StatusSearchCriteria(EnumFieldSearchCriteria[Any]):
     """as.dto.dataset.search.StatusSearchCriteria"""
 
     JSON_TYPE = "as.dto.dataset.search.StatusSearchCriteria"
@@ -4498,7 +4503,7 @@ class StorageFormatSearchCriteria(AbstractCompositeSearchCriteria):
 
     JSON_TYPE = "as.dto.dataset.search.StorageFormatSearchCriteria"
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
 
@@ -4516,7 +4521,7 @@ class UnarchiveDataSetsOperation(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.dataSetIds: list[Any] | None = kwargs.get("dataSetIds")
-        self.options: "DataSetUnarchiveOptions" | None = kwargs.get("options")
+        self.options: DataSetUnarchiveOptions | None = kwargs.get("options")
 
     def getDataSetIds(self) -> list[Any] | None:
         return self.dataSetIds
@@ -4524,10 +4529,10 @@ class UnarchiveDataSetsOperation(DtoBase):
     def setDataSetIds(self, value: list[Any] | None) -> None:
         self.dataSetIds = value
 
-    def getOptions(self) -> "DataSetUnarchiveOptions" | None:
+    def getOptions(self) -> DataSetUnarchiveOptions | None:
         return self.options
 
-    def setOptions(self, value: "DataSetUnarchiveOptions" | None) -> None:
+    def setOptions(self, value: DataSetUnarchiveOptions | None) -> None:
         self.options = value
 
 
@@ -4551,7 +4556,7 @@ class UnlockDataSetsOperation(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.dataSetIds: list[Any] | None = kwargs.get("dataSetIds")
-        self.options: "DataSetUnlockOptions" | None = kwargs.get("options")
+        self.options: DataSetUnlockOptions | None = kwargs.get("options")
 
     def getDataSetIds(self) -> list[Any] | None:
         return self.dataSetIds
@@ -4559,10 +4564,10 @@ class UnlockDataSetsOperation(DtoBase):
     def setDataSetIds(self, value: list[Any] | None) -> None:
         self.dataSetIds = value
 
-    def getOptions(self) -> "DataSetUnlockOptions" | None:
+    def getOptions(self) -> DataSetUnlockOptions | None:
         return self.options
 
-    def setOptions(self, value: "DataSetUnlockOptions" | None) -> None:
+    def setOptions(self, value: DataSetUnlockOptions | None) -> None:
         self.options = value
 
 
@@ -4572,7 +4577,7 @@ class UnlockDataSetsOperationResult(DtoBase):
     JSON_TYPE = "as.dto.dataset.unlock.UnlockDataSetsOperationResult"
 
 
-class ContentCopyListUpdateValue(ListUpdateValue):
+class ContentCopyListUpdateValue(ListUpdateValue[Any, Any, Any, Any]):
     """as.dto.dataset.update.ContentCopyListUpdateValue"""
 
     JSON_TYPE = "as.dto.dataset.update.ContentCopyListUpdateValue"
@@ -4585,68 +4590,68 @@ class DataSetTypeUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.typeId: "IEntityTypeId" | None = kwargs.get("typeId")
-        self.mainDataSetPattern: "FieldUpdateValue"[str] | None = kwargs.get("mainDataSetPattern")
-        self.mainDataSetPath: "FieldUpdateValue"[str] | None = kwargs.get("mainDataSetPath")
-        self.disallowDeletion: "FieldUpdateValue"[bool] | None = kwargs.get("disallowDeletion")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.validationPluginId: "FieldUpdateValue"["IPluginId"] | None = kwargs.get("validationPluginId")
-        self.propertyAssignments: "PropertyAssignmentListUpdateValue" | None = kwargs.get("propertyAssignments")
-        self.metaData: "ListUpdateMapValues" | None = kwargs.get("metaData")
-        self.managedInternally: "FieldUpdateValue"[bool] | None = kwargs.get("managedInternally")
+        self.typeId: IEntityTypeId | None = kwargs.get("typeId")
+        self.mainDataSetPattern: FieldUpdateValue[str] | None = kwargs.get("mainDataSetPattern")
+        self.mainDataSetPath: FieldUpdateValue[str] | None = kwargs.get("mainDataSetPath")
+        self.disallowDeletion: FieldUpdateValue[bool] | None = kwargs.get("disallowDeletion")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId")
+        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments")
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
 
-    def getTypeId(self) -> "IEntityTypeId" | None:
+    def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
 
-    def setTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setTypeId(self, value: IEntityTypeId | None) -> None:
         self.typeId = value
 
-    def getMainDataSetPattern(self) -> "FieldUpdateValue"[str] | None:
+    def getMainDataSetPattern(self) -> FieldUpdateValue[str] | None:
         return self.mainDataSetPattern
 
-    def setMainDataSetPattern(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setMainDataSetPattern(self, value: FieldUpdateValue[str] | None) -> None:
         self.mainDataSetPattern = value
 
-    def getMainDataSetPath(self) -> "FieldUpdateValue"[str] | None:
+    def getMainDataSetPath(self) -> FieldUpdateValue[str] | None:
         return self.mainDataSetPath
 
-    def setMainDataSetPath(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setMainDataSetPath(self, value: FieldUpdateValue[str] | None) -> None:
         self.mainDataSetPath = value
 
-    def getDisallowDeletion(self) -> "FieldUpdateValue"[bool] | None:
+    def getDisallowDeletion(self) -> FieldUpdateValue[bool] | None:
         return self.disallowDeletion
 
-    def setDisallowDeletion(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setDisallowDeletion(self, value: FieldUpdateValue[bool] | None) -> None:
         self.disallowDeletion = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getValidationPluginId(self) -> "FieldUpdateValue"["IPluginId"] | None:
+    def getValidationPluginId(self) -> FieldUpdateValue[IPluginId] | None:
         return self.validationPluginId
 
-    def setValidationPluginId(self, value: "FieldUpdateValue"["IPluginId"] | None) -> None:
+    def setValidationPluginId(self, value: FieldUpdateValue[IPluginId] | None) -> None:
         self.validationPluginId = value
 
-    def getPropertyAssignments(self) -> "PropertyAssignmentListUpdateValue" | None:
+    def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: "PropertyAssignmentListUpdateValue" | None) -> None:
+    def setPropertyAssignments(self, value: PropertyAssignmentListUpdateValue | None) -> None:
         self.propertyAssignments = value
 
-    def getMetaData(self) -> "ListUpdateMapValues" | None:
+    def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
-    def setMetaData(self, value: "ListUpdateMapValues" | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> "FieldUpdateValue"[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
         self.managedInternally = value
 
 
@@ -4657,28 +4662,28 @@ class DataSetUpdate(AbstractEntityUpdate):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.dataSetId: "IDataSetId" | None = kwargs.get("dataSetId")
+        self.dataSetId: IDataSetId | None = kwargs.get("dataSetId")
         self.freeze: bool | None = kwargs.get("freeze")
         self.freezeForChildren: bool | None = kwargs.get("freezeForChildren")
         self.freezeForParents: bool | None = kwargs.get("freezeForParents")
         self.freezeForComponents: bool | None = kwargs.get("freezeForComponents")
         self.freezeForContainers: bool | None = kwargs.get("freezeForContainers")
-        self.experimentId: "FieldUpdateValue"["IExperimentId"] | None = kwargs.get("experimentId")
-        self.sampleId: "FieldUpdateValue"["ISampleId"] | None = kwargs.get("sampleId")
-        self.physicalData: "FieldUpdateValue"["PhysicalDataUpdate"] | None = kwargs.get("physicalData")
-        self.linkedData: "FieldUpdateValue"["LinkedDataUpdate"] | None = kwargs.get("linkedData")
-        self.tagIds: "IdListUpdateValue"["ITagId"] | None = kwargs.get("tagIds")
-        self.containerIds: "IdListUpdateValue"["IDataSetId"] | None = kwargs.get("containerIds")
-        self.componentIds: "IdListUpdateValue"["IDataSetId"] | None = kwargs.get("componentIds")
-        self.parentIds: "IdListUpdateValue"["IDataSetId"] | None = kwargs.get("parentIds")
-        self.childIds: "IdListUpdateValue"["IDataSetId"] | None = kwargs.get("childIds")
-        self.metaData: "ListUpdateMapValues" | None = kwargs.get("metaData")
-        self.accessDate: "FieldUpdateValue"[datetime] | None = kwargs.get("accessDate")
+        self.experimentId: FieldUpdateValue[IExperimentId] | None = kwargs.get("experimentId")
+        self.sampleId: FieldUpdateValue[ISampleId] | None = kwargs.get("sampleId")
+        self.physicalData: FieldUpdateValue[PhysicalDataUpdate] | None = kwargs.get("physicalData")
+        self.linkedData: FieldUpdateValue[LinkedDataUpdate] | None = kwargs.get("linkedData")
+        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds")
+        self.containerIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("containerIds")
+        self.componentIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("componentIds")
+        self.parentIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("parentIds")
+        self.childIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("childIds")
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
+        self.accessDate: FieldUpdateValue[datetime] | None = kwargs.get("accessDate")
 
-    def getDataSetId(self) -> "IDataSetId" | None:
+    def getDataSetId(self) -> IDataSetId | None:
         return self.dataSetId
 
-    def setDataSetId(self, value: "IDataSetId" | None) -> None:
+    def setDataSetId(self, value: IDataSetId | None) -> None:
         self.dataSetId = value
 
     def getFreeze(self) -> bool | None:
@@ -4711,70 +4716,70 @@ class DataSetUpdate(AbstractEntityUpdate):
     def setFreezeForContainers(self, value: bool | None) -> None:
         self.freezeForContainers = value
 
-    def getExperimentId(self) -> "FieldUpdateValue"["IExperimentId"] | None:
+    def getExperimentId(self) -> FieldUpdateValue[IExperimentId] | None:
         return self.experimentId
 
-    def setExperimentId(self, value: "FieldUpdateValue"["IExperimentId"] | None) -> None:
+    def setExperimentId(self, value: FieldUpdateValue[IExperimentId] | None) -> None:
         self.experimentId = value
 
-    def getSampleId(self) -> "FieldUpdateValue"["ISampleId"] | None:
+    def getSampleId(self) -> FieldUpdateValue[ISampleId] | None:
         return self.sampleId
 
-    def setSampleId(self, value: "FieldUpdateValue"["ISampleId"] | None) -> None:
+    def setSampleId(self, value: FieldUpdateValue[ISampleId] | None) -> None:
         self.sampleId = value
 
-    def getPhysicalData(self) -> "FieldUpdateValue"["PhysicalDataUpdate"] | None:
+    def getPhysicalData(self) -> FieldUpdateValue[PhysicalDataUpdate] | None:
         return self.physicalData
 
-    def setPhysicalData(self, value: "FieldUpdateValue"["PhysicalDataUpdate"] | None) -> None:
+    def setPhysicalData(self, value: FieldUpdateValue[PhysicalDataUpdate] | None) -> None:
         self.physicalData = value
 
-    def getLinkedData(self) -> "FieldUpdateValue"["LinkedDataUpdate"] | None:
+    def getLinkedData(self) -> FieldUpdateValue[LinkedDataUpdate] | None:
         return self.linkedData
 
-    def setLinkedData(self, value: "FieldUpdateValue"["LinkedDataUpdate"] | None) -> None:
+    def setLinkedData(self, value: FieldUpdateValue[LinkedDataUpdate] | None) -> None:
         self.linkedData = value
 
-    def getTagIds(self) -> "IdListUpdateValue"["ITagId"] | None:
+    def getTagIds(self) -> IdListUpdateValue[ITagId] | None:
         return self.tagIds
 
-    def setTagIds(self, value: "IdListUpdateValue"["ITagId"] | None) -> None:
+    def setTagIds(self, value: IdListUpdateValue[ITagId] | None) -> None:
         self.tagIds = value
 
-    def getContainerIds(self) -> "IdListUpdateValue"["IDataSetId"] | None:
+    def getContainerIds(self) -> IdListUpdateValue[IDataSetId] | None:
         return self.containerIds
 
-    def setContainerIds(self, value: "IdListUpdateValue"["IDataSetId"] | None) -> None:
+    def setContainerIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
         self.containerIds = value
 
-    def getComponentIds(self) -> "IdListUpdateValue"["IDataSetId"] | None:
+    def getComponentIds(self) -> IdListUpdateValue[IDataSetId] | None:
         return self.componentIds
 
-    def setComponentIds(self, value: "IdListUpdateValue"["IDataSetId"] | None) -> None:
+    def setComponentIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
         self.componentIds = value
 
-    def getParentIds(self) -> "IdListUpdateValue"["IDataSetId"] | None:
+    def getParentIds(self) -> IdListUpdateValue[IDataSetId] | None:
         return self.parentIds
 
-    def setParentIds(self, value: "IdListUpdateValue"["IDataSetId"] | None) -> None:
+    def setParentIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
         self.parentIds = value
 
-    def getChildIds(self) -> "IdListUpdateValue"["IDataSetId"] | None:
+    def getChildIds(self) -> IdListUpdateValue[IDataSetId] | None:
         return self.childIds
 
-    def setChildIds(self, value: "IdListUpdateValue"["IDataSetId"] | None) -> None:
+    def setChildIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
         self.childIds = value
 
-    def getMetaData(self) -> "ListUpdateMapValues" | None:
+    def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
-    def setMetaData(self, value: "ListUpdateMapValues" | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
 
-    def getAccessDate(self) -> "FieldUpdateValue"[datetime] | None:
+    def getAccessDate(self) -> FieldUpdateValue[datetime] | None:
         return self.accessDate
 
-    def setAccessDate(self, value: "FieldUpdateValue"[datetime] | None) -> None:
+    def setAccessDate(self, value: FieldUpdateValue[datetime] | None) -> None:
         self.accessDate = value
 
 
@@ -4785,26 +4790,26 @@ class LinkedDataUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.externalCode: "FieldUpdateValue"[str] | None = kwargs.get("externalCode")
-        self.externalDmsId: "FieldUpdateValue"["IExternalDmsId"] | None = kwargs.get("externalDmsId")
-        self.contentCopies: "ContentCopyListUpdateValue" | None = kwargs.get("contentCopies")
+        self.externalCode: FieldUpdateValue[str] | None = kwargs.get("externalCode")
+        self.externalDmsId: FieldUpdateValue[IExternalDmsId] | None = kwargs.get("externalDmsId")
+        self.contentCopies: ContentCopyListUpdateValue | None = kwargs.get("contentCopies")
 
-    def getExternalCode(self) -> "FieldUpdateValue"[str] | None:
+    def getExternalCode(self) -> FieldUpdateValue[str] | None:
         return self.externalCode
 
-    def setExternalCode(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setExternalCode(self, value: FieldUpdateValue[str] | None) -> None:
         self.externalCode = value
 
-    def getExternalDmsId(self) -> "FieldUpdateValue"["IExternalDmsId"] | None:
+    def getExternalDmsId(self) -> FieldUpdateValue[IExternalDmsId] | None:
         return self.externalDmsId
 
-    def setExternalDmsId(self, value: "FieldUpdateValue"["IExternalDmsId"] | None) -> None:
+    def setExternalDmsId(self, value: FieldUpdateValue[IExternalDmsId] | None) -> None:
         self.externalDmsId = value
 
-    def getContentCopies(self) -> "ContentCopyListUpdateValue" | None:
+    def getContentCopies(self) -> ContentCopyListUpdateValue | None:
         return self.contentCopies
 
-    def setContentCopies(self, value: "ContentCopyListUpdateValue" | None) -> None:
+    def setContentCopies(self, value: ContentCopyListUpdateValue | None) -> None:
         self.contentCopies = value
 
 
@@ -4815,69 +4820,69 @@ class PhysicalDataUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.archivingRequested: "FieldUpdateValue"[bool] | None = kwargs.get("archivingRequested")
-        self.unarchivingRequested: "FieldUpdateValue"[bool] | None = kwargs.get("unarchivingRequested")
-        self.presentInArchive: "FieldUpdateValue"[bool] | None = kwargs.get("presentInArchive")
-        self.status: "FieldUpdateValue"["ArchivingStatus"] | None = kwargs.get("status")
-        self.shareId: "FieldUpdateValue"[str] | None = kwargs.get("shareId")
-        self.size: "FieldUpdateValue"[int] | None = kwargs.get("size")
+        self.archivingRequested: FieldUpdateValue[bool] | None = kwargs.get("archivingRequested")
+        self.unarchivingRequested: FieldUpdateValue[bool] | None = kwargs.get("unarchivingRequested")
+        self.presentInArchive: FieldUpdateValue[bool] | None = kwargs.get("presentInArchive")
+        self.status: FieldUpdateValue[ArchivingStatus] | None = kwargs.get("status")
+        self.shareId: FieldUpdateValue[str] | None = kwargs.get("shareId")
+        self.size: FieldUpdateValue[int] | None = kwargs.get("size")
 
-    def getArchivingRequested(self) -> "FieldUpdateValue"[bool] | None:
+    def getArchivingRequested(self) -> FieldUpdateValue[bool] | None:
         return self.archivingRequested
 
-    def setArchivingRequested(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setArchivingRequested(self, value: FieldUpdateValue[bool] | None) -> None:
         self.archivingRequested = value
 
-    def getUnarchivingRequested(self) -> "FieldUpdateValue"[bool] | None:
+    def getUnarchivingRequested(self) -> FieldUpdateValue[bool] | None:
         return self.unarchivingRequested
 
-    def setUnarchivingRequested(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setUnarchivingRequested(self, value: FieldUpdateValue[bool] | None) -> None:
         self.unarchivingRequested = value
 
-    def getPresentInArchive(self) -> "FieldUpdateValue"[bool] | None:
+    def getPresentInArchive(self) -> FieldUpdateValue[bool] | None:
         return self.presentInArchive
 
-    def setPresentInArchive(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setPresentInArchive(self, value: FieldUpdateValue[bool] | None) -> None:
         self.presentInArchive = value
 
-    def getStatus(self) -> "FieldUpdateValue"["ArchivingStatus"] | None:
+    def getStatus(self) -> FieldUpdateValue[ArchivingStatus] | None:
         return self.status
 
-    def setStatus(self, value: "FieldUpdateValue"["ArchivingStatus"] | None) -> None:
+    def setStatus(self, value: FieldUpdateValue[ArchivingStatus] | None) -> None:
         self.status = value
 
-    def getShareId(self) -> "FieldUpdateValue"[str] | None:
+    def getShareId(self) -> FieldUpdateValue[str] | None:
         return self.shareId
 
-    def setShareId(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setShareId(self, value: FieldUpdateValue[str] | None) -> None:
         self.shareId = value
 
-    def getSize(self) -> "FieldUpdateValue"[int] | None:
+    def getSize(self) -> FieldUpdateValue[int] | None:
         return self.size
 
-    def setSize(self, value: "FieldUpdateValue"[int] | None) -> None:
+    def setSize(self, value: FieldUpdateValue[int] | None) -> None:
         self.size = value
 
 
-class UpdateDataSetTypesOperation(UpdateObjectsOperation):
+class UpdateDataSetTypesOperation(UpdateObjectsOperation[Any]):
     """as.dto.dataset.update.UpdateDataSetTypesOperation"""
 
     JSON_TYPE = "as.dto.dataset.update.UpdateDataSetTypesOperation"
 
 
-class UpdateDataSetTypesOperationResult(UpdateObjectsOperationResult):
+class UpdateDataSetTypesOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.dataset.update.UpdateDataSetTypesOperationResult"""
 
     JSON_TYPE = "as.dto.dataset.update.UpdateDataSetTypesOperationResult"
 
 
-class UpdateDataSetsOperation(UpdateObjectsOperation):
+class UpdateDataSetsOperation(UpdateObjectsOperation[Any]):
     """as.dto.dataset.update.UpdateDataSetsOperation"""
 
     JSON_TYPE = "as.dto.dataset.update.UpdateDataSetsOperation"
 
 
-class UpdateDataSetsOperationResult(UpdateObjectsOperationResult):
+class UpdateDataSetsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.dataset.update.UpdateDataSetsOperationResult"""
 
     JSON_TYPE = "as.dto.dataset.update.UpdateDataSetsOperationResult"
@@ -4890,7 +4895,7 @@ class DataStore(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "DataStoreFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: DataStoreFetchOptions | None = kwargs.get("fetchOptions")
         self.code: str | None = kwargs.get("code")
         self.downloadUrl: str | None = kwargs.get("downloadUrl")
         self.remoteUrl: str | None = kwargs.get("remoteUrl")
@@ -4898,10 +4903,10 @@ class DataStore(DtoBase):
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
 
-    def getFetchOptions(self) -> "DataStoreFetchOptions" | None:
+    def getFetchOptions(self) -> DataStoreFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "DataStoreFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: DataStoreFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getCode(self) -> str | None:
@@ -4941,13 +4946,13 @@ class DataStore(DtoBase):
         self.modificationDate = value
 
 
-class CreateDataStoresOperation(CreateObjectsOperation):
+class CreateDataStoresOperation(CreateObjectsOperation[Any]):
     """as.dto.datastore.create.CreateDataStoresOperation"""
 
     JSON_TYPE = "as.dto.datastore.create.CreateDataStoresOperation"
 
 
-class CreateDataStoresOperationResult(CreateObjectsOperationResult):
+class CreateDataStoresOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.datastore.create.CreateDataStoresOperationResult"""
 
     JSON_TYPE = "as.dto.datastore.create.CreateDataStoresOperationResult"
@@ -4990,23 +4995,23 @@ class DataStoreCreation(DtoBase):
         self.storageUuid = value
 
 
-class DataStoreFetchOptions(FetchOptions):
+class DataStoreFetchOptions(FetchOptions[Any]):
     """as.dto.datastore.fetchoptions.DataStoreFetchOptions"""
 
     JSON_TYPE = "as.dto.datastore.fetchoptions.DataStoreFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "DataStoreSortOptions" | None = kwargs.get("sort")
+        self.sort: DataStoreSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "DataStoreSortOptions" | None:
+    def getSort(self) -> DataStoreSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "DataStoreSortOptions" | None) -> None:
+    def setSort(self, value: DataStoreSortOptions | None) -> None:
         self.sort = value
 
 
-class DataStoreSortOptions(SortOptions):
+class DataStoreSortOptions(SortOptions[Any]):
     """as.dto.datastore.fetchoptions.DataStoreSortOptions"""
 
     JSON_TYPE = "as.dto.datastore.fetchoptions.DataStoreSortOptions"
@@ -5038,49 +5043,49 @@ class DataStoreKindSearchCriteria(AbstractSearchCriteria):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.dataStoreKinds: list["DataStoreKind"] | None = kwargs.get("dataStoreKinds")
+        self.dataStoreKinds: list[DataStoreKind] | None = kwargs.get("dataStoreKinds")
 
-    def getDataStoreKinds(self) -> list["DataStoreKind"] | None:
+    def getDataStoreKinds(self) -> list[DataStoreKind] | None:
         return self.dataStoreKinds
 
-    def setDataStoreKinds(self, value: list["DataStoreKind"] | None) -> None:
+    def setDataStoreKinds(self, value: list[DataStoreKind] | None) -> None:
         self.dataStoreKinds = value
 
 
-class DataStoreSearchCriteria(AbstractObjectSearchCriteria):
+class DataStoreSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.datastore.search.DataStoreSearchCriteria"""
 
     JSON_TYPE = "as.dto.datastore.search.DataStoreSearchCriteria"
 
-    def withAndOperator(self) -> "DataStoreSearchCriteria":
+    def withAndOperator(self) -> DataStoreSearchCriteria:
         return self._with_criterion(DataStoreSearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withKind(self) -> "DataStoreKindSearchCriteria":
+    def withKind(self) -> DataStoreKindSearchCriteria:
         return self._with_criterion(DataStoreKindSearchCriteria)
 
-    def withOrOperator(self) -> "DataStoreSearchCriteria":
+    def withOrOperator(self) -> DataStoreSearchCriteria:
         return self._with_criterion(DataStoreSearchCriteria)
 
-    def withPermId(self) -> "PermIdSearchCriteria":
+    def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
-    def withSubcriteria(self) -> "DataStoreSearchCriteria":
+    def withSubcriteria(self) -> DataStoreSearchCriteria:
         return self._with_criterion(DataStoreSearchCriteria)
 
 
-class SearchDataStoresOperation(SearchObjectsOperation):
+class SearchDataStoresOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.datastore.search.SearchDataStoresOperation"""
 
     JSON_TYPE = "as.dto.datastore.search.SearchDataStoresOperation"
 
 
-class SearchDataStoresOperationResult(SearchObjectsOperationResult):
+class SearchDataStoresOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.datastore.search.SearchDataStoresOperationResult"""
 
     JSON_TYPE = "as.dto.datastore.search.SearchDataStoresOperationResult"
@@ -5093,15 +5098,15 @@ class DeletedObject(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.id: "IObjectId" | None = kwargs.get("id")
+        self.id: IObjectId | None = kwargs.get("id")
         self.identifier: str | None = kwargs.get("identifier")
         self.entityTypeCode: str | None = kwargs.get("entityTypeCode")
-        self.entityKind: "EntityKind" | None = kwargs.get("entityKind")
+        self.entityKind: EntityKind | None = kwargs.get("entityKind")
 
-    def getId(self) -> "IObjectId" | None:
+    def getId(self) -> IObjectId | None:
         return self.id
 
-    def setId(self, value: "IObjectId" | None) -> None:
+    def setId(self, value: IObjectId | None) -> None:
         self.id = value
 
     def getIdentifier(self) -> str | None:
@@ -5116,10 +5121,10 @@ class DeletedObject(DtoBase):
     def setEntityTypeCode(self, value: str | None) -> None:
         self.entityTypeCode = value
 
-    def getEntityKind(self) -> "EntityKind" | None:
+    def getEntityKind(self) -> EntityKind | None:
         return self.entityKind
 
-    def setEntityKind(self, value: "EntityKind" | None) -> None:
+    def setEntityKind(self, value: EntityKind | None) -> None:
         self.entityKind = value
 
 
@@ -5130,25 +5135,25 @@ class Deletion(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "DeletionFetchOptions" | None = kwargs.get("fetchOptions")
-        self.id: "IDeletionId" | None = kwargs.get("id")
+        self.fetchOptions: DeletionFetchOptions | None = kwargs.get("fetchOptions")
+        self.id: IDeletionId | None = kwargs.get("id")
         self.reason: str | None = kwargs.get("reason")
-        self.deletedObjects: list["DeletedObject"] | None = kwargs.get("deletedObjects")
+        self.deletedObjects: list[DeletedObject] | None = kwargs.get("deletedObjects")
         self.deletionDate: datetime | None = kwargs.get("deletionDate")
         self.totalSamplesCount: int | None = kwargs.get("totalSamplesCount")
         self.totalDataSetsCount: int | None = kwargs.get("totalDataSetsCount")
         self.totalExperimentsCount: int | None = kwargs.get("totalExperimentsCount")
 
-    def getFetchOptions(self) -> "DeletionFetchOptions" | None:
+    def getFetchOptions(self) -> DeletionFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "DeletionFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: DeletionFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getId(self) -> "IDeletionId" | None:
+    def getId(self) -> IDeletionId | None:
         return self.id
 
-    def setId(self, value: "IDeletionId" | None) -> None:
+    def setId(self, value: IDeletionId | None) -> None:
         self.id = value
 
     def getReason(self) -> str | None:
@@ -5157,10 +5162,10 @@ class Deletion(DtoBase):
     def setReason(self, value: str | None) -> None:
         self.reason = value
 
-    def getDeletedObjects(self) -> list["DeletedObject"] | None:
+    def getDeletedObjects(self) -> list[DeletedObject] | None:
         return self.deletedObjects
 
-    def setDeletedObjects(self, value: list["DeletedObject"] | None) -> None:
+    def setDeletedObjects(self, value: list[DeletedObject] | None) -> None:
         self.deletedObjects = value
 
     def getDeletionDate(self) -> datetime | None:
@@ -5230,36 +5235,36 @@ class DeletedObjectFetchOptions(EmptyFetchOptions):
     JSON_TYPE = "as.dto.deletion.fetchoptions.DeletedObjectFetchOptions"
 
 
-class DeletionFetchOptions(FetchOptions):
+class DeletionFetchOptions(FetchOptions[Any]):
     """as.dto.deletion.fetchoptions.DeletionFetchOptions"""
 
     JSON_TYPE = "as.dto.deletion.fetchoptions.DeletionFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.deletedObjects: "DeletedObjectFetchOptions" | None = kwargs.get("deletedObjects")
-        self.sort: "DeletionSortOptions" | None = kwargs.get("sort")
+        self.deletedObjects: DeletedObjectFetchOptions | None = kwargs.get("deletedObjects")
+        self.sort: DeletionSortOptions | None = kwargs.get("sort")
 
-    def getDeletedObjects(self) -> "DeletedObjectFetchOptions" | None:
+    def getDeletedObjects(self) -> DeletedObjectFetchOptions | None:
         return self.deletedObjects
 
-    def setDeletedObjects(self, value: "DeletedObjectFetchOptions" | None) -> None:
+    def setDeletedObjects(self, value: DeletedObjectFetchOptions | None) -> None:
         self.deletedObjects = value
 
-    def getSort(self) -> "DeletionSortOptions" | None:
+    def getSort(self) -> DeletionSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "DeletionSortOptions" | None) -> None:
+    def setSort(self, value: DeletionSortOptions | None) -> None:
         self.sort = value
 
-    def withDeletedObjects(self) -> "DeletedObjectFetchOptions":
+    def withDeletedObjects(self) -> DeletedObjectFetchOptions:
         return self._with_field("deletedObjects", DeletedObjectFetchOptions)
 
-    def withDeletedObjectsUsing(self) -> "DeletedObjectFetchOptions":
+    def withDeletedObjectsUsing(self) -> DeletedObjectFetchOptions:
         return self._with_criterion(DeletedObjectFetchOptions)
 
 
-class DeletionSortOptions(SortOptions):
+class DeletionSortOptions(SortOptions[Any]):
     """as.dto.deletion.fetchoptions.DeletionSortOptions"""
 
     JSON_TYPE = "as.dto.deletion.fetchoptions.DeletionSortOptions"
@@ -5299,25 +5304,25 @@ class RevertDeletionsOperationResult(DtoBase):
     JSON_TYPE = "as.dto.deletion.revert.RevertDeletionsOperationResult"
 
 
-class DeletionSearchCriteria(AbstractObjectSearchCriteria):
+class DeletionSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.deletion.search.DeletionSearchCriteria"""
 
     JSON_TYPE = "as.dto.deletion.search.DeletionSearchCriteria"
 
-    def withAndOperator(self) -> "DeletionSearchCriteria":
+    def withAndOperator(self) -> DeletionSearchCriteria:
         return self._with_criterion(DeletionSearchCriteria)
 
-    def withOrOperator(self) -> "DeletionSearchCriteria":
+    def withOrOperator(self) -> DeletionSearchCriteria:
         return self._with_criterion(DeletionSearchCriteria)
 
 
-class SearchDeletionsOperation(SearchObjectsOperation):
+class SearchDeletionsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.deletion.search.SearchDeletionsOperation"""
 
     JSON_TYPE = "as.dto.deletion.search.SearchDeletionsOperation"
 
 
-class SearchDeletionsOperationResult(SearchObjectsOperationResult):
+class SearchDeletionsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.deletion.search.SearchDeletionsOperationResult"""
 
     JSON_TYPE = "as.dto.deletion.search.SearchDeletionsOperationResult"
@@ -5331,7 +5336,7 @@ class CreateCodesOperation(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.prefix: str | None = kwargs.get("prefix")
-        self.entityKind: "EntityKind" | None = kwargs.get("entityKind")
+        self.entityKind: EntityKind | None = kwargs.get("entityKind")
         self.count: int | None = kwargs.get("count")
 
     def getPrefix(self) -> str | None:
@@ -5340,10 +5345,10 @@ class CreateCodesOperation(DtoBase):
     def setPrefix(self, value: str | None) -> None:
         self.prefix = value
 
-    def getEntityKind(self) -> "EntityKind" | None:
+    def getEntityKind(self) -> EntityKind | None:
         return self.entityKind
 
-    def setEntityKind(self, value: "EntityKind" | None) -> None:
+    def setEntityKind(self, value: EntityKind | None) -> None:
         self.entityKind = value
 
     def getCount(self) -> int | None:
@@ -5415,36 +5420,36 @@ class IEntityTypeCreation(DtoBase):
     JSON_TYPE = "as.dto.entitytype.create.IEntityTypeCreation"
 
 
-class EntityTypeFetchOptions(FetchOptions):
+class EntityTypeFetchOptions(FetchOptions[Any]):
     """as.dto.entitytype.fetchoptions.EntityTypeFetchOptions"""
 
     JSON_TYPE = "as.dto.entitytype.fetchoptions.EntityTypeFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.propertyAssignments: "PropertyAssignmentFetchOptions" | None = kwargs.get("propertyAssignments")
-        self.sort: "EntityTypeSortOptions" | None = kwargs.get("sort")
+        self.propertyAssignments: PropertyAssignmentFetchOptions | None = kwargs.get("propertyAssignments")
+        self.sort: EntityTypeSortOptions | None = kwargs.get("sort")
 
-    def getPropertyAssignments(self) -> "PropertyAssignmentFetchOptions" | None:
+    def getPropertyAssignments(self) -> PropertyAssignmentFetchOptions | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: "PropertyAssignmentFetchOptions" | None) -> None:
+    def setPropertyAssignments(self, value: PropertyAssignmentFetchOptions | None) -> None:
         self.propertyAssignments = value
 
-    def getSort(self) -> "EntityTypeSortOptions" | None:
+    def getSort(self) -> EntityTypeSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "EntityTypeSortOptions" | None) -> None:
+    def setSort(self, value: EntityTypeSortOptions | None) -> None:
         self.sort = value
 
-    def withPropertyAssignments(self) -> "PropertyAssignmentFetchOptions":
+    def withPropertyAssignments(self) -> PropertyAssignmentFetchOptions:
         return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
-    def withPropertyAssignmentsUsing(self) -> "PropertyAssignmentFetchOptions":
+    def withPropertyAssignmentsUsing(self) -> PropertyAssignmentFetchOptions:
         return self._with_criterion(PropertyAssignmentFetchOptions)
 
 
-class EntityTypeSortOptions(SortOptions):
+class EntityTypeSortOptions(SortOptions[Any]):
     """as.dto.entitytype.fetchoptions.EntityTypeSortOptions"""
 
     JSON_TYPE = "as.dto.entitytype.fetchoptions.EntityTypeSortOptions"
@@ -5457,12 +5462,12 @@ class EntityTypePermId(ObjectPermId):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.entityKind: "EntityKind" | None = kwargs.get("entityKind")
+        self.entityKind: EntityKind | None = kwargs.get("entityKind")
 
-    def getEntityKind(self) -> "EntityKind" | None:
+    def getEntityKind(self) -> EntityKind | None:
         return self.entityKind
 
-    def setEntityKind(self, value: "EntityKind" | None) -> None:
+    def setEntityKind(self, value: EntityKind | None) -> None:
         self.entityKind = value
 
 
@@ -5472,30 +5477,30 @@ class IEntityTypeId(DtoBase):
     JSON_TYPE = "as.dto.entitytype.id.IEntityTypeId"
 
 
-class EntityKindSearchCriteria(EnumFieldSearchCriteria):
+class EntityKindSearchCriteria(EnumFieldSearchCriteria[Any]):
     """as.dto.entitytype.search.EntityKindSearchCriteria"""
 
     JSON_TYPE = "as.dto.entitytype.search.EntityKindSearchCriteria"
 
 
-class EntityTypeSearchCriteria(AbstractObjectSearchCriteria):
+class EntityTypeSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.entitytype.search.EntityTypeSearchCriteria"""
 
     JSON_TYPE = "as.dto.entitytype.search.EntityTypeSearchCriteria"
 
-    def withAndOperator(self) -> "EntityTypeSearchCriteria":
+    def withAndOperator(self) -> EntityTypeSearchCriteria:
         return self._with_criterion(EntityTypeSearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withKind(self) -> "EntityKindSearchCriteria":
+    def withKind(self) -> EntityKindSearchCriteria:
         return self._with_criterion(EntityKindSearchCriteria)
 
-    def withOrOperator(self) -> "EntityTypeSearchCriteria":
+    def withOrOperator(self) -> EntityTypeSearchCriteria:
         return self._with_criterion(EntityTypeSearchCriteria)
 
 
@@ -5505,7 +5510,7 @@ class IEntityTypeUpdate(DtoBase):
     JSON_TYPE = "as.dto.entitytype.update.IEntityTypeUpdate"
 
 
-class PropertyAssignmentListUpdateValue(ListUpdateValue):
+class PropertyAssignmentListUpdateValue(ListUpdateValue[Any, Any, Any, Any]):
     """as.dto.entitytype.update.PropertyAssignmentListUpdateValue"""
 
     JSON_TYPE = "as.dto.entitytype.update.PropertyAssignmentListUpdateValue"
@@ -5543,45 +5548,45 @@ class Event(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "EventFetchOptions" | None = kwargs.get("fetchOptions")
-        self.id: "IEventId" | None = kwargs.get("id")
-        self.eventType: "EventType" | None = kwargs.get("eventType")
-        self.entityType: "EntityType" | None = kwargs.get("entityType")
+        self.fetchOptions: EventFetchOptions | None = kwargs.get("fetchOptions")
+        self.id: IEventId | None = kwargs.get("id")
+        self.eventType: EventType | None = kwargs.get("eventType")
+        self.entityType: EntityType | None = kwargs.get("entityType")
         self.entitySpace: str | None = kwargs.get("entitySpace")
-        self.entitySpaceId: "ISpaceId" | None = kwargs.get("entitySpaceId")
+        self.entitySpaceId: ISpaceId | None = kwargs.get("entitySpaceId")
         self.entityProject: str | None = kwargs.get("entityProject")
-        self.entityProjectId: "IProjectId" | None = kwargs.get("entityProjectId")
+        self.entityProjectId: IProjectId | None = kwargs.get("entityProjectId")
         self.entityRegistrator: str | None = kwargs.get("entityRegistrator")
         self.entityRegistrationDate: datetime | None = kwargs.get("entityRegistrationDate")
         self.identifier: str | None = kwargs.get("identifier")
         self.description: str | None = kwargs.get("description")
         self.reason: str | None = kwargs.get("reason")
         self.content: str | None = kwargs.get("content")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
 
-    def getFetchOptions(self) -> "EventFetchOptions" | None:
+    def getFetchOptions(self) -> EventFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "EventFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: EventFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getId(self) -> "IEventId" | None:
+    def getId(self) -> IEventId | None:
         return self.id
 
-    def setId(self, value: "IEventId" | None) -> None:
+    def setId(self, value: IEventId | None) -> None:
         self.id = value
 
-    def getEventType(self) -> "EventType" | None:
+    def getEventType(self) -> EventType | None:
         return self.eventType
 
-    def setEventType(self, value: "EventType" | None) -> None:
+    def setEventType(self, value: EventType | None) -> None:
         self.eventType = value
 
-    def getEntityType(self) -> "EntityType" | None:
+    def getEntityType(self) -> EntityType | None:
         return self.entityType
 
-    def setEntityType(self, value: "EntityType" | None) -> None:
+    def setEntityType(self, value: EntityType | None) -> None:
         self.entityType = value
 
     def getEntitySpace(self) -> str | None:
@@ -5590,10 +5595,10 @@ class Event(DtoBase):
     def setEntitySpace(self, value: str | None) -> None:
         self.entitySpace = value
 
-    def getEntitySpaceId(self) -> "ISpaceId" | None:
+    def getEntitySpaceId(self) -> ISpaceId | None:
         return self.entitySpaceId
 
-    def setEntitySpaceId(self, value: "ISpaceId" | None) -> None:
+    def setEntitySpaceId(self, value: ISpaceId | None) -> None:
         self.entitySpaceId = value
 
     def getEntityProject(self) -> str | None:
@@ -5602,10 +5607,10 @@ class Event(DtoBase):
     def setEntityProject(self, value: str | None) -> None:
         self.entityProject = value
 
-    def getEntityProjectId(self) -> "IProjectId" | None:
+    def getEntityProjectId(self) -> IProjectId | None:
         return self.entityProjectId
 
-    def setEntityProjectId(self, value: "IProjectId" | None) -> None:
+    def setEntityProjectId(self, value: IProjectId | None) -> None:
         self.entityProjectId = value
 
     def getEntityRegistrator(self) -> str | None:
@@ -5644,10 +5649,10 @@ class Event(DtoBase):
     def setContent(self, value: str | None) -> None:
         self.content = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -5665,36 +5670,36 @@ class EventType(str, Enum):
     FREEZING = "FREEZING"
 
 
-class EventFetchOptions(FetchOptions):
+class EventFetchOptions(FetchOptions[Any]):
     """as.dto.event.fetchoptions.EventFetchOptions"""
 
     JSON_TYPE = "as.dto.event.fetchoptions.EventFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.sort: "EventSortOptions" | None = kwargs.get("sort")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.sort: EventSortOptions | None = kwargs.get("sort")
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getSort(self) -> "EventSortOptions" | None:
+    def getSort(self) -> EventSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "EventSortOptions" | None) -> None:
+    def setSort(self, value: EventSortOptions | None) -> None:
         self.sort = value
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
 
-class EventSortOptions(SortOptions):
+class EventSortOptions(SortOptions[Any]):
     """as.dto.event.fetchoptions.EventSortOptions"""
 
     JSON_TYPE = "as.dto.event.fetchoptions.EventSortOptions"
@@ -5754,7 +5759,7 @@ class EventEntitySpaceSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.event.search.EventEntitySpaceSearchCriteria"
 
 
-class EventEntityTypeSearchCriteria(EnumFieldSearchCriteria):
+class EventEntityTypeSearchCriteria(EnumFieldSearchCriteria[Any]):
     """as.dto.event.search.EventEntityTypeSearchCriteria"""
 
     JSON_TYPE = "as.dto.event.search.EventEntityTypeSearchCriteria"
@@ -5772,57 +5777,57 @@ class EventReasonSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.event.search.EventReasonSearchCriteria"
 
 
-class EventSearchCriteria(AbstractObjectSearchCriteria):
+class EventSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.event.search.EventSearchCriteria"""
 
     JSON_TYPE = "as.dto.event.search.EventSearchCriteria"
 
-    def withAndOperator(self) -> "EventSearchCriteria":
+    def withAndOperator(self) -> EventSearchCriteria:
         return self._with_criterion(EventSearchCriteria)
 
-    def withDescription(self) -> "EventDescriptionSearchCriteria":
+    def withDescription(self) -> EventDescriptionSearchCriteria:
         return self._with_criterion(EventDescriptionSearchCriteria)
 
-    def withEntityProject(self) -> "EventEntityProjectSearchCriteria":
+    def withEntityProject(self) -> EventEntityProjectSearchCriteria:
         return self._with_criterion(EventEntityProjectSearchCriteria)
 
-    def withEntityProjectId(self) -> "EventEntityProjectIdSearchCriteria":
+    def withEntityProjectId(self) -> EventEntityProjectIdSearchCriteria:
         return self._with_criterion(EventEntityProjectIdSearchCriteria)
 
-    def withEntityRegistrationDate(self) -> "EventEntityRegistrationDateSearchCriteria":
+    def withEntityRegistrationDate(self) -> EventEntityRegistrationDateSearchCriteria:
         return self._with_criterion(EventEntityRegistrationDateSearchCriteria)
 
-    def withEntityRegistrator(self) -> "EventEntityRegistratorSearchCriteria":
+    def withEntityRegistrator(self) -> EventEntityRegistratorSearchCriteria:
         return self._with_criterion(EventEntityRegistratorSearchCriteria)
 
-    def withEntitySpace(self) -> "EventEntitySpaceSearchCriteria":
+    def withEntitySpace(self) -> EventEntitySpaceSearchCriteria:
         return self._with_criterion(EventEntitySpaceSearchCriteria)
 
-    def withEntitySpaceId(self) -> "EventEntitySpaceIdSearchCriteria":
+    def withEntitySpaceId(self) -> EventEntitySpaceIdSearchCriteria:
         return self._with_criterion(EventEntitySpaceIdSearchCriteria)
 
-    def withEntityType(self) -> "EventEntityTypeSearchCriteria":
+    def withEntityType(self) -> EventEntityTypeSearchCriteria:
         return self._with_criterion(EventEntityTypeSearchCriteria)
 
-    def withEventTechId(self) -> "EventTechIdSearchCriteria":
+    def withEventTechId(self) -> EventTechIdSearchCriteria:
         return self._with_criterion(EventTechIdSearchCriteria)
 
-    def withEventType(self) -> "EventTypeSearchCriteria":
+    def withEventType(self) -> EventTypeSearchCriteria:
         return self._with_criterion(EventTypeSearchCriteria)
 
-    def withIdentifier(self) -> "EventIdentifierSearchCriteria":
+    def withIdentifier(self) -> EventIdentifierSearchCriteria:
         return self._with_criterion(EventIdentifierSearchCriteria)
 
-    def withOrOperator(self) -> "EventSearchCriteria":
+    def withOrOperator(self) -> EventSearchCriteria:
         return self._with_criterion(EventSearchCriteria)
 
-    def withReason(self) -> "EventReasonSearchCriteria":
+    def withReason(self) -> EventReasonSearchCriteria:
         return self._with_criterion(EventReasonSearchCriteria)
 
-    def withRegistrationDate(self) -> "RegistrationDateSearchCriteria":
+    def withRegistrationDate(self) -> RegistrationDateSearchCriteria:
         return self._with_criterion(RegistrationDateSearchCriteria)
 
-    def withRegistrator(self) -> "RegistratorSearchCriteria":
+    def withRegistrator(self) -> RegistratorSearchCriteria:
         return self._with_criterion(RegistratorSearchCriteria)
 
 
@@ -5832,67 +5837,67 @@ class EventTechIdSearchCriteria(NumberFieldSearchCriteria):
     JSON_TYPE = "as.dto.event.search.EventTechIdSearchCriteria"
 
 
-class EventTypeSearchCriteria(EnumFieldSearchCriteria):
+class EventTypeSearchCriteria(EnumFieldSearchCriteria[Any]):
     """as.dto.event.search.EventTypeSearchCriteria"""
 
     JSON_TYPE = "as.dto.event.search.EventTypeSearchCriteria"
 
 
-class SearchEventsOperation(SearchObjectsOperation):
+class SearchEventsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.event.search.SearchEventsOperation"""
 
     JSON_TYPE = "as.dto.event.search.SearchEventsOperation"
 
 
-class SearchEventsOperationResult(SearchObjectsOperationResult):
+class SearchEventsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.event.search.SearchEventsOperationResult"""
 
     JSON_TYPE = "as.dto.event.search.SearchEventsOperationResult"
 
 
-class Experiment(AbstractEntity):
+class Experiment(AbstractEntity[Any]):
     """as.dto.experiment.Experiment"""
 
     JSON_TYPE = "as.dto.experiment.Experiment"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.permId: "ExperimentPermId" | None = kwargs.get("permId")
-        self.identifier: "ExperimentIdentifier" | None = kwargs.get("identifier")
+        self.permId: ExperimentPermId | None = kwargs.get("permId")
+        self.identifier: ExperimentIdentifier | None = kwargs.get("identifier")
         self.code: str | None = kwargs.get("code")
         self.frozen: bool | None = kwargs.get("frozen")
         self.frozenForDataSets: bool | None = kwargs.get("frozenForDataSets")
         self.frozenForSamples: bool | None = kwargs.get("frozenForSamples")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.type: "ExperimentType" | None = kwargs.get("type")
-        self.project: "Project" | None = kwargs.get("project")
-        self.dataSets: list["DataSet"] | None = kwargs.get("dataSets")
-        self.samples: list["Sample"] | None = kwargs.get("samples")
-        self.history: list["HistoryEntry"] | None = kwargs.get("history")
-        self.propertiesHistory: list["HistoryEntry"] | None = kwargs.get("propertiesHistory")
-        self.projectHistory: list["HistoryEntry"] | None = kwargs.get("projectHistory")
-        self.samplesHistory: list["HistoryEntry"] | None = kwargs.get("samplesHistory")
-        self.dataSetsHistory: list["HistoryEntry"] | None = kwargs.get("dataSetsHistory")
-        self.unknownHistory: list["HistoryEntry"] | None = kwargs.get("unknownHistory")
-        self.sampleProperties: dict[str, "Sample"] | None = kwargs.get("sampleProperties")
-        self.tags: list["Tag"] | None = kwargs.get("tags")
-        self.registrator: "Person" | None = kwargs.get("registrator")
-        self.modifier: "Person" | None = kwargs.get("modifier")
-        self.attachments: list["Attachment"] | None = kwargs.get("attachments")
+        self.type: ExperimentType | None = kwargs.get("type")
+        self.project: Project | None = kwargs.get("project")
+        self.dataSets: list[DataSet] | None = kwargs.get("dataSets")
+        self.samples: list[Sample] | None = kwargs.get("samples")
+        self.history: list[HistoryEntry] | None = kwargs.get("history")
+        self.propertiesHistory: list[HistoryEntry] | None = kwargs.get("propertiesHistory")
+        self.projectHistory: list[HistoryEntry] | None = kwargs.get("projectHistory")
+        self.samplesHistory: list[HistoryEntry] | None = kwargs.get("samplesHistory")
+        self.dataSetsHistory: list[HistoryEntry] | None = kwargs.get("dataSetsHistory")
+        self.unknownHistory: list[HistoryEntry] | None = kwargs.get("unknownHistory")
+        self.sampleProperties: dict[str, Sample] | None = kwargs.get("sampleProperties")
+        self.tags: list[Tag] | None = kwargs.get("tags")
+        self.registrator: Person | None = kwargs.get("registrator")
+        self.modifier: Person | None = kwargs.get("modifier")
+        self.attachments: list[Attachment] | None = kwargs.get("attachments")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.immutableDataDate: datetime | None = kwargs.get("immutableDataDate")
 
-    def getPermId(self) -> "ExperimentPermId" | None:
+    def getPermId(self) -> ExperimentPermId | None:
         return self.permId
 
-    def setPermId(self, value: "ExperimentPermId" | None) -> None:
+    def setPermId(self, value: ExperimentPermId | None) -> None:
         self.permId = value
 
-    def getIdentifier(self) -> "ExperimentIdentifier" | None:
+    def getIdentifier(self) -> ExperimentIdentifier | None:
         return self.identifier
 
-    def setIdentifier(self, value: "ExperimentIdentifier" | None) -> None:
+    def setIdentifier(self, value: ExperimentIdentifier | None) -> None:
         self.identifier = value
 
     def getCode(self) -> str | None:
@@ -5931,94 +5936,94 @@ class Experiment(AbstractEntity):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getType(self) -> "ExperimentType" | None:
+    def getType(self) -> ExperimentType | None:
         return self.type
 
-    def setType(self, value: "ExperimentType" | None) -> None:
+    def setType(self, value: ExperimentType | None) -> None:
         self.type = value
 
-    def getProject(self) -> "Project" | None:
+    def getProject(self) -> Project | None:
         return self.project
 
-    def setProject(self, value: "Project" | None) -> None:
+    def setProject(self, value: Project | None) -> None:
         self.project = value
 
-    def getDataSets(self) -> list["DataSet"] | None:
+    def getDataSets(self) -> list[DataSet] | None:
         return self.dataSets
 
-    def setDataSets(self, value: list["DataSet"] | None) -> None:
+    def setDataSets(self, value: list[DataSet] | None) -> None:
         self.dataSets = value
 
-    def getSamples(self) -> list["Sample"] | None:
+    def getSamples(self) -> list[Sample] | None:
         return self.samples
 
-    def setSamples(self, value: list["Sample"] | None) -> None:
+    def setSamples(self, value: list[Sample] | None) -> None:
         self.samples = value
 
-    def getHistory(self) -> list["HistoryEntry"] | None:
+    def getHistory(self) -> list[HistoryEntry] | None:
         return self.history
 
-    def setHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setHistory(self, value: list[HistoryEntry] | None) -> None:
         self.history = value
 
-    def getPropertiesHistory(self) -> list["HistoryEntry"] | None:
+    def getPropertiesHistory(self) -> list[HistoryEntry] | None:
         return self.propertiesHistory
 
-    def setPropertiesHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setPropertiesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.propertiesHistory = value
 
-    def getProjectHistory(self) -> list["HistoryEntry"] | None:
+    def getProjectHistory(self) -> list[HistoryEntry] | None:
         return self.projectHistory
 
-    def setProjectHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setProjectHistory(self, value: list[HistoryEntry] | None) -> None:
         self.projectHistory = value
 
-    def getSamplesHistory(self) -> list["HistoryEntry"] | None:
+    def getSamplesHistory(self) -> list[HistoryEntry] | None:
         return self.samplesHistory
 
-    def setSamplesHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setSamplesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.samplesHistory = value
 
-    def getDataSetsHistory(self) -> list["HistoryEntry"] | None:
+    def getDataSetsHistory(self) -> list[HistoryEntry] | None:
         return self.dataSetsHistory
 
-    def setDataSetsHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setDataSetsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.dataSetsHistory = value
 
-    def getUnknownHistory(self) -> list["HistoryEntry"] | None:
+    def getUnknownHistory(self) -> list[HistoryEntry] | None:
         return self.unknownHistory
 
-    def setUnknownHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setUnknownHistory(self, value: list[HistoryEntry] | None) -> None:
         self.unknownHistory = value
 
-    def getSampleProperties(self) -> dict[str, "Sample"] | None:
+    def getSampleProperties(self) -> dict[str, Sample] | None:
         return self.sampleProperties
 
-    def setSampleProperties(self, value: dict[str, "Sample"] | None) -> None:
+    def setSampleProperties(self, value: dict[str, Sample] | None) -> None:
         self.sampleProperties = value
 
-    def getTags(self) -> list["Tag"] | None:
+    def getTags(self) -> list[Tag] | None:
         return self.tags
 
-    def setTags(self, value: list["Tag"] | None) -> None:
+    def setTags(self, value: list[Tag] | None) -> None:
         self.tags = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> "Person" | None:
+    def getModifier(self) -> Person | None:
         return self.modifier
 
-    def setModifier(self, value: "Person" | None) -> None:
+    def setModifier(self, value: Person | None) -> None:
         self.modifier = value
 
-    def getAttachments(self) -> list["Attachment"] | None:
+    def getAttachments(self) -> list[Attachment] | None:
         return self.attachments
 
-    def setAttachments(self, value: list["Attachment"] | None) -> None:
+    def setAttachments(self, value: list[Attachment] | None) -> None:
         self.attachments = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -6041,26 +6046,26 @@ class ExperimentType(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "ExperimentTypeFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "EntityTypePermId" | None = kwargs.get("permId")
+        self.fetchOptions: ExperimentTypeFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: EntityTypePermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.propertyAssignments: list["PropertyAssignment"] | None = kwargs.get("propertyAssignments")
-        self.validationPlugin: "Plugin" | None = kwargs.get("validationPlugin")
+        self.propertyAssignments: list[PropertyAssignment] | None = kwargs.get("propertyAssignments")
+        self.validationPlugin: Plugin | None = kwargs.get("validationPlugin")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
 
-    def getFetchOptions(self) -> "ExperimentTypeFetchOptions" | None:
+    def getFetchOptions(self) -> ExperimentTypeFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "ExperimentTypeFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: ExperimentTypeFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "EntityTypePermId" | None:
+    def getPermId(self) -> EntityTypePermId | None:
         return self.permId
 
-    def setPermId(self, value: "EntityTypePermId" | None) -> None:
+    def setPermId(self, value: EntityTypePermId | None) -> None:
         self.permId = value
 
     def getCode(self) -> str | None:
@@ -6081,16 +6086,16 @@ class ExperimentType(DtoBase):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getPropertyAssignments(self) -> list["PropertyAssignment"] | None:
+    def getPropertyAssignments(self) -> list[PropertyAssignment] | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: list["PropertyAssignment"] | None) -> None:
+    def setPropertyAssignments(self, value: list[PropertyAssignment] | None) -> None:
         self.propertyAssignments = value
 
-    def getValidationPlugin(self) -> "Plugin" | None:
+    def getValidationPlugin(self) -> Plugin | None:
         return self.validationPlugin
 
-    def setValidationPlugin(self, value: "Plugin" | None) -> None:
+    def setValidationPlugin(self, value: Plugin | None) -> None:
         self.validationPlugin = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -6106,25 +6111,25 @@ class ExperimentType(DtoBase):
         self.managedInternally = value
 
 
-class CreateExperimentTypesOperation(CreateObjectsOperation):
+class CreateExperimentTypesOperation(CreateObjectsOperation[Any]):
     """as.dto.experiment.create.CreateExperimentTypesOperation"""
 
     JSON_TYPE = "as.dto.experiment.create.CreateExperimentTypesOperation"
 
 
-class CreateExperimentTypesOperationResult(CreateObjectsOperationResult):
+class CreateExperimentTypesOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.experiment.create.CreateExperimentTypesOperationResult"""
 
     JSON_TYPE = "as.dto.experiment.create.CreateExperimentTypesOperationResult"
 
 
-class CreateExperimentsOperation(CreateObjectsOperation):
+class CreateExperimentsOperation(CreateObjectsOperation[Any]):
     """as.dto.experiment.create.CreateExperimentsOperation"""
 
     JSON_TYPE = "as.dto.experiment.create.CreateExperimentsOperation"
 
 
-class CreateExperimentsOperationResult(CreateObjectsOperationResult):
+class CreateExperimentsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.experiment.create.CreateExperimentsOperationResult"""
 
     JSON_TYPE = "as.dto.experiment.create.CreateExperimentsOperationResult"
@@ -6137,25 +6142,25 @@ class ExperimentCreation(AbstractEntityCreation):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.typeId: "IEntityTypeId" | None = kwargs.get("typeId")
-        self.projectId: "IProjectId" | None = kwargs.get("projectId")
+        self.typeId: IEntityTypeId | None = kwargs.get("typeId")
+        self.projectId: IProjectId | None = kwargs.get("projectId")
         self.code: str | None = kwargs.get("code")
         self.tagIds: list[Any] | None = kwargs.get("tagIds")
-        self.attachments: list["AttachmentCreation"] | None = kwargs.get("attachments")
-        self.creationId: "CreationId" | None = kwargs.get("creationId")
+        self.attachments: list[AttachmentCreation] | None = kwargs.get("attachments")
+        self.creationId: CreationId | None = kwargs.get("creationId")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.immutableData: bool | None = kwargs.get("immutableData")
 
-    def getTypeId(self) -> "IEntityTypeId" | None:
+    def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
 
-    def setTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setTypeId(self, value: IEntityTypeId | None) -> None:
         self.typeId = value
 
-    def getProjectId(self) -> "IProjectId" | None:
+    def getProjectId(self) -> IProjectId | None:
         return self.projectId
 
-    def setProjectId(self, value: "IProjectId" | None) -> None:
+    def setProjectId(self, value: IProjectId | None) -> None:
         self.projectId = value
 
     def getCode(self) -> str | None:
@@ -6170,16 +6175,16 @@ class ExperimentCreation(AbstractEntityCreation):
     def setTagIds(self, value: list[Any] | None) -> None:
         self.tagIds = value
 
-    def getAttachments(self) -> list["AttachmentCreation"] | None:
+    def getAttachments(self) -> list[AttachmentCreation] | None:
         return self.attachments
 
-    def setAttachments(self, value: list["AttachmentCreation"] | None) -> None:
+    def setAttachments(self, value: list[AttachmentCreation] | None) -> None:
         self.attachments = value
 
-    def getCreationId(self) -> "CreationId" | None:
+    def getCreationId(self) -> CreationId | None:
         return self.creationId
 
-    def setCreationId(self, value: "CreationId" | None) -> None:
+    def setCreationId(self, value: CreationId | None) -> None:
         self.creationId = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -6204,8 +6209,8 @@ class ExperimentTypeCreation(DtoBase):
         super().__init__(**kwargs)
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
-        self.validationPluginId: "IPluginId" | None = kwargs.get("validationPluginId")
-        self.propertyAssignments: list["PropertyAssignmentCreation"] | None = kwargs.get("propertyAssignments")
+        self.validationPluginId: IPluginId | None = kwargs.get("validationPluginId")
+        self.propertyAssignments: list[PropertyAssignmentCreation] | None = kwargs.get("propertyAssignments")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
 
@@ -6221,16 +6226,16 @@ class ExperimentTypeCreation(DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getValidationPluginId(self) -> "IPluginId" | None:
+    def getValidationPluginId(self) -> IPluginId | None:
         return self.validationPluginId
 
-    def setValidationPluginId(self, value: "IPluginId" | None) -> None:
+    def setValidationPluginId(self, value: IPluginId | None) -> None:
         self.validationPluginId = value
 
-    def getPropertyAssignments(self) -> list["PropertyAssignmentCreation"] | None:
+    def getPropertyAssignments(self) -> list[PropertyAssignmentCreation] | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: list["PropertyAssignmentCreation"] | None) -> None:
+    def setPropertyAssignments(self, value: list[PropertyAssignmentCreation] | None) -> None:
         self.propertyAssignments = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -6246,7 +6251,7 @@ class ExperimentTypeCreation(DtoBase):
         self.managedInternally = value
 
 
-class DeleteExperimentTypesOperation(DeleteObjectsOperation):
+class DeleteExperimentTypesOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.experiment.delete.DeleteExperimentTypesOperation"""
 
     JSON_TYPE = "as.dto.experiment.delete.DeleteExperimentTypesOperation"
@@ -6258,7 +6263,7 @@ class DeleteExperimentTypesOperationResult(DeleteObjectsWithoutTrashOperationRes
     JSON_TYPE = "as.dto.experiment.delete.DeleteExperimentTypesOperationResult"
 
 
-class DeleteExperimentsOperation(DeleteObjectsOperation):
+class DeleteExperimentsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.experiment.delete.DeleteExperimentsOperation"""
 
     JSON_TYPE = "as.dto.experiment.delete.DeleteExperimentsOperation"
@@ -6270,302 +6275,302 @@ class DeleteExperimentsOperationResult(DeleteObjectsWithTrashOperationResult):
     JSON_TYPE = "as.dto.experiment.delete.DeleteExperimentsOperationResult"
 
 
-class ExperimentDeletionOptions(AbstractObjectDeletionOptions):
+class ExperimentDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.experiment.delete.ExperimentDeletionOptions"""
 
     JSON_TYPE = "as.dto.experiment.delete.ExperimentDeletionOptions"
 
 
-class ExperimentTypeDeletionOptions(AbstractObjectDeletionOptions):
+class ExperimentTypeDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.experiment.delete.ExperimentTypeDeletionOptions"""
 
     JSON_TYPE = "as.dto.experiment.delete.ExperimentTypeDeletionOptions"
 
 
-class ExperimentFetchOptions(AbstractEntityFetchOptions):
+class ExperimentFetchOptions(AbstractEntityFetchOptions[Any]):
     """as.dto.experiment.fetchoptions.ExperimentFetchOptions"""
 
     JSON_TYPE = "as.dto.experiment.fetchoptions.ExperimentFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.type: "ExperimentTypeFetchOptions" | None = kwargs.get("type")
-        self.project: "ProjectFetchOptions" | None = kwargs.get("project")
-        self.dataSets: "DataSetFetchOptions" | None = kwargs.get("dataSets")
-        self.samples: "SampleFetchOptions" | None = kwargs.get("samples")
-        self.history: "HistoryEntryFetchOptions" | None = kwargs.get("history")
-        self.propertiesHistory: "HistoryEntryFetchOptions" | None = kwargs.get("propertiesHistory")
-        self.projectHistory: "HistoryEntryFetchOptions" | None = kwargs.get("projectHistory")
-        self.samplesHistory: "HistoryEntryFetchOptions" | None = kwargs.get("samplesHistory")
-        self.dataSetsHistory: "HistoryEntryFetchOptions" | None = kwargs.get("dataSetsHistory")
-        self.unknownHistory: "HistoryEntryFetchOptions" | None = kwargs.get("unknownHistory")
-        self.sampleProperties: "SampleFetchOptions" | None = kwargs.get("sampleProperties")
-        self.tags: "TagFetchOptions" | None = kwargs.get("tags")
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.modifier: "PersonFetchOptions" | None = kwargs.get("modifier")
-        self.attachments: "AttachmentFetchOptions" | None = kwargs.get("attachments")
-        self.sort: "ExperimentSortOptions" | None = kwargs.get("sort")
+        self.type: ExperimentTypeFetchOptions | None = kwargs.get("type")
+        self.project: ProjectFetchOptions | None = kwargs.get("project")
+        self.dataSets: DataSetFetchOptions | None = kwargs.get("dataSets")
+        self.samples: SampleFetchOptions | None = kwargs.get("samples")
+        self.history: HistoryEntryFetchOptions | None = kwargs.get("history")
+        self.propertiesHistory: HistoryEntryFetchOptions | None = kwargs.get("propertiesHistory")
+        self.projectHistory: HistoryEntryFetchOptions | None = kwargs.get("projectHistory")
+        self.samplesHistory: HistoryEntryFetchOptions | None = kwargs.get("samplesHistory")
+        self.dataSetsHistory: HistoryEntryFetchOptions | None = kwargs.get("dataSetsHistory")
+        self.unknownHistory: HistoryEntryFetchOptions | None = kwargs.get("unknownHistory")
+        self.sampleProperties: SampleFetchOptions | None = kwargs.get("sampleProperties")
+        self.tags: TagFetchOptions | None = kwargs.get("tags")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.modifier: PersonFetchOptions | None = kwargs.get("modifier")
+        self.attachments: AttachmentFetchOptions | None = kwargs.get("attachments")
+        self.sort: ExperimentSortOptions | None = kwargs.get("sort")
 
-    def getType(self) -> "ExperimentTypeFetchOptions" | None:
+    def getType(self) -> ExperimentTypeFetchOptions | None:
         return self.type
 
-    def setType(self, value: "ExperimentTypeFetchOptions" | None) -> None:
+    def setType(self, value: ExperimentTypeFetchOptions | None) -> None:
         self.type = value
 
-    def getProject(self) -> "ProjectFetchOptions" | None:
+    def getProject(self) -> ProjectFetchOptions | None:
         return self.project
 
-    def setProject(self, value: "ProjectFetchOptions" | None) -> None:
+    def setProject(self, value: ProjectFetchOptions | None) -> None:
         self.project = value
 
-    def getDataSets(self) -> "DataSetFetchOptions" | None:
+    def getDataSets(self) -> DataSetFetchOptions | None:
         return self.dataSets
 
-    def setDataSets(self, value: "DataSetFetchOptions" | None) -> None:
+    def setDataSets(self, value: DataSetFetchOptions | None) -> None:
         self.dataSets = value
 
-    def getSamples(self) -> "SampleFetchOptions" | None:
+    def getSamples(self) -> SampleFetchOptions | None:
         return self.samples
 
-    def setSamples(self, value: "SampleFetchOptions" | None) -> None:
+    def setSamples(self, value: SampleFetchOptions | None) -> None:
         self.samples = value
 
-    def getHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getHistory(self) -> HistoryEntryFetchOptions | None:
         return self.history
 
-    def setHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.history = value
 
-    def getPropertiesHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getPropertiesHistory(self) -> HistoryEntryFetchOptions | None:
         return self.propertiesHistory
 
-    def setPropertiesHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setPropertiesHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.propertiesHistory = value
 
-    def getProjectHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getProjectHistory(self) -> HistoryEntryFetchOptions | None:
         return self.projectHistory
 
-    def setProjectHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setProjectHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.projectHistory = value
 
-    def getSamplesHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getSamplesHistory(self) -> HistoryEntryFetchOptions | None:
         return self.samplesHistory
 
-    def setSamplesHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setSamplesHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.samplesHistory = value
 
-    def getDataSetsHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getDataSetsHistory(self) -> HistoryEntryFetchOptions | None:
         return self.dataSetsHistory
 
-    def setDataSetsHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setDataSetsHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.dataSetsHistory = value
 
-    def getUnknownHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getUnknownHistory(self) -> HistoryEntryFetchOptions | None:
         return self.unknownHistory
 
-    def setUnknownHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setUnknownHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.unknownHistory = value
 
-    def getSampleProperties(self) -> "SampleFetchOptions" | None:
+    def getSampleProperties(self) -> SampleFetchOptions | None:
         return self.sampleProperties
 
-    def setSampleProperties(self, value: "SampleFetchOptions" | None) -> None:
+    def setSampleProperties(self, value: SampleFetchOptions | None) -> None:
         self.sampleProperties = value
 
-    def getTags(self) -> "TagFetchOptions" | None:
+    def getTags(self) -> TagFetchOptions | None:
         return self.tags
 
-    def setTags(self, value: "TagFetchOptions" | None) -> None:
+    def setTags(self, value: TagFetchOptions | None) -> None:
         self.tags = value
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> "PersonFetchOptions" | None:
+    def getModifier(self) -> PersonFetchOptions | None:
         return self.modifier
 
-    def setModifier(self, value: "PersonFetchOptions" | None) -> None:
+    def setModifier(self, value: PersonFetchOptions | None) -> None:
         self.modifier = value
 
-    def getAttachments(self) -> "AttachmentFetchOptions" | None:
+    def getAttachments(self) -> AttachmentFetchOptions | None:
         return self.attachments
 
-    def setAttachments(self, value: "AttachmentFetchOptions" | None) -> None:
+    def setAttachments(self, value: AttachmentFetchOptions | None) -> None:
         self.attachments = value
 
-    def getSort(self) -> "ExperimentSortOptions" | None:
+    def getSort(self) -> ExperimentSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "ExperimentSortOptions" | None) -> None:
+    def setSort(self, value: ExperimentSortOptions | None) -> None:
         self.sort = value
 
-    def withAttachments(self) -> "AttachmentFetchOptions":
+    def withAttachments(self) -> AttachmentFetchOptions:
         return self._with_field("attachments", AttachmentFetchOptions)
 
-    def withAttachmentsUsing(self) -> "AttachmentFetchOptions":
+    def withAttachmentsUsing(self) -> AttachmentFetchOptions:
         return self._with_criterion(AttachmentFetchOptions)
 
-    def withDataSets(self) -> "DataSetFetchOptions":
+    def withDataSets(self) -> DataSetFetchOptions:
         return self._with_field("dataSets", DataSetFetchOptions)
 
-    def withDataSetsHistory(self) -> "HistoryEntryFetchOptions":
+    def withDataSetsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("dataSetsHistory", HistoryEntryFetchOptions)
 
-    def withDataSetsHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withDataSetsHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withDataSetsUsing(self) -> "DataSetFetchOptions":
+    def withDataSetsUsing(self) -> DataSetFetchOptions:
         return self._with_criterion(DataSetFetchOptions)
 
-    def withHistory(self) -> "HistoryEntryFetchOptions":
+    def withHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("history", HistoryEntryFetchOptions)
 
-    def withHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withModifier(self) -> "PersonFetchOptions":
+    def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self) -> "PersonFetchOptions":
+    def withModifierUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withProject(self) -> "ProjectFetchOptions":
+    def withProject(self) -> ProjectFetchOptions:
         return self._with_field("project", ProjectFetchOptions)
 
-    def withProjectHistory(self) -> "HistoryEntryFetchOptions":
+    def withProjectHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("projectHistory", HistoryEntryFetchOptions)
 
-    def withProjectHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withProjectHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withProjectUsing(self) -> "ProjectFetchOptions":
+    def withProjectUsing(self) -> ProjectFetchOptions:
         return self._with_criterion(ProjectFetchOptions)
 
-    def withPropertiesHistory(self) -> "HistoryEntryFetchOptions":
+    def withPropertiesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("propertiesHistory", HistoryEntryFetchOptions)
 
-    def withPropertiesHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withPropertiesHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSampleProperties(self) -> "SampleFetchOptions":
+    def withSampleProperties(self) -> SampleFetchOptions:
         return self._with_field("sampleProperties", SampleFetchOptions)
 
-    def withSamplePropertiesUsing(self) -> "SampleFetchOptions":
+    def withSamplePropertiesUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
-    def withSamples(self) -> "SampleFetchOptions":
+    def withSamples(self) -> SampleFetchOptions:
         return self._with_field("samples", SampleFetchOptions)
 
-    def withSamplesHistory(self) -> "HistoryEntryFetchOptions":
+    def withSamplesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("samplesHistory", HistoryEntryFetchOptions)
 
-    def withSamplesHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withSamplesHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withSamplesUsing(self) -> "SampleFetchOptions":
+    def withSamplesUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
-    def withTags(self) -> "TagFetchOptions":
+    def withTags(self) -> TagFetchOptions:
         return self._with_field("tags", TagFetchOptions)
 
-    def withTagsUsing(self) -> "TagFetchOptions":
+    def withTagsUsing(self) -> TagFetchOptions:
         return self._with_criterion(TagFetchOptions)
 
-    def withType(self) -> "ExperimentTypeFetchOptions":
+    def withType(self) -> ExperimentTypeFetchOptions:
         return self._with_field("type", ExperimentTypeFetchOptions)
 
-    def withTypeUsing(self) -> "ExperimentTypeFetchOptions":
+    def withTypeUsing(self) -> ExperimentTypeFetchOptions:
         return self._with_criterion(ExperimentTypeFetchOptions)
 
-    def withUnknownHistory(self) -> "HistoryEntryFetchOptions":
+    def withUnknownHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
-    def withUnknownHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withUnknownHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
 
-class ExperimentSortOptions(EntityWithPropertiesSortOptions):
+class ExperimentSortOptions(EntityWithPropertiesSortOptions[Any]):
     """as.dto.experiment.fetchoptions.ExperimentSortOptions"""
 
     JSON_TYPE = "as.dto.experiment.fetchoptions.ExperimentSortOptions"
 
 
-class ExperimentTypeFetchOptions(FetchOptions):
+class ExperimentTypeFetchOptions(FetchOptions[Any]):
     """as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions"""
 
     JSON_TYPE = "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.propertyAssignments: "PropertyAssignmentFetchOptions" | None = kwargs.get("propertyAssignments")
-        self.validationPlugin: "PluginFetchOptions" | None = kwargs.get("validationPlugin")
-        self.sort: "ExperimentTypeSortOptions" | None = kwargs.get("sort")
+        self.propertyAssignments: PropertyAssignmentFetchOptions | None = kwargs.get("propertyAssignments")
+        self.validationPlugin: PluginFetchOptions | None = kwargs.get("validationPlugin")
+        self.sort: ExperimentTypeSortOptions | None = kwargs.get("sort")
 
-    def getPropertyAssignments(self) -> "PropertyAssignmentFetchOptions" | None:
+    def getPropertyAssignments(self) -> PropertyAssignmentFetchOptions | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: "PropertyAssignmentFetchOptions" | None) -> None:
+    def setPropertyAssignments(self, value: PropertyAssignmentFetchOptions | None) -> None:
         self.propertyAssignments = value
 
-    def getValidationPlugin(self) -> "PluginFetchOptions" | None:
+    def getValidationPlugin(self) -> PluginFetchOptions | None:
         return self.validationPlugin
 
-    def setValidationPlugin(self, value: "PluginFetchOptions" | None) -> None:
+    def setValidationPlugin(self, value: PluginFetchOptions | None) -> None:
         self.validationPlugin = value
 
-    def getSort(self) -> "ExperimentTypeSortOptions" | None:
+    def getSort(self) -> ExperimentTypeSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "ExperimentTypeSortOptions" | None) -> None:
+    def setSort(self, value: ExperimentTypeSortOptions | None) -> None:
         self.sort = value
 
-    def withPropertyAssignments(self) -> "PropertyAssignmentFetchOptions":
+    def withPropertyAssignments(self) -> PropertyAssignmentFetchOptions:
         return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
-    def withPropertyAssignmentsUsing(self) -> "PropertyAssignmentFetchOptions":
+    def withPropertyAssignmentsUsing(self) -> PropertyAssignmentFetchOptions:
         return self._with_criterion(PropertyAssignmentFetchOptions)
 
-    def withValidationPlugin(self) -> "PluginFetchOptions":
+    def withValidationPlugin(self) -> PluginFetchOptions:
         return self._with_field("validationPlugin", PluginFetchOptions)
 
-    def withValidationPluginUsing(self) -> "PluginFetchOptions":
+    def withValidationPluginUsing(self) -> PluginFetchOptions:
         return self._with_criterion(PluginFetchOptions)
 
 
-class ExperimentTypeSortOptions(SortOptions):
+class ExperimentTypeSortOptions(SortOptions[Any]):
     """as.dto.experiment.fetchoptions.ExperimentTypeSortOptions"""
 
     JSON_TYPE = "as.dto.experiment.fetchoptions.ExperimentTypeSortOptions"
 
 
-class GetExperimentTypesOperation(GetObjectsOperation):
+class GetExperimentTypesOperation(GetObjectsOperation[Any, Any]):
     """as.dto.experiment.get.GetExperimentTypesOperation"""
 
     JSON_TYPE = "as.dto.experiment.get.GetExperimentTypesOperation"
 
 
-class GetExperimentTypesOperationResult(GetObjectsOperationResult):
+class GetExperimentTypesOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.experiment.get.GetExperimentTypesOperationResult"""
 
     JSON_TYPE = "as.dto.experiment.get.GetExperimentTypesOperationResult"
 
 
-class GetExperimentsOperation(GetObjectsOperation):
+class GetExperimentsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.experiment.get.GetExperimentsOperation"""
 
     JSON_TYPE = "as.dto.experiment.get.GetExperimentsOperation"
 
 
-class GetExperimentsOperationResult(GetObjectsOperationResult):
+class GetExperimentsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.experiment.get.GetExperimentsOperationResult"""
 
     JSON_TYPE = "as.dto.experiment.get.GetExperimentsOperationResult"
@@ -6597,33 +6602,33 @@ class IExperimentId(DtoBase):
     JSON_TYPE = "as.dto.experiment.id.IExperimentId"
 
 
-class ExperimentSearchCriteria(AbstractEntitySearchCriteria):
+class ExperimentSearchCriteria(AbstractEntitySearchCriteria[Any]):
     """as.dto.experiment.search.ExperimentSearchCriteria"""
 
     JSON_TYPE = "as.dto.experiment.search.ExperimentSearchCriteria"
 
-    def withAndOperator(self) -> "AbstractEntitySearchCriteria":
+    def withAndOperator(self) -> AbstractEntitySearchCriteria[Any]:
         return self._with_criterion(AbstractEntitySearchCriteria)
 
-    def withIdentifier(self) -> "IdentifierSearchCriteria":
+    def withIdentifier(self) -> IdentifierSearchCriteria:
         return self._with_criterion(IdentifierSearchCriteria)
 
-    def withImmutableDataDate(self) -> "ImmutableDataDateSearchCriteria":
+    def withImmutableDataDate(self) -> ImmutableDataDateSearchCriteria:
         return self._with_criterion(ImmutableDataDateSearchCriteria)
 
-    def withOrOperator(self) -> "ExperimentSearchCriteria":
+    def withOrOperator(self) -> ExperimentSearchCriteria:
         return self._with_criterion(ExperimentSearchCriteria)
 
-    def withProject(self) -> "ProjectSearchCriteria":
+    def withProject(self) -> ProjectSearchCriteria:
         return self._with_criterion(ProjectSearchCriteria)
 
-    def withSubcriteria(self) -> "ExperimentSearchCriteria":
+    def withSubcriteria(self) -> ExperimentSearchCriteria:
         return self._with_criterion(ExperimentSearchCriteria)
 
-    def withTextAttribute(self) -> "TextAttributeSearchCriteria":
+    def withTextAttribute(self) -> TextAttributeSearchCriteria:
         return self._with_criterion(TextAttributeSearchCriteria)
 
-    def withType(self) -> "ExperimentTypeSearchCriteria":
+    def withType(self) -> ExperimentTypeSearchCriteria:
         return self._with_criterion(ExperimentTypeSearchCriteria)
 
 
@@ -6632,10 +6637,10 @@ class ExperimentTypeSearchCriteria(AbstractEntityTypeSearchCriteria):
 
     JSON_TYPE = "as.dto.experiment.search.ExperimentTypeSearchCriteria"
 
-    def withAndOperator(self) -> "ExperimentTypeSearchCriteria":
+    def withAndOperator(self) -> ExperimentTypeSearchCriteria:
         return self._with_criterion(ExperimentTypeSearchCriteria)
 
-    def withOrOperator(self) -> "ExperimentTypeSearchCriteria":
+    def withOrOperator(self) -> ExperimentTypeSearchCriteria:
         return self._with_criterion(ExperimentTypeSearchCriteria)
 
 
@@ -6645,25 +6650,25 @@ class NoExperimentSearchCriteria(DtoBase):
     JSON_TYPE = "as.dto.experiment.search.NoExperimentSearchCriteria"
 
 
-class SearchExperimentTypesOperation(SearchObjectsOperation):
+class SearchExperimentTypesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.experiment.search.SearchExperimentTypesOperation"""
 
     JSON_TYPE = "as.dto.experiment.search.SearchExperimentTypesOperation"
 
 
-class SearchExperimentTypesOperationResult(SearchObjectsOperationResult):
+class SearchExperimentTypesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.experiment.search.SearchExperimentTypesOperationResult"""
 
     JSON_TYPE = "as.dto.experiment.search.SearchExperimentTypesOperationResult"
 
 
-class SearchExperimentsOperation(SearchObjectsOperation):
+class SearchExperimentsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.experiment.search.SearchExperimentsOperation"""
 
     JSON_TYPE = "as.dto.experiment.search.SearchExperimentsOperation"
 
 
-class SearchExperimentsOperationResult(SearchObjectsOperationResult):
+class SearchExperimentsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.experiment.search.SearchExperimentsOperationResult"""
 
     JSON_TYPE = "as.dto.experiment.search.SearchExperimentsOperationResult"
@@ -6676,47 +6681,47 @@ class ExperimentTypeUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.typeId: "IEntityTypeId" | None = kwargs.get("typeId")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.validationPluginId: "FieldUpdateValue"["IPluginId"] | None = kwargs.get("validationPluginId")
-        self.propertyAssignments: "PropertyAssignmentListUpdateValue" | None = kwargs.get("propertyAssignments")
-        self.metaData: "ListUpdateMapValues" | None = kwargs.get("metaData")
-        self.managedInternally: "FieldUpdateValue"[bool] | None = kwargs.get("managedInternally")
+        self.typeId: IEntityTypeId | None = kwargs.get("typeId")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId")
+        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments")
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
 
-    def getTypeId(self) -> "IEntityTypeId" | None:
+    def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
 
-    def setTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setTypeId(self, value: IEntityTypeId | None) -> None:
         self.typeId = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getValidationPluginId(self) -> "FieldUpdateValue"["IPluginId"] | None:
+    def getValidationPluginId(self) -> FieldUpdateValue[IPluginId] | None:
         return self.validationPluginId
 
-    def setValidationPluginId(self, value: "FieldUpdateValue"["IPluginId"] | None) -> None:
+    def setValidationPluginId(self, value: FieldUpdateValue[IPluginId] | None) -> None:
         self.validationPluginId = value
 
-    def getPropertyAssignments(self) -> "PropertyAssignmentListUpdateValue" | None:
+    def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: "PropertyAssignmentListUpdateValue" | None) -> None:
+    def setPropertyAssignments(self, value: PropertyAssignmentListUpdateValue | None) -> None:
         self.propertyAssignments = value
 
-    def getMetaData(self) -> "ListUpdateMapValues" | None:
+    def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
-    def setMetaData(self, value: "ListUpdateMapValues" | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> "FieldUpdateValue"[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
         self.managedInternally = value
 
 
@@ -6727,20 +6732,20 @@ class ExperimentUpdate(AbstractEntityUpdate):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.experimentId: "IExperimentId" | None = kwargs.get("experimentId")
+        self.experimentId: IExperimentId | None = kwargs.get("experimentId")
         self.freeze: bool | None = kwargs.get("freeze")
         self.freezeForDataSets: bool | None = kwargs.get("freezeForDataSets")
         self.freezeForSamples: bool | None = kwargs.get("freezeForSamples")
-        self.projectId: "FieldUpdateValue"["IProjectId"] | None = kwargs.get("projectId")
-        self.tagIds: "IdListUpdateValue"["ITagId"] | None = kwargs.get("tagIds")
-        self.attachments: "AttachmentListUpdateValue" | None = kwargs.get("attachments")
-        self.metaData: "ListUpdateMapValues" | None = kwargs.get("metaData")
+        self.projectId: FieldUpdateValue[IProjectId] | None = kwargs.get("projectId")
+        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds")
+        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments")
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
         self.immutableData: bool | None = kwargs.get("immutableData")
 
-    def getExperimentId(self) -> "IExperimentId" | None:
+    def getExperimentId(self) -> IExperimentId | None:
         return self.experimentId
 
-    def setExperimentId(self, value: "IExperimentId" | None) -> None:
+    def setExperimentId(self, value: IExperimentId | None) -> None:
         self.experimentId = value
 
     def getFreeze(self) -> bool | None:
@@ -6761,28 +6766,28 @@ class ExperimentUpdate(AbstractEntityUpdate):
     def setFreezeForSamples(self, value: bool | None) -> None:
         self.freezeForSamples = value
 
-    def getProjectId(self) -> "FieldUpdateValue"["IProjectId"] | None:
+    def getProjectId(self) -> FieldUpdateValue[IProjectId] | None:
         return self.projectId
 
-    def setProjectId(self, value: "FieldUpdateValue"["IProjectId"] | None) -> None:
+    def setProjectId(self, value: FieldUpdateValue[IProjectId] | None) -> None:
         self.projectId = value
 
-    def getTagIds(self) -> "IdListUpdateValue"["ITagId"] | None:
+    def getTagIds(self) -> IdListUpdateValue[ITagId] | None:
         return self.tagIds
 
-    def setTagIds(self, value: "IdListUpdateValue"["ITagId"] | None) -> None:
+    def setTagIds(self, value: IdListUpdateValue[ITagId] | None) -> None:
         self.tagIds = value
 
-    def getAttachments(self) -> "AttachmentListUpdateValue" | None:
+    def getAttachments(self) -> AttachmentListUpdateValue | None:
         return self.attachments
 
-    def setAttachments(self, value: "AttachmentListUpdateValue" | None) -> None:
+    def setAttachments(self, value: AttachmentListUpdateValue | None) -> None:
         self.attachments = value
 
-    def getMetaData(self) -> "ListUpdateMapValues" | None:
+    def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
-    def setMetaData(self, value: "ListUpdateMapValues" | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
 
     def getImmutableData(self) -> bool | None:
@@ -6792,25 +6797,25 @@ class ExperimentUpdate(AbstractEntityUpdate):
         self.immutableData = value
 
 
-class UpdateExperimentTypesOperation(UpdateObjectsOperation):
+class UpdateExperimentTypesOperation(UpdateObjectsOperation[Any]):
     """as.dto.experiment.update.UpdateExperimentTypesOperation"""
 
     JSON_TYPE = "as.dto.experiment.update.UpdateExperimentTypesOperation"
 
 
-class UpdateExperimentTypesOperationResult(UpdateObjectsOperationResult):
+class UpdateExperimentTypesOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.experiment.update.UpdateExperimentTypesOperationResult"""
 
     JSON_TYPE = "as.dto.experiment.update.UpdateExperimentTypesOperationResult"
 
 
-class UpdateExperimentsOperation(UpdateObjectsOperation):
+class UpdateExperimentsOperation(UpdateObjectsOperation[Any]):
     """as.dto.experiment.update.UpdateExperimentsOperation"""
 
     JSON_TYPE = "as.dto.experiment.update.UpdateExperimentsOperation"
 
 
-class UpdateExperimentsOperationResult(UpdateObjectsOperationResult):
+class UpdateExperimentsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.experiment.update.UpdateExperimentsOperationResult"""
 
     JSON_TYPE = "as.dto.experiment.update.UpdateExperimentsOperationResult"
@@ -6823,19 +6828,19 @@ class ExportOperation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.exportData: "ExportData" | None = kwargs.get("exportData")
-        self.exportOptions: "ExportOptions" | None = kwargs.get("exportOptions")
+        self.exportData: ExportData | None = kwargs.get("exportData")
+        self.exportOptions: ExportOptions | None = kwargs.get("exportOptions")
 
-    def getExportData(self) -> "ExportData" | None:
+    def getExportData(self) -> ExportData | None:
         return self.exportData
 
-    def setExportData(self, value: "ExportData" | None) -> None:
+    def setExportData(self, value: ExportData | None) -> None:
         self.exportData = value
 
-    def getExportOptions(self) -> "ExportOptions" | None:
+    def getExportOptions(self) -> ExportOptions | None:
         return self.exportOptions
 
-    def setExportOptions(self, value: "ExportOptions" | None) -> None:
+    def setExportOptions(self, value: ExportOptions | None) -> None:
         self.exportOptions = value
 
 
@@ -6846,12 +6851,12 @@ class ExportOperationResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.exportResult: "ExportResult" | None = kwargs.get("exportResult")
+        self.exportResult: ExportResult | None = kwargs.get("exportResult")
 
-    def getExportResult(self) -> "ExportResult" | None:
+    def getExportResult(self) -> ExportResult | None:
         return self.exportResult
 
-    def setExportResult(self, value: "ExportResult" | None) -> None:
+    def setExportResult(self, value: ExportResult | None) -> None:
         self.exportResult = value
 
 
@@ -6930,19 +6935,19 @@ class ExportData(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.permIds: list["ExportablePermId"] | None = kwargs.get("permIds")
-        self.fields: "IExportableFields" | None = kwargs.get("fields")
+        self.permIds: list[ExportablePermId] | None = kwargs.get("permIds")
+        self.fields: IExportableFields | None = kwargs.get("fields")
 
-    def getPermIds(self) -> list["ExportablePermId"] | None:
+    def getPermIds(self) -> list[ExportablePermId] | None:
         return self.permIds
 
-    def setPermIds(self, value: list["ExportablePermId"] | None) -> None:
+    def setPermIds(self, value: list[ExportablePermId] | None) -> None:
         self.permIds = value
 
-    def getFields(self) -> "IExportableFields" | None:
+    def getFields(self) -> IExportableFields | None:
         return self.fields
 
-    def setFields(self, value: "IExportableFields" | None) -> None:
+    def setFields(self, value: IExportableFields | None) -> None:
         self.fields = value
 
 
@@ -6968,13 +6973,13 @@ class ExportablePermId(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.exportableKind: "ExportableKind" | None = kwargs.get("exportableKind")
+        self.exportableKind: ExportableKind | None = kwargs.get("exportableKind")
         self.permId: str | None = kwargs.get("permId")
 
-    def getExportableKind(self) -> "ExportableKind" | None:
+    def getExportableKind(self) -> ExportableKind | None:
         return self.exportableKind
 
-    def setExportableKind(self, value: "ExportableKind" | None) -> None:
+    def setExportableKind(self, value: ExportableKind | None) -> None:
         self.exportableKind = value
 
     def getPermId(self) -> str | None:
@@ -6997,19 +7002,19 @@ class SelectedFields(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.attributes: list["Attribute"] | None = kwargs.get("attributes")
-        self.properties: list["PropertyTypePermId"] | None = kwargs.get("properties")
+        self.attributes: list[Attribute] | None = kwargs.get("attributes")
+        self.properties: list[PropertyTypePermId] | None = kwargs.get("properties")
 
-    def getAttributes(self) -> list["Attribute"] | None:
+    def getAttributes(self) -> list[Attribute] | None:
         return self.attributes
 
-    def setAttributes(self, value: list["Attribute"] | None) -> None:
+    def setAttributes(self, value: list[Attribute] | None) -> None:
         self.attributes = value
 
-    def getProperties(self) -> list["PropertyTypePermId"] | None:
+    def getProperties(self) -> list[PropertyTypePermId] | None:
         return self.properties
 
-    def setProperties(self, value: list["PropertyTypePermId"] | None) -> None:
+    def setProperties(self, value: list[PropertyTypePermId] | None) -> None:
         self.properties = value
 
 
@@ -7030,8 +7035,8 @@ class ExportOptions(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.formats: list["ExportFormat"] | None = kwargs.get("formats")
-        self.xlsTextFormat: "XlsTextFormat" | None = kwargs.get("xlsTextFormat")
+        self.formats: list[ExportFormat] | None = kwargs.get("formats")
+        self.xlsTextFormat: XlsTextFormat | None = kwargs.get("xlsTextFormat")
         self.withReferredTypes: bool | None = kwargs.get("withReferredTypes")
         self.withImportCompatibility: bool | None = kwargs.get("withImportCompatibility")
         self.zipSingleFiles: bool | None = kwargs.get("zipSingleFiles")
@@ -7041,16 +7046,16 @@ class ExportOptions(DtoBase):
         self.withObjectsAndDataSetsChildren: bool | None = kwargs.get("withObjectsAndDataSetsChildren")
         self.withObjectsAndDataSetsOtherSpaces: bool | None = kwargs.get("withObjectsAndDataSetsOtherSpaces")
 
-    def getFormats(self) -> list["ExportFormat"] | None:
+    def getFormats(self) -> list[ExportFormat] | None:
         return self.formats
 
-    def setFormats(self, value: list["ExportFormat"] | None) -> None:
+    def setFormats(self, value: list[ExportFormat] | None) -> None:
         self.formats = value
 
-    def getXlsTextFormat(self) -> "XlsTextFormat" | None:
+    def getXlsTextFormat(self) -> XlsTextFormat | None:
         return self.xlsTextFormat
 
-    def setXlsTextFormat(self, value: "XlsTextFormat" | None) -> None:
+    def setXlsTextFormat(self, value: XlsTextFormat | None) -> None:
         self.xlsTextFormat = value
 
     def getWithReferredTypes(self) -> bool | None:
@@ -7116,25 +7121,25 @@ class ExternalDms(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "ExternalDmsFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "ExternalDmsPermId" | None = kwargs.get("permId")
+        self.fetchOptions: ExternalDmsFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: ExternalDmsPermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.label: str | None = kwargs.get("label")
         self.urlTemplate: str | None = kwargs.get("urlTemplate")
         self.address: str | None = kwargs.get("address")
         self.openbis: bool | None = kwargs.get("openbis")
-        self.addressType: "ExternalDmsAddressType" | None = kwargs.get("addressType")
+        self.addressType: ExternalDmsAddressType | None = kwargs.get("addressType")
 
-    def getFetchOptions(self) -> "ExternalDmsFetchOptions" | None:
+    def getFetchOptions(self) -> ExternalDmsFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "ExternalDmsFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: ExternalDmsFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "ExternalDmsPermId" | None:
+    def getPermId(self) -> ExternalDmsPermId | None:
         return self.permId
 
-    def setPermId(self, value: "ExternalDmsPermId" | None) -> None:
+    def setPermId(self, value: ExternalDmsPermId | None) -> None:
         self.permId = value
 
     def getCode(self) -> str | None:
@@ -7167,10 +7172,10 @@ class ExternalDms(DtoBase):
     def setOpenbis(self, value: bool | None) -> None:
         self.openbis = value
 
-    def getAddressType(self) -> "ExternalDmsAddressType" | None:
+    def getAddressType(self) -> ExternalDmsAddressType | None:
         return self.addressType
 
-    def setAddressType(self, value: "ExternalDmsAddressType" | None) -> None:
+    def setAddressType(self, value: ExternalDmsAddressType | None) -> None:
         self.addressType = value
 
 
@@ -7182,13 +7187,13 @@ class ExternalDmsAddressType(str, Enum):
     FILE_SYSTEM = "FILE_SYSTEM"
 
 
-class CreateExternalDmsOperation(CreateObjectsOperation):
+class CreateExternalDmsOperation(CreateObjectsOperation[Any]):
     """as.dto.externaldms.create.CreateExternalDmsOperation"""
 
     JSON_TYPE = "as.dto.externaldms.create.CreateExternalDmsOperation"
 
 
-class CreateExternalDmsOperationResult(CreateObjectsOperationResult):
+class CreateExternalDmsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.externaldms.create.CreateExternalDmsOperationResult"""
 
     JSON_TYPE = "as.dto.externaldms.create.CreateExternalDmsOperationResult"
@@ -7204,8 +7209,8 @@ class ExternalDmsCreation(DtoBase):
         self.code: str | None = kwargs.get("code")
         self.label: str | None = kwargs.get("label")
         self.address: str | None = kwargs.get("address")
-        self.addressType: "ExternalDmsAddressType" | None = kwargs.get("addressType")
-        self.creationId: "CreationId" | None = kwargs.get("creationId")
+        self.addressType: ExternalDmsAddressType | None = kwargs.get("addressType")
+        self.creationId: CreationId | None = kwargs.get("creationId")
 
     def getCode(self) -> str | None:
         return self.code
@@ -7225,20 +7230,20 @@ class ExternalDmsCreation(DtoBase):
     def setAddress(self, value: str | None) -> None:
         self.address = value
 
-    def getAddressType(self) -> "ExternalDmsAddressType" | None:
+    def getAddressType(self) -> ExternalDmsAddressType | None:
         return self.addressType
 
-    def setAddressType(self, value: "ExternalDmsAddressType" | None) -> None:
+    def setAddressType(self, value: ExternalDmsAddressType | None) -> None:
         self.addressType = value
 
-    def getCreationId(self) -> "CreationId" | None:
+    def getCreationId(self) -> CreationId | None:
         return self.creationId
 
-    def setCreationId(self, value: "CreationId" | None) -> None:
+    def setCreationId(self, value: CreationId | None) -> None:
         self.creationId = value
 
 
-class DeleteExternalDmsOperation(DeleteObjectsOperation):
+class DeleteExternalDmsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.externaldms.delete.DeleteExternalDmsOperation"""
 
     JSON_TYPE = "as.dto.externaldms.delete.DeleteExternalDmsOperation"
@@ -7250,41 +7255,41 @@ class DeleteExternalDmsOperationResult(DeleteObjectsWithoutTrashOperationResult)
     JSON_TYPE = "as.dto.externaldms.delete.DeleteExternalDmsOperationResult"
 
 
-class ExternalDmsDeletionOptions(AbstractObjectDeletionOptions):
+class ExternalDmsDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.externaldms.delete.ExternalDmsDeletionOptions"""
 
     JSON_TYPE = "as.dto.externaldms.delete.ExternalDmsDeletionOptions"
 
 
-class ExternalDmsFetchOptions(FetchOptions):
+class ExternalDmsFetchOptions(FetchOptions[Any]):
     """as.dto.externaldms.fetchoptions.ExternalDmsFetchOptions"""
 
     JSON_TYPE = "as.dto.externaldms.fetchoptions.ExternalDmsFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "ExternalDmsSortOptions" | None = kwargs.get("sort")
+        self.sort: ExternalDmsSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "ExternalDmsSortOptions" | None:
+    def getSort(self) -> ExternalDmsSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "ExternalDmsSortOptions" | None) -> None:
+    def setSort(self, value: ExternalDmsSortOptions | None) -> None:
         self.sort = value
 
 
-class ExternalDmsSortOptions(SortOptions):
+class ExternalDmsSortOptions(SortOptions[Any]):
     """as.dto.externaldms.fetchoptions.ExternalDmsSortOptions"""
 
     JSON_TYPE = "as.dto.externaldms.fetchoptions.ExternalDmsSortOptions"
 
 
-class GetExternalDmsOperation(GetObjectsOperation):
+class GetExternalDmsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.externaldms.get.GetExternalDmsOperation"""
 
     JSON_TYPE = "as.dto.externaldms.get.GetExternalDmsOperation"
 
 
-class GetExternalDmsOperationResult(GetObjectsOperationResult):
+class GetExternalDmsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.externaldms.get.GetExternalDmsOperationResult"""
 
     JSON_TYPE = "as.dto.externaldms.get.GetExternalDmsOperationResult"
@@ -7314,7 +7319,7 @@ class ExternaldmsExternalDmsSearchCriteria(DatasetExternalDmsSearchCriteria):
     JSON_TYPE = "as.dto.externaldms.search.ExternalDmsSearchCriteria"
 
 
-class ExternalDmsTypeSearchCriteria(EnumFieldSearchCriteria):
+class ExternalDmsTypeSearchCriteria(EnumFieldSearchCriteria[Any]):
     """as.dto.externaldms.search.ExternalDmsTypeSearchCriteria"""
 
     JSON_TYPE = "as.dto.externaldms.search.ExternalDmsTypeSearchCriteria"
@@ -7326,13 +7331,13 @@ class LabelSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.externaldms.search.LabelSearchCriteria"
 
 
-class SearchExternalDmsOperation(SearchObjectsOperation):
+class SearchExternalDmsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.externaldms.search.SearchExternalDmsOperation"""
 
     JSON_TYPE = "as.dto.externaldms.search.SearchExternalDmsOperation"
 
 
-class SearchExternalDmsOperationResult(SearchObjectsOperationResult):
+class SearchExternalDmsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.externaldms.search.SearchExternalDmsOperationResult"""
 
     JSON_TYPE = "as.dto.externaldms.search.SearchExternalDmsOperationResult"
@@ -7345,36 +7350,36 @@ class ExternalDmsUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.externalDmsId: "IExternalDmsId" | None = kwargs.get("externalDmsId")
-        self.label: "FieldUpdateValue"[str] | None = kwargs.get("label")
-        self.address: "FieldUpdateValue"[str] | None = kwargs.get("address")
+        self.externalDmsId: IExternalDmsId | None = kwargs.get("externalDmsId")
+        self.label: FieldUpdateValue[str] | None = kwargs.get("label")
+        self.address: FieldUpdateValue[str] | None = kwargs.get("address")
 
-    def getExternalDmsId(self) -> "IExternalDmsId" | None:
+    def getExternalDmsId(self) -> IExternalDmsId | None:
         return self.externalDmsId
 
-    def setExternalDmsId(self, value: "IExternalDmsId" | None) -> None:
+    def setExternalDmsId(self, value: IExternalDmsId | None) -> None:
         self.externalDmsId = value
 
-    def getLabel(self) -> "FieldUpdateValue"[str] | None:
+    def getLabel(self) -> FieldUpdateValue[str] | None:
         return self.label
 
-    def setLabel(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setLabel(self, value: FieldUpdateValue[str] | None) -> None:
         self.label = value
 
-    def getAddress(self) -> "FieldUpdateValue"[str] | None:
+    def getAddress(self) -> FieldUpdateValue[str] | None:
         return self.address
 
-    def setAddress(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setAddress(self, value: FieldUpdateValue[str] | None) -> None:
         self.address = value
 
 
-class UpdateExternalDmsOperation(UpdateObjectsOperation):
+class UpdateExternalDmsOperation(UpdateObjectsOperation[Any]):
     """as.dto.externaldms.update.UpdateExternalDmsOperation"""
 
     JSON_TYPE = "as.dto.externaldms.update.UpdateExternalDmsOperation"
 
 
-class UpdateExternalDmsOperationResult(UpdateObjectsOperationResult):
+class UpdateExternalDmsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.externaldms.update.UpdateExternalDmsOperationResult"""
 
     JSON_TYPE = "as.dto.externaldms.update.UpdateExternalDmsOperationResult"
@@ -7387,38 +7392,38 @@ class GlobalSearchObject(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "GlobalSearchObjectFetchOptions" | None = kwargs.get("fetchOptions")
-        self.objectKind: "GlobalSearchObjectKind" | None = kwargs.get("objectKind")
-        self.objectPermId: "IObjectId" | None = kwargs.get("objectPermId")
-        self.objectIdentifier: "IObjectId" | None = kwargs.get("objectIdentifier")
+        self.fetchOptions: GlobalSearchObjectFetchOptions | None = kwargs.get("fetchOptions")
+        self.objectKind: GlobalSearchObjectKind | None = kwargs.get("objectKind")
+        self.objectPermId: IObjectId | None = kwargs.get("objectPermId")
+        self.objectIdentifier: IObjectId | None = kwargs.get("objectIdentifier")
         self.match: str | None = kwargs.get("match")
         self.score: float | None = kwargs.get("score")
-        self.experiment: "Experiment" | None = kwargs.get("experiment")
-        self.sample: "Sample" | None = kwargs.get("sample")
-        self.dataSet: "DataSet" | None = kwargs.get("dataSet")
+        self.experiment: Experiment | None = kwargs.get("experiment")
+        self.sample: Sample | None = kwargs.get("sample")
+        self.dataSet: DataSet | None = kwargs.get("dataSet")
 
-    def getFetchOptions(self) -> "GlobalSearchObjectFetchOptions" | None:
+    def getFetchOptions(self) -> GlobalSearchObjectFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "GlobalSearchObjectFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: GlobalSearchObjectFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getObjectKind(self) -> "GlobalSearchObjectKind" | None:
+    def getObjectKind(self) -> GlobalSearchObjectKind | None:
         return self.objectKind
 
-    def setObjectKind(self, value: "GlobalSearchObjectKind" | None) -> None:
+    def setObjectKind(self, value: GlobalSearchObjectKind | None) -> None:
         self.objectKind = value
 
-    def getObjectPermId(self) -> "IObjectId" | None:
+    def getObjectPermId(self) -> IObjectId | None:
         return self.objectPermId
 
-    def setObjectPermId(self, value: "IObjectId" | None) -> None:
+    def setObjectPermId(self, value: IObjectId | None) -> None:
         self.objectPermId = value
 
-    def getObjectIdentifier(self) -> "IObjectId" | None:
+    def getObjectIdentifier(self) -> IObjectId | None:
         return self.objectIdentifier
 
-    def setObjectIdentifier(self, value: "IObjectId" | None) -> None:
+    def setObjectIdentifier(self, value: IObjectId | None) -> None:
         self.objectIdentifier = value
 
     def getMatch(self) -> str | None:
@@ -7433,94 +7438,94 @@ class GlobalSearchObject(DtoBase):
     def setScore(self, value: float | None) -> None:
         self.score = value
 
-    def getExperiment(self) -> "Experiment" | None:
+    def getExperiment(self) -> Experiment | None:
         return self.experiment
 
-    def setExperiment(self, value: "Experiment" | None) -> None:
+    def setExperiment(self, value: Experiment | None) -> None:
         self.experiment = value
 
-    def getSample(self) -> "Sample" | None:
+    def getSample(self) -> Sample | None:
         return self.sample
 
-    def setSample(self, value: "Sample" | None) -> None:
+    def setSample(self, value: Sample | None) -> None:
         self.sample = value
 
-    def getDataSet(self) -> "DataSet" | None:
+    def getDataSet(self) -> DataSet | None:
         return self.dataSet
 
-    def setDataSet(self, value: "DataSet" | None) -> None:
+    def setDataSet(self, value: DataSet | None) -> None:
         self.dataSet = value
 
 
-class GlobalSearchObjectFetchOptions(FetchOptions):
+class GlobalSearchObjectFetchOptions(FetchOptions[Any]):
     """as.dto.global.fetchoptions.GlobalSearchObjectFetchOptions"""
 
     JSON_TYPE = "as.dto.global.fetchoptions.GlobalSearchObjectFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.experiment: "ExperimentFetchOptions" | None = kwargs.get("experiment")
-        self.sample: "SampleFetchOptions" | None = kwargs.get("sample")
-        self.dataSet: "DataSetFetchOptions" | None = kwargs.get("dataSet")
-        self.sort: "GlobalSearchObjectSortOptions" | None = kwargs.get("sort")
-        self.match: "MatchFetchOptions" | None = kwargs.get("match")
+        self.experiment: ExperimentFetchOptions | None = kwargs.get("experiment")
+        self.sample: SampleFetchOptions | None = kwargs.get("sample")
+        self.dataSet: DataSetFetchOptions | None = kwargs.get("dataSet")
+        self.sort: GlobalSearchObjectSortOptions | None = kwargs.get("sort")
+        self.match: MatchFetchOptions | None = kwargs.get("match")
 
-    def getExperiment(self) -> "ExperimentFetchOptions" | None:
+    def getExperiment(self) -> ExperimentFetchOptions | None:
         return self.experiment
 
-    def setExperiment(self, value: "ExperimentFetchOptions" | None) -> None:
+    def setExperiment(self, value: ExperimentFetchOptions | None) -> None:
         self.experiment = value
 
-    def getSample(self) -> "SampleFetchOptions" | None:
+    def getSample(self) -> SampleFetchOptions | None:
         return self.sample
 
-    def setSample(self, value: "SampleFetchOptions" | None) -> None:
+    def setSample(self, value: SampleFetchOptions | None) -> None:
         self.sample = value
 
-    def getDataSet(self) -> "DataSetFetchOptions" | None:
+    def getDataSet(self) -> DataSetFetchOptions | None:
         return self.dataSet
 
-    def setDataSet(self, value: "DataSetFetchOptions" | None) -> None:
+    def setDataSet(self, value: DataSetFetchOptions | None) -> None:
         self.dataSet = value
 
-    def getSort(self) -> "GlobalSearchObjectSortOptions" | None:
+    def getSort(self) -> GlobalSearchObjectSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "GlobalSearchObjectSortOptions" | None) -> None:
+    def setSort(self, value: GlobalSearchObjectSortOptions | None) -> None:
         self.sort = value
 
-    def getMatch(self) -> "MatchFetchOptions" | None:
+    def getMatch(self) -> MatchFetchOptions | None:
         return self.match
 
-    def setMatch(self, value: "MatchFetchOptions" | None) -> None:
+    def setMatch(self, value: MatchFetchOptions | None) -> None:
         self.match = value
 
-    def withDataSet(self) -> "DataSetFetchOptions":
+    def withDataSet(self) -> DataSetFetchOptions:
         return self._with_field("dataSet", DataSetFetchOptions)
 
-    def withDataSetUsing(self) -> "DataSetFetchOptions":
+    def withDataSetUsing(self) -> DataSetFetchOptions:
         return self._with_criterion(DataSetFetchOptions)
 
-    def withExperiment(self) -> "ExperimentFetchOptions":
+    def withExperiment(self) -> ExperimentFetchOptions:
         return self._with_field("experiment", ExperimentFetchOptions)
 
-    def withExperimentUsing(self) -> "ExperimentFetchOptions":
+    def withExperimentUsing(self) -> ExperimentFetchOptions:
         return self._with_criterion(ExperimentFetchOptions)
 
-    def withMatch(self) -> "MatchFetchOptions":
+    def withMatch(self) -> MatchFetchOptions:
         return self._with_field("match", MatchFetchOptions)
 
-    def withMatchUsing(self) -> "MatchFetchOptions":
+    def withMatchUsing(self) -> MatchFetchOptions:
         return self._with_criterion(MatchFetchOptions)
 
-    def withSample(self) -> "SampleFetchOptions":
+    def withSample(self) -> SampleFetchOptions:
         return self._with_field("sample", SampleFetchOptions)
 
-    def withSampleUsing(self) -> "SampleFetchOptions":
+    def withSampleUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
 
-class GlobalSearchObjectSortOptions(SortOptions):
+class GlobalSearchObjectSortOptions(SortOptions[Any]):
     """as.dto.global.fetchoptions.GlobalSearchObjectSortOptions"""
 
     JSON_TYPE = "as.dto.global.fetchoptions.GlobalSearchObjectSortOptions"
@@ -7537,19 +7542,19 @@ class GlobalSearchCriteria(AbstractCompositeSearchCriteria):
 
     JSON_TYPE = "as.dto.global.search.GlobalSearchCriteria"
 
-    def withAndOperator(self) -> "GlobalSearchCriteria":
+    def withAndOperator(self) -> GlobalSearchCriteria:
         return self._with_criterion(GlobalSearchCriteria)
 
-    def withObjectKind(self) -> "GlobalSearchObjectKindCriteria":
+    def withObjectKind(self) -> GlobalSearchObjectKindCriteria:
         return self._with_criterion(GlobalSearchObjectKindCriteria)
 
-    def withOrOperator(self) -> "GlobalSearchCriteria":
+    def withOrOperator(self) -> GlobalSearchCriteria:
         return self._with_criterion(GlobalSearchCriteria)
 
-    def withText(self) -> "GlobalSearchTextCriteria":
+    def withText(self) -> GlobalSearchTextCriteria:
         return self._with_criterion(GlobalSearchTextCriteria)
 
-    def withWildCards(self) -> "GlobalSearchWildCardsCriteria":
+    def withWildCards(self) -> GlobalSearchWildCardsCriteria:
         return self._with_criterion(GlobalSearchWildCardsCriteria)
 
 
@@ -7568,16 +7573,16 @@ class GlobalSearchObjectKindCriteria(AbstractSearchCriteria):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.objectKinds: list["GlobalSearchObjectKind"] | None = kwargs.get("objectKinds")
+        self.objectKinds: list[GlobalSearchObjectKind] | None = kwargs.get("objectKinds")
 
-    def getObjectKinds(self) -> list["GlobalSearchObjectKind"] | None:
+    def getObjectKinds(self) -> list[GlobalSearchObjectKind] | None:
         return self.objectKinds
 
-    def setObjectKinds(self, value: list["GlobalSearchObjectKind"] | None) -> None:
+    def setObjectKinds(self, value: list[GlobalSearchObjectKind] | None) -> None:
         self.objectKinds = value
 
 
-class GlobalSearchTextCriteria(AbstractFieldSearchCriteria):
+class GlobalSearchTextCriteria(AbstractFieldSearchCriteria[Any]):
     """as.dto.global.search.GlobalSearchTextCriteria"""
 
     JSON_TYPE = "as.dto.global.search.GlobalSearchTextCriteria"
@@ -7589,13 +7594,13 @@ class GlobalSearchWildCardsCriteria(AbstractSearchCriteria):
     JSON_TYPE = "as.dto.global.search.GlobalSearchWildCardsCriteria"
 
 
-class SearchGloballyOperation(SearchObjectsOperation):
+class SearchGloballyOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.global.search.SearchGloballyOperation"""
 
     JSON_TYPE = "as.dto.global.search.SearchGloballyOperation"
 
 
-class SearchGloballyOperationResult(SearchObjectsOperationResult):
+class SearchGloballyOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.global.search.SearchGloballyOperationResult"""
 
     JSON_TYPE = "as.dto.global.search.SearchGloballyOperationResult"
@@ -7608,15 +7613,15 @@ class HistoryEntry(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "HistoryEntryFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: HistoryEntryFetchOptions | None = kwargs.get("fetchOptions")
         self.validFrom: datetime | None = kwargs.get("validFrom")
         self.validTo: datetime | None = kwargs.get("validTo")
-        self.author: "Person" | None = kwargs.get("author")
+        self.author: Person | None = kwargs.get("author")
 
-    def getFetchOptions(self) -> "HistoryEntryFetchOptions" | None:
+    def getFetchOptions(self) -> HistoryEntryFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: HistoryEntryFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getValidFrom(self) -> datetime | None:
@@ -7631,10 +7636,10 @@ class HistoryEntry(DtoBase):
     def setValidTo(self, value: datetime | None) -> None:
         self.validTo = value
 
-    def getAuthor(self) -> "Person" | None:
+    def getAuthor(self) -> Person | None:
         return self.author
 
-    def setAuthor(self, value: "Person" | None) -> None:
+    def setAuthor(self, value: Person | None) -> None:
         self.author = value
 
 
@@ -7739,52 +7744,52 @@ class RelationHistoryEntry(HistoryEntry):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.relationType: "IRelationType" | None = kwargs.get("relationType")
-        self.relatedObjectId: "IObjectId" | None = kwargs.get("relatedObjectId")
+        self.relationType: IRelationType | None = kwargs.get("relationType")
+        self.relatedObjectId: IObjectId | None = kwargs.get("relatedObjectId")
 
-    def getRelationType(self) -> "IRelationType" | None:
+    def getRelationType(self) -> IRelationType | None:
         return self.relationType
 
-    def setRelationType(self, value: "IRelationType" | None) -> None:
+    def setRelationType(self, value: IRelationType | None) -> None:
         self.relationType = value
 
-    def getRelatedObjectId(self) -> "IObjectId" | None:
+    def getRelatedObjectId(self) -> IObjectId | None:
         return self.relatedObjectId
 
-    def setRelatedObjectId(self, value: "IObjectId" | None) -> None:
+    def setRelatedObjectId(self, value: IObjectId | None) -> None:
         self.relatedObjectId = value
 
 
-class HistoryEntryFetchOptions(FetchOptions):
+class HistoryEntryFetchOptions(FetchOptions[Any]):
     """as.dto.history.fetchoptions.HistoryEntryFetchOptions"""
 
     JSON_TYPE = "as.dto.history.fetchoptions.HistoryEntryFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.author: "PersonFetchOptions" | None = kwargs.get("author")
-        self.sort: "HistoryEntrySortOptions" | None = kwargs.get("sort")
+        self.author: PersonFetchOptions | None = kwargs.get("author")
+        self.sort: HistoryEntrySortOptions | None = kwargs.get("sort")
 
-    def getAuthor(self) -> "PersonFetchOptions" | None:
+    def getAuthor(self) -> PersonFetchOptions | None:
         return self.author
 
-    def setAuthor(self, value: "PersonFetchOptions" | None) -> None:
+    def setAuthor(self, value: PersonFetchOptions | None) -> None:
         self.author = value
 
-    def getSort(self) -> "HistoryEntrySortOptions" | None:
+    def getSort(self) -> HistoryEntrySortOptions | None:
         return self.sort
 
-    def setSort(self, value: "HistoryEntrySortOptions" | None) -> None:
+    def setSort(self, value: HistoryEntrySortOptions | None) -> None:
         self.sort = value
 
-    def withAuthor(self) -> "PersonFetchOptions":
+    def withAuthor(self) -> PersonFetchOptions:
         return self._with_field("author", PersonFetchOptions)
 
-    def withAuthorUsing(self) -> "PersonFetchOptions":
+    def withAuthorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
 
-class HistoryEntrySortOptions(SortOptions):
+class HistoryEntrySortOptions(SortOptions[Any]):
     """as.dto.history.fetchoptions.HistoryEntrySortOptions"""
 
     JSON_TYPE = "as.dto.history.fetchoptions.HistoryEntrySortOptions"
@@ -7820,19 +7825,19 @@ class ImportOperation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.importData: "ImportData" | None = kwargs.get("importData")
-        self.importOptions: "ImportOptions" | None = kwargs.get("importOptions")
+        self.importData: ImportData | None = kwargs.get("importData")
+        self.importOptions: ImportOptions | None = kwargs.get("importOptions")
 
-    def getImportData(self) -> "ImportData" | None:
+    def getImportData(self) -> ImportData | None:
         return self.importData
 
-    def setImportData(self, value: "ImportData" | None) -> None:
+    def setImportData(self, value: ImportData | None) -> None:
         self.importData = value
 
-    def getImportOptions(self) -> "ImportOptions" | None:
+    def getImportOptions(self) -> ImportOptions | None:
         return self.importOptions
 
-    def setImportOptions(self, value: "ImportOptions" | None) -> None:
+    def setImportOptions(self, value: ImportOptions | None) -> None:
         self.importOptions = value
 
 
@@ -7843,12 +7848,12 @@ class ImportOperationResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.importResult: "ImportResult" | None = kwargs.get("importResult")
+        self.importResult: ImportResult | None = kwargs.get("importResult")
 
-    def getImportResult(self) -> "ImportResult" | None:
+    def getImportResult(self) -> ImportResult | None:
         return self.importResult
 
-    def setImportResult(self, value: "ImportResult" | None) -> None:
+    def setImportResult(self, value: ImportResult | None) -> None:
         self.importResult = value
 
 
@@ -7859,12 +7864,12 @@ class ImportResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.objectIds: list["IObjectId"] | None = kwargs.get("objectIds")
+        self.objectIds: list[IObjectId] | None = kwargs.get("objectIds")
 
-    def getObjectIds(self) -> list["IObjectId"] | None:
+    def getObjectIds(self) -> list[IObjectId] | None:
         return self.objectIds
 
-    def setObjectIds(self, value: list["IObjectId"] | None) -> None:
+    def setObjectIds(self, value: list[IObjectId] | None) -> None:
         self.objectIds = value
 
 
@@ -7875,13 +7880,13 @@ class ImportData(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.format: "ImportFormat" | None = kwargs.get("format")
+        self.format: ImportFormat | None = kwargs.get("format")
         self.sessionWorkspaceFiles: list[str] | None = kwargs.get("sessionWorkspaceFiles")
 
-    def getFormat(self) -> "ImportFormat" | None:
+    def getFormat(self) -> ImportFormat | None:
         return self.format
 
-    def setFormat(self, value: "ImportFormat" | None) -> None:
+    def setFormat(self, value: ImportFormat | None) -> None:
         self.format = value
 
     def getSessionWorkspaceFiles(self) -> list[str] | None:
@@ -7914,7 +7919,7 @@ class ImportOptions(DtoBase):
         super().__init__(**kwargs)
         self.experimentsByType: dict[str, str] | None = kwargs.get("experimentsByType")
         self.spacesByType: dict[str, str] | None = kwargs.get("spacesByType")
-        self.mode: "ImportMode" | None = kwargs.get("mode")
+        self.mode: ImportMode | None = kwargs.get("mode")
 
     def getExperimentsByType(self) -> dict[str, str] | None:
         return self.experimentsByType
@@ -7928,10 +7933,10 @@ class ImportOptions(DtoBase):
     def setSpacesByType(self, value: dict[str, str] | None) -> None:
         self.spacesByType = value
 
-    def getMode(self) -> "ImportMode" | None:
+    def getMode(self) -> ImportMode | None:
         return self.mode
 
-    def setMode(self, value: "ImportMode" | None) -> None:
+    def setMode(self, value: ImportMode | None) -> None:
         self.mode = value
 
 
@@ -7970,27 +7975,27 @@ class ObjectKindModification(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "ObjectKindModificationFetchOptions" | None = kwargs.get("fetchOptions")
-        self.objectKind: "ObjectKind" | None = kwargs.get("objectKind")
-        self.operationKind: "OperationKind" | None = kwargs.get("operationKind")
+        self.fetchOptions: ObjectKindModificationFetchOptions | None = kwargs.get("fetchOptions")
+        self.objectKind: ObjectKind | None = kwargs.get("objectKind")
+        self.operationKind: OperationKind | None = kwargs.get("operationKind")
         self.lastModificationTimeStamp: datetime | None = kwargs.get("lastModificationTimeStamp")
 
-    def getFetchOptions(self) -> "ObjectKindModificationFetchOptions" | None:
+    def getFetchOptions(self) -> ObjectKindModificationFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "ObjectKindModificationFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: ObjectKindModificationFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getObjectKind(self) -> "ObjectKind" | None:
+    def getObjectKind(self) -> ObjectKind | None:
         return self.objectKind
 
-    def setObjectKind(self, value: "ObjectKind" | None) -> None:
+    def setObjectKind(self, value: ObjectKind | None) -> None:
         self.objectKind = value
 
-    def getOperationKind(self) -> "OperationKind" | None:
+    def getOperationKind(self) -> OperationKind | None:
         return self.operationKind
 
-    def setOperationKind(self, value: "OperationKind" | None) -> None:
+    def setOperationKind(self, value: OperationKind | None) -> None:
         self.operationKind = value
 
     def getLastModificationTimeStamp(self) -> datetime | None:
@@ -8007,23 +8012,23 @@ class OperationKind(str, Enum):
     UPDATE = "UPDATE"
 
 
-class ObjectKindModificationFetchOptions(FetchOptions):
+class ObjectKindModificationFetchOptions(FetchOptions[Any]):
     """as.dto.objectkindmodification.fetchoptions.ObjectKindModificationFetchOptions"""
 
     JSON_TYPE = "as.dto.objectkindmodification.fetchoptions.ObjectKindModificationFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "ObjectKindModificationSortOptions" | None = kwargs.get("sort")
+        self.sort: ObjectKindModificationSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "ObjectKindModificationSortOptions" | None:
+    def getSort(self) -> ObjectKindModificationSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "ObjectKindModificationSortOptions" | None) -> None:
+    def setSort(self, value: ObjectKindModificationSortOptions | None) -> None:
         self.sort = value
 
 
-class ObjectKindModificationSortOptions(SortOptions):
+class ObjectKindModificationSortOptions(SortOptions[Any]):
     """as.dto.objectkindmodification.fetchoptions.ObjectKindModificationSortOptions"""
 
     JSON_TYPE = "as.dto.objectkindmodification.fetchoptions.ObjectKindModificationSortOptions"
@@ -8036,12 +8041,12 @@ class ObjectKindCriteria(AbstractSearchCriteria):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.objectKinds: list["ObjectKind"] | None = kwargs.get("objectKinds")
+        self.objectKinds: list[ObjectKind] | None = kwargs.get("objectKinds")
 
-    def getObjectKinds(self) -> list["ObjectKind"] | None:
+    def getObjectKinds(self) -> list[ObjectKind] | None:
         return self.objectKinds
 
-    def setObjectKinds(self, value: list["ObjectKind"] | None) -> None:
+    def setObjectKinds(self, value: list[ObjectKind] | None) -> None:
         self.objectKinds = value
 
 
@@ -8050,10 +8055,10 @@ class ObjectKindModificationSearchCriteria(AbstractCompositeSearchCriteria):
 
     JSON_TYPE = "as.dto.objectkindmodification.search.ObjectKindModificationSearchCriteria"
 
-    def withObjectKind(self) -> "ObjectKindCriteria":
+    def withObjectKind(self) -> ObjectKindCriteria:
         return self._with_criterion(ObjectKindCriteria)
 
-    def withOperationKind(self) -> "OperationKindCriteria":
+    def withOperationKind(self) -> OperationKindCriteria:
         return self._with_criterion(OperationKindCriteria)
 
 
@@ -8064,22 +8069,22 @@ class OperationKindCriteria(AbstractSearchCriteria):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.operationKinds: list["OperationKind"] | None = kwargs.get("operationKinds")
+        self.operationKinds: list[OperationKind] | None = kwargs.get("operationKinds")
 
-    def getOperationKinds(self) -> list["OperationKind"] | None:
+    def getOperationKinds(self) -> list[OperationKind] | None:
         return self.operationKinds
 
-    def setOperationKinds(self, value: list["OperationKind"] | None) -> None:
+    def setOperationKinds(self, value: list[OperationKind] | None) -> None:
         self.operationKinds = value
 
 
-class SearchObjectKindModificationsOperation(SearchObjectsOperation):
+class SearchObjectKindModificationsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.objectkindmodification.search.SearchObjectKindModificationsOperation"""
 
     JSON_TYPE = "as.dto.objectkindmodification.search.SearchObjectKindModificationsOperation"
 
 
-class SearchObjectKindModificationsOperationResult(SearchObjectsOperationResult):
+class SearchObjectKindModificationsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.objectkindmodification.search.SearchObjectKindModificationsOperationResult"""
 
     JSON_TYPE = "as.dto.objectkindmodification.search.SearchObjectKindModificationsOperationResult"
@@ -8093,7 +8098,7 @@ class AbstractOperationExecutionOptions(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.description: str | None = kwargs.get("description")
-        self.notification: "IOperationExecutionNotification" | None = kwargs.get("notification")
+        self.notification: IOperationExecutionNotification | None = kwargs.get("notification")
         self.availabilityTime: int | None = kwargs.get("availabilityTime")
         self.summaryAvailabilityTime: int | None = kwargs.get("summaryAvailabilityTime")
         self.detailsAvailabilityTime: int | None = kwargs.get("detailsAvailabilityTime")
@@ -8105,10 +8110,10 @@ class AbstractOperationExecutionOptions(DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getNotification(self) -> "IOperationExecutionNotification" | None:
+    def getNotification(self) -> IOperationExecutionNotification | None:
         return self.notification
 
-    def setNotification(self, value: "IOperationExecutionNotification" | None) -> None:
+    def setNotification(self, value: IOperationExecutionNotification | None) -> None:
         self.notification = value
 
     def getAvailabilityTime(self) -> int | None:
@@ -8149,12 +8154,12 @@ class AsynchronousOperationExecutionResults(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.executionId: "OperationExecutionPermId" | None = kwargs.get("executionId")
+        self.executionId: OperationExecutionPermId | None = kwargs.get("executionId")
 
-    def getExecutionId(self) -> "OperationExecutionPermId" | None:
+    def getExecutionId(self) -> OperationExecutionPermId | None:
         return self.executionId
 
-    def setExecutionId(self, value: "OperationExecutionPermId" | None) -> None:
+    def setExecutionId(self, value: OperationExecutionPermId | None) -> None:
         self.executionId = value
 
 
@@ -8183,35 +8188,35 @@ class OperationExecution(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "OperationExecutionFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "OperationExecutionPermId" | None = kwargs.get("permId")
+        self.fetchOptions: OperationExecutionFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: OperationExecutionPermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
-        self.state: "OperationExecutionState" | None = kwargs.get("state")
-        self.owner: "Person" | None = kwargs.get("owner")
+        self.state: OperationExecutionState | None = kwargs.get("state")
+        self.owner: Person | None = kwargs.get("owner")
         self.description: str | None = kwargs.get("description")
-        self.notification: "IOperationExecutionNotification" | None = kwargs.get("notification")
-        self.availability: "OperationExecutionAvailability" | None = kwargs.get("availability")
+        self.notification: IOperationExecutionNotification | None = kwargs.get("notification")
+        self.availability: OperationExecutionAvailability | None = kwargs.get("availability")
         self.availabilityTime: int | None = kwargs.get("availabilityTime")
-        self.summary: "OperationExecutionSummary" | None = kwargs.get("summary")
-        self.summaryAvailability: "OperationExecutionAvailability" | None = kwargs.get("summaryAvailability")
+        self.summary: OperationExecutionSummary | None = kwargs.get("summary")
+        self.summaryAvailability: OperationExecutionAvailability | None = kwargs.get("summaryAvailability")
         self.summaryAvailabilityTime: int | None = kwargs.get("summaryAvailabilityTime")
-        self.details: "OperationExecutionDetails" | None = kwargs.get("details")
-        self.detailsAvailability: "OperationExecutionAvailability" | None = kwargs.get("detailsAvailability")
+        self.details: OperationExecutionDetails | None = kwargs.get("details")
+        self.detailsAvailability: OperationExecutionAvailability | None = kwargs.get("detailsAvailability")
         self.detailsAvailabilityTime: int | None = kwargs.get("detailsAvailabilityTime")
         self.creationDate: datetime | None = kwargs.get("creationDate")
         self.startDate: datetime | None = kwargs.get("startDate")
         self.finishDate: datetime | None = kwargs.get("finishDate")
 
-    def getFetchOptions(self) -> "OperationExecutionFetchOptions" | None:
+    def getFetchOptions(self) -> OperationExecutionFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "OperationExecutionFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: OperationExecutionFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "OperationExecutionPermId" | None:
+    def getPermId(self) -> OperationExecutionPermId | None:
         return self.permId
 
-    def setPermId(self, value: "OperationExecutionPermId" | None) -> None:
+    def setPermId(self, value: OperationExecutionPermId | None) -> None:
         self.permId = value
 
     def getCode(self) -> str | None:
@@ -8220,16 +8225,16 @@ class OperationExecution(DtoBase):
     def setCode(self, value: str | None) -> None:
         self.code = value
 
-    def getState(self) -> "OperationExecutionState" | None:
+    def getState(self) -> OperationExecutionState | None:
         return self.state
 
-    def setState(self, value: "OperationExecutionState" | None) -> None:
+    def setState(self, value: OperationExecutionState | None) -> None:
         self.state = value
 
-    def getOwner(self) -> "Person" | None:
+    def getOwner(self) -> Person | None:
         return self.owner
 
-    def setOwner(self, value: "Person" | None) -> None:
+    def setOwner(self, value: Person | None) -> None:
         self.owner = value
 
     def getDescription(self) -> str | None:
@@ -8238,16 +8243,16 @@ class OperationExecution(DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getNotification(self) -> "IOperationExecutionNotification" | None:
+    def getNotification(self) -> IOperationExecutionNotification | None:
         return self.notification
 
-    def setNotification(self, value: "IOperationExecutionNotification" | None) -> None:
+    def setNotification(self, value: IOperationExecutionNotification | None) -> None:
         self.notification = value
 
-    def getAvailability(self) -> "OperationExecutionAvailability" | None:
+    def getAvailability(self) -> OperationExecutionAvailability | None:
         return self.availability
 
-    def setAvailability(self, value: "OperationExecutionAvailability" | None) -> None:
+    def setAvailability(self, value: OperationExecutionAvailability | None) -> None:
         self.availability = value
 
     def getAvailabilityTime(self) -> int | None:
@@ -8256,16 +8261,16 @@ class OperationExecution(DtoBase):
     def setAvailabilityTime(self, value: int | None) -> None:
         self.availabilityTime = value
 
-    def getSummary(self) -> "OperationExecutionSummary" | None:
+    def getSummary(self) -> OperationExecutionSummary | None:
         return self.summary
 
-    def setSummary(self, value: "OperationExecutionSummary" | None) -> None:
+    def setSummary(self, value: OperationExecutionSummary | None) -> None:
         self.summary = value
 
-    def getSummaryAvailability(self) -> "OperationExecutionAvailability" | None:
+    def getSummaryAvailability(self) -> OperationExecutionAvailability | None:
         return self.summaryAvailability
 
-    def setSummaryAvailability(self, value: "OperationExecutionAvailability" | None) -> None:
+    def setSummaryAvailability(self, value: OperationExecutionAvailability | None) -> None:
         self.summaryAvailability = value
 
     def getSummaryAvailabilityTime(self) -> int | None:
@@ -8274,16 +8279,16 @@ class OperationExecution(DtoBase):
     def setSummaryAvailabilityTime(self, value: int | None) -> None:
         self.summaryAvailabilityTime = value
 
-    def getDetails(self) -> "OperationExecutionDetails" | None:
+    def getDetails(self) -> OperationExecutionDetails | None:
         return self.details
 
-    def setDetails(self, value: "OperationExecutionDetails" | None) -> None:
+    def setDetails(self, value: OperationExecutionDetails | None) -> None:
         self.details = value
 
-    def getDetailsAvailability(self) -> "OperationExecutionAvailability" | None:
+    def getDetailsAvailability(self) -> OperationExecutionAvailability | None:
         return self.detailsAvailability
 
-    def setDetailsAvailability(self, value: "OperationExecutionAvailability" | None) -> None:
+    def setDetailsAvailability(self, value: OperationExecutionAvailability | None) -> None:
         self.detailsAvailability = value
 
     def getDetailsAvailabilityTime(self) -> int | None:
@@ -8328,16 +8333,16 @@ class OperationExecutionDetails(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "OperationExecutionDetailsFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: OperationExecutionDetailsFetchOptions | None = kwargs.get("fetchOptions")
         self.operations: list[Any] | None = kwargs.get("operations")
-        self.progress: "IOperationExecutionProgress" | None = kwargs.get("progress")
-        self.error: "IOperationExecutionError" | None = kwargs.get("error")
+        self.progress: IOperationExecutionProgress | None = kwargs.get("progress")
+        self.error: IOperationExecutionError | None = kwargs.get("error")
         self.results: list[Any] | None = kwargs.get("results")
 
-    def getFetchOptions(self) -> "OperationExecutionDetailsFetchOptions" | None:
+    def getFetchOptions(self) -> OperationExecutionDetailsFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "OperationExecutionDetailsFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: OperationExecutionDetailsFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getOperations(self) -> list[Any] | None:
@@ -8346,16 +8351,16 @@ class OperationExecutionDetails(DtoBase):
     def setOperations(self, value: list[Any] | None) -> None:
         self.operations = value
 
-    def getProgress(self) -> "IOperationExecutionProgress" | None:
+    def getProgress(self) -> IOperationExecutionProgress | None:
         return self.progress
 
-    def setProgress(self, value: "IOperationExecutionProgress" | None) -> None:
+    def setProgress(self, value: IOperationExecutionProgress | None) -> None:
         self.progress = value
 
-    def getError(self) -> "IOperationExecutionError" | None:
+    def getError(self) -> IOperationExecutionError | None:
         return self.error
 
-    def setError(self, value: "IOperationExecutionError" | None) -> None:
+    def setError(self, value: IOperationExecutionError | None) -> None:
         self.error = value
 
     def getResults(self) -> list[Any] | None:
@@ -8444,16 +8449,16 @@ class OperationExecutionSummary(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "OperationExecutionSummaryFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: OperationExecutionSummaryFetchOptions | None = kwargs.get("fetchOptions")
         self.operations: list[str] | None = kwargs.get("operations")
         self.progress: str | None = kwargs.get("progress")
         self.error: str | None = kwargs.get("error")
         self.results: list[str] | None = kwargs.get("results")
 
-    def getFetchOptions(self) -> "OperationExecutionSummaryFetchOptions" | None:
+    def getFetchOptions(self) -> OperationExecutionSummaryFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "OperationExecutionSummaryFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: OperationExecutionSummaryFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getOperations(self) -> list[str] | None:
@@ -8488,12 +8493,12 @@ class SynchronousOperationExecutionOptions(AbstractOperationExecutionOptions):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.executionId: "OperationExecutionPermId" | None = kwargs.get("executionId")
+        self.executionId: OperationExecutionPermId | None = kwargs.get("executionId")
 
-    def getExecutionId(self) -> "OperationExecutionPermId" | None:
+    def getExecutionId(self) -> OperationExecutionPermId | None:
         return self.executionId
 
-    def setExecutionId(self, value: "OperationExecutionPermId" | None) -> None:
+    def setExecutionId(self, value: OperationExecutionPermId | None) -> None:
         self.executionId = value
 
 
@@ -8513,7 +8518,7 @@ class SynchronousOperationExecutionResults(DtoBase):
         self.results = value
 
 
-class DeleteOperationExecutionsOperation(DeleteObjectsOperation):
+class DeleteOperationExecutionsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.operation.delete.DeleteOperationExecutionsOperation"""
 
     JSON_TYPE = "as.dto.operation.delete.DeleteOperationExecutionsOperation"
@@ -8525,263 +8530,263 @@ class DeleteOperationExecutionsOperationResult(DeleteObjectsWithoutTrashOperatio
     JSON_TYPE = "as.dto.operation.delete.DeleteOperationExecutionsOperationResult"
 
 
-class OperationExecutionDeletionOptions(AbstractObjectDeletionOptions):
+class OperationExecutionDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.operation.delete.OperationExecutionDeletionOptions"""
 
     JSON_TYPE = "as.dto.operation.delete.OperationExecutionDeletionOptions"
 
 
-class OperationExecutionDetailsFetchOptions(FetchOptions):
+class OperationExecutionDetailsFetchOptions(FetchOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionDetailsFetchOptions"""
 
     JSON_TYPE = "as.dto.operation.fetchoptions.OperationExecutionDetailsFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.operations: "EmptyFetchOptions" | None = kwargs.get("operations")
-        self.progress: "EmptyFetchOptions" | None = kwargs.get("progress")
-        self.error: "EmptyFetchOptions" | None = kwargs.get("error")
-        self.results: "EmptyFetchOptions" | None = kwargs.get("results")
-        self.sort: "OperationExecutionDetailsSortOptions" | None = kwargs.get("sort")
+        self.operations: EmptyFetchOptions | None = kwargs.get("operations")
+        self.progress: EmptyFetchOptions | None = kwargs.get("progress")
+        self.error: EmptyFetchOptions | None = kwargs.get("error")
+        self.results: EmptyFetchOptions | None = kwargs.get("results")
+        self.sort: OperationExecutionDetailsSortOptions | None = kwargs.get("sort")
 
-    def getOperations(self) -> "EmptyFetchOptions" | None:
+    def getOperations(self) -> EmptyFetchOptions | None:
         return self.operations
 
-    def setOperations(self, value: "EmptyFetchOptions" | None) -> None:
+    def setOperations(self, value: EmptyFetchOptions | None) -> None:
         self.operations = value
 
-    def getProgress(self) -> "EmptyFetchOptions" | None:
+    def getProgress(self) -> EmptyFetchOptions | None:
         return self.progress
 
-    def setProgress(self, value: "EmptyFetchOptions" | None) -> None:
+    def setProgress(self, value: EmptyFetchOptions | None) -> None:
         self.progress = value
 
-    def getError(self) -> "EmptyFetchOptions" | None:
+    def getError(self) -> EmptyFetchOptions | None:
         return self.error
 
-    def setError(self, value: "EmptyFetchOptions" | None) -> None:
+    def setError(self, value: EmptyFetchOptions | None) -> None:
         self.error = value
 
-    def getResults(self) -> "EmptyFetchOptions" | None:
+    def getResults(self) -> EmptyFetchOptions | None:
         return self.results
 
-    def setResults(self, value: "EmptyFetchOptions" | None) -> None:
+    def setResults(self, value: EmptyFetchOptions | None) -> None:
         self.results = value
 
-    def getSort(self) -> "OperationExecutionDetailsSortOptions" | None:
+    def getSort(self) -> OperationExecutionDetailsSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "OperationExecutionDetailsSortOptions" | None) -> None:
+    def setSort(self, value: OperationExecutionDetailsSortOptions | None) -> None:
         self.sort = value
 
-    def withError(self) -> "EmptyFetchOptions":
+    def withError(self) -> EmptyFetchOptions:
         return self._with_field("error", EmptyFetchOptions)
 
-    def withErrorUsing(self) -> "EmptyFetchOptions":
+    def withErrorUsing(self) -> EmptyFetchOptions:
         return self._with_criterion(EmptyFetchOptions)
 
-    def withOperations(self) -> "EmptyFetchOptions":
+    def withOperations(self) -> EmptyFetchOptions:
         return self._with_field("operations", EmptyFetchOptions)
 
-    def withOperationsUsing(self) -> "EmptyFetchOptions":
+    def withOperationsUsing(self) -> EmptyFetchOptions:
         return self._with_criterion(EmptyFetchOptions)
 
-    def withProgress(self) -> "EmptyFetchOptions":
+    def withProgress(self) -> EmptyFetchOptions:
         return self._with_field("progress", EmptyFetchOptions)
 
-    def withProgressUsing(self) -> "EmptyFetchOptions":
+    def withProgressUsing(self) -> EmptyFetchOptions:
         return self._with_criterion(EmptyFetchOptions)
 
-    def withResults(self) -> "EmptyFetchOptions":
+    def withResults(self) -> EmptyFetchOptions:
         return self._with_field("results", EmptyFetchOptions)
 
-    def withResultsUsing(self) -> "EmptyFetchOptions":
+    def withResultsUsing(self) -> EmptyFetchOptions:
         return self._with_criterion(EmptyFetchOptions)
 
 
-class OperationExecutionDetailsSortOptions(SortOptions):
+class OperationExecutionDetailsSortOptions(SortOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionDetailsSortOptions"""
 
     JSON_TYPE = "as.dto.operation.fetchoptions.OperationExecutionDetailsSortOptions"
 
 
-class OperationExecutionFetchOptions(FetchOptions):
+class OperationExecutionFetchOptions(FetchOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionFetchOptions"""
 
     JSON_TYPE = "as.dto.operation.fetchoptions.OperationExecutionFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.owner: "PersonFetchOptions" | None = kwargs.get("owner")
-        self.notification: "OperationExecutionNotificationFetchOptions" | None = kwargs.get("notification")
-        self.summary: "OperationExecutionSummaryFetchOptions" | None = kwargs.get("summary")
-        self.details: "OperationExecutionDetailsFetchOptions" | None = kwargs.get("details")
-        self.sort: "OperationExecutionSortOptions" | None = kwargs.get("sort")
+        self.owner: PersonFetchOptions | None = kwargs.get("owner")
+        self.notification: OperationExecutionNotificationFetchOptions | None = kwargs.get("notification")
+        self.summary: OperationExecutionSummaryFetchOptions | None = kwargs.get("summary")
+        self.details: OperationExecutionDetailsFetchOptions | None = kwargs.get("details")
+        self.sort: OperationExecutionSortOptions | None = kwargs.get("sort")
 
-    def getOwner(self) -> "PersonFetchOptions" | None:
+    def getOwner(self) -> PersonFetchOptions | None:
         return self.owner
 
-    def setOwner(self, value: "PersonFetchOptions" | None) -> None:
+    def setOwner(self, value: PersonFetchOptions | None) -> None:
         self.owner = value
 
-    def getNotification(self) -> "OperationExecutionNotificationFetchOptions" | None:
+    def getNotification(self) -> OperationExecutionNotificationFetchOptions | None:
         return self.notification
 
-    def setNotification(self, value: "OperationExecutionNotificationFetchOptions" | None) -> None:
+    def setNotification(self, value: OperationExecutionNotificationFetchOptions | None) -> None:
         self.notification = value
 
-    def getSummary(self) -> "OperationExecutionSummaryFetchOptions" | None:
+    def getSummary(self) -> OperationExecutionSummaryFetchOptions | None:
         return self.summary
 
-    def setSummary(self, value: "OperationExecutionSummaryFetchOptions" | None) -> None:
+    def setSummary(self, value: OperationExecutionSummaryFetchOptions | None) -> None:
         self.summary = value
 
-    def getDetails(self) -> "OperationExecutionDetailsFetchOptions" | None:
+    def getDetails(self) -> OperationExecutionDetailsFetchOptions | None:
         return self.details
 
-    def setDetails(self, value: "OperationExecutionDetailsFetchOptions" | None) -> None:
+    def setDetails(self, value: OperationExecutionDetailsFetchOptions | None) -> None:
         self.details = value
 
-    def getSort(self) -> "OperationExecutionSortOptions" | None:
+    def getSort(self) -> OperationExecutionSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "OperationExecutionSortOptions" | None) -> None:
+    def setSort(self, value: OperationExecutionSortOptions | None) -> None:
         self.sort = value
 
-    def withDetails(self) -> "OperationExecutionDetailsFetchOptions":
+    def withDetails(self) -> OperationExecutionDetailsFetchOptions:
         return self._with_field("details", OperationExecutionDetailsFetchOptions)
 
-    def withDetailsUsing(self) -> "OperationExecutionDetailsFetchOptions":
+    def withDetailsUsing(self) -> OperationExecutionDetailsFetchOptions:
         return self._with_criterion(OperationExecutionDetailsFetchOptions)
 
-    def withNotification(self) -> "OperationExecutionNotificationFetchOptions":
+    def withNotification(self) -> OperationExecutionNotificationFetchOptions:
         return self._with_field("notification", OperationExecutionNotificationFetchOptions)
 
-    def withNotificationUsing(self) -> "OperationExecutionNotificationFetchOptions":
+    def withNotificationUsing(self) -> OperationExecutionNotificationFetchOptions:
         return self._with_criterion(OperationExecutionNotificationFetchOptions)
 
-    def withOwner(self) -> "PersonFetchOptions":
+    def withOwner(self) -> PersonFetchOptions:
         return self._with_field("owner", PersonFetchOptions)
 
-    def withOwnerUsing(self) -> "PersonFetchOptions":
+    def withOwnerUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSummary(self) -> "OperationExecutionSummaryFetchOptions":
+    def withSummary(self) -> OperationExecutionSummaryFetchOptions:
         return self._with_field("summary", OperationExecutionSummaryFetchOptions)
 
-    def withSummaryUsing(self) -> "OperationExecutionSummaryFetchOptions":
+    def withSummaryUsing(self) -> OperationExecutionSummaryFetchOptions:
         return self._with_criterion(OperationExecutionSummaryFetchOptions)
 
 
-class OperationExecutionNotificationFetchOptions(FetchOptions):
+class OperationExecutionNotificationFetchOptions(FetchOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionNotificationFetchOptions"""
 
     JSON_TYPE = "as.dto.operation.fetchoptions.OperationExecutionNotificationFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "OperationExecutionNotificationSortOptions" | None = kwargs.get("sort")
+        self.sort: OperationExecutionNotificationSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "OperationExecutionNotificationSortOptions" | None:
+    def getSort(self) -> OperationExecutionNotificationSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "OperationExecutionNotificationSortOptions" | None) -> None:
+    def setSort(self, value: OperationExecutionNotificationSortOptions | None) -> None:
         self.sort = value
 
 
-class OperationExecutionNotificationSortOptions(SortOptions):
+class OperationExecutionNotificationSortOptions(SortOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionNotificationSortOptions"""
 
     JSON_TYPE = "as.dto.operation.fetchoptions.OperationExecutionNotificationSortOptions"
 
 
-class OperationExecutionSortOptions(SortOptions):
+class OperationExecutionSortOptions(SortOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionSortOptions"""
 
     JSON_TYPE = "as.dto.operation.fetchoptions.OperationExecutionSortOptions"
 
 
-class OperationExecutionSummaryFetchOptions(FetchOptions):
+class OperationExecutionSummaryFetchOptions(FetchOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionSummaryFetchOptions"""
 
     JSON_TYPE = "as.dto.operation.fetchoptions.OperationExecutionSummaryFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.operations: "EmptyFetchOptions" | None = kwargs.get("operations")
-        self.progress: "EmptyFetchOptions" | None = kwargs.get("progress")
-        self.error: "EmptyFetchOptions" | None = kwargs.get("error")
-        self.results: "EmptyFetchOptions" | None = kwargs.get("results")
-        self.sort: "OperationExecutionSummarySortOptions" | None = kwargs.get("sort")
+        self.operations: EmptyFetchOptions | None = kwargs.get("operations")
+        self.progress: EmptyFetchOptions | None = kwargs.get("progress")
+        self.error: EmptyFetchOptions | None = kwargs.get("error")
+        self.results: EmptyFetchOptions | None = kwargs.get("results")
+        self.sort: OperationExecutionSummarySortOptions | None = kwargs.get("sort")
 
-    def getOperations(self) -> "EmptyFetchOptions" | None:
+    def getOperations(self) -> EmptyFetchOptions | None:
         return self.operations
 
-    def setOperations(self, value: "EmptyFetchOptions" | None) -> None:
+    def setOperations(self, value: EmptyFetchOptions | None) -> None:
         self.operations = value
 
-    def getProgress(self) -> "EmptyFetchOptions" | None:
+    def getProgress(self) -> EmptyFetchOptions | None:
         return self.progress
 
-    def setProgress(self, value: "EmptyFetchOptions" | None) -> None:
+    def setProgress(self, value: EmptyFetchOptions | None) -> None:
         self.progress = value
 
-    def getError(self) -> "EmptyFetchOptions" | None:
+    def getError(self) -> EmptyFetchOptions | None:
         return self.error
 
-    def setError(self, value: "EmptyFetchOptions" | None) -> None:
+    def setError(self, value: EmptyFetchOptions | None) -> None:
         self.error = value
 
-    def getResults(self) -> "EmptyFetchOptions" | None:
+    def getResults(self) -> EmptyFetchOptions | None:
         return self.results
 
-    def setResults(self, value: "EmptyFetchOptions" | None) -> None:
+    def setResults(self, value: EmptyFetchOptions | None) -> None:
         self.results = value
 
-    def getSort(self) -> "OperationExecutionSummarySortOptions" | None:
+    def getSort(self) -> OperationExecutionSummarySortOptions | None:
         return self.sort
 
-    def setSort(self, value: "OperationExecutionSummarySortOptions" | None) -> None:
+    def setSort(self, value: OperationExecutionSummarySortOptions | None) -> None:
         self.sort = value
 
-    def withError(self) -> "EmptyFetchOptions":
+    def withError(self) -> EmptyFetchOptions:
         return self._with_field("error", EmptyFetchOptions)
 
-    def withErrorUsing(self) -> "EmptyFetchOptions":
+    def withErrorUsing(self) -> EmptyFetchOptions:
         return self._with_criterion(EmptyFetchOptions)
 
-    def withOperations(self) -> "EmptyFetchOptions":
+    def withOperations(self) -> EmptyFetchOptions:
         return self._with_field("operations", EmptyFetchOptions)
 
-    def withOperationsUsing(self) -> "EmptyFetchOptions":
+    def withOperationsUsing(self) -> EmptyFetchOptions:
         return self._with_criterion(EmptyFetchOptions)
 
-    def withProgress(self) -> "EmptyFetchOptions":
+    def withProgress(self) -> EmptyFetchOptions:
         return self._with_field("progress", EmptyFetchOptions)
 
-    def withProgressUsing(self) -> "EmptyFetchOptions":
+    def withProgressUsing(self) -> EmptyFetchOptions:
         return self._with_criterion(EmptyFetchOptions)
 
-    def withResults(self) -> "EmptyFetchOptions":
+    def withResults(self) -> EmptyFetchOptions:
         return self._with_field("results", EmptyFetchOptions)
 
-    def withResultsUsing(self) -> "EmptyFetchOptions":
+    def withResultsUsing(self) -> EmptyFetchOptions:
         return self._with_criterion(EmptyFetchOptions)
 
 
-class OperationExecutionSummarySortOptions(SortOptions):
+class OperationExecutionSummarySortOptions(SortOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionSummarySortOptions"""
 
     JSON_TYPE = "as.dto.operation.fetchoptions.OperationExecutionSummarySortOptions"
 
 
-class GetOperationExecutionsOperation(GetObjectsOperation):
+class GetOperationExecutionsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.operation.get.GetOperationExecutionsOperation"""
 
     JSON_TYPE = "as.dto.operation.get.GetOperationExecutionsOperation"
 
 
-class GetOperationExecutionsOperationResult(GetObjectsOperationResult):
+class GetOperationExecutionsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.operation.get.GetOperationExecutionsOperationResult"""
 
     JSON_TYPE = "as.dto.operation.get.GetOperationExecutionsOperationResult"
@@ -8805,13 +8810,13 @@ class OperationExecutionSearchCriteria(AbstractCompositeSearchCriteria):
     JSON_TYPE = "as.dto.operation.search.OperationExecutionSearchCriteria"
 
 
-class SearchOperationExecutionsOperation(SearchObjectsOperation):
+class SearchOperationExecutionsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.operation.search.SearchOperationExecutionsOperation"""
 
     JSON_TYPE = "as.dto.operation.search.SearchOperationExecutionsOperation"
 
 
-class SearchOperationExecutionsOperationResult(SearchObjectsOperationResult):
+class SearchOperationExecutionsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.operation.search.SearchOperationExecutionsOperationResult"""
 
     JSON_TYPE = "as.dto.operation.search.SearchOperationExecutionsOperationResult"
@@ -8824,21 +8829,21 @@ class OperationExecutionUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.executionId: "IOperationExecutionId" | None = kwargs.get("executionId")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
+        self.executionId: IOperationExecutionId | None = kwargs.get("executionId")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
         self.deleteSummaryRequested: bool | None = kwargs.get("deleteSummaryRequested")
         self.deleteDetailsRequested: bool | None = kwargs.get("deleteDetailsRequested")
 
-    def getExecutionId(self) -> "IOperationExecutionId" | None:
+    def getExecutionId(self) -> IOperationExecutionId | None:
         return self.executionId
 
-    def setExecutionId(self, value: "IOperationExecutionId" | None) -> None:
+    def setExecutionId(self, value: IOperationExecutionId | None) -> None:
         self.executionId = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
     def getDeleteSummaryRequested(self) -> bool | None:
@@ -8854,13 +8859,13 @@ class OperationExecutionUpdate(DtoBase):
         self.deleteDetailsRequested = value
 
 
-class UpdateOperationExecutionsOperation(UpdateObjectsOperation):
+class UpdateOperationExecutionsOperation(UpdateObjectsOperation[Any]):
     """as.dto.operation.update.UpdateOperationExecutionsOperation"""
 
     JSON_TYPE = "as.dto.operation.update.UpdateOperationExecutionsOperation"
 
 
-class UpdateOperationExecutionsOperationResult(UpdateObjectsOperationResult):
+class UpdateOperationExecutionsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.operation.update.UpdateOperationExecutionsOperationResult"""
 
     JSON_TYPE = "as.dto.operation.update.UpdateOperationExecutionsOperationResult"
@@ -8873,29 +8878,29 @@ class PersonalAccessToken(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "PersonalAccessTokenFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "PersonalAccessTokenPermId" | None = kwargs.get("permId")
+        self.fetchOptions: PersonalAccessTokenFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: PersonalAccessTokenPermId | None = kwargs.get("permId")
         self.hash: str | None = kwargs.get("hash")
         self.sessionName: str | None = kwargs.get("sessionName")
         self.validFromDate: datetime | None = kwargs.get("validFromDate")
         self.validToDate: datetime | None = kwargs.get("validToDate")
-        self.owner: "Person" | None = kwargs.get("owner")
-        self.registrator: "Person" | None = kwargs.get("registrator")
-        self.modifier: "Person" | None = kwargs.get("modifier")
+        self.owner: Person | None = kwargs.get("owner")
+        self.registrator: Person | None = kwargs.get("registrator")
+        self.modifier: Person | None = kwargs.get("modifier")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
         self.accessDate: datetime | None = kwargs.get("accessDate")
 
-    def getFetchOptions(self) -> "PersonalAccessTokenFetchOptions" | None:
+    def getFetchOptions(self) -> PersonalAccessTokenFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "PersonalAccessTokenFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: PersonalAccessTokenFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "PersonalAccessTokenPermId" | None:
+    def getPermId(self) -> PersonalAccessTokenPermId | None:
         return self.permId
 
-    def setPermId(self, value: "PersonalAccessTokenPermId" | None) -> None:
+    def setPermId(self, value: PersonalAccessTokenPermId | None) -> None:
         self.permId = value
 
     def getHash(self) -> str | None:
@@ -8922,22 +8927,22 @@ class PersonalAccessToken(DtoBase):
     def setValidToDate(self, value: datetime | None) -> None:
         self.validToDate = value
 
-    def getOwner(self) -> "Person" | None:
+    def getOwner(self) -> Person | None:
         return self.owner
 
-    def setOwner(self, value: "Person" | None) -> None:
+    def setOwner(self, value: Person | None) -> None:
         self.owner = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> "Person" | None:
+    def getModifier(self) -> Person | None:
         return self.modifier
 
-    def setModifier(self, value: "Person" | None) -> None:
+    def setModifier(self, value: Person | None) -> None:
         self.modifier = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -8959,13 +8964,13 @@ class PersonalAccessToken(DtoBase):
         self.accessDate = value
 
 
-class CreatePersonalAccessTokensOperation(CreateObjectsOperation):
+class CreatePersonalAccessTokensOperation(CreateObjectsOperation[Any]):
     """as.dto.pat.create.CreatePersonalAccessTokensOperation"""
 
     JSON_TYPE = "as.dto.pat.create.CreatePersonalAccessTokensOperation"
 
 
-class CreatePersonalAccessTokensOperationResult(CreateObjectsOperationResult):
+class CreatePersonalAccessTokensOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.pat.create.CreatePersonalAccessTokensOperationResult"""
 
     JSON_TYPE = "as.dto.pat.create.CreatePersonalAccessTokensOperationResult"
@@ -8978,15 +8983,15 @@ class PersonalAccessTokenCreation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.ownerId: "IPersonId" | None = kwargs.get("ownerId")
+        self.ownerId: IPersonId | None = kwargs.get("ownerId")
         self.sessionName: str | None = kwargs.get("sessionName")
         self.validFromDate: datetime | None = kwargs.get("validFromDate")
         self.validToDate: datetime | None = kwargs.get("validToDate")
 
-    def getOwnerId(self) -> "IPersonId" | None:
+    def getOwnerId(self) -> IPersonId | None:
         return self.ownerId
 
-    def setOwnerId(self, value: "IPersonId" | None) -> None:
+    def setOwnerId(self, value: IPersonId | None) -> None:
         self.ownerId = value
 
     def getSessionName(self) -> str | None:
@@ -9008,7 +9013,7 @@ class PersonalAccessTokenCreation(DtoBase):
         self.validToDate = value
 
 
-class DeletePersonalAccessTokensOperation(DeleteObjectsOperation):
+class DeletePersonalAccessTokensOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.pat.delete.DeletePersonalAccessTokensOperation"""
 
     JSON_TYPE = "as.dto.pat.delete.DeletePersonalAccessTokensOperation"
@@ -9020,80 +9025,80 @@ class DeletePersonalAccessTokensOperationResult(DeleteObjectsWithoutTrashOperati
     JSON_TYPE = "as.dto.pat.delete.DeletePersonalAccessTokensOperationResult"
 
 
-class PersonalAccessTokenDeletionOptions(AbstractObjectDeletionOptions):
+class PersonalAccessTokenDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.pat.delete.PersonalAccessTokenDeletionOptions"""
 
     JSON_TYPE = "as.dto.pat.delete.PersonalAccessTokenDeletionOptions"
 
 
-class PersonalAccessTokenFetchOptions(FetchOptions):
+class PersonalAccessTokenFetchOptions(FetchOptions[Any]):
     """as.dto.pat.fetchoptions.PersonalAccessTokenFetchOptions"""
 
     JSON_TYPE = "as.dto.pat.fetchoptions.PersonalAccessTokenFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.owner: "PersonFetchOptions" | None = kwargs.get("owner")
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.modifier: "PersonFetchOptions" | None = kwargs.get("modifier")
-        self.sort: "PersonalAccessTokenSortOptions" | None = kwargs.get("sort")
+        self.owner: PersonFetchOptions | None = kwargs.get("owner")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.modifier: PersonFetchOptions | None = kwargs.get("modifier")
+        self.sort: PersonalAccessTokenSortOptions | None = kwargs.get("sort")
 
-    def getOwner(self) -> "PersonFetchOptions" | None:
+    def getOwner(self) -> PersonFetchOptions | None:
         return self.owner
 
-    def setOwner(self, value: "PersonFetchOptions" | None) -> None:
+    def setOwner(self, value: PersonFetchOptions | None) -> None:
         self.owner = value
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> "PersonFetchOptions" | None:
+    def getModifier(self) -> PersonFetchOptions | None:
         return self.modifier
 
-    def setModifier(self, value: "PersonFetchOptions" | None) -> None:
+    def setModifier(self, value: PersonFetchOptions | None) -> None:
         self.modifier = value
 
-    def getSort(self) -> "PersonalAccessTokenSortOptions" | None:
+    def getSort(self) -> PersonalAccessTokenSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "PersonalAccessTokenSortOptions" | None) -> None:
+    def setSort(self, value: PersonalAccessTokenSortOptions | None) -> None:
         self.sort = value
 
-    def withModifier(self) -> "PersonFetchOptions":
+    def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self) -> "PersonFetchOptions":
+    def withModifierUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withOwner(self) -> "PersonFetchOptions":
+    def withOwner(self) -> PersonFetchOptions:
         return self._with_field("owner", PersonFetchOptions)
 
-    def withOwnerUsing(self) -> "PersonFetchOptions":
+    def withOwnerUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
 
-class PersonalAccessTokenSortOptions(SortOptions):
+class PersonalAccessTokenSortOptions(SortOptions[Any]):
     """as.dto.pat.fetchoptions.PersonalAccessTokenSortOptions"""
 
     JSON_TYPE = "as.dto.pat.fetchoptions.PersonalAccessTokenSortOptions"
 
 
-class GetPersonalAccessTokensOperation(GetObjectsOperation):
+class GetPersonalAccessTokensOperation(GetObjectsOperation[Any, Any]):
     """as.dto.pat.get.GetPersonalAccessTokensOperation"""
 
     JSON_TYPE = "as.dto.pat.get.GetPersonalAccessTokensOperation"
 
 
-class GetPersonalAccessTokensOperationResult(GetObjectsOperationResult):
+class GetPersonalAccessTokensOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.pat.get.GetPersonalAccessTokensOperationResult"""
 
     JSON_TYPE = "as.dto.pat.get.GetPersonalAccessTokensOperationResult"
@@ -9111,30 +9116,30 @@ class PersonalAccessTokenPermId(ObjectPermId):
     JSON_TYPE = "as.dto.pat.id.PersonalAccessTokenPermId"
 
 
-class PersonSearchCriteria(AbstractObjectSearchCriteria):
+class PersonSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.person.search.PersonSearchCriteria"""
 
     JSON_TYPE = "as.dto.person.search.PersonSearchCriteria"
 
-    def withAndOperator(self) -> "PersonSearchCriteria":
+    def withAndOperator(self) -> PersonSearchCriteria:
         return self._with_criterion(PersonSearchCriteria)
 
-    def withEmail(self) -> "EmailSearchCriteria":
+    def withEmail(self) -> EmailSearchCriteria:
         return self._with_criterion(EmailSearchCriteria)
 
-    def withFirstName(self) -> "FirstNameSearchCriteria":
+    def withFirstName(self) -> FirstNameSearchCriteria:
         return self._with_criterion(FirstNameSearchCriteria)
 
-    def withLastName(self) -> "LastNameSearchCriteria":
+    def withLastName(self) -> LastNameSearchCriteria:
         return self._with_criterion(LastNameSearchCriteria)
 
-    def withOrOperator(self) -> "PersonSearchCriteria":
+    def withOrOperator(self) -> PersonSearchCriteria:
         return self._with_criterion(PersonSearchCriteria)
 
-    def withUserId(self) -> "UserIdSearchCriteria":
+    def withUserId(self) -> UserIdSearchCriteria:
         return self._with_criterion(UserIdSearchCriteria)
 
-    def withUserIds(self) -> "UserIdsSearchCriteria":
+    def withUserIds(self) -> UserIdsSearchCriteria:
         return self._with_criterion(UserIdsSearchCriteria)
 
 
@@ -9144,21 +9149,21 @@ class PersonalAccessTokenOwnerSearchCriteria(PersonSearchCriteria):
     JSON_TYPE = "as.dto.pat.search.PersonalAccessTokenOwnerSearchCriteria"
 
 
-class PersonalAccessTokenSearchCriteria(AbstractObjectSearchCriteria):
+class PersonalAccessTokenSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.pat.search.PersonalAccessTokenSearchCriteria"""
 
     JSON_TYPE = "as.dto.pat.search.PersonalAccessTokenSearchCriteria"
 
-    def withAndOperator(self) -> "PersonalAccessTokenSearchCriteria":
+    def withAndOperator(self) -> PersonalAccessTokenSearchCriteria:
         return self._with_criterion(PersonalAccessTokenSearchCriteria)
 
-    def withOrOperator(self) -> "PersonalAccessTokenSearchCriteria":
+    def withOrOperator(self) -> PersonalAccessTokenSearchCriteria:
         return self._with_criterion(PersonalAccessTokenSearchCriteria)
 
-    def withOwner(self) -> "PersonalAccessTokenOwnerSearchCriteria":
+    def withOwner(self) -> PersonalAccessTokenOwnerSearchCriteria:
         return self._with_criterion(PersonalAccessTokenOwnerSearchCriteria)
 
-    def withSessionName(self) -> "PatSearchPersonalAccessTokenSessionNameSearchCriteria":
+    def withSessionName(self) -> PatSearchPersonalAccessTokenSessionNameSearchCriteria:
         return self._with_criterion(PatSearchPersonalAccessTokenSessionNameSearchCriteria)
 
 
@@ -9168,13 +9173,13 @@ class PatSearchPersonalAccessTokenSessionNameSearchCriteria(StringFieldSearchCri
     JSON_TYPE = "as.dto.pat.search.PersonalAccessTokenSessionNameSearchCriteria"
 
 
-class SearchPersonalAccessTokensOperation(SearchObjectsOperation):
+class SearchPersonalAccessTokensOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.pat.search.SearchPersonalAccessTokensOperation"""
 
     JSON_TYPE = "as.dto.pat.search.SearchPersonalAccessTokensOperation"
 
 
-class SearchPersonalAccessTokensOperationResult(SearchObjectsOperationResult):
+class SearchPersonalAccessTokensOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.pat.search.SearchPersonalAccessTokensOperationResult"""
 
     JSON_TYPE = "as.dto.pat.search.SearchPersonalAccessTokensOperationResult"
@@ -9187,29 +9192,29 @@ class PersonalAccessTokenUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.personalAccessTokenId: "IPersonalAccessTokenId" | None = kwargs.get("personalAccessTokenId")
-        self.accessDate: "FieldUpdateValue"[datetime] | None = kwargs.get("accessDate")
+        self.personalAccessTokenId: IPersonalAccessTokenId | None = kwargs.get("personalAccessTokenId")
+        self.accessDate: FieldUpdateValue[datetime] | None = kwargs.get("accessDate")
 
-    def getPersonalAccessTokenId(self) -> "IPersonalAccessTokenId" | None:
+    def getPersonalAccessTokenId(self) -> IPersonalAccessTokenId | None:
         return self.personalAccessTokenId
 
-    def setPersonalAccessTokenId(self, value: "IPersonalAccessTokenId" | None) -> None:
+    def setPersonalAccessTokenId(self, value: IPersonalAccessTokenId | None) -> None:
         self.personalAccessTokenId = value
 
-    def getAccessDate(self) -> "FieldUpdateValue"[datetime] | None:
+    def getAccessDate(self) -> FieldUpdateValue[datetime] | None:
         return self.accessDate
 
-    def setAccessDate(self, value: "FieldUpdateValue"[datetime] | None) -> None:
+    def setAccessDate(self, value: FieldUpdateValue[datetime] | None) -> None:
         self.accessDate = value
 
 
-class UpdatePersonalAccessTokensOperation(UpdateObjectsOperation):
+class UpdatePersonalAccessTokensOperation(UpdateObjectsOperation[Any]):
     """as.dto.pat.update.UpdatePersonalAccessTokensOperation"""
 
     JSON_TYPE = "as.dto.pat.update.UpdatePersonalAccessTokensOperation"
 
 
-class UpdatePersonalAccessTokensOperationResult(UpdateObjectsOperationResult):
+class UpdatePersonalAccessTokensOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.pat.update.UpdatePersonalAccessTokensOperationResult"""
 
     JSON_TYPE = "as.dto.pat.update.UpdatePersonalAccessTokensOperationResult"
@@ -9222,31 +9227,31 @@ class Person(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "PersonFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "PersonPermId" | None = kwargs.get("permId")
+        self.fetchOptions: PersonFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: PersonPermId | None = kwargs.get("permId")
         self.userId: str | None = kwargs.get("userId")
         self.firstName: str | None = kwargs.get("firstName")
         self.lastName: str | None = kwargs.get("lastName")
         self.email: str | None = kwargs.get("email")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.active: bool | None = kwargs.get("active")
-        self.space: "Space" | None = kwargs.get("space")
-        self.registrator: "Person" | None = kwargs.get("registrator")
-        self.roleAssignments: list["RoleAssignment"] | None = kwargs.get("roleAssignments")
-        self.webAppSettings: dict[str, "WebAppSettings"] | None = kwargs.get("webAppSettings")
+        self.space: Space | None = kwargs.get("space")
+        self.registrator: Person | None = kwargs.get("registrator")
+        self.roleAssignments: list[RoleAssignment] | None = kwargs.get("roleAssignments")
+        self.webAppSettings: dict[str, WebAppSettings] | None = kwargs.get("webAppSettings")
         self.expiryDate: datetime | None = kwargs.get("expiryDate")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
 
-    def getFetchOptions(self) -> "PersonFetchOptions" | None:
+    def getFetchOptions(self) -> PersonFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "PersonFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: PersonFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "PersonPermId" | None:
+    def getPermId(self) -> PersonPermId | None:
         return self.permId
 
-    def setPermId(self, value: "PersonPermId" | None) -> None:
+    def setPermId(self, value: PersonPermId | None) -> None:
         self.permId = value
 
     def getUserId(self) -> str | None:
@@ -9285,28 +9290,28 @@ class Person(DtoBase):
     def setActive(self, value: bool | None) -> None:
         self.active = value
 
-    def getSpace(self) -> "Space" | None:
+    def getSpace(self) -> Space | None:
         return self.space
 
-    def setSpace(self, value: "Space" | None) -> None:
+    def setSpace(self, value: Space | None) -> None:
         self.space = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
-    def getRoleAssignments(self) -> list["RoleAssignment"] | None:
+    def getRoleAssignments(self) -> list[RoleAssignment] | None:
         return self.roleAssignments
 
-    def setRoleAssignments(self, value: list["RoleAssignment"] | None) -> None:
+    def setRoleAssignments(self, value: list[RoleAssignment] | None) -> None:
         self.roleAssignments = value
 
-    def getWebAppSettings(self) -> dict[str, "WebAppSettings"] | None:
+    def getWebAppSettings(self) -> dict[str, WebAppSettings] | None:
         return self.webAppSettings
 
-    def setWebAppSettings(self, value: dict[str, "WebAppSettings"] | None) -> None:
+    def setWebAppSettings(self, value: dict[str, WebAppSettings] | None) -> None:
         self.webAppSettings = value
 
     def getExpiryDate(self) -> datetime | None:
@@ -9322,13 +9327,13 @@ class Person(DtoBase):
         self.metaData = value
 
 
-class CreatePersonsOperation(CreateObjectsOperation):
+class CreatePersonsOperation(CreateObjectsOperation[Any]):
     """as.dto.person.create.CreatePersonsOperation"""
 
     JSON_TYPE = "as.dto.person.create.CreatePersonsOperation"
 
 
-class CreatePersonsOperationResult(CreateObjectsOperationResult):
+class CreatePersonsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.person.create.CreatePersonsOperationResult"""
 
     JSON_TYPE = "as.dto.person.create.CreatePersonsOperationResult"
@@ -9342,7 +9347,7 @@ class PersonCreation(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.userId: str | None = kwargs.get("userId")
-        self.spaceId: "ISpaceId" | None = kwargs.get("spaceId")
+        self.spaceId: ISpaceId | None = kwargs.get("spaceId")
         self.expiryDate: datetime | None = kwargs.get("expiryDate")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
 
@@ -9352,10 +9357,10 @@ class PersonCreation(DtoBase):
     def setUserId(self, value: str | None) -> None:
         self.userId = value
 
-    def getSpaceId(self) -> "ISpaceId" | None:
+    def getSpaceId(self) -> ISpaceId | None:
         return self.spaceId
 
-    def setSpaceId(self, value: "ISpaceId" | None) -> None:
+    def setSpaceId(self, value: ISpaceId | None) -> None:
         self.spaceId = value
 
     def getExpiryDate(self) -> datetime | None:
@@ -9371,7 +9376,7 @@ class PersonCreation(DtoBase):
         self.metaData = value
 
 
-class DeletePersonsOperation(DeleteObjectsOperation):
+class DeletePersonsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.person.delete.DeletePersonsOperation"""
 
     JSON_TYPE = "as.dto.person.delete.DeletePersonsOperation"
@@ -9383,48 +9388,48 @@ class DeletePersonsOperationResult(DeleteObjectsWithoutTrashOperationResult):
     JSON_TYPE = "as.dto.person.delete.DeletePersonsOperationResult"
 
 
-class PersonDeletionOptions(AbstractObjectDeletionOptions):
+class PersonDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.person.delete.PersonDeletionOptions"""
 
     JSON_TYPE = "as.dto.person.delete.PersonDeletionOptions"
 
 
-class PersonFetchOptions(FetchOptions):
+class PersonFetchOptions(FetchOptions[Any]):
     """as.dto.person.fetchoptions.PersonFetchOptions"""
 
     JSON_TYPE = "as.dto.person.fetchoptions.PersonFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.space: "SpaceFetchOptions" | None = kwargs.get("space")
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.roleAssignments: "RoleAssignmentFetchOptions" | None = kwargs.get("roleAssignments")
-        self.webAppSettings: dict[str, "WebAppSettingsFetchOptions"] | None = kwargs.get("webAppSettings")
+        self.space: SpaceFetchOptions | None = kwargs.get("space")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.roleAssignments: RoleAssignmentFetchOptions | None = kwargs.get("roleAssignments")
+        self.webAppSettings: dict[str, WebAppSettingsFetchOptions] | None = kwargs.get("webAppSettings")
         self.allWebAppSettings: bool | None = kwargs.get("allWebAppSettings")
-        self.sort: "PersonSortOptions" | None = kwargs.get("sort")
+        self.sort: PersonSortOptions | None = kwargs.get("sort")
 
-    def getSpace(self) -> "SpaceFetchOptions" | None:
+    def getSpace(self) -> SpaceFetchOptions | None:
         return self.space
 
-    def setSpace(self, value: "SpaceFetchOptions" | None) -> None:
+    def setSpace(self, value: SpaceFetchOptions | None) -> None:
         self.space = value
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getRoleAssignments(self) -> "RoleAssignmentFetchOptions" | None:
+    def getRoleAssignments(self) -> RoleAssignmentFetchOptions | None:
         return self.roleAssignments
 
-    def setRoleAssignments(self, value: "RoleAssignmentFetchOptions" | None) -> None:
+    def setRoleAssignments(self, value: RoleAssignmentFetchOptions | None) -> None:
         self.roleAssignments = value
 
-    def getWebAppSettings(self) -> dict[str, "WebAppSettingsFetchOptions"] | None:
+    def getWebAppSettings(self) -> dict[str, WebAppSettingsFetchOptions] | None:
         return self.webAppSettings
 
-    def setWebAppSettings(self, value: dict[str, "WebAppSettingsFetchOptions"] | None) -> None:
+    def setWebAppSettings(self, value: dict[str, WebAppSettingsFetchOptions] | None) -> None:
         self.webAppSettings = value
 
     def getAllWebAppSettings(self) -> bool | None:
@@ -9433,47 +9438,47 @@ class PersonFetchOptions(FetchOptions):
     def setAllWebAppSettings(self, value: bool | None) -> None:
         self.allWebAppSettings = value
 
-    def getSort(self) -> "PersonSortOptions" | None:
+    def getSort(self) -> PersonSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "PersonSortOptions" | None) -> None:
+    def setSort(self, value: PersonSortOptions | None) -> None:
         self.sort = value
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withRoleAssignments(self) -> "RoleAssignmentFetchOptions":
+    def withRoleAssignments(self) -> RoleAssignmentFetchOptions:
         return self._with_field("roleAssignments", RoleAssignmentFetchOptions)
 
-    def withRoleAssignmentsUsing(self) -> "RoleAssignmentFetchOptions":
+    def withRoleAssignmentsUsing(self) -> RoleAssignmentFetchOptions:
         return self._with_criterion(RoleAssignmentFetchOptions)
 
-    def withSpace(self) -> "SpaceFetchOptions":
+    def withSpace(self) -> SpaceFetchOptions:
         return self._with_field("space", SpaceFetchOptions)
 
-    def withSpaceUsing(self) -> "SpaceFetchOptions":
+    def withSpaceUsing(self) -> SpaceFetchOptions:
         return self._with_criterion(SpaceFetchOptions)
 
-    def withWebAppSettings(self) -> "WebAppSettingsFetchOptions":
+    def withWebAppSettings(self) -> WebAppSettingsFetchOptions:
         return self._with_field("webAppSettings", WebAppSettingsFetchOptions)
 
 
-class PersonSortOptions(SortOptions):
+class PersonSortOptions(SortOptions[Any]):
     """as.dto.person.fetchoptions.PersonSortOptions"""
 
     JSON_TYPE = "as.dto.person.fetchoptions.PersonSortOptions"
 
 
-class GetPersonsOperation(GetObjectsOperation):
+class GetPersonsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.person.get.GetPersonsOperation"""
 
     JSON_TYPE = "as.dto.person.get.GetPersonsOperation"
 
 
-class GetPersonsOperationResult(GetObjectsOperationResult):
+class GetPersonsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.person.get.GetPersonsOperationResult"""
 
     JSON_TYPE = "as.dto.person.get.GetPersonsOperationResult"
@@ -9527,13 +9532,13 @@ class RegistratorSearchCriteria(PersonSearchCriteria):
     JSON_TYPE = "as.dto.person.search.RegistratorSearchCriteria"
 
 
-class SearchPersonsOperation(SearchObjectsOperation):
+class SearchPersonsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.person.search.SearchPersonsOperation"""
 
     JSON_TYPE = "as.dto.person.search.SearchPersonsOperation"
 
 
-class SearchPersonsOperationResult(SearchObjectsOperationResult):
+class SearchPersonsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.person.search.SearchPersonsOperationResult"""
 
     JSON_TYPE = "as.dto.person.search.SearchPersonsOperationResult"
@@ -9545,7 +9550,7 @@ class UserIdSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.person.search.UserIdSearchCriteria"
 
 
-class UserIdsSearchCriteria(CollectionFieldSearchCriteria):
+class UserIdsSearchCriteria(CollectionFieldSearchCriteria[Any]):
     """as.dto.person.search.UserIdsSearchCriteria"""
 
     JSON_TYPE = "as.dto.person.search.UserIdsSearchCriteria"
@@ -9558,57 +9563,57 @@ class PersonUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.userId: "IPersonId" | None = kwargs.get("userId")
-        self.spaceId: "FieldUpdateValue"["ISpaceId"] | None = kwargs.get("spaceId")
-        self.active: "FieldUpdateValue"[bool] | None = kwargs.get("active")
-        self.webAppSettings: dict[str, "WebAppSettingsUpdateValue"] | None = kwargs.get("webAppSettings")
-        self.expiryDate: "FieldUpdateValue"[datetime] | None = kwargs.get("expiryDate")
-        self.metaData: "ListUpdateMapValues" | None = kwargs.get("metaData")
+        self.userId: IPersonId | None = kwargs.get("userId")
+        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId")
+        self.active: FieldUpdateValue[bool] | None = kwargs.get("active")
+        self.webAppSettings: dict[str, WebAppSettingsUpdateValue] | None = kwargs.get("webAppSettings")
+        self.expiryDate: FieldUpdateValue[datetime] | None = kwargs.get("expiryDate")
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
 
-    def getUserId(self) -> "IPersonId" | None:
+    def getUserId(self) -> IPersonId | None:
         return self.userId
 
-    def setUserId(self, value: "IPersonId" | None) -> None:
+    def setUserId(self, value: IPersonId | None) -> None:
         self.userId = value
 
-    def getSpaceId(self) -> "FieldUpdateValue"["ISpaceId"] | None:
+    def getSpaceId(self) -> FieldUpdateValue[ISpaceId] | None:
         return self.spaceId
 
-    def setSpaceId(self, value: "FieldUpdateValue"["ISpaceId"] | None) -> None:
+    def setSpaceId(self, value: FieldUpdateValue[ISpaceId] | None) -> None:
         self.spaceId = value
 
-    def getActive(self) -> "FieldUpdateValue"[bool] | None:
+    def getActive(self) -> FieldUpdateValue[bool] | None:
         return self.active
 
-    def setActive(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setActive(self, value: FieldUpdateValue[bool] | None) -> None:
         self.active = value
 
-    def getWebAppSettings(self) -> dict[str, "WebAppSettingsUpdateValue"] | None:
+    def getWebAppSettings(self) -> dict[str, WebAppSettingsUpdateValue] | None:
         return self.webAppSettings
 
-    def setWebAppSettings(self, value: dict[str, "WebAppSettingsUpdateValue"] | None) -> None:
+    def setWebAppSettings(self, value: dict[str, WebAppSettingsUpdateValue] | None) -> None:
         self.webAppSettings = value
 
-    def getExpiryDate(self) -> "FieldUpdateValue"[datetime] | None:
+    def getExpiryDate(self) -> FieldUpdateValue[datetime] | None:
         return self.expiryDate
 
-    def setExpiryDate(self, value: "FieldUpdateValue"[datetime] | None) -> None:
+    def setExpiryDate(self, value: FieldUpdateValue[datetime] | None) -> None:
         self.expiryDate = value
 
-    def getMetaData(self) -> "ListUpdateMapValues" | None:
+    def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
-    def setMetaData(self, value: "ListUpdateMapValues" | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
 
 
-class UpdatePersonsOperation(UpdateObjectsOperation):
+class UpdatePersonsOperation(UpdateObjectsOperation[Any]):
     """as.dto.person.update.UpdatePersonsOperation"""
 
     JSON_TYPE = "as.dto.person.update.UpdatePersonsOperation"
 
 
-class UpdatePersonsOperationResult(UpdateObjectsOperationResult):
+class UpdatePersonsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.person.update.UpdatePersonsOperationResult"""
 
     JSON_TYPE = "as.dto.person.update.UpdatePersonsOperationResult"
@@ -9621,22 +9626,22 @@ class Plugin(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "PluginFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: PluginFetchOptions | None = kwargs.get("fetchOptions")
         self.name: str | None = kwargs.get("name")
-        self.permId: "PluginPermId" | None = kwargs.get("permId")
+        self.permId: PluginPermId | None = kwargs.get("permId")
         self.description: str | None = kwargs.get("description")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.pluginKind: "PluginKind" | None = kwargs.get("pluginKind")
-        self.entityKinds: list["EntityKind"] | None = kwargs.get("entityKinds")
-        self.pluginType: "PluginType" | None = kwargs.get("pluginType")
+        self.pluginKind: PluginKind | None = kwargs.get("pluginKind")
+        self.entityKinds: list[EntityKind] | None = kwargs.get("entityKinds")
+        self.pluginType: PluginType | None = kwargs.get("pluginType")
         self.script: str | None = kwargs.get("script")
         self.available: bool | None = kwargs.get("available")
 
-    def getFetchOptions(self) -> "PluginFetchOptions" | None:
+    def getFetchOptions(self) -> PluginFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "PluginFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: PluginFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getName(self) -> str | None:
@@ -9645,10 +9650,10 @@ class Plugin(DtoBase):
     def setName(self, value: str | None) -> None:
         self.name = value
 
-    def getPermId(self) -> "PluginPermId" | None:
+    def getPermId(self) -> PluginPermId | None:
         return self.permId
 
-    def setPermId(self, value: "PluginPermId" | None) -> None:
+    def setPermId(self, value: PluginPermId | None) -> None:
         self.permId = value
 
     def getDescription(self) -> str | None:
@@ -9657,10 +9662,10 @@ class Plugin(DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -9669,22 +9674,22 @@ class Plugin(DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getPluginKind(self) -> "PluginKind" | None:
+    def getPluginKind(self) -> PluginKind | None:
         return self.pluginKind
 
-    def setPluginKind(self, value: "PluginKind" | None) -> None:
+    def setPluginKind(self, value: PluginKind | None) -> None:
         self.pluginKind = value
 
-    def getEntityKinds(self) -> list["EntityKind"] | None:
+    def getEntityKinds(self) -> list[EntityKind] | None:
         return self.entityKinds
 
-    def setEntityKinds(self, value: list["EntityKind"] | None) -> None:
+    def setEntityKinds(self, value: list[EntityKind] | None) -> None:
         self.entityKinds = value
 
-    def getPluginType(self) -> "PluginType" | None:
+    def getPluginType(self) -> PluginType | None:
         return self.pluginType
 
-    def setPluginType(self, value: "PluginType" | None) -> None:
+    def setPluginType(self, value: PluginType | None) -> None:
         self.pluginType = value
 
     def getScript(self) -> str | None:
@@ -9714,13 +9719,13 @@ class PluginType(str, Enum):
     ENTITY_VALIDATION = "ENTITY_VALIDATION"
 
 
-class CreatePluginsOperation(CreateObjectsOperation):
+class CreatePluginsOperation(CreateObjectsOperation[Any]):
     """as.dto.plugin.create.CreatePluginsOperation"""
 
     JSON_TYPE = "as.dto.plugin.create.CreatePluginsOperation"
 
 
-class CreatePluginsOperationResult(CreateObjectsOperationResult):
+class CreatePluginsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.plugin.create.CreatePluginsOperationResult"""
 
     JSON_TYPE = "as.dto.plugin.create.CreatePluginsOperationResult"
@@ -9735,8 +9740,8 @@ class PluginCreation(DtoBase):
         super().__init__(**kwargs)
         self.name: str | None = kwargs.get("name")
         self.description: str | None = kwargs.get("description")
-        self.entityKind: "EntityKind" | None = kwargs.get("entityKind")
-        self.pluginType: "PluginType" | None = kwargs.get("pluginType")
+        self.entityKind: EntityKind | None = kwargs.get("entityKind")
+        self.pluginType: PluginType | None = kwargs.get("pluginType")
         self.script: str | None = kwargs.get("script")
         self.available: bool | None = kwargs.get("available")
 
@@ -9752,16 +9757,16 @@ class PluginCreation(DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getEntityKind(self) -> "EntityKind" | None:
+    def getEntityKind(self) -> EntityKind | None:
         return self.entityKind
 
-    def setEntityKind(self, value: "EntityKind" | None) -> None:
+    def setEntityKind(self, value: EntityKind | None) -> None:
         self.entityKind = value
 
-    def getPluginType(self) -> "PluginType" | None:
+    def getPluginType(self) -> PluginType | None:
         return self.pluginType
 
-    def setPluginType(self, value: "PluginType" | None) -> None:
+    def setPluginType(self, value: PluginType | None) -> None:
         self.pluginType = value
 
     def getScript(self) -> str | None:
@@ -9777,7 +9782,7 @@ class PluginCreation(DtoBase):
         self.available = value
 
 
-class DeletePluginsOperation(DeleteObjectsOperation):
+class DeletePluginsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.plugin.delete.DeletePluginsOperation"""
 
     JSON_TYPE = "as.dto.plugin.delete.DeletePluginsOperation"
@@ -9789,7 +9794,7 @@ class DeletePluginsOperationResult(DeleteObjectsWithoutTrashOperationResult):
     JSON_TYPE = "as.dto.plugin.delete.DeletePluginsOperationResult"
 
 
-class PluginDeletionOptions(AbstractObjectDeletionOptions):
+class PluginDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.plugin.delete.PluginDeletionOptions"""
 
     JSON_TYPE = "as.dto.plugin.delete.PluginDeletionOptions"
@@ -9802,13 +9807,13 @@ class PluginEvaluationOptions(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.pluginId: "IPluginId" | None = kwargs.get("pluginId")
+        self.pluginId: IPluginId | None = kwargs.get("pluginId")
         self.pluginScript: str | None = kwargs.get("pluginScript")
 
-    def getPluginId(self) -> "IPluginId" | None:
+    def getPluginId(self) -> IPluginId | None:
         return self.pluginId
 
-    def setPluginId(self, value: "IPluginId" | None) -> None:
+    def setPluginId(self, value: IPluginId | None) -> None:
         self.pluginId = value
 
     def getPluginScript(self) -> str | None:
@@ -9825,12 +9830,12 @@ class DynamicPropertyPluginEvaluationOptions(PluginEvaluationOptions):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.objectId: "IObjectId" | None = kwargs.get("objectId")
+        self.objectId: IObjectId | None = kwargs.get("objectId")
 
-    def getObjectId(self) -> "IObjectId" | None:
+    def getObjectId(self) -> IObjectId | None:
         return self.objectId
 
-    def setObjectId(self, value: "IObjectId" | None) -> None:
+    def setObjectId(self, value: IObjectId | None) -> None:
         self.objectId = value
 
 
@@ -9863,13 +9868,13 @@ class EntityValidationPluginEvaluationOptions(PluginEvaluationOptions):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.objectId: "IObjectId" | None = kwargs.get("objectId")
+        self.objectId: IObjectId | None = kwargs.get("objectId")
         self.isNew: bool | None = kwargs.get("isNew")
 
-    def getObjectId(self) -> "IObjectId" | None:
+    def getObjectId(self) -> IObjectId | None:
         return self.objectId
 
-    def setObjectId(self, value: "IObjectId" | None) -> None:
+    def setObjectId(self, value: IObjectId | None) -> None:
         self.objectId = value
 
     def getIsNew(self) -> bool | None:
@@ -9887,7 +9892,7 @@ class EntityValidationPluginEvaluationResult(PluginEvaluationResult):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.error: str | None = kwargs.get("error")
-        self.requestedValidations: list["IObjectId"] | None = kwargs.get("requestedValidations")
+        self.requestedValidations: list[IObjectId] | None = kwargs.get("requestedValidations")
 
     def getError(self) -> str | None:
         return self.error
@@ -9895,10 +9900,10 @@ class EntityValidationPluginEvaluationResult(PluginEvaluationResult):
     def setError(self, value: str | None) -> None:
         self.error = value
 
-    def getRequestedValidations(self) -> list["IObjectId"] | None:
+    def getRequestedValidations(self) -> list[IObjectId] | None:
         return self.requestedValidations
 
-    def setRequestedValidations(self, value: list["IObjectId"] | None) -> None:
+    def setRequestedValidations(self, value: list[IObjectId] | None) -> None:
         self.requestedValidations = value
 
 
@@ -9909,12 +9914,12 @@ class EvaluatePluginOperation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.options: "PluginEvaluationOptions" | None = kwargs.get("options")
+        self.options: PluginEvaluationOptions | None = kwargs.get("options")
 
-    def getOptions(self) -> "PluginEvaluationOptions" | None:
+    def getOptions(self) -> PluginEvaluationOptions | None:
         return self.options
 
-    def setOptions(self, value: "PluginEvaluationOptions" | None) -> None:
+    def setOptions(self, value: PluginEvaluationOptions | None) -> None:
         self.options = value
 
 
@@ -9925,70 +9930,70 @@ class EvaluatePluginOperationResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.result: "PluginEvaluationResult" | None = kwargs.get("result")
+        self.result: PluginEvaluationResult | None = kwargs.get("result")
 
-    def getResult(self) -> "PluginEvaluationResult" | None:
+    def getResult(self) -> PluginEvaluationResult | None:
         return self.result
 
-    def setResult(self, value: "PluginEvaluationResult" | None) -> None:
+    def setResult(self, value: PluginEvaluationResult | None) -> None:
         self.result = value
 
 
-class PluginFetchOptions(FetchOptions):
+class PluginFetchOptions(FetchOptions[Any]):
     """as.dto.plugin.fetchoptions.PluginFetchOptions"""
 
     JSON_TYPE = "as.dto.plugin.fetchoptions.PluginFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.sort: "PluginSortOptions" | None = kwargs.get("sort")
-        self.script: "EmptyFetchOptions" | None = kwargs.get("script")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.sort: PluginSortOptions | None = kwargs.get("sort")
+        self.script: EmptyFetchOptions | None = kwargs.get("script")
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getSort(self) -> "PluginSortOptions" | None:
+    def getSort(self) -> PluginSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "PluginSortOptions" | None) -> None:
+    def setSort(self, value: PluginSortOptions | None) -> None:
         self.sort = value
 
-    def getScript(self) -> "EmptyFetchOptions" | None:
+    def getScript(self) -> EmptyFetchOptions | None:
         return self.script
 
-    def setScript(self, value: "EmptyFetchOptions" | None) -> None:
+    def setScript(self, value: EmptyFetchOptions | None) -> None:
         self.script = value
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withScript(self) -> "EmptyFetchOptions":
+    def withScript(self) -> EmptyFetchOptions:
         return self._with_field("script", EmptyFetchOptions)
 
-    def withScriptUsing(self) -> "EmptyFetchOptions":
+    def withScriptUsing(self) -> EmptyFetchOptions:
         return self._with_criterion(EmptyFetchOptions)
 
 
-class PluginSortOptions(SortOptions):
+class PluginSortOptions(SortOptions[Any]):
     """as.dto.plugin.fetchoptions.PluginSortOptions"""
 
     JSON_TYPE = "as.dto.plugin.fetchoptions.PluginSortOptions"
 
 
-class GetPluginsOperation(GetObjectsOperation):
+class GetPluginsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.plugin.get.GetPluginsOperation"""
 
     JSON_TYPE = "as.dto.plugin.get.GetPluginsOperation"
 
 
-class GetPluginsOperationResult(GetObjectsOperationResult):
+class GetPluginsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.plugin.get.GetPluginsOperationResult"""
 
     JSON_TYPE = "as.dto.plugin.get.GetPluginsOperationResult"
@@ -10006,49 +10011,49 @@ class PluginPermId(ObjectPermId):
     JSON_TYPE = "as.dto.plugin.id.PluginPermId"
 
 
-class PluginKindSearchCriteria(EnumFieldSearchCriteria):
+class PluginKindSearchCriteria(EnumFieldSearchCriteria[Any]):
     """as.dto.plugin.search.PluginKindSearchCriteria"""
 
     JSON_TYPE = "as.dto.plugin.search.PluginKindSearchCriteria"
 
 
-class PluginSearchCriteria(AbstractObjectSearchCriteria):
+class PluginSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.plugin.search.PluginSearchCriteria"""
 
     JSON_TYPE = "as.dto.plugin.search.PluginSearchCriteria"
 
-    def withAndOperator(self) -> "PluginSearchCriteria":
+    def withAndOperator(self) -> PluginSearchCriteria:
         return self._with_criterion(PluginSearchCriteria)
 
-    def withIds(self) -> "IdsSearchCriteria":
+    def withIds(self) -> IdsSearchCriteria[IPluginId]:
         return self._with_criterion(IdsSearchCriteria)
 
-    def withName(self) -> "NameSearchCriteria":
+    def withName(self) -> NameSearchCriteria:
         return self._with_criterion(NameSearchCriteria)
 
-    def withOrOperator(self) -> "PluginSearchCriteria":
+    def withOrOperator(self) -> PluginSearchCriteria:
         return self._with_criterion(PluginSearchCriteria)
 
-    def withPluginKind(self) -> "PluginKindSearchCriteria":
+    def withPluginKind(self) -> PluginKindSearchCriteria:
         return self._with_criterion(PluginKindSearchCriteria)
 
-    def withPluginType(self) -> "PluginTypeSearchCriteria":
+    def withPluginType(self) -> PluginTypeSearchCriteria:
         return self._with_criterion(PluginTypeSearchCriteria)
 
 
-class PluginTypeSearchCriteria(EnumFieldSearchCriteria):
+class PluginTypeSearchCriteria(EnumFieldSearchCriteria[Any]):
     """as.dto.plugin.search.PluginTypeSearchCriteria"""
 
     JSON_TYPE = "as.dto.plugin.search.PluginTypeSearchCriteria"
 
 
-class SearchPluginsOperation(SearchObjectsOperation):
+class SearchPluginsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.plugin.search.SearchPluginsOperation"""
 
     JSON_TYPE = "as.dto.plugin.search.SearchPluginsOperation"
 
 
-class SearchPluginsOperationResult(SearchObjectsOperationResult):
+class SearchPluginsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.plugin.search.SearchPluginsOperationResult"""
 
     JSON_TYPE = "as.dto.plugin.search.SearchPluginsOperationResult"
@@ -10061,43 +10066,43 @@ class PluginUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.pluginId: "IPluginId" | None = kwargs.get("pluginId")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.script: "FieldUpdateValue"[str] | None = kwargs.get("script")
-        self.available: "FieldUpdateValue"[bool] | None = kwargs.get("available")
+        self.pluginId: IPluginId | None = kwargs.get("pluginId")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.script: FieldUpdateValue[str] | None = kwargs.get("script")
+        self.available: FieldUpdateValue[bool] | None = kwargs.get("available")
 
-    def getPluginId(self) -> "IPluginId" | None:
+    def getPluginId(self) -> IPluginId | None:
         return self.pluginId
 
-    def setPluginId(self, value: "IPluginId" | None) -> None:
+    def setPluginId(self, value: IPluginId | None) -> None:
         self.pluginId = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getScript(self) -> "FieldUpdateValue"[str] | None:
+    def getScript(self) -> FieldUpdateValue[str] | None:
         return self.script
 
-    def setScript(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setScript(self, value: FieldUpdateValue[str] | None) -> None:
         self.script = value
 
-    def getAvailable(self) -> "FieldUpdateValue"[bool] | None:
+    def getAvailable(self) -> FieldUpdateValue[bool] | None:
         return self.available
 
-    def setAvailable(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setAvailable(self, value: FieldUpdateValue[bool] | None) -> None:
         self.available = value
 
 
-class UpdatePluginsOperation(UpdateObjectsOperation):
+class UpdatePluginsOperation(UpdateObjectsOperation[Any]):
     """as.dto.plugin.update.UpdatePluginsOperation"""
 
     JSON_TYPE = "as.dto.plugin.update.UpdatePluginsOperation"
 
 
-class UpdatePluginsOperationResult(UpdateObjectsOperationResult):
+class UpdatePluginsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.plugin.update.UpdatePluginsOperationResult"""
 
     JSON_TYPE = "as.dto.plugin.update.UpdatePluginsOperationResult"
@@ -10110,9 +10115,9 @@ class Project(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "ProjectFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "ProjectPermId" | None = kwargs.get("permId")
-        self.identifier: "ProjectIdentifier" | None = kwargs.get("identifier")
+        self.fetchOptions: ProjectFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: ProjectPermId | None = kwargs.get("permId")
+        self.identifier: ProjectIdentifier | None = kwargs.get("identifier")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
         self.frozen: bool | None = kwargs.get("frozen")
@@ -10120,35 +10125,35 @@ class Project(DtoBase):
         self.frozenForSamples: bool | None = kwargs.get("frozenForSamples")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.experiments: list["Experiment"] | None = kwargs.get("experiments")
-        self.samples: list["Sample"] | None = kwargs.get("samples")
-        self.history: list["HistoryEntry"] | None = kwargs.get("history")
-        self.spaceHistory: list["HistoryEntry"] | None = kwargs.get("spaceHistory")
-        self.experimentsHistory: list["HistoryEntry"] | None = kwargs.get("experimentsHistory")
-        self.samplesHistory: list["HistoryEntry"] | None = kwargs.get("samplesHistory")
-        self.unknownHistory: list["HistoryEntry"] | None = kwargs.get("unknownHistory")
-        self.space: "Space" | None = kwargs.get("space")
-        self.registrator: "Person" | None = kwargs.get("registrator")
-        self.modifier: "Person" | None = kwargs.get("modifier")
-        self.leader: "Person" | None = kwargs.get("leader")
-        self.attachments: list["Attachment"] | None = kwargs.get("attachments")
+        self.experiments: list[Experiment] | None = kwargs.get("experiments")
+        self.samples: list[Sample] | None = kwargs.get("samples")
+        self.history: list[HistoryEntry] | None = kwargs.get("history")
+        self.spaceHistory: list[HistoryEntry] | None = kwargs.get("spaceHistory")
+        self.experimentsHistory: list[HistoryEntry] | None = kwargs.get("experimentsHistory")
+        self.samplesHistory: list[HistoryEntry] | None = kwargs.get("samplesHistory")
+        self.unknownHistory: list[HistoryEntry] | None = kwargs.get("unknownHistory")
+        self.space: Space | None = kwargs.get("space")
+        self.registrator: Person | None = kwargs.get("registrator")
+        self.modifier: Person | None = kwargs.get("modifier")
+        self.leader: Person | None = kwargs.get("leader")
+        self.attachments: list[Attachment] | None = kwargs.get("attachments")
 
-    def getFetchOptions(self) -> "ProjectFetchOptions" | None:
+    def getFetchOptions(self) -> ProjectFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "ProjectFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: ProjectFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "ProjectPermId" | None:
+    def getPermId(self) -> ProjectPermId | None:
         return self.permId
 
-    def setPermId(self, value: "ProjectPermId" | None) -> None:
+    def setPermId(self, value: ProjectPermId | None) -> None:
         self.permId = value
 
-    def getIdentifier(self) -> "ProjectIdentifier" | None:
+    def getIdentifier(self) -> ProjectIdentifier | None:
         return self.identifier
 
-    def setIdentifier(self, value: "ProjectIdentifier" | None) -> None:
+    def setIdentifier(self, value: ProjectIdentifier | None) -> None:
         self.identifier = value
 
     def getCode(self) -> str | None:
@@ -10193,86 +10198,86 @@ class Project(DtoBase):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getExperiments(self) -> list["Experiment"] | None:
+    def getExperiments(self) -> list[Experiment] | None:
         return self.experiments
 
-    def setExperiments(self, value: list["Experiment"] | None) -> None:
+    def setExperiments(self, value: list[Experiment] | None) -> None:
         self.experiments = value
 
-    def getSamples(self) -> list["Sample"] | None:
+    def getSamples(self) -> list[Sample] | None:
         return self.samples
 
-    def setSamples(self, value: list["Sample"] | None) -> None:
+    def setSamples(self, value: list[Sample] | None) -> None:
         self.samples = value
 
-    def getHistory(self) -> list["HistoryEntry"] | None:
+    def getHistory(self) -> list[HistoryEntry] | None:
         return self.history
 
-    def setHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setHistory(self, value: list[HistoryEntry] | None) -> None:
         self.history = value
 
-    def getSpaceHistory(self) -> list["HistoryEntry"] | None:
+    def getSpaceHistory(self) -> list[HistoryEntry] | None:
         return self.spaceHistory
 
-    def setSpaceHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setSpaceHistory(self, value: list[HistoryEntry] | None) -> None:
         self.spaceHistory = value
 
-    def getExperimentsHistory(self) -> list["HistoryEntry"] | None:
+    def getExperimentsHistory(self) -> list[HistoryEntry] | None:
         return self.experimentsHistory
 
-    def setExperimentsHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setExperimentsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.experimentsHistory = value
 
-    def getSamplesHistory(self) -> list["HistoryEntry"] | None:
+    def getSamplesHistory(self) -> list[HistoryEntry] | None:
         return self.samplesHistory
 
-    def setSamplesHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setSamplesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.samplesHistory = value
 
-    def getUnknownHistory(self) -> list["HistoryEntry"] | None:
+    def getUnknownHistory(self) -> list[HistoryEntry] | None:
         return self.unknownHistory
 
-    def setUnknownHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setUnknownHistory(self, value: list[HistoryEntry] | None) -> None:
         self.unknownHistory = value
 
-    def getSpace(self) -> "Space" | None:
+    def getSpace(self) -> Space | None:
         return self.space
 
-    def setSpace(self, value: "Space" | None) -> None:
+    def setSpace(self, value: Space | None) -> None:
         self.space = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> "Person" | None:
+    def getModifier(self) -> Person | None:
         return self.modifier
 
-    def setModifier(self, value: "Person" | None) -> None:
+    def setModifier(self, value: Person | None) -> None:
         self.modifier = value
 
-    def getLeader(self) -> "Person" | None:
+    def getLeader(self) -> Person | None:
         return self.leader
 
-    def setLeader(self, value: "Person" | None) -> None:
+    def setLeader(self, value: Person | None) -> None:
         self.leader = value
 
-    def getAttachments(self) -> list["Attachment"] | None:
+    def getAttachments(self) -> list[Attachment] | None:
         return self.attachments
 
-    def setAttachments(self, value: list["Attachment"] | None) -> None:
+    def setAttachments(self, value: list[Attachment] | None) -> None:
         self.attachments = value
 
 
-class CreateProjectsOperation(CreateObjectsOperation):
+class CreateProjectsOperation(CreateObjectsOperation[Any]):
     """as.dto.project.create.CreateProjectsOperation"""
 
     JSON_TYPE = "as.dto.project.create.CreateProjectsOperation"
 
 
-class CreateProjectsOperationResult(CreateObjectsOperationResult):
+class CreateProjectsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.project.create.CreateProjectsOperationResult"""
 
     JSON_TYPE = "as.dto.project.create.CreateProjectsOperationResult"
@@ -10285,17 +10290,17 @@ class ProjectCreation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.spaceId: "ISpaceId" | None = kwargs.get("spaceId")
+        self.spaceId: ISpaceId | None = kwargs.get("spaceId")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
-        self.leaderId: "IPersonId" | None = kwargs.get("leaderId")
-        self.attachments: list["AttachmentCreation"] | None = kwargs.get("attachments")
-        self.creationId: "CreationId" | None = kwargs.get("creationId")
+        self.leaderId: IPersonId | None = kwargs.get("leaderId")
+        self.attachments: list[AttachmentCreation] | None = kwargs.get("attachments")
+        self.creationId: CreationId | None = kwargs.get("creationId")
 
-    def getSpaceId(self) -> "ISpaceId" | None:
+    def getSpaceId(self) -> ISpaceId | None:
         return self.spaceId
 
-    def setSpaceId(self, value: "ISpaceId" | None) -> None:
+    def setSpaceId(self, value: ISpaceId | None) -> None:
         self.spaceId = value
 
     def getCode(self) -> str | None:
@@ -10310,26 +10315,26 @@ class ProjectCreation(DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getLeaderId(self) -> "IPersonId" | None:
+    def getLeaderId(self) -> IPersonId | None:
         return self.leaderId
 
-    def setLeaderId(self, value: "IPersonId" | None) -> None:
+    def setLeaderId(self, value: IPersonId | None) -> None:
         self.leaderId = value
 
-    def getAttachments(self) -> list["AttachmentCreation"] | None:
+    def getAttachments(self) -> list[AttachmentCreation] | None:
         return self.attachments
 
-    def setAttachments(self, value: list["AttachmentCreation"] | None) -> None:
+    def setAttachments(self, value: list[AttachmentCreation] | None) -> None:
         self.attachments = value
 
-    def getCreationId(self) -> "CreationId" | None:
+    def getCreationId(self) -> CreationId | None:
         return self.creationId
 
-    def setCreationId(self, value: "CreationId" | None) -> None:
+    def setCreationId(self, value: CreationId | None) -> None:
         self.creationId = value
 
 
-class DeleteProjectsOperation(DeleteObjectsOperation):
+class DeleteProjectsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.project.delete.DeleteProjectsOperation"""
 
     JSON_TYPE = "as.dto.project.delete.DeleteProjectsOperation"
@@ -10341,197 +10346,197 @@ class DeleteProjectsOperationResult(DeleteObjectsWithoutTrashOperationResult):
     JSON_TYPE = "as.dto.project.delete.DeleteProjectsOperationResult"
 
 
-class ProjectDeletionOptions(AbstractObjectDeletionOptions):
+class ProjectDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.project.delete.ProjectDeletionOptions"""
 
     JSON_TYPE = "as.dto.project.delete.ProjectDeletionOptions"
 
 
-class ProjectFetchOptions(FetchOptions):
+class ProjectFetchOptions(FetchOptions[Any]):
     """as.dto.project.fetchoptions.ProjectFetchOptions"""
 
     JSON_TYPE = "as.dto.project.fetchoptions.ProjectFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.experiments: "ExperimentFetchOptions" | None = kwargs.get("experiments")
-        self.samples: "SampleFetchOptions" | None = kwargs.get("samples")
-        self.history: "HistoryEntryFetchOptions" | None = kwargs.get("history")
-        self.spaceHistory: "HistoryEntryFetchOptions" | None = kwargs.get("spaceHistory")
-        self.experimentsHistory: "HistoryEntryFetchOptions" | None = kwargs.get("experimentsHistory")
-        self.samplesHistory: "HistoryEntryFetchOptions" | None = kwargs.get("samplesHistory")
-        self.unknownHistory: "HistoryEntryFetchOptions" | None = kwargs.get("unknownHistory")
-        self.space: "SpaceFetchOptions" | None = kwargs.get("space")
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.modifier: "PersonFetchOptions" | None = kwargs.get("modifier")
-        self.leader: "PersonFetchOptions" | None = kwargs.get("leader")
-        self.attachments: "AttachmentFetchOptions" | None = kwargs.get("attachments")
-        self.sort: "ProjectSortOptions" | None = kwargs.get("sort")
+        self.experiments: ExperimentFetchOptions | None = kwargs.get("experiments")
+        self.samples: SampleFetchOptions | None = kwargs.get("samples")
+        self.history: HistoryEntryFetchOptions | None = kwargs.get("history")
+        self.spaceHistory: HistoryEntryFetchOptions | None = kwargs.get("spaceHistory")
+        self.experimentsHistory: HistoryEntryFetchOptions | None = kwargs.get("experimentsHistory")
+        self.samplesHistory: HistoryEntryFetchOptions | None = kwargs.get("samplesHistory")
+        self.unknownHistory: HistoryEntryFetchOptions | None = kwargs.get("unknownHistory")
+        self.space: SpaceFetchOptions | None = kwargs.get("space")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.modifier: PersonFetchOptions | None = kwargs.get("modifier")
+        self.leader: PersonFetchOptions | None = kwargs.get("leader")
+        self.attachments: AttachmentFetchOptions | None = kwargs.get("attachments")
+        self.sort: ProjectSortOptions | None = kwargs.get("sort")
 
-    def getExperiments(self) -> "ExperimentFetchOptions" | None:
+    def getExperiments(self) -> ExperimentFetchOptions | None:
         return self.experiments
 
-    def setExperiments(self, value: "ExperimentFetchOptions" | None) -> None:
+    def setExperiments(self, value: ExperimentFetchOptions | None) -> None:
         self.experiments = value
 
-    def getSamples(self) -> "SampleFetchOptions" | None:
+    def getSamples(self) -> SampleFetchOptions | None:
         return self.samples
 
-    def setSamples(self, value: "SampleFetchOptions" | None) -> None:
+    def setSamples(self, value: SampleFetchOptions | None) -> None:
         self.samples = value
 
-    def getHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getHistory(self) -> HistoryEntryFetchOptions | None:
         return self.history
 
-    def setHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.history = value
 
-    def getSpaceHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getSpaceHistory(self) -> HistoryEntryFetchOptions | None:
         return self.spaceHistory
 
-    def setSpaceHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setSpaceHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.spaceHistory = value
 
-    def getExperimentsHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getExperimentsHistory(self) -> HistoryEntryFetchOptions | None:
         return self.experimentsHistory
 
-    def setExperimentsHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setExperimentsHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.experimentsHistory = value
 
-    def getSamplesHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getSamplesHistory(self) -> HistoryEntryFetchOptions | None:
         return self.samplesHistory
 
-    def setSamplesHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setSamplesHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.samplesHistory = value
 
-    def getUnknownHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getUnknownHistory(self) -> HistoryEntryFetchOptions | None:
         return self.unknownHistory
 
-    def setUnknownHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setUnknownHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.unknownHistory = value
 
-    def getSpace(self) -> "SpaceFetchOptions" | None:
+    def getSpace(self) -> SpaceFetchOptions | None:
         return self.space
 
-    def setSpace(self, value: "SpaceFetchOptions" | None) -> None:
+    def setSpace(self, value: SpaceFetchOptions | None) -> None:
         self.space = value
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> "PersonFetchOptions" | None:
+    def getModifier(self) -> PersonFetchOptions | None:
         return self.modifier
 
-    def setModifier(self, value: "PersonFetchOptions" | None) -> None:
+    def setModifier(self, value: PersonFetchOptions | None) -> None:
         self.modifier = value
 
-    def getLeader(self) -> "PersonFetchOptions" | None:
+    def getLeader(self) -> PersonFetchOptions | None:
         return self.leader
 
-    def setLeader(self, value: "PersonFetchOptions" | None) -> None:
+    def setLeader(self, value: PersonFetchOptions | None) -> None:
         self.leader = value
 
-    def getAttachments(self) -> "AttachmentFetchOptions" | None:
+    def getAttachments(self) -> AttachmentFetchOptions | None:
         return self.attachments
 
-    def setAttachments(self, value: "AttachmentFetchOptions" | None) -> None:
+    def setAttachments(self, value: AttachmentFetchOptions | None) -> None:
         self.attachments = value
 
-    def getSort(self) -> "ProjectSortOptions" | None:
+    def getSort(self) -> ProjectSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "ProjectSortOptions" | None) -> None:
+    def setSort(self, value: ProjectSortOptions | None) -> None:
         self.sort = value
 
-    def withAttachments(self) -> "AttachmentFetchOptions":
+    def withAttachments(self) -> AttachmentFetchOptions:
         return self._with_field("attachments", AttachmentFetchOptions)
 
-    def withAttachmentsUsing(self) -> "AttachmentFetchOptions":
+    def withAttachmentsUsing(self) -> AttachmentFetchOptions:
         return self._with_criterion(AttachmentFetchOptions)
 
-    def withExperiments(self) -> "ExperimentFetchOptions":
+    def withExperiments(self) -> ExperimentFetchOptions:
         return self._with_field("experiments", ExperimentFetchOptions)
 
-    def withExperimentsHistory(self) -> "HistoryEntryFetchOptions":
+    def withExperimentsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("experimentsHistory", HistoryEntryFetchOptions)
 
-    def withExperimentsHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withExperimentsHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withExperimentsUsing(self) -> "ExperimentFetchOptions":
+    def withExperimentsUsing(self) -> ExperimentFetchOptions:
         return self._with_criterion(ExperimentFetchOptions)
 
-    def withHistory(self) -> "HistoryEntryFetchOptions":
+    def withHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("history", HistoryEntryFetchOptions)
 
-    def withHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withLeader(self) -> "PersonFetchOptions":
+    def withLeader(self) -> PersonFetchOptions:
         return self._with_field("leader", PersonFetchOptions)
 
-    def withLeaderUsing(self) -> "PersonFetchOptions":
+    def withLeaderUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withModifier(self) -> "PersonFetchOptions":
+    def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self) -> "PersonFetchOptions":
+    def withModifierUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSamples(self) -> "SampleFetchOptions":
+    def withSamples(self) -> SampleFetchOptions:
         return self._with_field("samples", SampleFetchOptions)
 
-    def withSamplesHistory(self) -> "HistoryEntryFetchOptions":
+    def withSamplesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("samplesHistory", HistoryEntryFetchOptions)
 
-    def withSamplesHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withSamplesHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withSamplesUsing(self) -> "SampleFetchOptions":
+    def withSamplesUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
-    def withSpace(self) -> "SpaceFetchOptions":
+    def withSpace(self) -> SpaceFetchOptions:
         return self._with_field("space", SpaceFetchOptions)
 
-    def withSpaceHistory(self) -> "HistoryEntryFetchOptions":
+    def withSpaceHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("spaceHistory", HistoryEntryFetchOptions)
 
-    def withSpaceHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withSpaceHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withSpaceUsing(self) -> "SpaceFetchOptions":
+    def withSpaceUsing(self) -> SpaceFetchOptions:
         return self._with_criterion(SpaceFetchOptions)
 
-    def withUnknownHistory(self) -> "HistoryEntryFetchOptions":
+    def withUnknownHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
-    def withUnknownHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withUnknownHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
 
-class ProjectSortOptions(EntitySortOptions):
+class ProjectSortOptions(EntitySortOptions[Any]):
     """as.dto.project.fetchoptions.ProjectSortOptions"""
 
     JSON_TYPE = "as.dto.project.fetchoptions.ProjectSortOptions"
 
 
-class GetProjectsOperation(GetObjectsOperation):
+class GetProjectsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.project.get.GetProjectsOperation"""
 
     JSON_TYPE = "as.dto.project.get.GetProjectsOperation"
 
 
-class GetProjectsOperationResult(GetObjectsOperationResult):
+class GetProjectsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.project.get.GetProjectsOperationResult"""
 
     JSON_TYPE = "as.dto.project.get.GetProjectsOperationResult"
@@ -10569,37 +10574,37 @@ class NoProjectSearchCriteria(DtoBase):
     JSON_TYPE = "as.dto.project.search.NoProjectSearchCriteria"
 
 
-class ProjectSearchCriteria(AbstractObjectSearchCriteria):
+class ProjectSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.project.search.ProjectSearchCriteria"""
 
     JSON_TYPE = "as.dto.project.search.ProjectSearchCriteria"
 
-    def withAndOperator(self) -> "ProjectSearchCriteria":
+    def withAndOperator(self) -> ProjectSearchCriteria:
         return self._with_criterion(ProjectSearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withOrOperator(self) -> "ProjectSearchCriteria":
+    def withOrOperator(self) -> ProjectSearchCriteria:
         return self._with_criterion(ProjectSearchCriteria)
 
-    def withPermId(self) -> "PermIdSearchCriteria":
+    def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
-    def withSpace(self) -> "SpaceSearchCriteria":
+    def withSpace(self) -> SpaceSearchCriteria:
         return self._with_criterion(SpaceSearchCriteria)
 
 
-class SearchProjectsOperation(SearchObjectsOperation):
+class SearchProjectsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.project.search.SearchProjectsOperation"""
 
     JSON_TYPE = "as.dto.project.search.SearchProjectsOperation"
 
 
-class SearchProjectsOperationResult(SearchObjectsOperationResult):
+class SearchProjectsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.project.search.SearchProjectsOperationResult"""
 
     JSON_TYPE = "as.dto.project.search.SearchProjectsOperationResult"
@@ -10612,18 +10617,18 @@ class ProjectUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.projectId: "IProjectId" | None = kwargs.get("projectId")
+        self.projectId: IProjectId | None = kwargs.get("projectId")
         self.freeze: bool | None = kwargs.get("freeze")
         self.freezeForExperiments: bool | None = kwargs.get("freezeForExperiments")
         self.freezeForSamples: bool | None = kwargs.get("freezeForSamples")
-        self.spaceId: "FieldUpdateValue"["ISpaceId"] | None = kwargs.get("spaceId")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.attachments: "AttachmentListUpdateValue" | None = kwargs.get("attachments")
+        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments")
 
-    def getProjectId(self) -> "IProjectId" | None:
+    def getProjectId(self) -> IProjectId | None:
         return self.projectId
 
-    def setProjectId(self, value: "IProjectId" | None) -> None:
+    def setProjectId(self, value: IProjectId | None) -> None:
         self.projectId = value
 
     def getFreeze(self) -> bool | None:
@@ -10644,32 +10649,32 @@ class ProjectUpdate(DtoBase):
     def setFreezeForSamples(self, value: bool | None) -> None:
         self.freezeForSamples = value
 
-    def getSpaceId(self) -> "FieldUpdateValue"["ISpaceId"] | None:
+    def getSpaceId(self) -> FieldUpdateValue[ISpaceId] | None:
         return self.spaceId
 
-    def setSpaceId(self, value: "FieldUpdateValue"["ISpaceId"] | None) -> None:
+    def setSpaceId(self, value: FieldUpdateValue[ISpaceId] | None) -> None:
         self.spaceId = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getAttachments(self) -> "AttachmentListUpdateValue" | None:
+    def getAttachments(self) -> AttachmentListUpdateValue | None:
         return self.attachments
 
-    def setAttachments(self, value: "AttachmentListUpdateValue" | None) -> None:
+    def setAttachments(self, value: AttachmentListUpdateValue | None) -> None:
         self.attachments = value
 
 
-class UpdateProjectsOperation(UpdateObjectsOperation):
+class UpdateProjectsOperation(UpdateObjectsOperation[Any]):
     """as.dto.project.update.UpdateProjectsOperation"""
 
     JSON_TYPE = "as.dto.project.update.UpdateProjectsOperation"
 
 
-class UpdateProjectsOperationResult(UpdateObjectsOperationResult):
+class UpdateProjectsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.project.update.UpdateProjectsOperationResult"""
 
     JSON_TYPE = "as.dto.project.update.UpdateProjectsOperationResult"
@@ -10703,35 +10708,35 @@ class PropertyAssignment(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "PropertyAssignmentFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "PropertyAssignmentPermId" | None = kwargs.get("permId")
+        self.fetchOptions: PropertyAssignmentFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: PropertyAssignmentPermId | None = kwargs.get("permId")
         self.section: str | None = kwargs.get("section")
         self.ordinal: int | None = kwargs.get("ordinal")
-        self.entityType: "IEntityType" | None = kwargs.get("entityType")
-        self.propertyType: "PropertyType" | None = kwargs.get("propertyType")
+        self.entityType: IEntityType | None = kwargs.get("entityType")
+        self.propertyType: PropertyType | None = kwargs.get("propertyType")
         self.mandatory: bool | None = kwargs.get("mandatory")
         self.showInEditView: bool | None = kwargs.get("showInEditView")
         self.showRawValueInForms: bool | None = kwargs.get("showRawValueInForms")
-        self.semanticAnnotations: list["SemanticAnnotation"] | None = kwargs.get("semanticAnnotations")
+        self.semanticAnnotations: list[SemanticAnnotation] | None = kwargs.get("semanticAnnotations")
         self.semanticAnnotationsInherited: bool | None = kwargs.get("semanticAnnotationsInherited")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.plugin: "Plugin" | None = kwargs.get("plugin")
+        self.plugin: Plugin | None = kwargs.get("plugin")
         self.unique: bool | None = kwargs.get("unique")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
         self.pattern: str | None = kwargs.get("pattern")
         self.patternType: str | None = kwargs.get("patternType")
 
-    def getFetchOptions(self) -> "PropertyAssignmentFetchOptions" | None:
+    def getFetchOptions(self) -> PropertyAssignmentFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "PropertyAssignmentFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: PropertyAssignmentFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "PropertyAssignmentPermId" | None:
+    def getPermId(self) -> PropertyAssignmentPermId | None:
         return self.permId
 
-    def setPermId(self, value: "PropertyAssignmentPermId" | None) -> None:
+    def setPermId(self, value: PropertyAssignmentPermId | None) -> None:
         self.permId = value
 
     def getSection(self) -> str | None:
@@ -10746,16 +10751,16 @@ class PropertyAssignment(DtoBase):
     def setOrdinal(self, value: int | None) -> None:
         self.ordinal = value
 
-    def getEntityType(self) -> "IEntityType" | None:
+    def getEntityType(self) -> IEntityType | None:
         return self.entityType
 
-    def setEntityType(self, value: "IEntityType" | None) -> None:
+    def setEntityType(self, value: IEntityType | None) -> None:
         self.entityType = value
 
-    def getPropertyType(self) -> "PropertyType" | None:
+    def getPropertyType(self) -> PropertyType | None:
         return self.propertyType
 
-    def setPropertyType(self, value: "PropertyType" | None) -> None:
+    def setPropertyType(self, value: PropertyType | None) -> None:
         self.propertyType = value
 
     def getMandatory(self) -> bool | None:
@@ -10776,10 +10781,10 @@ class PropertyAssignment(DtoBase):
     def setShowRawValueInForms(self, value: bool | None) -> None:
         self.showRawValueInForms = value
 
-    def getSemanticAnnotations(self) -> list["SemanticAnnotation"] | None:
+    def getSemanticAnnotations(self) -> list[SemanticAnnotation] | None:
         return self.semanticAnnotations
 
-    def setSemanticAnnotations(self, value: list["SemanticAnnotation"] | None) -> None:
+    def setSemanticAnnotations(self, value: list[SemanticAnnotation] | None) -> None:
         self.semanticAnnotations = value
 
     def getSemanticAnnotationsInherited(self) -> bool | None:
@@ -10788,10 +10793,10 @@ class PropertyAssignment(DtoBase):
     def setSemanticAnnotationsInherited(self, value: bool | None) -> None:
         self.semanticAnnotationsInherited = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -10800,10 +10805,10 @@ class PropertyAssignment(DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getPlugin(self) -> "Plugin" | None:
+    def getPlugin(self) -> Plugin | None:
         return self.plugin
 
-    def setPlugin(self, value: "Plugin" | None) -> None:
+    def setPlugin(self, value: Plugin | None) -> None:
         self.plugin = value
 
     def getUnique(self) -> bool | None:
@@ -10838,27 +10843,27 @@ class PropertyType(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "PropertyTypeFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: PropertyTypeFetchOptions | None = kwargs.get("fetchOptions")
         self.code: str | None = kwargs.get("code")
-        self.permId: "PropertyTypePermId" | None = kwargs.get("permId")
+        self.permId: PropertyTypePermId | None = kwargs.get("permId")
         self.label: str | None = kwargs.get("label")
         self.description: str | None = kwargs.get("description")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
-        self.dataType: "DataType" | None = kwargs.get("dataType")
-        self.vocabulary: "Vocabulary" | None = kwargs.get("vocabulary")
-        self.sampleType: "SampleType" | None = kwargs.get("sampleType")
+        self.dataType: DataType | None = kwargs.get("dataType")
+        self.vocabulary: Vocabulary | None = kwargs.get("vocabulary")
+        self.sampleType: SampleType | None = kwargs.get("sampleType")
         self.schema: str | None = kwargs.get("schema")
         self.transformation: str | None = kwargs.get("transformation")
-        self.semanticAnnotations: list["SemanticAnnotation"] | None = kwargs.get("semanticAnnotations")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.semanticAnnotations: list[SemanticAnnotation] | None = kwargs.get("semanticAnnotations")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.multiValue: bool | None = kwargs.get("multiValue")
 
-    def getFetchOptions(self) -> "PropertyTypeFetchOptions" | None:
+    def getFetchOptions(self) -> PropertyTypeFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "PropertyTypeFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: PropertyTypeFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getCode(self) -> str | None:
@@ -10867,10 +10872,10 @@ class PropertyType(DtoBase):
     def setCode(self, value: str | None) -> None:
         self.code = value
 
-    def getPermId(self) -> "PropertyTypePermId" | None:
+    def getPermId(self) -> PropertyTypePermId | None:
         return self.permId
 
-    def setPermId(self, value: "PropertyTypePermId" | None) -> None:
+    def setPermId(self, value: PropertyTypePermId | None) -> None:
         self.permId = value
 
     def getLabel(self) -> str | None:
@@ -10891,22 +10896,22 @@ class PropertyType(DtoBase):
     def setManagedInternally(self, value: bool | None) -> None:
         self.managedInternally = value
 
-    def getDataType(self) -> "DataType" | None:
+    def getDataType(self) -> DataType | None:
         return self.dataType
 
-    def setDataType(self, value: "DataType" | None) -> None:
+    def setDataType(self, value: DataType | None) -> None:
         self.dataType = value
 
-    def getVocabulary(self) -> "Vocabulary" | None:
+    def getVocabulary(self) -> Vocabulary | None:
         return self.vocabulary
 
-    def setVocabulary(self, value: "Vocabulary" | None) -> None:
+    def setVocabulary(self, value: Vocabulary | None) -> None:
         self.vocabulary = value
 
-    def getSampleType(self) -> "SampleType" | None:
+    def getSampleType(self) -> SampleType | None:
         return self.sampleType
 
-    def setSampleType(self, value: "SampleType" | None) -> None:
+    def setSampleType(self, value: SampleType | None) -> None:
         self.sampleType = value
 
     def getSchema(self) -> str | None:
@@ -10921,16 +10926,16 @@ class PropertyType(DtoBase):
     def setTransformation(self, value: str | None) -> None:
         self.transformation = value
 
-    def getSemanticAnnotations(self) -> list["SemanticAnnotation"] | None:
+    def getSemanticAnnotations(self) -> list[SemanticAnnotation] | None:
         return self.semanticAnnotations
 
-    def setSemanticAnnotations(self, value: list["SemanticAnnotation"] | None) -> None:
+    def setSemanticAnnotations(self, value: list[SemanticAnnotation] | None) -> None:
         self.semanticAnnotations = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -10952,13 +10957,13 @@ class PropertyType(DtoBase):
         self.multiValue = value
 
 
-class CreatePropertyTypesOperation(CreateObjectsOperation):
+class CreatePropertyTypesOperation(CreateObjectsOperation[Any]):
     """as.dto.property.create.CreatePropertyTypesOperation"""
 
     JSON_TYPE = "as.dto.property.create.CreatePropertyTypesOperation"
 
 
-class CreatePropertyTypesOperationResult(CreateObjectsOperationResult):
+class CreatePropertyTypesOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.property.create.CreatePropertyTypesOperationResult"""
 
     JSON_TYPE = "as.dto.property.create.CreatePropertyTypesOperationResult"
@@ -10973,8 +10978,8 @@ class PropertyAssignmentCreation(DtoBase):
         super().__init__(**kwargs)
         self.section: str | None = kwargs.get("section")
         self.ordinal: int | None = kwargs.get("ordinal")
-        self.propertyTypeId: "IPropertyTypeId" | None = kwargs.get("propertyTypeId")
-        self.pluginId: "IPluginId" | None = kwargs.get("pluginId")
+        self.propertyTypeId: IPropertyTypeId | None = kwargs.get("propertyTypeId")
+        self.pluginId: IPluginId | None = kwargs.get("pluginId")
         self.mandatory: bool | None = kwargs.get("mandatory")
         self.initialValueForExistingEntities: str | None = kwargs.get("initialValueForExistingEntities")
         self.showInEditView: bool | None = kwargs.get("showInEditView")
@@ -10996,16 +11001,16 @@ class PropertyAssignmentCreation(DtoBase):
     def setOrdinal(self, value: int | None) -> None:
         self.ordinal = value
 
-    def getPropertyTypeId(self) -> "IPropertyTypeId" | None:
+    def getPropertyTypeId(self) -> IPropertyTypeId | None:
         return self.propertyTypeId
 
-    def setPropertyTypeId(self, value: "IPropertyTypeId" | None) -> None:
+    def setPropertyTypeId(self, value: IPropertyTypeId | None) -> None:
         self.propertyTypeId = value
 
-    def getPluginId(self) -> "IPluginId" | None:
+    def getPluginId(self) -> IPluginId | None:
         return self.pluginId
 
-    def setPluginId(self, value: "IPluginId" | None) -> None:
+    def setPluginId(self, value: IPluginId | None) -> None:
         self.pluginId = value
 
     def getMandatory(self) -> bool | None:
@@ -11068,9 +11073,9 @@ class PropertyTypeCreation(DtoBase):
         self.label: str | None = kwargs.get("label")
         self.description: str | None = kwargs.get("description")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
-        self.dataType: "DataType" | None = kwargs.get("dataType")
-        self.vocabularyId: "IVocabularyId" | None = kwargs.get("vocabularyId")
-        self.sampleTypeId: "IEntityTypeId" | None = kwargs.get("sampleTypeId")
+        self.dataType: DataType | None = kwargs.get("dataType")
+        self.vocabularyId: IVocabularyId | None = kwargs.get("vocabularyId")
+        self.sampleTypeId: IEntityTypeId | None = kwargs.get("sampleTypeId")
         self.schema: str | None = kwargs.get("schema")
         self.transformation: str | None = kwargs.get("transformation")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
@@ -11100,22 +11105,22 @@ class PropertyTypeCreation(DtoBase):
     def setManagedInternally(self, value: bool | None) -> None:
         self.managedInternally = value
 
-    def getDataType(self) -> "DataType" | None:
+    def getDataType(self) -> DataType | None:
         return self.dataType
 
-    def setDataType(self, value: "DataType" | None) -> None:
+    def setDataType(self, value: DataType | None) -> None:
         self.dataType = value
 
-    def getVocabularyId(self) -> "IVocabularyId" | None:
+    def getVocabularyId(self) -> IVocabularyId | None:
         return self.vocabularyId
 
-    def setVocabularyId(self, value: "IVocabularyId" | None) -> None:
+    def setVocabularyId(self, value: IVocabularyId | None) -> None:
         self.vocabularyId = value
 
-    def getSampleTypeId(self) -> "IEntityTypeId" | None:
+    def getSampleTypeId(self) -> IEntityTypeId | None:
         return self.sampleTypeId
 
-    def setSampleTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setSampleTypeId(self, value: IEntityTypeId | None) -> None:
         self.sampleTypeId = value
 
     def getSchema(self) -> str | None:
@@ -11143,7 +11148,7 @@ class PropertyTypeCreation(DtoBase):
         self.multiValue = value
 
 
-class DeletePropertyTypesOperation(DeleteObjectsOperation):
+class DeletePropertyTypesOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.property.delete.DeletePropertyTypesOperation"""
 
     JSON_TYPE = "as.dto.property.delete.DeletePropertyTypesOperation"
@@ -11155,94 +11160,94 @@ class DeletePropertyTypesOperationResult(DeleteObjectsWithoutTrashOperationResul
     JSON_TYPE = "as.dto.property.delete.DeletePropertyTypesOperationResult"
 
 
-class PropertyTypeDeletionOptions(AbstractObjectDeletionOptions):
+class PropertyTypeDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.property.delete.PropertyTypeDeletionOptions"""
 
     JSON_TYPE = "as.dto.property.delete.PropertyTypeDeletionOptions"
 
 
-class PropertyAssignmentFetchOptions(FetchOptions):
+class PropertyAssignmentFetchOptions(FetchOptions[Any]):
     """as.dto.property.fetchoptions.PropertyAssignmentFetchOptions"""
 
     JSON_TYPE = "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.entityType: "EntityTypeFetchOptions" | None = kwargs.get("entityType")
-        self.propertyType: "PropertyTypeFetchOptions" | None = kwargs.get("propertyType")
-        self.semanticAnnotations: "SemanticAnnotationFetchOptions" | None = kwargs.get("semanticAnnotations")
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.sort: "PropertyAssignmentSortOptions" | None = kwargs.get("sort")
-        self.plugin: "PluginFetchOptions" | None = kwargs.get("plugin")
+        self.entityType: EntityTypeFetchOptions | None = kwargs.get("entityType")
+        self.propertyType: PropertyTypeFetchOptions | None = kwargs.get("propertyType")
+        self.semanticAnnotations: SemanticAnnotationFetchOptions | None = kwargs.get("semanticAnnotations")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.sort: PropertyAssignmentSortOptions | None = kwargs.get("sort")
+        self.plugin: PluginFetchOptions | None = kwargs.get("plugin")
 
-    def getEntityType(self) -> "EntityTypeFetchOptions" | None:
+    def getEntityType(self) -> EntityTypeFetchOptions | None:
         return self.entityType
 
-    def setEntityType(self, value: "EntityTypeFetchOptions" | None) -> None:
+    def setEntityType(self, value: EntityTypeFetchOptions | None) -> None:
         self.entityType = value
 
-    def getPropertyType(self) -> "PropertyTypeFetchOptions" | None:
+    def getPropertyType(self) -> PropertyTypeFetchOptions | None:
         return self.propertyType
 
-    def setPropertyType(self, value: "PropertyTypeFetchOptions" | None) -> None:
+    def setPropertyType(self, value: PropertyTypeFetchOptions | None) -> None:
         self.propertyType = value
 
-    def getSemanticAnnotations(self) -> "SemanticAnnotationFetchOptions" | None:
+    def getSemanticAnnotations(self) -> SemanticAnnotationFetchOptions | None:
         return self.semanticAnnotations
 
-    def setSemanticAnnotations(self, value: "SemanticAnnotationFetchOptions" | None) -> None:
+    def setSemanticAnnotations(self, value: SemanticAnnotationFetchOptions | None) -> None:
         self.semanticAnnotations = value
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getSort(self) -> "PropertyAssignmentSortOptions" | None:
+    def getSort(self) -> PropertyAssignmentSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "PropertyAssignmentSortOptions" | None) -> None:
+    def setSort(self, value: PropertyAssignmentSortOptions | None) -> None:
         self.sort = value
 
-    def getPlugin(self) -> "PluginFetchOptions" | None:
+    def getPlugin(self) -> PluginFetchOptions | None:
         return self.plugin
 
-    def setPlugin(self, value: "PluginFetchOptions" | None) -> None:
+    def setPlugin(self, value: PluginFetchOptions | None) -> None:
         self.plugin = value
 
-    def withEntityType(self) -> "EntityTypeFetchOptions":
+    def withEntityType(self) -> EntityTypeFetchOptions:
         return self._with_field("entityType", EntityTypeFetchOptions)
 
-    def withEntityTypeUsing(self) -> "EntityTypeFetchOptions":
+    def withEntityTypeUsing(self) -> EntityTypeFetchOptions:
         return self._with_criterion(EntityTypeFetchOptions)
 
-    def withPlugin(self) -> "PluginFetchOptions":
+    def withPlugin(self) -> PluginFetchOptions:
         return self._with_field("plugin", PluginFetchOptions)
 
-    def withPluginUsing(self) -> "PluginFetchOptions":
+    def withPluginUsing(self) -> PluginFetchOptions:
         return self._with_criterion(PluginFetchOptions)
 
-    def withPropertyType(self) -> "PropertyTypeFetchOptions":
+    def withPropertyType(self) -> PropertyTypeFetchOptions:
         return self._with_field("propertyType", PropertyTypeFetchOptions)
 
-    def withPropertyTypeUsing(self) -> "PropertyTypeFetchOptions":
+    def withPropertyTypeUsing(self) -> PropertyTypeFetchOptions:
         return self._with_criterion(PropertyTypeFetchOptions)
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSemanticAnnotations(self) -> "SemanticAnnotationFetchOptions":
+    def withSemanticAnnotations(self) -> SemanticAnnotationFetchOptions:
         return self._with_field("semanticAnnotations", SemanticAnnotationFetchOptions)
 
-    def withSemanticAnnotationsUsing(self) -> "SemanticAnnotationFetchOptions":
+    def withSemanticAnnotationsUsing(self) -> SemanticAnnotationFetchOptions:
         return self._with_criterion(SemanticAnnotationFetchOptions)
 
 
-class PropertyAssignmentSortOptions(SortOptions):
+class PropertyAssignmentSortOptions(SortOptions[Any]):
     """as.dto.property.fetchoptions.PropertyAssignmentSortOptions"""
 
     JSON_TYPE = "as.dto.property.fetchoptions.PropertyAssignmentSortOptions"
@@ -11254,87 +11259,87 @@ class PropertyFetchOptions(EmptyFetchOptions):
     JSON_TYPE = "as.dto.property.fetchoptions.PropertyFetchOptions"
 
 
-class PropertyTypeFetchOptions(FetchOptions):
+class PropertyTypeFetchOptions(FetchOptions[Any]):
     """as.dto.property.fetchoptions.PropertyTypeFetchOptions"""
 
     JSON_TYPE = "as.dto.property.fetchoptions.PropertyTypeFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.vocabulary: "VocabularyFetchOptions" | None = kwargs.get("vocabulary")
-        self.sampleType: "SampleTypeFetchOptions" | None = kwargs.get("sampleType")
-        self.semanticAnnotations: "SemanticAnnotationFetchOptions" | None = kwargs.get("semanticAnnotations")
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.sort: "PropertyTypeSortOptions" | None = kwargs.get("sort")
+        self.vocabulary: VocabularyFetchOptions | None = kwargs.get("vocabulary")
+        self.sampleType: SampleTypeFetchOptions | None = kwargs.get("sampleType")
+        self.semanticAnnotations: SemanticAnnotationFetchOptions | None = kwargs.get("semanticAnnotations")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.sort: PropertyTypeSortOptions | None = kwargs.get("sort")
 
-    def getVocabulary(self) -> "VocabularyFetchOptions" | None:
+    def getVocabulary(self) -> VocabularyFetchOptions | None:
         return self.vocabulary
 
-    def setVocabulary(self, value: "VocabularyFetchOptions" | None) -> None:
+    def setVocabulary(self, value: VocabularyFetchOptions | None) -> None:
         self.vocabulary = value
 
-    def getSampleType(self) -> "SampleTypeFetchOptions" | None:
+    def getSampleType(self) -> SampleTypeFetchOptions | None:
         return self.sampleType
 
-    def setSampleType(self, value: "SampleTypeFetchOptions" | None) -> None:
+    def setSampleType(self, value: SampleTypeFetchOptions | None) -> None:
         self.sampleType = value
 
-    def getSemanticAnnotations(self) -> "SemanticAnnotationFetchOptions" | None:
+    def getSemanticAnnotations(self) -> SemanticAnnotationFetchOptions | None:
         return self.semanticAnnotations
 
-    def setSemanticAnnotations(self, value: "SemanticAnnotationFetchOptions" | None) -> None:
+    def setSemanticAnnotations(self, value: SemanticAnnotationFetchOptions | None) -> None:
         self.semanticAnnotations = value
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getSort(self) -> "PropertyTypeSortOptions" | None:
+    def getSort(self) -> PropertyTypeSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "PropertyTypeSortOptions" | None) -> None:
+    def setSort(self, value: PropertyTypeSortOptions | None) -> None:
         self.sort = value
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSampleType(self) -> "SampleTypeFetchOptions":
+    def withSampleType(self) -> SampleTypeFetchOptions:
         return self._with_field("sampleType", SampleTypeFetchOptions)
 
-    def withSampleTypeUsing(self) -> "SampleTypeFetchOptions":
+    def withSampleTypeUsing(self) -> SampleTypeFetchOptions:
         return self._with_criterion(SampleTypeFetchOptions)
 
-    def withSemanticAnnotations(self) -> "SemanticAnnotationFetchOptions":
+    def withSemanticAnnotations(self) -> SemanticAnnotationFetchOptions:
         return self._with_field("semanticAnnotations", SemanticAnnotationFetchOptions)
 
-    def withSemanticAnnotationsUsing(self) -> "SemanticAnnotationFetchOptions":
+    def withSemanticAnnotationsUsing(self) -> SemanticAnnotationFetchOptions:
         return self._with_criterion(SemanticAnnotationFetchOptions)
 
-    def withVocabulary(self) -> "VocabularyFetchOptions":
+    def withVocabulary(self) -> VocabularyFetchOptions:
         return self._with_field("vocabulary", VocabularyFetchOptions)
 
-    def withVocabularyUsing(self) -> "VocabularyFetchOptions":
+    def withVocabularyUsing(self) -> VocabularyFetchOptions:
         return self._with_criterion(VocabularyFetchOptions)
 
 
-class PropertyTypeSortOptions(SortOptions):
+class PropertyTypeSortOptions(SortOptions[Any]):
     """as.dto.property.fetchoptions.PropertyTypeSortOptions"""
 
     JSON_TYPE = "as.dto.property.fetchoptions.PropertyTypeSortOptions"
 
 
-class GetPropertyTypesOperation(GetObjectsOperation):
+class GetPropertyTypesOperation(GetObjectsOperation[Any, Any]):
     """as.dto.property.get.GetPropertyTypesOperation"""
 
     JSON_TYPE = "as.dto.property.get.GetPropertyTypesOperation"
 
 
-class GetPropertyTypesOperationResult(GetObjectsOperationResult):
+class GetPropertyTypesOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.property.get.GetPropertyTypesOperationResult"""
 
     JSON_TYPE = "as.dto.property.get.GetPropertyTypesOperationResult"
@@ -11359,19 +11364,19 @@ class PropertyAssignmentPermId(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.entityTypeId: "IEntityTypeId" | None = kwargs.get("entityTypeId")
-        self.propertyTypeId: "IPropertyTypeId" | None = kwargs.get("propertyTypeId")
+        self.entityTypeId: IEntityTypeId | None = kwargs.get("entityTypeId")
+        self.propertyTypeId: IPropertyTypeId | None = kwargs.get("propertyTypeId")
 
-    def getEntityTypeId(self) -> "IEntityTypeId" | None:
+    def getEntityTypeId(self) -> IEntityTypeId | None:
         return self.entityTypeId
 
-    def setEntityTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setEntityTypeId(self, value: IEntityTypeId | None) -> None:
         self.entityTypeId = value
 
-    def getPropertyTypeId(self) -> "IPropertyTypeId" | None:
+    def getPropertyTypeId(self) -> IPropertyTypeId | None:
         return self.propertyTypeId
 
-    def setPropertyTypeId(self, value: "IPropertyTypeId" | None) -> None:
+    def setPropertyTypeId(self, value: IPropertyTypeId | None) -> None:
         self.propertyTypeId = value
 
 
@@ -11381,73 +11386,73 @@ class PropertyTypePermId(ObjectPermId):
     JSON_TYPE = "as.dto.property.id.PropertyTypePermId"
 
 
-class PropertyAssignmentSearchCriteria(AbstractObjectSearchCriteria):
+class PropertyAssignmentSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.property.search.PropertyAssignmentSearchCriteria"""
 
     JSON_TYPE = "as.dto.property.search.PropertyAssignmentSearchCriteria"
 
-    def withAndOperator(self) -> "PropertyAssignmentSearchCriteria":
+    def withAndOperator(self) -> PropertyAssignmentSearchCriteria:
         return self._with_criterion(PropertyAssignmentSearchCriteria)
 
-    def withEntityType(self) -> "EntityTypeSearchCriteria":
+    def withEntityType(self) -> EntityTypeSearchCriteria:
         return self._with_criterion(EntityTypeSearchCriteria)
 
-    def withIds(self) -> "IdsSearchCriteria":
+    def withIds(self) -> IdsSearchCriteria[IPropertyAssignmentId]:
         return self._with_criterion(IdsSearchCriteria)
 
-    def withOrOperator(self) -> "PropertyAssignmentSearchCriteria":
+    def withOrOperator(self) -> PropertyAssignmentSearchCriteria:
         return self._with_criterion(PropertyAssignmentSearchCriteria)
 
-    def withPropertyType(self) -> "PropertyTypeSearchCriteria":
+    def withPropertyType(self) -> PropertyTypeSearchCriteria:
         return self._with_criterion(PropertyTypeSearchCriteria)
 
-    def withSemanticAnnotations(self) -> "SemanticAnnotationSearchCriteria":
+    def withSemanticAnnotations(self) -> SemanticAnnotationSearchCriteria:
         return self._with_criterion(SemanticAnnotationSearchCriteria)
 
 
-class PropertyTypeSearchCriteria(AbstractObjectSearchCriteria):
+class PropertyTypeSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.property.search.PropertyTypeSearchCriteria"""
 
     JSON_TYPE = "as.dto.property.search.PropertyTypeSearchCriteria"
 
-    def withAndOperator(self) -> "PropertyTypeSearchCriteria":
+    def withAndOperator(self) -> PropertyTypeSearchCriteria:
         return self._with_criterion(PropertyTypeSearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withIds(self) -> "IdsSearchCriteria":
+    def withIds(self) -> IdsSearchCriteria[IPropertyTypeId]:
         return self._with_criterion(IdsSearchCriteria)
 
-    def withOrOperator(self) -> "PropertyTypeSearchCriteria":
+    def withOrOperator(self) -> PropertyTypeSearchCriteria:
         return self._with_criterion(PropertyTypeSearchCriteria)
 
-    def withSemanticAnnotations(self) -> "SemanticAnnotationSearchCriteria":
+    def withSemanticAnnotations(self) -> SemanticAnnotationSearchCriteria:
         return self._with_criterion(SemanticAnnotationSearchCriteria)
 
 
-class SearchPropertyAssignmentsOperation(SearchObjectsOperation):
+class SearchPropertyAssignmentsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.property.search.SearchPropertyAssignmentsOperation"""
 
     JSON_TYPE = "as.dto.property.search.SearchPropertyAssignmentsOperation"
 
 
-class SearchPropertyAssignmentsOperationResult(SearchObjectsOperationResult):
+class SearchPropertyAssignmentsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.property.search.SearchPropertyAssignmentsOperationResult"""
 
     JSON_TYPE = "as.dto.property.search.SearchPropertyAssignmentsOperationResult"
 
 
-class SearchPropertyTypesOperation(SearchObjectsOperation):
+class SearchPropertyTypesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.property.search.SearchPropertyTypesOperation"""
 
     JSON_TYPE = "as.dto.property.search.SearchPropertyTypesOperation"
 
 
-class SearchPropertyTypesOperationResult(SearchObjectsOperationResult):
+class SearchPropertyTypesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.property.search.SearchPropertyTypesOperationResult"""
 
     JSON_TYPE = "as.dto.property.search.SearchPropertyTypesOperationResult"
@@ -11460,71 +11465,71 @@ class PropertyTypeUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.typeId: "IPropertyTypeId" | None = kwargs.get("typeId")
-        self.dataType: "DataType" | None = kwargs.get("dataType")
-        self.label: "FieldUpdateValue"[str] | None = kwargs.get("label")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.schema: "FieldUpdateValue"[str] | None = kwargs.get("schema")
-        self.transformation: "FieldUpdateValue"[str] | None = kwargs.get("transformation")
-        self.metaData: "ListUpdateMapValues" | None = kwargs.get("metaData")
-        self.managedInternally: "FieldUpdateValue"[bool] | None = kwargs.get("managedInternally")
+        self.typeId: IPropertyTypeId | None = kwargs.get("typeId")
+        self.dataType: DataType | None = kwargs.get("dataType")
+        self.label: FieldUpdateValue[str] | None = kwargs.get("label")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.schema: FieldUpdateValue[str] | None = kwargs.get("schema")
+        self.transformation: FieldUpdateValue[str] | None = kwargs.get("transformation")
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
 
-    def getTypeId(self) -> "IPropertyTypeId" | None:
+    def getTypeId(self) -> IPropertyTypeId | None:
         return self.typeId
 
-    def setTypeId(self, value: "IPropertyTypeId" | None) -> None:
+    def setTypeId(self, value: IPropertyTypeId | None) -> None:
         self.typeId = value
 
-    def getDataType(self) -> "DataType" | None:
+    def getDataType(self) -> DataType | None:
         return self.dataType
 
-    def setDataType(self, value: "DataType" | None) -> None:
+    def setDataType(self, value: DataType | None) -> None:
         self.dataType = value
 
-    def getLabel(self) -> "FieldUpdateValue"[str] | None:
+    def getLabel(self) -> FieldUpdateValue[str] | None:
         return self.label
 
-    def setLabel(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setLabel(self, value: FieldUpdateValue[str] | None) -> None:
         self.label = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getSchema(self) -> "FieldUpdateValue"[str] | None:
+    def getSchema(self) -> FieldUpdateValue[str] | None:
         return self.schema
 
-    def setSchema(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setSchema(self, value: FieldUpdateValue[str] | None) -> None:
         self.schema = value
 
-    def getTransformation(self) -> "FieldUpdateValue"[str] | None:
+    def getTransformation(self) -> FieldUpdateValue[str] | None:
         return self.transformation
 
-    def setTransformation(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setTransformation(self, value: FieldUpdateValue[str] | None) -> None:
         self.transformation = value
 
-    def getMetaData(self) -> "ListUpdateMapValues" | None:
+    def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
-    def setMetaData(self, value: "ListUpdateMapValues" | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> "FieldUpdateValue"[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
         self.managedInternally = value
 
 
-class UpdatePropertyTypesOperation(UpdateObjectsOperation):
+class UpdatePropertyTypesOperation(UpdateObjectsOperation[Any]):
     """as.dto.property.update.UpdatePropertyTypesOperation"""
 
     JSON_TYPE = "as.dto.property.update.UpdatePropertyTypesOperation"
 
 
-class UpdatePropertyTypesOperationResult(UpdateObjectsOperationResult):
+class UpdatePropertyTypesOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.property.update.UpdatePropertyTypesOperationResult"""
 
     JSON_TYPE = "as.dto.property.update.UpdatePropertyTypesOperationResult"
@@ -11537,30 +11542,30 @@ class Query(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "QueryFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "IQueryId" | None = kwargs.get("permId")
+        self.fetchOptions: QueryFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: IQueryId | None = kwargs.get("permId")
         self.name: str | None = kwargs.get("name")
         self.description: str | None = kwargs.get("description")
-        self.databaseId: "IQueryDatabaseId" | None = kwargs.get("databaseId")
+        self.databaseId: IQueryDatabaseId | None = kwargs.get("databaseId")
         self.databaseLabel: str | None = kwargs.get("databaseLabel")
-        self.queryType: "QueryType" | None = kwargs.get("queryType")
+        self.queryType: QueryType | None = kwargs.get("queryType")
         self.entityTypeCodePattern: str | None = kwargs.get("entityTypeCodePattern")
         self.sql: str | None = kwargs.get("sql")
         self.publicFlag: bool | None = kwargs.get("publicFlag")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
 
-    def getFetchOptions(self) -> "QueryFetchOptions" | None:
+    def getFetchOptions(self) -> QueryFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "QueryFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: QueryFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "IQueryId" | None:
+    def getPermId(self) -> IQueryId | None:
         return self.permId
 
-    def setPermId(self, value: "IQueryId" | None) -> None:
+    def setPermId(self, value: IQueryId | None) -> None:
         self.permId = value
 
     def getName(self) -> str | None:
@@ -11575,10 +11580,10 @@ class Query(DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getDatabaseId(self) -> "IQueryDatabaseId" | None:
+    def getDatabaseId(self) -> IQueryDatabaseId | None:
         return self.databaseId
 
-    def setDatabaseId(self, value: "IQueryDatabaseId" | None) -> None:
+    def setDatabaseId(self, value: IQueryDatabaseId | None) -> None:
         self.databaseId = value
 
     def getDatabaseLabel(self) -> str | None:
@@ -11587,10 +11592,10 @@ class Query(DtoBase):
     def setDatabaseLabel(self, value: str | None) -> None:
         self.databaseLabel = value
 
-    def getQueryType(self) -> "QueryType" | None:
+    def getQueryType(self) -> QueryType | None:
         return self.queryType
 
-    def setQueryType(self, value: "QueryType" | None) -> None:
+    def setQueryType(self, value: QueryType | None) -> None:
         self.queryType = value
 
     def getEntityTypeCodePattern(self) -> str | None:
@@ -11617,10 +11622,10 @@ class Query(DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getModificationDate(self) -> datetime | None:
@@ -11637,24 +11642,24 @@ class QueryDatabase(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "QueryDatabaseFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "QueryDatabaseName" | None = kwargs.get("permId")
+        self.fetchOptions: QueryDatabaseFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: QueryDatabaseName | None = kwargs.get("permId")
         self.name: str | None = kwargs.get("name")
         self.label: str | None = kwargs.get("label")
-        self.space: "Space" | None = kwargs.get("space")
-        self.creatorMinimalRole: "Role" | None = kwargs.get("creatorMinimalRole")
-        self.creatorMinimalRoleLevel: "RoleLevel" | None = kwargs.get("creatorMinimalRoleLevel")
+        self.space: Space | None = kwargs.get("space")
+        self.creatorMinimalRole: Role | None = kwargs.get("creatorMinimalRole")
+        self.creatorMinimalRoleLevel: RoleLevel | None = kwargs.get("creatorMinimalRoleLevel")
 
-    def getFetchOptions(self) -> "QueryDatabaseFetchOptions" | None:
+    def getFetchOptions(self) -> QueryDatabaseFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "QueryDatabaseFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: QueryDatabaseFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "QueryDatabaseName" | None:
+    def getPermId(self) -> QueryDatabaseName | None:
         return self.permId
 
-    def setPermId(self, value: "QueryDatabaseName" | None) -> None:
+    def setPermId(self, value: QueryDatabaseName | None) -> None:
         self.permId = value
 
     def getName(self) -> str | None:
@@ -11669,22 +11674,22 @@ class QueryDatabase(DtoBase):
     def setLabel(self, value: str | None) -> None:
         self.label = value
 
-    def getSpace(self) -> "Space" | None:
+    def getSpace(self) -> Space | None:
         return self.space
 
-    def setSpace(self, value: "Space" | None) -> None:
+    def setSpace(self, value: Space | None) -> None:
         self.space = value
 
-    def getCreatorMinimalRole(self) -> "Role" | None:
+    def getCreatorMinimalRole(self) -> Role | None:
         return self.creatorMinimalRole
 
-    def setCreatorMinimalRole(self, value: "Role" | None) -> None:
+    def setCreatorMinimalRole(self, value: Role | None) -> None:
         self.creatorMinimalRole = value
 
-    def getCreatorMinimalRoleLevel(self) -> "RoleLevel" | None:
+    def getCreatorMinimalRoleLevel(self) -> RoleLevel | None:
         return self.creatorMinimalRoleLevel
 
-    def setCreatorMinimalRoleLevel(self, value: "RoleLevel" | None) -> None:
+    def setCreatorMinimalRoleLevel(self, value: RoleLevel | None) -> None:
         self.creatorMinimalRoleLevel = value
 
 
@@ -11697,13 +11702,13 @@ class QueryType(str, Enum):
     DATA_SET = "DATA_SET"
 
 
-class CreateQueriesOperation(CreateObjectsOperation):
+class CreateQueriesOperation(CreateObjectsOperation[Any]):
     """as.dto.query.create.CreateQueriesOperation"""
 
     JSON_TYPE = "as.dto.query.create.CreateQueriesOperation"
 
 
-class CreateQueriesOperationResult(CreateObjectsOperationResult):
+class CreateQueriesOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.query.create.CreateQueriesOperationResult"""
 
     JSON_TYPE = "as.dto.query.create.CreateQueriesOperationResult"
@@ -11717,8 +11722,8 @@ class QueryCreation(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.name: str | None = kwargs.get("name")
-        self.databaseId: "IQueryDatabaseId" | None = kwargs.get("databaseId")
-        self.queryType: "QueryType" | None = kwargs.get("queryType")
+        self.databaseId: IQueryDatabaseId | None = kwargs.get("databaseId")
+        self.queryType: QueryType | None = kwargs.get("queryType")
         self.entityTypeCodePattern: str | None = kwargs.get("entityTypeCodePattern")
         self.description: str | None = kwargs.get("description")
         self.sql: str | None = kwargs.get("sql")
@@ -11730,16 +11735,16 @@ class QueryCreation(DtoBase):
     def setName(self, value: str | None) -> None:
         self.name = value
 
-    def getDatabaseId(self) -> "IQueryDatabaseId" | None:
+    def getDatabaseId(self) -> IQueryDatabaseId | None:
         return self.databaseId
 
-    def setDatabaseId(self, value: "IQueryDatabaseId" | None) -> None:
+    def setDatabaseId(self, value: IQueryDatabaseId | None) -> None:
         self.databaseId = value
 
-    def getQueryType(self) -> "QueryType" | None:
+    def getQueryType(self) -> QueryType | None:
         return self.queryType
 
-    def setQueryType(self, value: "QueryType" | None) -> None:
+    def setQueryType(self, value: QueryType | None) -> None:
         self.queryType = value
 
     def getEntityTypeCodePattern(self) -> str | None:
@@ -11767,7 +11772,7 @@ class QueryCreation(DtoBase):
         self.publicFlag = value
 
 
-class DeleteQueriesOperation(DeleteObjectsOperation):
+class DeleteQueriesOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.query.delete.DeleteQueriesOperation"""
 
     JSON_TYPE = "as.dto.query.delete.DeleteQueriesOperation"
@@ -11779,7 +11784,7 @@ class DeleteQueriesOperationResult(DeleteObjectsWithoutTrashOperationResult):
     JSON_TYPE = "as.dto.query.delete.DeleteQueriesOperationResult"
 
 
-class QueryDeletionOptions(AbstractObjectDeletionOptions):
+class QueryDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.query.delete.QueryDeletionOptions"""
 
     JSON_TYPE = "as.dto.query.delete.QueryDeletionOptions"
@@ -11792,19 +11797,19 @@ class ExecuteQueryOperation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.queryId: "IQueryId" | None = kwargs.get("queryId")
-        self.options: "QueryExecutionOptions" | None = kwargs.get("options")
+        self.queryId: IQueryId | None = kwargs.get("queryId")
+        self.options: QueryExecutionOptions | None = kwargs.get("options")
 
-    def getQueryId(self) -> "IQueryId" | None:
+    def getQueryId(self) -> IQueryId | None:
         return self.queryId
 
-    def setQueryId(self, value: "IQueryId" | None) -> None:
+    def setQueryId(self, value: IQueryId | None) -> None:
         self.queryId = value
 
-    def getOptions(self) -> "QueryExecutionOptions" | None:
+    def getOptions(self) -> QueryExecutionOptions | None:
         return self.options
 
-    def setOptions(self, value: "QueryExecutionOptions" | None) -> None:
+    def setOptions(self, value: QueryExecutionOptions | None) -> None:
         self.options = value
 
 
@@ -11815,12 +11820,12 @@ class ExecuteQueryOperationResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.result: "TableModel" | None = kwargs.get("result")
+        self.result: TableModel | None = kwargs.get("result")
 
-    def getResult(self) -> "TableModel" | None:
+    def getResult(self) -> TableModel | None:
         return self.result
 
-    def setResult(self, value: "TableModel" | None) -> None:
+    def setResult(self, value: TableModel | None) -> None:
         self.result = value
 
 
@@ -11832,7 +11837,7 @@ class ExecuteSqlOperation(DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.sql: str | None = kwargs.get("sql")
-        self.options: "SqlExecutionOptions" | None = kwargs.get("options")
+        self.options: SqlExecutionOptions | None = kwargs.get("options")
 
     def getSql(self) -> str | None:
         return self.sql
@@ -11840,10 +11845,10 @@ class ExecuteSqlOperation(DtoBase):
     def setSql(self, value: str | None) -> None:
         self.sql = value
 
-    def getOptions(self) -> "SqlExecutionOptions" | None:
+    def getOptions(self) -> SqlExecutionOptions | None:
         return self.options
 
-    def setOptions(self, value: "SqlExecutionOptions" | None) -> None:
+    def setOptions(self, value: SqlExecutionOptions | None) -> None:
         self.options = value
 
 
@@ -11854,12 +11859,12 @@ class ExecuteSqlOperationResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.result: "TableModel" | None = kwargs.get("result")
+        self.result: TableModel | None = kwargs.get("result")
 
-    def getResult(self) -> "TableModel" | None:
+    def getResult(self) -> TableModel | None:
         return self.result
 
-    def setResult(self, value: "TableModel" | None) -> None:
+    def setResult(self, value: TableModel | None) -> None:
         self.result = value
 
 
@@ -11878,10 +11883,10 @@ class QueryExecutionOptions(DtoBase):
     def setParameters(self, value: dict[str, str] | None) -> None:
         self.parameters = value
 
-    def withParameter(self) -> "QueryExecutionOptions":
+    def withParameter(self) -> QueryExecutionOptions:
         return self._with_criterion(QueryExecutionOptions)
 
-    def withParameters(self) -> "QueryExecutionOptions":
+    def withParameters(self) -> QueryExecutionOptions:
         return self._with_field("parameters", QueryExecutionOptions)
 
 
@@ -11892,13 +11897,13 @@ class SqlExecutionOptions(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.databaseId: "IQueryDatabaseId" | None = kwargs.get("databaseId")
+        self.databaseId: IQueryDatabaseId | None = kwargs.get("databaseId")
         self.parameters: dict[str, str] | None = kwargs.get("parameters")
 
-    def getDatabaseId(self) -> "IQueryDatabaseId" | None:
+    def getDatabaseId(self) -> IQueryDatabaseId | None:
         return self.databaseId
 
-    def setDatabaseId(self, value: "IQueryDatabaseId" | None) -> None:
+    def setDatabaseId(self, value: IQueryDatabaseId | None) -> None:
         self.databaseId = value
 
     def getParameters(self) -> dict[str, str] | None:
@@ -11907,105 +11912,105 @@ class SqlExecutionOptions(DtoBase):
     def setParameters(self, value: dict[str, str] | None) -> None:
         self.parameters = value
 
-    def withDatabaseId(self) -> "SqlExecutionOptions":
+    def withDatabaseId(self) -> SqlExecutionOptions:
         return self._with_field("databaseId", SqlExecutionOptions)
 
-    def withParameter(self) -> "SqlExecutionOptions":
+    def withParameter(self) -> SqlExecutionOptions:
         return self._with_criterion(SqlExecutionOptions)
 
-    def withParameters(self) -> "SqlExecutionOptions":
+    def withParameters(self) -> SqlExecutionOptions:
         return self._with_field("parameters", SqlExecutionOptions)
 
 
-class QueryDatabaseFetchOptions(FetchOptions):
+class QueryDatabaseFetchOptions(FetchOptions[Any]):
     """as.dto.query.fetchoptions.QueryDatabaseFetchOptions"""
 
     JSON_TYPE = "as.dto.query.fetchoptions.QueryDatabaseFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.space: "SpaceFetchOptions" | None = kwargs.get("space")
-        self.sort: "QueryDatabaseSortOptions" | None = kwargs.get("sort")
+        self.space: SpaceFetchOptions | None = kwargs.get("space")
+        self.sort: QueryDatabaseSortOptions | None = kwargs.get("sort")
 
-    def getSpace(self) -> "SpaceFetchOptions" | None:
+    def getSpace(self) -> SpaceFetchOptions | None:
         return self.space
 
-    def setSpace(self, value: "SpaceFetchOptions" | None) -> None:
+    def setSpace(self, value: SpaceFetchOptions | None) -> None:
         self.space = value
 
-    def getSort(self) -> "QueryDatabaseSortOptions" | None:
+    def getSort(self) -> QueryDatabaseSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "QueryDatabaseSortOptions" | None) -> None:
+    def setSort(self, value: QueryDatabaseSortOptions | None) -> None:
         self.sort = value
 
-    def withSpace(self) -> "SpaceFetchOptions":
+    def withSpace(self) -> SpaceFetchOptions:
         return self._with_field("space", SpaceFetchOptions)
 
-    def withSpaceUsing(self) -> "SpaceFetchOptions":
+    def withSpaceUsing(self) -> SpaceFetchOptions:
         return self._with_criterion(SpaceFetchOptions)
 
 
-class QueryDatabaseSortOptions(SortOptions):
+class QueryDatabaseSortOptions(SortOptions[Any]):
     """as.dto.query.fetchoptions.QueryDatabaseSortOptions"""
 
     JSON_TYPE = "as.dto.query.fetchoptions.QueryDatabaseSortOptions"
 
 
-class QueryFetchOptions(FetchOptions):
+class QueryFetchOptions(FetchOptions[Any]):
     """as.dto.query.fetchoptions.QueryFetchOptions"""
 
     JSON_TYPE = "as.dto.query.fetchoptions.QueryFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.sort: "QuerySortOptions" | None = kwargs.get("sort")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.sort: QuerySortOptions | None = kwargs.get("sort")
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getSort(self) -> "QuerySortOptions" | None:
+    def getSort(self) -> QuerySortOptions | None:
         return self.sort
 
-    def setSort(self, value: "QuerySortOptions" | None) -> None:
+    def setSort(self, value: QuerySortOptions | None) -> None:
         self.sort = value
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
 
-class QuerySortOptions(SortOptions):
+class QuerySortOptions(SortOptions[Any]):
     """as.dto.query.fetchoptions.QuerySortOptions"""
 
     JSON_TYPE = "as.dto.query.fetchoptions.QuerySortOptions"
 
 
-class GetQueriesOperation(GetObjectsOperation):
+class GetQueriesOperation(GetObjectsOperation[Any, Any]):
     """as.dto.query.get.GetQueriesOperation"""
 
     JSON_TYPE = "as.dto.query.get.GetQueriesOperation"
 
 
-class GetQueriesOperationResult(GetObjectsOperationResult):
+class GetQueriesOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.query.get.GetQueriesOperationResult"""
 
     JSON_TYPE = "as.dto.query.get.GetQueriesOperationResult"
 
 
-class GetQueryDatabasesOperation(GetObjectsOperation):
+class GetQueryDatabasesOperation(GetObjectsOperation[Any, Any]):
     """as.dto.query.get.GetQueryDatabasesOperation"""
 
     JSON_TYPE = "as.dto.query.get.GetQueryDatabasesOperation"
 
 
-class GetQueryDatabasesOperationResult(GetObjectsOperationResult):
+class GetQueryDatabasesOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.query.get.GetQueryDatabasesOperationResult"""
 
     JSON_TYPE = "as.dto.query.get.GetQueryDatabasesOperationResult"
@@ -12061,7 +12066,7 @@ class QueryTechId(ObjectTechId):
     JSON_TYPE = "as.dto.query.id.QueryTechId"
 
 
-class DatabaseIdSearchCriteria(IdSearchCriteria):
+class DatabaseIdSearchCriteria(IdSearchCriteria[Any]):
     """as.dto.query.search.DatabaseIdSearchCriteria"""
 
     JSON_TYPE = "as.dto.query.search.DatabaseIdSearchCriteria"
@@ -12073,73 +12078,73 @@ class EntityTypeCodePatternSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.query.search.EntityTypeCodePatternSearchCriteria"
 
 
-class QueryDatabaseSearchCriteria(AbstractObjectSearchCriteria):
+class QueryDatabaseSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.query.search.QueryDatabaseSearchCriteria"""
 
     JSON_TYPE = "as.dto.query.search.QueryDatabaseSearchCriteria"
 
-    def withAndOperator(self) -> "QueryDatabaseSearchCriteria":
+    def withAndOperator(self) -> QueryDatabaseSearchCriteria:
         return self._with_criterion(QueryDatabaseSearchCriteria)
 
-    def withOrOperator(self) -> "QueryDatabaseSearchCriteria":
+    def withOrOperator(self) -> QueryDatabaseSearchCriteria:
         return self._with_criterion(QueryDatabaseSearchCriteria)
 
 
-class QuerySearchCriteria(AbstractObjectSearchCriteria):
+class QuerySearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.query.search.QuerySearchCriteria"""
 
     JSON_TYPE = "as.dto.query.search.QuerySearchCriteria"
 
-    def withAndOperator(self) -> "QuerySearchCriteria":
+    def withAndOperator(self) -> QuerySearchCriteria:
         return self._with_criterion(QuerySearchCriteria)
 
-    def withDatabaseId(self) -> "DatabaseIdSearchCriteria":
+    def withDatabaseId(self) -> DatabaseIdSearchCriteria:
         return self._with_criterion(DatabaseIdSearchCriteria)
 
-    def withDescription(self) -> "DescriptionSearchCriteria":
+    def withDescription(self) -> DescriptionSearchCriteria:
         return self._with_criterion(DescriptionSearchCriteria)
 
-    def withEntityTypeCodePattern(self) -> "EntityTypeCodePatternSearchCriteria":
+    def withEntityTypeCodePattern(self) -> EntityTypeCodePatternSearchCriteria:
         return self._with_criterion(EntityTypeCodePatternSearchCriteria)
 
-    def withName(self) -> "NameSearchCriteria":
+    def withName(self) -> NameSearchCriteria:
         return self._with_criterion(NameSearchCriteria)
 
-    def withOrOperator(self) -> "QuerySearchCriteria":
+    def withOrOperator(self) -> QuerySearchCriteria:
         return self._with_criterion(QuerySearchCriteria)
 
-    def withQueryType(self) -> "QueryTypeSearchCriteria":
+    def withQueryType(self) -> QueryTypeSearchCriteria:
         return self._with_criterion(QueryTypeSearchCriteria)
 
-    def withSql(self) -> "SqlSearchCriteria":
+    def withSql(self) -> SqlSearchCriteria:
         return self._with_criterion(SqlSearchCriteria)
 
 
-class QueryTypeSearchCriteria(EnumFieldSearchCriteria):
+class QueryTypeSearchCriteria(EnumFieldSearchCriteria[Any]):
     """as.dto.query.search.QueryTypeSearchCriteria"""
 
     JSON_TYPE = "as.dto.query.search.QueryTypeSearchCriteria"
 
 
-class SearchQueriesOperation(SearchObjectsOperation):
+class SearchQueriesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.query.search.SearchQueriesOperation"""
 
     JSON_TYPE = "as.dto.query.search.SearchQueriesOperation"
 
 
-class SearchQueriesOperationResult(SearchObjectsOperationResult):
+class SearchQueriesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.query.search.SearchQueriesOperationResult"""
 
     JSON_TYPE = "as.dto.query.search.SearchQueriesOperationResult"
 
 
-class SearchQueryDatabasesOperation(SearchObjectsOperation):
+class SearchQueryDatabasesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.query.search.SearchQueryDatabasesOperation"""
 
     JSON_TYPE = "as.dto.query.search.SearchQueryDatabasesOperation"
 
 
-class SearchQueryDatabasesOperationResult(SearchObjectsOperationResult):
+class SearchQueryDatabasesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.query.search.SearchQueryDatabasesOperationResult"""
 
     JSON_TYPE = "as.dto.query.search.SearchQueryDatabasesOperationResult"
@@ -12158,71 +12163,71 @@ class QueryUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.queryId: "IQueryId" | None = kwargs.get("queryId")
-        self.name: "FieldUpdateValue"[str] | None = kwargs.get("name")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.databaseId: "FieldUpdateValue"["IQueryDatabaseId"] | None = kwargs.get("databaseId")
-        self.queryType: "FieldUpdateValue"["QueryType"] | None = kwargs.get("queryType")
-        self.entityTypeCodePattern: "FieldUpdateValue"[str] | None = kwargs.get("entityTypeCodePattern")
-        self.sql: "FieldUpdateValue"[str] | None = kwargs.get("sql")
-        self.publicFlag: "FieldUpdateValue"[bool] | None = kwargs.get("publicFlag")
+        self.queryId: IQueryId | None = kwargs.get("queryId")
+        self.name: FieldUpdateValue[str] | None = kwargs.get("name")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.databaseId: FieldUpdateValue[IQueryDatabaseId] | None = kwargs.get("databaseId")
+        self.queryType: FieldUpdateValue[QueryType] | None = kwargs.get("queryType")
+        self.entityTypeCodePattern: FieldUpdateValue[str] | None = kwargs.get("entityTypeCodePattern")
+        self.sql: FieldUpdateValue[str] | None = kwargs.get("sql")
+        self.publicFlag: FieldUpdateValue[bool] | None = kwargs.get("publicFlag")
 
-    def getQueryId(self) -> "IQueryId" | None:
+    def getQueryId(self) -> IQueryId | None:
         return self.queryId
 
-    def setQueryId(self, value: "IQueryId" | None) -> None:
+    def setQueryId(self, value: IQueryId | None) -> None:
         self.queryId = value
 
-    def getName(self) -> "FieldUpdateValue"[str] | None:
+    def getName(self) -> FieldUpdateValue[str] | None:
         return self.name
 
-    def setName(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setName(self, value: FieldUpdateValue[str] | None) -> None:
         self.name = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getDatabaseId(self) -> "FieldUpdateValue"["IQueryDatabaseId"] | None:
+    def getDatabaseId(self) -> FieldUpdateValue[IQueryDatabaseId] | None:
         return self.databaseId
 
-    def setDatabaseId(self, value: "FieldUpdateValue"["IQueryDatabaseId"] | None) -> None:
+    def setDatabaseId(self, value: FieldUpdateValue[IQueryDatabaseId] | None) -> None:
         self.databaseId = value
 
-    def getQueryType(self) -> "FieldUpdateValue"["QueryType"] | None:
+    def getQueryType(self) -> FieldUpdateValue[QueryType] | None:
         return self.queryType
 
-    def setQueryType(self, value: "FieldUpdateValue"["QueryType"] | None) -> None:
+    def setQueryType(self, value: FieldUpdateValue[QueryType] | None) -> None:
         self.queryType = value
 
-    def getEntityTypeCodePattern(self) -> "FieldUpdateValue"[str] | None:
+    def getEntityTypeCodePattern(self) -> FieldUpdateValue[str] | None:
         return self.entityTypeCodePattern
 
-    def setEntityTypeCodePattern(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setEntityTypeCodePattern(self, value: FieldUpdateValue[str] | None) -> None:
         self.entityTypeCodePattern = value
 
-    def getSql(self) -> "FieldUpdateValue"[str] | None:
+    def getSql(self) -> FieldUpdateValue[str] | None:
         return self.sql
 
-    def setSql(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setSql(self, value: FieldUpdateValue[str] | None) -> None:
         self.sql = value
 
-    def getPublicFlag(self) -> "FieldUpdateValue"[bool] | None:
+    def getPublicFlag(self) -> FieldUpdateValue[bool] | None:
         return self.publicFlag
 
-    def setPublicFlag(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setPublicFlag(self, value: FieldUpdateValue[bool] | None) -> None:
         self.publicFlag = value
 
 
-class UpdateQueriesOperation(UpdateObjectsOperation):
+class UpdateQueriesOperation(UpdateObjectsOperation[Any]):
     """as.dto.query.update.UpdateQueriesOperation"""
 
     JSON_TYPE = "as.dto.query.update.UpdateQueriesOperation"
 
 
-class UpdateQueriesOperationResult(UpdateObjectsOperationResult):
+class UpdateQueriesOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.query.update.UpdateQueriesOperationResult"""
 
     JSON_TYPE = "as.dto.query.update.UpdateQueriesOperationResult"
@@ -12243,12 +12248,12 @@ class Rights(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.rights: list["Right"] | None = kwargs.get("rights")
+        self.rights: list[Right] | None = kwargs.get("rights")
 
-    def getRights(self) -> list["Right"] | None:
+    def getRights(self) -> list[Right] | None:
         return self.rights
 
-    def setRights(self, value: list["Right"] | None) -> None:
+    def setRights(self, value: list[Right] | None) -> None:
         self.rights = value
 
 
@@ -12258,13 +12263,13 @@ class RightsFetchOptions(EmptyFetchOptions):
     JSON_TYPE = "as.dto.rights.fetchoptions.RightsFetchOptions"
 
 
-class GetRightsOperation(GetObjectsOperation):
+class GetRightsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.rights.get.GetRightsOperation"""
 
     JSON_TYPE = "as.dto.rights.get.GetRightsOperation"
 
 
-class GetRightsOperationResult(GetObjectsOperationResult):
+class GetRightsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.rights.get.GetRightsOperationResult"""
 
     JSON_TYPE = "as.dto.rights.get.GetRightsOperationResult"
@@ -12288,63 +12293,63 @@ class RoleAssignment(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "RoleAssignmentFetchOptions" | None = kwargs.get("fetchOptions")
-        self.id: "IRoleAssignmentId" | None = kwargs.get("id")
-        self.user: "Person" | None = kwargs.get("user")
-        self.authorizationGroup: "AuthorizationGroup" | None = kwargs.get("authorizationGroup")
-        self.role: "Role" | None = kwargs.get("role")
-        self.roleLevel: "RoleLevel" | None = kwargs.get("roleLevel")
-        self.space: "Space" | None = kwargs.get("space")
-        self.project: "Project" | None = kwargs.get("project")
+        self.fetchOptions: RoleAssignmentFetchOptions | None = kwargs.get("fetchOptions")
+        self.id: IRoleAssignmentId | None = kwargs.get("id")
+        self.user: Person | None = kwargs.get("user")
+        self.authorizationGroup: AuthorizationGroup | None = kwargs.get("authorizationGroup")
+        self.role: Role | None = kwargs.get("role")
+        self.roleLevel: RoleLevel | None = kwargs.get("roleLevel")
+        self.space: Space | None = kwargs.get("space")
+        self.project: Project | None = kwargs.get("project")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.registrator: Person | None = kwargs.get("registrator")
 
-    def getFetchOptions(self) -> "RoleAssignmentFetchOptions" | None:
+    def getFetchOptions(self) -> RoleAssignmentFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "RoleAssignmentFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: RoleAssignmentFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getId(self) -> "IRoleAssignmentId" | None:
+    def getId(self) -> IRoleAssignmentId | None:
         return self.id
 
-    def setId(self, value: "IRoleAssignmentId" | None) -> None:
+    def setId(self, value: IRoleAssignmentId | None) -> None:
         self.id = value
 
-    def getUser(self) -> "Person" | None:
+    def getUser(self) -> Person | None:
         return self.user
 
-    def setUser(self, value: "Person" | None) -> None:
+    def setUser(self, value: Person | None) -> None:
         self.user = value
 
-    def getAuthorizationGroup(self) -> "AuthorizationGroup" | None:
+    def getAuthorizationGroup(self) -> AuthorizationGroup | None:
         return self.authorizationGroup
 
-    def setAuthorizationGroup(self, value: "AuthorizationGroup" | None) -> None:
+    def setAuthorizationGroup(self, value: AuthorizationGroup | None) -> None:
         self.authorizationGroup = value
 
-    def getRole(self) -> "Role" | None:
+    def getRole(self) -> Role | None:
         return self.role
 
-    def setRole(self, value: "Role" | None) -> None:
+    def setRole(self, value: Role | None) -> None:
         self.role = value
 
-    def getRoleLevel(self) -> "RoleLevel" | None:
+    def getRoleLevel(self) -> RoleLevel | None:
         return self.roleLevel
 
-    def setRoleLevel(self, value: "RoleLevel" | None) -> None:
+    def setRoleLevel(self, value: RoleLevel | None) -> None:
         self.roleLevel = value
 
-    def getSpace(self) -> "Space" | None:
+    def getSpace(self) -> Space | None:
         return self.space
 
-    def setSpace(self, value: "Space" | None) -> None:
+    def setSpace(self, value: Space | None) -> None:
         self.space = value
 
-    def getProject(self) -> "Project" | None:
+    def getProject(self) -> Project | None:
         return self.project
 
-    def setProject(self, value: "Project" | None) -> None:
+    def setProject(self, value: Project | None) -> None:
         self.project = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -12353,10 +12358,10 @@ class RoleAssignment(DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
 
@@ -12368,13 +12373,13 @@ class RoleLevel(str, Enum):
     PROJECT = "PROJECT"
 
 
-class CreateRoleAssignmentsOperation(CreateObjectsOperation):
+class CreateRoleAssignmentsOperation(CreateObjectsOperation[Any]):
     """as.dto.roleassignment.create.CreateRoleAssignmentsOperation"""
 
     JSON_TYPE = "as.dto.roleassignment.create.CreateRoleAssignmentsOperation"
 
 
-class CreateRoleAssignmentsOperationResult(CreateObjectsOperationResult):
+class CreateRoleAssignmentsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.roleassignment.create.CreateRoleAssignmentsOperationResult"""
 
     JSON_TYPE = "as.dto.roleassignment.create.CreateRoleAssignmentsOperationResult"
@@ -12387,44 +12392,44 @@ class RoleAssignmentCreation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.userId: "IPersonId" | None = kwargs.get("userId")
-        self.authorizationGroupId: "IAuthorizationGroupId" | None = kwargs.get("authorizationGroupId")
-        self.role: "Role" | None = kwargs.get("role")
-        self.spaceId: "ISpaceId" | None = kwargs.get("spaceId")
-        self.projectId: "IProjectId" | None = kwargs.get("projectId")
+        self.userId: IPersonId | None = kwargs.get("userId")
+        self.authorizationGroupId: IAuthorizationGroupId | None = kwargs.get("authorizationGroupId")
+        self.role: Role | None = kwargs.get("role")
+        self.spaceId: ISpaceId | None = kwargs.get("spaceId")
+        self.projectId: IProjectId | None = kwargs.get("projectId")
 
-    def getUserId(self) -> "IPersonId" | None:
+    def getUserId(self) -> IPersonId | None:
         return self.userId
 
-    def setUserId(self, value: "IPersonId" | None) -> None:
+    def setUserId(self, value: IPersonId | None) -> None:
         self.userId = value
 
-    def getAuthorizationGroupId(self) -> "IAuthorizationGroupId" | None:
+    def getAuthorizationGroupId(self) -> IAuthorizationGroupId | None:
         return self.authorizationGroupId
 
-    def setAuthorizationGroupId(self, value: "IAuthorizationGroupId" | None) -> None:
+    def setAuthorizationGroupId(self, value: IAuthorizationGroupId | None) -> None:
         self.authorizationGroupId = value
 
-    def getRole(self) -> "Role" | None:
+    def getRole(self) -> Role | None:
         return self.role
 
-    def setRole(self, value: "Role" | None) -> None:
+    def setRole(self, value: Role | None) -> None:
         self.role = value
 
-    def getSpaceId(self) -> "ISpaceId" | None:
+    def getSpaceId(self) -> ISpaceId | None:
         return self.spaceId
 
-    def setSpaceId(self, value: "ISpaceId" | None) -> None:
+    def setSpaceId(self, value: ISpaceId | None) -> None:
         self.spaceId = value
 
-    def getProjectId(self) -> "IProjectId" | None:
+    def getProjectId(self) -> IProjectId | None:
         return self.projectId
 
-    def setProjectId(self, value: "IProjectId" | None) -> None:
+    def setProjectId(self, value: IProjectId | None) -> None:
         self.projectId = value
 
 
-class DeleteRoleAssignmentsOperation(DeleteObjectsOperation):
+class DeleteRoleAssignmentsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.roleassignment.delete.DeleteRoleAssignmentsOperation"""
 
     JSON_TYPE = "as.dto.roleassignment.delete.DeleteRoleAssignmentsOperation"
@@ -12436,106 +12441,106 @@ class DeleteRoleAssignmentsOperationResult(DeleteObjectsWithoutTrashOperationRes
     JSON_TYPE = "as.dto.roleassignment.delete.DeleteRoleAssignmentsOperationResult"
 
 
-class RoleAssignmentDeletionOptions(AbstractObjectDeletionOptions):
+class RoleAssignmentDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.roleassignment.delete.RoleAssignmentDeletionOptions"""
 
     JSON_TYPE = "as.dto.roleassignment.delete.RoleAssignmentDeletionOptions"
 
 
-class RoleAssignmentFetchOptions(FetchOptions):
+class RoleAssignmentFetchOptions(FetchOptions[Any]):
     """as.dto.roleassignment.fetchoptions.RoleAssignmentFetchOptions"""
 
     JSON_TYPE = "as.dto.roleassignment.fetchoptions.RoleAssignmentFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.user: "PersonFetchOptions" | None = kwargs.get("user")
-        self.authorizationGroup: "AuthorizationGroupFetchOptions" | None = kwargs.get("authorizationGroup")
-        self.space: "SpaceFetchOptions" | None = kwargs.get("space")
-        self.project: "ProjectFetchOptions" | None = kwargs.get("project")
-        self.sort: "RoleAssignmentSortOptions" | None = kwargs.get("sort")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.user: PersonFetchOptions | None = kwargs.get("user")
+        self.authorizationGroup: AuthorizationGroupFetchOptions | None = kwargs.get("authorizationGroup")
+        self.space: SpaceFetchOptions | None = kwargs.get("space")
+        self.project: ProjectFetchOptions | None = kwargs.get("project")
+        self.sort: RoleAssignmentSortOptions | None = kwargs.get("sort")
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getUser(self) -> "PersonFetchOptions" | None:
+    def getUser(self) -> PersonFetchOptions | None:
         return self.user
 
-    def setUser(self, value: "PersonFetchOptions" | None) -> None:
+    def setUser(self, value: PersonFetchOptions | None) -> None:
         self.user = value
 
-    def getAuthorizationGroup(self) -> "AuthorizationGroupFetchOptions" | None:
+    def getAuthorizationGroup(self) -> AuthorizationGroupFetchOptions | None:
         return self.authorizationGroup
 
-    def setAuthorizationGroup(self, value: "AuthorizationGroupFetchOptions" | None) -> None:
+    def setAuthorizationGroup(self, value: AuthorizationGroupFetchOptions | None) -> None:
         self.authorizationGroup = value
 
-    def getSpace(self) -> "SpaceFetchOptions" | None:
+    def getSpace(self) -> SpaceFetchOptions | None:
         return self.space
 
-    def setSpace(self, value: "SpaceFetchOptions" | None) -> None:
+    def setSpace(self, value: SpaceFetchOptions | None) -> None:
         self.space = value
 
-    def getProject(self) -> "ProjectFetchOptions" | None:
+    def getProject(self) -> ProjectFetchOptions | None:
         return self.project
 
-    def setProject(self, value: "ProjectFetchOptions" | None) -> None:
+    def setProject(self, value: ProjectFetchOptions | None) -> None:
         self.project = value
 
-    def getSort(self) -> "RoleAssignmentSortOptions" | None:
+    def getSort(self) -> RoleAssignmentSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "RoleAssignmentSortOptions" | None) -> None:
+    def setSort(self, value: RoleAssignmentSortOptions | None) -> None:
         self.sort = value
 
-    def withAuthorizationGroup(self) -> "AuthorizationGroupFetchOptions":
+    def withAuthorizationGroup(self) -> AuthorizationGroupFetchOptions:
         return self._with_field("authorizationGroup", AuthorizationGroupFetchOptions)
 
-    def withAuthorizationGroupUsing(self) -> "AuthorizationGroupFetchOptions":
+    def withAuthorizationGroupUsing(self) -> AuthorizationGroupFetchOptions:
         return self._with_criterion(AuthorizationGroupFetchOptions)
 
-    def withProject(self) -> "ProjectFetchOptions":
+    def withProject(self) -> ProjectFetchOptions:
         return self._with_field("project", ProjectFetchOptions)
 
-    def withProjectUsing(self) -> "ProjectFetchOptions":
+    def withProjectUsing(self) -> ProjectFetchOptions:
         return self._with_criterion(ProjectFetchOptions)
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSpace(self) -> "SpaceFetchOptions":
+    def withSpace(self) -> SpaceFetchOptions:
         return self._with_field("space", SpaceFetchOptions)
 
-    def withSpaceUsing(self) -> "SpaceFetchOptions":
+    def withSpaceUsing(self) -> SpaceFetchOptions:
         return self._with_criterion(SpaceFetchOptions)
 
-    def withUser(self) -> "PersonFetchOptions":
+    def withUser(self) -> PersonFetchOptions:
         return self._with_field("user", PersonFetchOptions)
 
-    def withUserUsing(self) -> "PersonFetchOptions":
+    def withUserUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
 
-class RoleAssignmentSortOptions(SortOptions):
+class RoleAssignmentSortOptions(SortOptions[Any]):
     """as.dto.roleassignment.fetchoptions.RoleAssignmentSortOptions"""
 
     JSON_TYPE = "as.dto.roleassignment.fetchoptions.RoleAssignmentSortOptions"
 
 
-class GetRoleAssignmentsOperation(GetObjectsOperation):
+class GetRoleAssignmentsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.roleassignment.get.GetRoleAssignmentsOperation"""
 
     JSON_TYPE = "as.dto.roleassignment.get.GetRoleAssignmentsOperation"
 
 
-class GetRoleAssignmentsOperationResult(GetObjectsOperationResult):
+class GetRoleAssignmentsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.roleassignment.get.GetRoleAssignmentsOperationResult"""
 
     JSON_TYPE = "as.dto.roleassignment.get.GetRoleAssignmentsOperationResult"
@@ -12553,51 +12558,51 @@ class RoleAssignmentTechId(ObjectTechId):
     JSON_TYPE = "as.dto.roleassignment.id.RoleAssignmentTechId"
 
 
-class RoleAssignmentSearchCriteria(AbstractObjectSearchCriteria):
+class RoleAssignmentSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.roleassignment.search.RoleAssignmentSearchCriteria"""
 
     JSON_TYPE = "as.dto.roleassignment.search.RoleAssignmentSearchCriteria"
 
-    def withAndOperator(self) -> "RoleAssignmentSearchCriteria":
+    def withAndOperator(self) -> RoleAssignmentSearchCriteria:
         return self._with_criterion(RoleAssignmentSearchCriteria)
 
-    def withAuthorizationGroup(self) -> "AuthorizationGroupSearchCriteria":
+    def withAuthorizationGroup(self) -> AuthorizationGroupSearchCriteria:
         return self._with_criterion(AuthorizationGroupSearchCriteria)
 
-    def withOrOperator(self) -> "RoleAssignmentSearchCriteria":
+    def withOrOperator(self) -> RoleAssignmentSearchCriteria:
         return self._with_criterion(RoleAssignmentSearchCriteria)
 
-    def withProject(self) -> "ProjectSearchCriteria":
+    def withProject(self) -> ProjectSearchCriteria:
         return self._with_criterion(ProjectSearchCriteria)
 
-    def withSpace(self) -> "SpaceSearchCriteria":
+    def withSpace(self) -> SpaceSearchCriteria:
         return self._with_criterion(SpaceSearchCriteria)
 
-    def withUser(self) -> "PersonSearchCriteria":
+    def withUser(self) -> PersonSearchCriteria:
         return self._with_criterion(PersonSearchCriteria)
 
 
-class SearchRoleAssignmentsOperation(SearchObjectsOperation):
+class SearchRoleAssignmentsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.roleassignment.search.SearchRoleAssignmentsOperation"""
 
     JSON_TYPE = "as.dto.roleassignment.search.SearchRoleAssignmentsOperation"
 
 
-class SearchRoleAssignmentsOperationResult(SearchObjectsOperationResult):
+class SearchRoleAssignmentsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.roleassignment.search.SearchRoleAssignmentsOperationResult"""
 
     JSON_TYPE = "as.dto.roleassignment.search.SearchRoleAssignmentsOperationResult"
 
 
-class Sample(AbstractEntity):
+class Sample(AbstractEntity[Any]):
     """as.dto.sample.Sample"""
 
     JSON_TYPE = "as.dto.sample.Sample"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.permId: "SamplePermId" | None = kwargs.get("permId")
-        self.identifier: "SampleIdentifier" | None = kwargs.get("identifier")
+        self.permId: SamplePermId | None = kwargs.get("permId")
+        self.identifier: SampleIdentifier | None = kwargs.get("identifier")
         self.code: str | None = kwargs.get("code")
         self.frozen: bool | None = kwargs.get("frozen")
         self.frozenForComponents: bool | None = kwargs.get("frozenForComponents")
@@ -12606,46 +12611,46 @@ class Sample(AbstractEntity):
         self.frozenForDataSets: bool | None = kwargs.get("frozenForDataSets")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.type: "SampleType" | None = kwargs.get("type")
-        self.project: "Project" | None = kwargs.get("project")
-        self.space: "Space" | None = kwargs.get("space")
-        self.experiment: "Experiment" | None = kwargs.get("experiment")
-        self.sampleProperties: dict[str, "Sample"] | None = kwargs.get("sampleProperties")
-        self.parents: list["Sample"] | None = kwargs.get("parents")
-        self.parentsRelationships: dict[str, "Relationship"] | None = kwargs.get("parentsRelationships")
-        self.children: list["Sample"] | None = kwargs.get("children")
-        self.childrenRelationships: dict[str, "Relationship"] | None = kwargs.get("childrenRelationships")
-        self.container: "Sample" | None = kwargs.get("container")
-        self.components: list["Sample"] | None = kwargs.get("components")
-        self.dataSets: list["DataSet"] | None = kwargs.get("dataSets")
-        self.history: list["HistoryEntry"] | None = kwargs.get("history")
-        self.propertiesHistory: list["HistoryEntry"] | None = kwargs.get("propertiesHistory")
-        self.spaceHistory: list["HistoryEntry"] | None = kwargs.get("spaceHistory")
-        self.projectHistory: list["HistoryEntry"] | None = kwargs.get("projectHistory")
-        self.experimentHistory: list["HistoryEntry"] | None = kwargs.get("experimentHistory")
-        self.parentsHistory: list["HistoryEntry"] | None = kwargs.get("parentsHistory")
-        self.childrenHistory: list["HistoryEntry"] | None = kwargs.get("childrenHistory")
-        self.containerHistory: list["HistoryEntry"] | None = kwargs.get("containerHistory")
-        self.componentsHistory: list["HistoryEntry"] | None = kwargs.get("componentsHistory")
-        self.dataSetsHistory: list["HistoryEntry"] | None = kwargs.get("dataSetsHistory")
-        self.unknownHistory: list["HistoryEntry"] | None = kwargs.get("unknownHistory")
-        self.tags: list["Tag"] | None = kwargs.get("tags")
-        self.registrator: "Person" | None = kwargs.get("registrator")
-        self.modifier: "Person" | None = kwargs.get("modifier")
-        self.attachments: list["Attachment"] | None = kwargs.get("attachments")
+        self.type: SampleType | None = kwargs.get("type")
+        self.project: Project | None = kwargs.get("project")
+        self.space: Space | None = kwargs.get("space")
+        self.experiment: Experiment | None = kwargs.get("experiment")
+        self.sampleProperties: dict[str, Sample] | None = kwargs.get("sampleProperties")
+        self.parents: list[Sample] | None = kwargs.get("parents")
+        self.parentsRelationships: dict[str, Relationship] | None = kwargs.get("parentsRelationships")
+        self.children: list[Sample] | None = kwargs.get("children")
+        self.childrenRelationships: dict[str, Relationship] | None = kwargs.get("childrenRelationships")
+        self.container: Sample | None = kwargs.get("container")
+        self.components: list[Sample] | None = kwargs.get("components")
+        self.dataSets: list[DataSet] | None = kwargs.get("dataSets")
+        self.history: list[HistoryEntry] | None = kwargs.get("history")
+        self.propertiesHistory: list[HistoryEntry] | None = kwargs.get("propertiesHistory")
+        self.spaceHistory: list[HistoryEntry] | None = kwargs.get("spaceHistory")
+        self.projectHistory: list[HistoryEntry] | None = kwargs.get("projectHistory")
+        self.experimentHistory: list[HistoryEntry] | None = kwargs.get("experimentHistory")
+        self.parentsHistory: list[HistoryEntry] | None = kwargs.get("parentsHistory")
+        self.childrenHistory: list[HistoryEntry] | None = kwargs.get("childrenHistory")
+        self.containerHistory: list[HistoryEntry] | None = kwargs.get("containerHistory")
+        self.componentsHistory: list[HistoryEntry] | None = kwargs.get("componentsHistory")
+        self.dataSetsHistory: list[HistoryEntry] | None = kwargs.get("dataSetsHistory")
+        self.unknownHistory: list[HistoryEntry] | None = kwargs.get("unknownHistory")
+        self.tags: list[Tag] | None = kwargs.get("tags")
+        self.registrator: Person | None = kwargs.get("registrator")
+        self.modifier: Person | None = kwargs.get("modifier")
+        self.attachments: list[Attachment] | None = kwargs.get("attachments")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.immutableDataDate: datetime | None = kwargs.get("immutableDataDate")
 
-    def getPermId(self) -> "SamplePermId" | None:
+    def getPermId(self) -> SamplePermId | None:
         return self.permId
 
-    def setPermId(self, value: "SamplePermId" | None) -> None:
+    def setPermId(self, value: SamplePermId | None) -> None:
         self.permId = value
 
-    def getIdentifier(self) -> "SampleIdentifier" | None:
+    def getIdentifier(self) -> SampleIdentifier | None:
         return self.identifier
 
-    def setIdentifier(self, value: "SampleIdentifier" | None) -> None:
+    def setIdentifier(self, value: SampleIdentifier | None) -> None:
         self.identifier = value
 
     def getCode(self) -> str | None:
@@ -12696,166 +12701,166 @@ class Sample(AbstractEntity):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getType(self) -> "SampleType" | None:
+    def getType(self) -> SampleType | None:
         return self.type
 
-    def setType(self, value: "SampleType" | None) -> None:
+    def setType(self, value: SampleType | None) -> None:
         self.type = value
 
-    def getProject(self) -> "Project" | None:
+    def getProject(self) -> Project | None:
         return self.project
 
-    def setProject(self, value: "Project" | None) -> None:
+    def setProject(self, value: Project | None) -> None:
         self.project = value
 
-    def getSpace(self) -> "Space" | None:
+    def getSpace(self) -> Space | None:
         return self.space
 
-    def setSpace(self, value: "Space" | None) -> None:
+    def setSpace(self, value: Space | None) -> None:
         self.space = value
 
-    def getExperiment(self) -> "Experiment" | None:
+    def getExperiment(self) -> Experiment | None:
         return self.experiment
 
-    def setExperiment(self, value: "Experiment" | None) -> None:
+    def setExperiment(self, value: Experiment | None) -> None:
         self.experiment = value
 
-    def getSampleProperties(self) -> dict[str, "Sample"] | None:
+    def getSampleProperties(self) -> dict[str, Sample] | None:
         return self.sampleProperties
 
-    def setSampleProperties(self, value: dict[str, "Sample"] | None) -> None:
+    def setSampleProperties(self, value: dict[str, Sample] | None) -> None:
         self.sampleProperties = value
 
-    def getParents(self) -> list["Sample"] | None:
+    def getParents(self) -> list[Sample] | None:
         return self.parents
 
-    def setParents(self, value: list["Sample"] | None) -> None:
+    def setParents(self, value: list[Sample] | None) -> None:
         self.parents = value
 
-    def getParentsRelationships(self) -> dict[str, "Relationship"] | None:
+    def getParentsRelationships(self) -> dict[str, Relationship] | None:
         return self.parentsRelationships
 
-    def setParentsRelationships(self, value: dict[str, "Relationship"] | None) -> None:
+    def setParentsRelationships(self, value: dict[str, Relationship] | None) -> None:
         self.parentsRelationships = value
 
-    def getChildren(self) -> list["Sample"] | None:
+    def getChildren(self) -> list[Sample] | None:
         return self.children
 
-    def setChildren(self, value: list["Sample"] | None) -> None:
+    def setChildren(self, value: list[Sample] | None) -> None:
         self.children = value
 
-    def getChildrenRelationships(self) -> dict[str, "Relationship"] | None:
+    def getChildrenRelationships(self) -> dict[str, Relationship] | None:
         return self.childrenRelationships
 
-    def setChildrenRelationships(self, value: dict[str, "Relationship"] | None) -> None:
+    def setChildrenRelationships(self, value: dict[str, Relationship] | None) -> None:
         self.childrenRelationships = value
 
-    def getContainer(self) -> "Sample" | None:
+    def getContainer(self) -> Sample | None:
         return self.container
 
-    def setContainer(self, value: "Sample" | None) -> None:
+    def setContainer(self, value: Sample | None) -> None:
         self.container = value
 
-    def getComponents(self) -> list["Sample"] | None:
+    def getComponents(self) -> list[Sample] | None:
         return self.components
 
-    def setComponents(self, value: list["Sample"] | None) -> None:
+    def setComponents(self, value: list[Sample] | None) -> None:
         self.components = value
 
-    def getDataSets(self) -> list["DataSet"] | None:
+    def getDataSets(self) -> list[DataSet] | None:
         return self.dataSets
 
-    def setDataSets(self, value: list["DataSet"] | None) -> None:
+    def setDataSets(self, value: list[DataSet] | None) -> None:
         self.dataSets = value
 
-    def getHistory(self) -> list["HistoryEntry"] | None:
+    def getHistory(self) -> list[HistoryEntry] | None:
         return self.history
 
-    def setHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setHistory(self, value: list[HistoryEntry] | None) -> None:
         self.history = value
 
-    def getPropertiesHistory(self) -> list["HistoryEntry"] | None:
+    def getPropertiesHistory(self) -> list[HistoryEntry] | None:
         return self.propertiesHistory
 
-    def setPropertiesHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setPropertiesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.propertiesHistory = value
 
-    def getSpaceHistory(self) -> list["HistoryEntry"] | None:
+    def getSpaceHistory(self) -> list[HistoryEntry] | None:
         return self.spaceHistory
 
-    def setSpaceHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setSpaceHistory(self, value: list[HistoryEntry] | None) -> None:
         self.spaceHistory = value
 
-    def getProjectHistory(self) -> list["HistoryEntry"] | None:
+    def getProjectHistory(self) -> list[HistoryEntry] | None:
         return self.projectHistory
 
-    def setProjectHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setProjectHistory(self, value: list[HistoryEntry] | None) -> None:
         self.projectHistory = value
 
-    def getExperimentHistory(self) -> list["HistoryEntry"] | None:
+    def getExperimentHistory(self) -> list[HistoryEntry] | None:
         return self.experimentHistory
 
-    def setExperimentHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setExperimentHistory(self, value: list[HistoryEntry] | None) -> None:
         self.experimentHistory = value
 
-    def getParentsHistory(self) -> list["HistoryEntry"] | None:
+    def getParentsHistory(self) -> list[HistoryEntry] | None:
         return self.parentsHistory
 
-    def setParentsHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setParentsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.parentsHistory = value
 
-    def getChildrenHistory(self) -> list["HistoryEntry"] | None:
+    def getChildrenHistory(self) -> list[HistoryEntry] | None:
         return self.childrenHistory
 
-    def setChildrenHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setChildrenHistory(self, value: list[HistoryEntry] | None) -> None:
         self.childrenHistory = value
 
-    def getContainerHistory(self) -> list["HistoryEntry"] | None:
+    def getContainerHistory(self) -> list[HistoryEntry] | None:
         return self.containerHistory
 
-    def setContainerHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setContainerHistory(self, value: list[HistoryEntry] | None) -> None:
         self.containerHistory = value
 
-    def getComponentsHistory(self) -> list["HistoryEntry"] | None:
+    def getComponentsHistory(self) -> list[HistoryEntry] | None:
         return self.componentsHistory
 
-    def setComponentsHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setComponentsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.componentsHistory = value
 
-    def getDataSetsHistory(self) -> list["HistoryEntry"] | None:
+    def getDataSetsHistory(self) -> list[HistoryEntry] | None:
         return self.dataSetsHistory
 
-    def setDataSetsHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setDataSetsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.dataSetsHistory = value
 
-    def getUnknownHistory(self) -> list["HistoryEntry"] | None:
+    def getUnknownHistory(self) -> list[HistoryEntry] | None:
         return self.unknownHistory
 
-    def setUnknownHistory(self, value: list["HistoryEntry"] | None) -> None:
+    def setUnknownHistory(self, value: list[HistoryEntry] | None) -> None:
         self.unknownHistory = value
 
-    def getTags(self) -> list["Tag"] | None:
+    def getTags(self) -> list[Tag] | None:
         return self.tags
 
-    def setTags(self, value: list["Tag"] | None) -> None:
+    def setTags(self, value: list[Tag] | None) -> None:
         self.tags = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> "Person" | None:
+    def getModifier(self) -> Person | None:
         return self.modifier
 
-    def setModifier(self, value: "Person" | None) -> None:
+    def setModifier(self, value: Person | None) -> None:
         self.modifier = value
 
-    def getAttachments(self) -> list["Attachment"] | None:
+    def getAttachments(self) -> list[Attachment] | None:
         return self.attachments
 
-    def setAttachments(self, value: list["Attachment"] | None) -> None:
+    def setAttachments(self, value: list[Attachment] | None) -> None:
         self.attachments = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -12878,8 +12883,8 @@ class SampleType(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "SampleTypeFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "EntityTypePermId" | None = kwargs.get("permId")
+        self.fetchOptions: SampleTypeFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: EntityTypePermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
         self.listable: bool | None = kwargs.get("listable")
@@ -12890,23 +12895,23 @@ class SampleType(DtoBase):
         self.showParentMetadata: bool | None = kwargs.get("showParentMetadata")
         self.generatedCodePrefix: str | None = kwargs.get("generatedCodePrefix")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.propertyAssignments: list["PropertyAssignment"] | None = kwargs.get("propertyAssignments")
-        self.semanticAnnotations: list["SemanticAnnotation"] | None = kwargs.get("semanticAnnotations")
-        self.typeGroupAssignments: list["TypeGroupAssignment"] | None = kwargs.get("typeGroupAssignments")
-        self.validationPlugin: "Plugin" | None = kwargs.get("validationPlugin")
+        self.propertyAssignments: list[PropertyAssignment] | None = kwargs.get("propertyAssignments")
+        self.semanticAnnotations: list[SemanticAnnotation] | None = kwargs.get("semanticAnnotations")
+        self.typeGroupAssignments: list[TypeGroupAssignment] | None = kwargs.get("typeGroupAssignments")
+        self.validationPlugin: Plugin | None = kwargs.get("validationPlugin")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
 
-    def getFetchOptions(self) -> "SampleTypeFetchOptions" | None:
+    def getFetchOptions(self) -> SampleTypeFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "SampleTypeFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: SampleTypeFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "EntityTypePermId" | None:
+    def getPermId(self) -> EntityTypePermId | None:
         return self.permId
 
-    def setPermId(self, value: "EntityTypePermId" | None) -> None:
+    def setPermId(self, value: EntityTypePermId | None) -> None:
         self.permId = value
 
     def getCode(self) -> str | None:
@@ -12969,28 +12974,28 @@ class SampleType(DtoBase):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getPropertyAssignments(self) -> list["PropertyAssignment"] | None:
+    def getPropertyAssignments(self) -> list[PropertyAssignment] | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: list["PropertyAssignment"] | None) -> None:
+    def setPropertyAssignments(self, value: list[PropertyAssignment] | None) -> None:
         self.propertyAssignments = value
 
-    def getSemanticAnnotations(self) -> list["SemanticAnnotation"] | None:
+    def getSemanticAnnotations(self) -> list[SemanticAnnotation] | None:
         return self.semanticAnnotations
 
-    def setSemanticAnnotations(self, value: list["SemanticAnnotation"] | None) -> None:
+    def setSemanticAnnotations(self, value: list[SemanticAnnotation] | None) -> None:
         self.semanticAnnotations = value
 
-    def getTypeGroupAssignments(self) -> list["TypeGroupAssignment"] | None:
+    def getTypeGroupAssignments(self) -> list[TypeGroupAssignment] | None:
         return self.typeGroupAssignments
 
-    def setTypeGroupAssignments(self, value: list["TypeGroupAssignment"] | None) -> None:
+    def setTypeGroupAssignments(self, value: list[TypeGroupAssignment] | None) -> None:
         self.typeGroupAssignments = value
 
-    def getValidationPlugin(self) -> "Plugin" | None:
+    def getValidationPlugin(self) -> Plugin | None:
         return self.validationPlugin
 
-    def setValidationPlugin(self, value: "Plugin" | None) -> None:
+    def setValidationPlugin(self, value: Plugin | None) -> None:
         self.validationPlugin = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -13006,25 +13011,25 @@ class SampleType(DtoBase):
         self.managedInternally = value
 
 
-class CreateSampleTypesOperation(CreateObjectsOperation):
+class CreateSampleTypesOperation(CreateObjectsOperation[Any]):
     """as.dto.sample.create.CreateSampleTypesOperation"""
 
     JSON_TYPE = "as.dto.sample.create.CreateSampleTypesOperation"
 
 
-class CreateSampleTypesOperationResult(CreateObjectsOperationResult):
+class CreateSampleTypesOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.sample.create.CreateSampleTypesOperationResult"""
 
     JSON_TYPE = "as.dto.sample.create.CreateSampleTypesOperationResult"
 
 
-class CreateSamplesOperation(CreateObjectsOperation):
+class CreateSamplesOperation(CreateObjectsOperation[Any]):
     """as.dto.sample.create.CreateSamplesOperation"""
 
     JSON_TYPE = "as.dto.sample.create.CreateSamplesOperation"
 
 
-class CreateSamplesOperationResult(CreateObjectsOperationResult):
+class CreateSamplesOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.sample.create.CreateSamplesOperationResult"""
 
     JSON_TYPE = "as.dto.sample.create.CreateSamplesOperationResult"
@@ -13037,45 +13042,45 @@ class SampleCreation(AbstractEntityCreation):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.typeId: "IEntityTypeId" | None = kwargs.get("typeId")
-        self.experimentId: "IExperimentId" | None = kwargs.get("experimentId")
-        self.projectId: "IProjectId" | None = kwargs.get("projectId")
-        self.spaceId: "ISpaceId" | None = kwargs.get("spaceId")
+        self.typeId: IEntityTypeId | None = kwargs.get("typeId")
+        self.experimentId: IExperimentId | None = kwargs.get("experimentId")
+        self.projectId: IProjectId | None = kwargs.get("projectId")
+        self.spaceId: ISpaceId | None = kwargs.get("spaceId")
         self.code: str | None = kwargs.get("code")
         self.autoGeneratedCode: bool | None = kwargs.get("autoGeneratedCode")
         self.tagIds: list[Any] | None = kwargs.get("tagIds")
-        self.containerId: "ISampleId" | None = kwargs.get("containerId")
+        self.containerId: ISampleId | None = kwargs.get("containerId")
         self.componentIds: list[Any] | None = kwargs.get("componentIds")
         self.parentIds: list[Any] | None = kwargs.get("parentIds")
         self.childIds: list[Any] | None = kwargs.get("childIds")
-        self.relationships: dict[str, "Relationship"] | None = kwargs.get("relationships")
-        self.attachments: list["AttachmentCreation"] | None = kwargs.get("attachments")
-        self.creationId: "CreationId" | None = kwargs.get("creationId")
+        self.relationships: dict[str, Relationship] | None = kwargs.get("relationships")
+        self.attachments: list[AttachmentCreation] | None = kwargs.get("attachments")
+        self.creationId: CreationId | None = kwargs.get("creationId")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.immutableData: bool | None = kwargs.get("immutableData")
 
-    def getTypeId(self) -> "IEntityTypeId" | None:
+    def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
 
-    def setTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setTypeId(self, value: IEntityTypeId | None) -> None:
         self.typeId = value
 
-    def getExperimentId(self) -> "IExperimentId" | None:
+    def getExperimentId(self) -> IExperimentId | None:
         return self.experimentId
 
-    def setExperimentId(self, value: "IExperimentId" | None) -> None:
+    def setExperimentId(self, value: IExperimentId | None) -> None:
         self.experimentId = value
 
-    def getProjectId(self) -> "IProjectId" | None:
+    def getProjectId(self) -> IProjectId | None:
         return self.projectId
 
-    def setProjectId(self, value: "IProjectId" | None) -> None:
+    def setProjectId(self, value: IProjectId | None) -> None:
         self.projectId = value
 
-    def getSpaceId(self) -> "ISpaceId" | None:
+    def getSpaceId(self) -> ISpaceId | None:
         return self.spaceId
 
-    def setSpaceId(self, value: "ISpaceId" | None) -> None:
+    def setSpaceId(self, value: ISpaceId | None) -> None:
         self.spaceId = value
 
     def getCode(self) -> str | None:
@@ -13096,10 +13101,10 @@ class SampleCreation(AbstractEntityCreation):
     def setTagIds(self, value: list[Any] | None) -> None:
         self.tagIds = value
 
-    def getContainerId(self) -> "ISampleId" | None:
+    def getContainerId(self) -> ISampleId | None:
         return self.containerId
 
-    def setContainerId(self, value: "ISampleId" | None) -> None:
+    def setContainerId(self, value: ISampleId | None) -> None:
         self.containerId = value
 
     def getComponentIds(self) -> list[Any] | None:
@@ -13120,22 +13125,22 @@ class SampleCreation(AbstractEntityCreation):
     def setChildIds(self, value: list[Any] | None) -> None:
         self.childIds = value
 
-    def getRelationships(self) -> dict[str, "Relationship"] | None:
+    def getRelationships(self) -> dict[str, Relationship] | None:
         return self.relationships
 
-    def setRelationships(self, value: dict[str, "Relationship"] | None) -> None:
+    def setRelationships(self, value: dict[str, Relationship] | None) -> None:
         self.relationships = value
 
-    def getAttachments(self) -> list["AttachmentCreation"] | None:
+    def getAttachments(self) -> list[AttachmentCreation] | None:
         return self.attachments
 
-    def setAttachments(self, value: list["AttachmentCreation"] | None) -> None:
+    def setAttachments(self, value: list[AttachmentCreation] | None) -> None:
         self.attachments = value
 
-    def getCreationId(self) -> "CreationId" | None:
+    def getCreationId(self) -> CreationId | None:
         return self.creationId
 
-    def setCreationId(self, value: "CreationId" | None) -> None:
+    def setCreationId(self, value: CreationId | None) -> None:
         self.creationId = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -13167,8 +13172,8 @@ class SampleTypeCreation(DtoBase):
         self.showContainer: bool | None = kwargs.get("showContainer")
         self.showParents: bool | None = kwargs.get("showParents")
         self.showParentMetadata: bool | None = kwargs.get("showParentMetadata")
-        self.validationPluginId: "IPluginId" | None = kwargs.get("validationPluginId")
-        self.propertyAssignments: list["PropertyAssignmentCreation"] | None = kwargs.get("propertyAssignments")
+        self.validationPluginId: IPluginId | None = kwargs.get("validationPluginId")
+        self.propertyAssignments: list[PropertyAssignmentCreation] | None = kwargs.get("propertyAssignments")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
 
@@ -13226,16 +13231,16 @@ class SampleTypeCreation(DtoBase):
     def setShowParentMetadata(self, value: bool | None) -> None:
         self.showParentMetadata = value
 
-    def getValidationPluginId(self) -> "IPluginId" | None:
+    def getValidationPluginId(self) -> IPluginId | None:
         return self.validationPluginId
 
-    def setValidationPluginId(self, value: "IPluginId" | None) -> None:
+    def setValidationPluginId(self, value: IPluginId | None) -> None:
         self.validationPluginId = value
 
-    def getPropertyAssignments(self) -> list["PropertyAssignmentCreation"] | None:
+    def getPropertyAssignments(self) -> list[PropertyAssignmentCreation] | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: list["PropertyAssignmentCreation"] | None) -> None:
+    def setPropertyAssignments(self, value: list[PropertyAssignmentCreation] | None) -> None:
         self.propertyAssignments = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -13251,7 +13256,7 @@ class SampleTypeCreation(DtoBase):
         self.managedInternally = value
 
 
-class DeleteSampleTypesOperation(DeleteObjectsOperation):
+class DeleteSampleTypesOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.sample.delete.DeleteSampleTypesOperation"""
 
     JSON_TYPE = "as.dto.sample.delete.DeleteSampleTypesOperation"
@@ -13263,7 +13268,7 @@ class DeleteSampleTypesOperationResult(DeleteObjectsWithoutTrashOperationResult)
     JSON_TYPE = "as.dto.sample.delete.DeleteSampleTypesOperationResult"
 
 
-class DeleteSamplesOperation(DeleteObjectsOperation):
+class DeleteSamplesOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.sample.delete.DeleteSamplesOperation"""
 
     JSON_TYPE = "as.dto.sample.delete.DeleteSamplesOperation"
@@ -13275,458 +13280,458 @@ class DeleteSamplesOperationResult(DeleteObjectsWithTrashOperationResult):
     JSON_TYPE = "as.dto.sample.delete.DeleteSamplesOperationResult"
 
 
-class SampleDeletionOptions(AbstractObjectDeletionOptions):
+class SampleDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.sample.delete.SampleDeletionOptions"""
 
     JSON_TYPE = "as.dto.sample.delete.SampleDeletionOptions"
 
 
-class SampleTypeDeletionOptions(AbstractObjectDeletionOptions):
+class SampleTypeDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.sample.delete.SampleTypeDeletionOptions"""
 
     JSON_TYPE = "as.dto.sample.delete.SampleTypeDeletionOptions"
 
 
-class SampleFetchOptions(AbstractEntityFetchOptions):
+class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     """as.dto.sample.fetchoptions.SampleFetchOptions"""
 
     JSON_TYPE = "as.dto.sample.fetchoptions.SampleFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.type: "SampleTypeFetchOptions" | None = kwargs.get("type")
-        self.project: "ProjectFetchOptions" | None = kwargs.get("project")
-        self.space: "SpaceFetchOptions" | None = kwargs.get("space")
-        self.experiment: "ExperimentFetchOptions" | None = kwargs.get("experiment")
-        self.sampleProperties: "SampleFetchOptions" | None = kwargs.get("sampleProperties")
-        self.parents: "SampleFetchOptions" | None = kwargs.get("parents")
-        self.children: "SampleFetchOptions" | None = kwargs.get("children")
-        self.container: "SampleFetchOptions" | None = kwargs.get("container")
-        self.components: "SampleFetchOptions" | None = kwargs.get("components")
-        self.dataSets: "DataSetFetchOptions" | None = kwargs.get("dataSets")
-        self.history: "HistoryEntryFetchOptions" | None = kwargs.get("history")
-        self.propertiesHistory: "HistoryEntryFetchOptions" | None = kwargs.get("propertiesHistory")
-        self.spaceHistory: "HistoryEntryFetchOptions" | None = kwargs.get("spaceHistory")
-        self.projectHistory: "HistoryEntryFetchOptions" | None = kwargs.get("projectHistory")
-        self.experimentHistory: "HistoryEntryFetchOptions" | None = kwargs.get("experimentHistory")
-        self.parentsHistory: "HistoryEntryFetchOptions" | None = kwargs.get("parentsHistory")
-        self.childrenHistory: "HistoryEntryFetchOptions" | None = kwargs.get("childrenHistory")
-        self.containerHistory: "HistoryEntryFetchOptions" | None = kwargs.get("containerHistory")
-        self.componentsHistory: "HistoryEntryFetchOptions" | None = kwargs.get("componentsHistory")
-        self.dataSetsHistory: "HistoryEntryFetchOptions" | None = kwargs.get("dataSetsHistory")
-        self.unknownHistory: "HistoryEntryFetchOptions" | None = kwargs.get("unknownHistory")
-        self.tags: "TagFetchOptions" | None = kwargs.get("tags")
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.modifier: "PersonFetchOptions" | None = kwargs.get("modifier")
-        self.attachments: "AttachmentFetchOptions" | None = kwargs.get("attachments")
-        self.sort: "SampleSortOptions" | None = kwargs.get("sort")
+        self.type: SampleTypeFetchOptions | None = kwargs.get("type")
+        self.project: ProjectFetchOptions | None = kwargs.get("project")
+        self.space: SpaceFetchOptions | None = kwargs.get("space")
+        self.experiment: ExperimentFetchOptions | None = kwargs.get("experiment")
+        self.sampleProperties: SampleFetchOptions | None = kwargs.get("sampleProperties")
+        self.parents: SampleFetchOptions | None = kwargs.get("parents")
+        self.children: SampleFetchOptions | None = kwargs.get("children")
+        self.container: SampleFetchOptions | None = kwargs.get("container")
+        self.components: SampleFetchOptions | None = kwargs.get("components")
+        self.dataSets: DataSetFetchOptions | None = kwargs.get("dataSets")
+        self.history: HistoryEntryFetchOptions | None = kwargs.get("history")
+        self.propertiesHistory: HistoryEntryFetchOptions | None = kwargs.get("propertiesHistory")
+        self.spaceHistory: HistoryEntryFetchOptions | None = kwargs.get("spaceHistory")
+        self.projectHistory: HistoryEntryFetchOptions | None = kwargs.get("projectHistory")
+        self.experimentHistory: HistoryEntryFetchOptions | None = kwargs.get("experimentHistory")
+        self.parentsHistory: HistoryEntryFetchOptions | None = kwargs.get("parentsHistory")
+        self.childrenHistory: HistoryEntryFetchOptions | None = kwargs.get("childrenHistory")
+        self.containerHistory: HistoryEntryFetchOptions | None = kwargs.get("containerHistory")
+        self.componentsHistory: HistoryEntryFetchOptions | None = kwargs.get("componentsHistory")
+        self.dataSetsHistory: HistoryEntryFetchOptions | None = kwargs.get("dataSetsHistory")
+        self.unknownHistory: HistoryEntryFetchOptions | None = kwargs.get("unknownHistory")
+        self.tags: TagFetchOptions | None = kwargs.get("tags")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.modifier: PersonFetchOptions | None = kwargs.get("modifier")
+        self.attachments: AttachmentFetchOptions | None = kwargs.get("attachments")
+        self.sort: SampleSortOptions | None = kwargs.get("sort")
 
-    def getType(self) -> "SampleTypeFetchOptions" | None:
+    def getType(self) -> SampleTypeFetchOptions | None:
         return self.type
 
-    def setType(self, value: "SampleTypeFetchOptions" | None) -> None:
+    def setType(self, value: SampleTypeFetchOptions | None) -> None:
         self.type = value
 
-    def getProject(self) -> "ProjectFetchOptions" | None:
+    def getProject(self) -> ProjectFetchOptions | None:
         return self.project
 
-    def setProject(self, value: "ProjectFetchOptions" | None) -> None:
+    def setProject(self, value: ProjectFetchOptions | None) -> None:
         self.project = value
 
-    def getSpace(self) -> "SpaceFetchOptions" | None:
+    def getSpace(self) -> SpaceFetchOptions | None:
         return self.space
 
-    def setSpace(self, value: "SpaceFetchOptions" | None) -> None:
+    def setSpace(self, value: SpaceFetchOptions | None) -> None:
         self.space = value
 
-    def getExperiment(self) -> "ExperimentFetchOptions" | None:
+    def getExperiment(self) -> ExperimentFetchOptions | None:
         return self.experiment
 
-    def setExperiment(self, value: "ExperimentFetchOptions" | None) -> None:
+    def setExperiment(self, value: ExperimentFetchOptions | None) -> None:
         self.experiment = value
 
-    def getSampleProperties(self) -> "SampleFetchOptions" | None:
+    def getSampleProperties(self) -> SampleFetchOptions | None:
         return self.sampleProperties
 
-    def setSampleProperties(self, value: "SampleFetchOptions" | None) -> None:
+    def setSampleProperties(self, value: SampleFetchOptions | None) -> None:
         self.sampleProperties = value
 
-    def getParents(self) -> "SampleFetchOptions" | None:
+    def getParents(self) -> SampleFetchOptions | None:
         return self.parents
 
-    def setParents(self, value: "SampleFetchOptions" | None) -> None:
+    def setParents(self, value: SampleFetchOptions | None) -> None:
         self.parents = value
 
-    def getChildren(self) -> "SampleFetchOptions" | None:
+    def getChildren(self) -> SampleFetchOptions | None:
         return self.children
 
-    def setChildren(self, value: "SampleFetchOptions" | None) -> None:
+    def setChildren(self, value: SampleFetchOptions | None) -> None:
         self.children = value
 
-    def getContainer(self) -> "SampleFetchOptions" | None:
+    def getContainer(self) -> SampleFetchOptions | None:
         return self.container
 
-    def setContainer(self, value: "SampleFetchOptions" | None) -> None:
+    def setContainer(self, value: SampleFetchOptions | None) -> None:
         self.container = value
 
-    def getComponents(self) -> "SampleFetchOptions" | None:
+    def getComponents(self) -> SampleFetchOptions | None:
         return self.components
 
-    def setComponents(self, value: "SampleFetchOptions" | None) -> None:
+    def setComponents(self, value: SampleFetchOptions | None) -> None:
         self.components = value
 
-    def getDataSets(self) -> "DataSetFetchOptions" | None:
+    def getDataSets(self) -> DataSetFetchOptions | None:
         return self.dataSets
 
-    def setDataSets(self, value: "DataSetFetchOptions" | None) -> None:
+    def setDataSets(self, value: DataSetFetchOptions | None) -> None:
         self.dataSets = value
 
-    def getHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getHistory(self) -> HistoryEntryFetchOptions | None:
         return self.history
 
-    def setHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.history = value
 
-    def getPropertiesHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getPropertiesHistory(self) -> HistoryEntryFetchOptions | None:
         return self.propertiesHistory
 
-    def setPropertiesHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setPropertiesHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.propertiesHistory = value
 
-    def getSpaceHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getSpaceHistory(self) -> HistoryEntryFetchOptions | None:
         return self.spaceHistory
 
-    def setSpaceHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setSpaceHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.spaceHistory = value
 
-    def getProjectHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getProjectHistory(self) -> HistoryEntryFetchOptions | None:
         return self.projectHistory
 
-    def setProjectHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setProjectHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.projectHistory = value
 
-    def getExperimentHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getExperimentHistory(self) -> HistoryEntryFetchOptions | None:
         return self.experimentHistory
 
-    def setExperimentHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setExperimentHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.experimentHistory = value
 
-    def getParentsHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getParentsHistory(self) -> HistoryEntryFetchOptions | None:
         return self.parentsHistory
 
-    def setParentsHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setParentsHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.parentsHistory = value
 
-    def getChildrenHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getChildrenHistory(self) -> HistoryEntryFetchOptions | None:
         return self.childrenHistory
 
-    def setChildrenHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setChildrenHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.childrenHistory = value
 
-    def getContainerHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getContainerHistory(self) -> HistoryEntryFetchOptions | None:
         return self.containerHistory
 
-    def setContainerHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setContainerHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.containerHistory = value
 
-    def getComponentsHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getComponentsHistory(self) -> HistoryEntryFetchOptions | None:
         return self.componentsHistory
 
-    def setComponentsHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setComponentsHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.componentsHistory = value
 
-    def getDataSetsHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getDataSetsHistory(self) -> HistoryEntryFetchOptions | None:
         return self.dataSetsHistory
 
-    def setDataSetsHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setDataSetsHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.dataSetsHistory = value
 
-    def getUnknownHistory(self) -> "HistoryEntryFetchOptions" | None:
+    def getUnknownHistory(self) -> HistoryEntryFetchOptions | None:
         return self.unknownHistory
 
-    def setUnknownHistory(self, value: "HistoryEntryFetchOptions" | None) -> None:
+    def setUnknownHistory(self, value: HistoryEntryFetchOptions | None) -> None:
         self.unknownHistory = value
 
-    def getTags(self) -> "TagFetchOptions" | None:
+    def getTags(self) -> TagFetchOptions | None:
         return self.tags
 
-    def setTags(self, value: "TagFetchOptions" | None) -> None:
+    def setTags(self, value: TagFetchOptions | None) -> None:
         self.tags = value
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> "PersonFetchOptions" | None:
+    def getModifier(self) -> PersonFetchOptions | None:
         return self.modifier
 
-    def setModifier(self, value: "PersonFetchOptions" | None) -> None:
+    def setModifier(self, value: PersonFetchOptions | None) -> None:
         self.modifier = value
 
-    def getAttachments(self) -> "AttachmentFetchOptions" | None:
+    def getAttachments(self) -> AttachmentFetchOptions | None:
         return self.attachments
 
-    def setAttachments(self, value: "AttachmentFetchOptions" | None) -> None:
+    def setAttachments(self, value: AttachmentFetchOptions | None) -> None:
         self.attachments = value
 
-    def getSort(self) -> "SampleSortOptions" | None:
+    def getSort(self) -> SampleSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "SampleSortOptions" | None) -> None:
+    def setSort(self, value: SampleSortOptions | None) -> None:
         self.sort = value
 
-    def withAttachments(self) -> "AttachmentFetchOptions":
+    def withAttachments(self) -> AttachmentFetchOptions:
         return self._with_field("attachments", AttachmentFetchOptions)
 
-    def withAttachmentsUsing(self) -> "AttachmentFetchOptions":
+    def withAttachmentsUsing(self) -> AttachmentFetchOptions:
         return self._with_criterion(AttachmentFetchOptions)
 
-    def withChildren(self) -> "SampleFetchOptions":
+    def withChildren(self) -> SampleFetchOptions:
         return self._with_field("children", SampleFetchOptions)
 
-    def withChildrenHistory(self) -> "HistoryEntryFetchOptions":
+    def withChildrenHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("childrenHistory", HistoryEntryFetchOptions)
 
-    def withChildrenHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withChildrenHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withChildrenUsing(self) -> "SampleFetchOptions":
+    def withChildrenUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
-    def withComponents(self) -> "SampleFetchOptions":
+    def withComponents(self) -> SampleFetchOptions:
         return self._with_field("components", SampleFetchOptions)
 
-    def withComponentsHistory(self) -> "HistoryEntryFetchOptions":
+    def withComponentsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("componentsHistory", HistoryEntryFetchOptions)
 
-    def withComponentsHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withComponentsHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withComponentsUsing(self) -> "SampleFetchOptions":
+    def withComponentsUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
-    def withContainer(self) -> "SampleFetchOptions":
+    def withContainer(self) -> SampleFetchOptions:
         return self._with_field("container", SampleFetchOptions)
 
-    def withContainerHistory(self) -> "HistoryEntryFetchOptions":
+    def withContainerHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("containerHistory", HistoryEntryFetchOptions)
 
-    def withContainerHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withContainerHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withContainerUsing(self) -> "SampleFetchOptions":
+    def withContainerUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
-    def withDataSets(self) -> "DataSetFetchOptions":
+    def withDataSets(self) -> DataSetFetchOptions:
         return self._with_field("dataSets", DataSetFetchOptions)
 
-    def withDataSetsHistory(self) -> "HistoryEntryFetchOptions":
+    def withDataSetsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("dataSetsHistory", HistoryEntryFetchOptions)
 
-    def withDataSetsHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withDataSetsHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withDataSetsUsing(self) -> "DataSetFetchOptions":
+    def withDataSetsUsing(self) -> DataSetFetchOptions:
         return self._with_criterion(DataSetFetchOptions)
 
-    def withExperiment(self) -> "ExperimentFetchOptions":
+    def withExperiment(self) -> ExperimentFetchOptions:
         return self._with_field("experiment", ExperimentFetchOptions)
 
-    def withExperimentHistory(self) -> "HistoryEntryFetchOptions":
+    def withExperimentHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("experimentHistory", HistoryEntryFetchOptions)
 
-    def withExperimentHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withExperimentHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withExperimentUsing(self) -> "ExperimentFetchOptions":
+    def withExperimentUsing(self) -> ExperimentFetchOptions:
         return self._with_criterion(ExperimentFetchOptions)
 
-    def withHistory(self) -> "HistoryEntryFetchOptions":
+    def withHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("history", HistoryEntryFetchOptions)
 
-    def withHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withModifier(self) -> "PersonFetchOptions":
+    def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self) -> "PersonFetchOptions":
+    def withModifierUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withParents(self) -> "SampleFetchOptions":
+    def withParents(self) -> SampleFetchOptions:
         return self._with_field("parents", SampleFetchOptions)
 
-    def withParentsHistory(self) -> "HistoryEntryFetchOptions":
+    def withParentsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("parentsHistory", HistoryEntryFetchOptions)
 
-    def withParentsHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withParentsHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withParentsUsing(self) -> "SampleFetchOptions":
+    def withParentsUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
-    def withProject(self) -> "ProjectFetchOptions":
+    def withProject(self) -> ProjectFetchOptions:
         return self._with_field("project", ProjectFetchOptions)
 
-    def withProjectHistory(self) -> "HistoryEntryFetchOptions":
+    def withProjectHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("projectHistory", HistoryEntryFetchOptions)
 
-    def withProjectHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withProjectHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withProjectUsing(self) -> "ProjectFetchOptions":
+    def withProjectUsing(self) -> ProjectFetchOptions:
         return self._with_criterion(ProjectFetchOptions)
 
-    def withPropertiesHistory(self) -> "HistoryEntryFetchOptions":
+    def withPropertiesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("propertiesHistory", HistoryEntryFetchOptions)
 
-    def withPropertiesHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withPropertiesHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSampleProperties(self) -> "SampleFetchOptions":
+    def withSampleProperties(self) -> SampleFetchOptions:
         return self._with_field("sampleProperties", SampleFetchOptions)
 
-    def withSamplePropertiesUsing(self) -> "SampleFetchOptions":
+    def withSamplePropertiesUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
-    def withSpace(self) -> "SpaceFetchOptions":
+    def withSpace(self) -> SpaceFetchOptions:
         return self._with_field("space", SpaceFetchOptions)
 
-    def withSpaceHistory(self) -> "HistoryEntryFetchOptions":
+    def withSpaceHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("spaceHistory", HistoryEntryFetchOptions)
 
-    def withSpaceHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withSpaceHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
-    def withSpaceUsing(self) -> "SpaceFetchOptions":
+    def withSpaceUsing(self) -> SpaceFetchOptions:
         return self._with_criterion(SpaceFetchOptions)
 
-    def withTags(self) -> "TagFetchOptions":
+    def withTags(self) -> TagFetchOptions:
         return self._with_field("tags", TagFetchOptions)
 
-    def withTagsUsing(self) -> "TagFetchOptions":
+    def withTagsUsing(self) -> TagFetchOptions:
         return self._with_criterion(TagFetchOptions)
 
-    def withType(self) -> "SampleTypeFetchOptions":
+    def withType(self) -> SampleTypeFetchOptions:
         return self._with_field("type", SampleTypeFetchOptions)
 
-    def withTypeUsing(self) -> "SampleTypeFetchOptions":
+    def withTypeUsing(self) -> SampleTypeFetchOptions:
         return self._with_criterion(SampleTypeFetchOptions)
 
-    def withUnknownHistory(self) -> "HistoryEntryFetchOptions":
+    def withUnknownHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
-    def withUnknownHistoryUsing(self) -> "HistoryEntryFetchOptions":
+    def withUnknownHistoryUsing(self) -> HistoryEntryFetchOptions:
         return self._with_criterion(HistoryEntryFetchOptions)
 
 
-class SampleSortOptions(EntityWithPropertiesSortOptions):
+class SampleSortOptions(EntityWithPropertiesSortOptions[Any]):
     """as.dto.sample.fetchoptions.SampleSortOptions"""
 
     JSON_TYPE = "as.dto.sample.fetchoptions.SampleSortOptions"
 
 
-class SampleTypeFetchOptions(FetchOptions):
+class SampleTypeFetchOptions(FetchOptions[Any]):
     """as.dto.sample.fetchoptions.SampleTypeFetchOptions"""
 
     JSON_TYPE = "as.dto.sample.fetchoptions.SampleTypeFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.propertyAssignments: "PropertyAssignmentFetchOptions" | None = kwargs.get("propertyAssignments")
-        self.semanticAnnotations: "SemanticAnnotationFetchOptions" | None = kwargs.get("semanticAnnotations")
-        self.typeGroupAssignments: "TypeGroupAssignmentFetchOptions" | None = kwargs.get("typeGroupAssignments")
-        self.validationPlugin: "PluginFetchOptions" | None = kwargs.get("validationPlugin")
-        self.sort: "SampleTypeSortOptions" | None = kwargs.get("sort")
+        self.propertyAssignments: PropertyAssignmentFetchOptions | None = kwargs.get("propertyAssignments")
+        self.semanticAnnotations: SemanticAnnotationFetchOptions | None = kwargs.get("semanticAnnotations")
+        self.typeGroupAssignments: TypeGroupAssignmentFetchOptions | None = kwargs.get("typeGroupAssignments")
+        self.validationPlugin: PluginFetchOptions | None = kwargs.get("validationPlugin")
+        self.sort: SampleTypeSortOptions | None = kwargs.get("sort")
 
-    def getPropertyAssignments(self) -> "PropertyAssignmentFetchOptions" | None:
+    def getPropertyAssignments(self) -> PropertyAssignmentFetchOptions | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: "PropertyAssignmentFetchOptions" | None) -> None:
+    def setPropertyAssignments(self, value: PropertyAssignmentFetchOptions | None) -> None:
         self.propertyAssignments = value
 
-    def getSemanticAnnotations(self) -> "SemanticAnnotationFetchOptions" | None:
+    def getSemanticAnnotations(self) -> SemanticAnnotationFetchOptions | None:
         return self.semanticAnnotations
 
-    def setSemanticAnnotations(self, value: "SemanticAnnotationFetchOptions" | None) -> None:
+    def setSemanticAnnotations(self, value: SemanticAnnotationFetchOptions | None) -> None:
         self.semanticAnnotations = value
 
-    def getTypeGroupAssignments(self) -> "TypeGroupAssignmentFetchOptions" | None:
+    def getTypeGroupAssignments(self) -> TypeGroupAssignmentFetchOptions | None:
         return self.typeGroupAssignments
 
-    def setTypeGroupAssignments(self, value: "TypeGroupAssignmentFetchOptions" | None) -> None:
+    def setTypeGroupAssignments(self, value: TypeGroupAssignmentFetchOptions | None) -> None:
         self.typeGroupAssignments = value
 
-    def getValidationPlugin(self) -> "PluginFetchOptions" | None:
+    def getValidationPlugin(self) -> PluginFetchOptions | None:
         return self.validationPlugin
 
-    def setValidationPlugin(self, value: "PluginFetchOptions" | None) -> None:
+    def setValidationPlugin(self, value: PluginFetchOptions | None) -> None:
         self.validationPlugin = value
 
-    def getSort(self) -> "SampleTypeSortOptions" | None:
+    def getSort(self) -> SampleTypeSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "SampleTypeSortOptions" | None) -> None:
+    def setSort(self, value: SampleTypeSortOptions | None) -> None:
         self.sort = value
 
-    def withPropertyAssignments(self) -> "PropertyAssignmentFetchOptions":
+    def withPropertyAssignments(self) -> PropertyAssignmentFetchOptions:
         return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
-    def withPropertyAssignmentsUsing(self) -> "PropertyAssignmentFetchOptions":
+    def withPropertyAssignmentsUsing(self) -> PropertyAssignmentFetchOptions:
         return self._with_criterion(PropertyAssignmentFetchOptions)
 
-    def withSemanticAnnotations(self) -> "SemanticAnnotationFetchOptions":
+    def withSemanticAnnotations(self) -> SemanticAnnotationFetchOptions:
         return self._with_field("semanticAnnotations", SemanticAnnotationFetchOptions)
 
-    def withSemanticAnnotationsUsing(self) -> "SemanticAnnotationFetchOptions":
+    def withSemanticAnnotationsUsing(self) -> SemanticAnnotationFetchOptions:
         return self._with_criterion(SemanticAnnotationFetchOptions)
 
-    def withTypeGroupAssignments(self) -> "TypeGroupAssignmentFetchOptions":
+    def withTypeGroupAssignments(self) -> TypeGroupAssignmentFetchOptions:
         return self._with_field("typeGroupAssignments", TypeGroupAssignmentFetchOptions)
 
-    def withTypeGroupAssignmentsUsing(self) -> "TypeGroupAssignmentFetchOptions":
+    def withTypeGroupAssignmentsUsing(self) -> TypeGroupAssignmentFetchOptions:
         return self._with_criterion(TypeGroupAssignmentFetchOptions)
 
-    def withValidationPlugin(self) -> "PluginFetchOptions":
+    def withValidationPlugin(self) -> PluginFetchOptions:
         return self._with_field("validationPlugin", PluginFetchOptions)
 
-    def withValidationPluginUsing(self) -> "PluginFetchOptions":
+    def withValidationPluginUsing(self) -> PluginFetchOptions:
         return self._with_criterion(PluginFetchOptions)
 
 
-class SampleTypeSortOptions(SortOptions):
+class SampleTypeSortOptions(SortOptions[Any]):
     """as.dto.sample.fetchoptions.SampleTypeSortOptions"""
 
     JSON_TYPE = "as.dto.sample.fetchoptions.SampleTypeSortOptions"
 
 
-class GetSampleTypesOperation(GetObjectsOperation):
+class GetSampleTypesOperation(GetObjectsOperation[Any, Any]):
     """as.dto.sample.get.GetSampleTypesOperation"""
 
     JSON_TYPE = "as.dto.sample.get.GetSampleTypesOperation"
 
 
-class GetSampleTypesOperationResult(GetObjectsOperationResult):
+class GetSampleTypesOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.sample.get.GetSampleTypesOperationResult"""
 
     JSON_TYPE = "as.dto.sample.get.GetSampleTypesOperationResult"
 
 
-class GetSamplesOperation(GetObjectsOperation):
+class GetSamplesOperation(GetObjectsOperation[Any, Any]):
     """as.dto.sample.get.GetSamplesOperation"""
 
     JSON_TYPE = "as.dto.sample.get.GetSamplesOperation"
 
 
-class GetSamplesOperationResult(GetObjectsOperationResult):
+class GetSamplesOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.sample.get.GetSamplesOperationResult"""
 
     JSON_TYPE = "as.dto.sample.get.GetSamplesOperationResult"
@@ -13763,37 +13768,37 @@ class SamplePermId(ObjectPermId):
     JSON_TYPE = "as.dto.sample.id.SamplePermId"
 
 
-class AbstractSampleSearchCriteria(AbstractEntitySearchCriteria):
+class AbstractSampleSearchCriteria(AbstractEntitySearchCriteria[Any], Generic[_T0]):
     """as.dto.sample.search.AbstractSampleSearchCriteria"""
 
     JSON_TYPE = "as.dto.sample.search.AbstractSampleSearchCriteria"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.relation: "SampleSearchRelation" | None = kwargs.get("relation")
+        self.relation: SampleSearchRelation | None = kwargs.get("relation")
 
-    def getRelation(self) -> "SampleSearchRelation" | None:
+    def getRelation(self) -> SampleSearchRelation | None:
         return self.relation
 
-    def setRelation(self, value: "SampleSearchRelation" | None) -> None:
+    def setRelation(self, value: SampleSearchRelation | None) -> None:
         self.relation = value
 
-    def withAndOperator(self) -> "AbstractEntitySearchCriteria":
+    def withAndOperator(self) -> AbstractEntitySearchCriteria[Any]:
         return self._with_criterion(AbstractEntitySearchCriteria)
 
-    def withExperiment(self) -> "ExperimentSearchCriteria":
+    def withExperiment(self) -> ExperimentSearchCriteria:
         return self._with_criterion(ExperimentSearchCriteria)
 
-    def withIdentifier(self) -> "IdentifierSearchCriteria":
+    def withIdentifier(self) -> IdentifierSearchCriteria:
         return self._with_criterion(IdentifierSearchCriteria)
 
-    def withProject(self) -> "ProjectSearchCriteria":
+    def withProject(self) -> ProjectSearchCriteria:
         return self._with_criterion(ProjectSearchCriteria)
 
-    def withSpace(self) -> "SpaceSearchCriteria":
+    def withSpace(self) -> SpaceSearchCriteria:
         return self._with_criterion(SpaceSearchCriteria)
 
-    def withType(self) -> "SampleTypeSearchCriteria":
+    def withType(self) -> SampleTypeSearchCriteria:
         return self._with_criterion(SampleTypeSearchCriteria)
 
 
@@ -13825,45 +13830,45 @@ class NoSampleContainerSearchCriteria(NoSampleSearchCriteria):
     JSON_TYPE = "as.dto.sample.search.NoSampleContainerSearchCriteria"
 
 
-class SampleChildrenSearchCriteria(AbstractSampleSearchCriteria):
+class SampleChildrenSearchCriteria(AbstractSampleSearchCriteria[Any]):
     """as.dto.sample.search.SampleChildrenSearchCriteria"""
 
     JSON_TYPE = "as.dto.sample.search.SampleChildrenSearchCriteria"
 
 
-class SampleContainerSearchCriteria(AbstractSampleSearchCriteria):
+class SampleContainerSearchCriteria(AbstractSampleSearchCriteria[Any]):
     """as.dto.sample.search.SampleContainerSearchCriteria"""
 
     JSON_TYPE = "as.dto.sample.search.SampleContainerSearchCriteria"
 
 
-class SampleParentsSearchCriteria(AbstractSampleSearchCriteria):
+class SampleParentsSearchCriteria(AbstractSampleSearchCriteria[Any]):
     """as.dto.sample.search.SampleParentsSearchCriteria"""
 
     JSON_TYPE = "as.dto.sample.search.SampleParentsSearchCriteria"
 
 
-class SampleSearchCriteria(AbstractSampleSearchCriteria):
+class SampleSearchCriteria(AbstractSampleSearchCriteria[Any]):
     """as.dto.sample.search.SampleSearchCriteria"""
 
     JSON_TYPE = "as.dto.sample.search.SampleSearchCriteria"
 
-    def withChildren(self) -> "SampleChildrenSearchCriteria":
+    def withChildren(self) -> SampleChildrenSearchCriteria:
         return self._with_criterion(SampleChildrenSearchCriteria)
 
-    def withContainer(self) -> "SampleContainerSearchCriteria":
+    def withContainer(self) -> SampleContainerSearchCriteria:
         return self._with_criterion(SampleContainerSearchCriteria)
 
-    def withImmutableDataDate(self) -> "ImmutableDataDateSearchCriteria":
+    def withImmutableDataDate(self) -> ImmutableDataDateSearchCriteria:
         return self._with_criterion(ImmutableDataDateSearchCriteria)
 
-    def withParents(self) -> "SampleParentsSearchCriteria":
+    def withParents(self) -> SampleParentsSearchCriteria:
         return self._with_criterion(SampleParentsSearchCriteria)
 
-    def withSubcriteria(self) -> "SampleSearchCriteria":
+    def withSubcriteria(self) -> SampleSearchCriteria:
         return self._with_criterion(SampleSearchCriteria)
 
-    def withTextAttribute(self) -> "TextAttributeSearchCriteria":
+    def withTextAttribute(self) -> TextAttributeSearchCriteria:
         return self._with_criterion(TextAttributeSearchCriteria)
 
 
@@ -13881,38 +13886,38 @@ class SampleTypeSearchCriteria(AbstractEntityTypeSearchCriteria):
 
     JSON_TYPE = "as.dto.sample.search.SampleTypeSearchCriteria"
 
-    def withAndOperator(self) -> "SampleTypeSearchCriteria":
+    def withAndOperator(self) -> SampleTypeSearchCriteria:
         return self._with_criterion(SampleTypeSearchCriteria)
 
-    def withListable(self) -> "ListableSampleTypeSearchCriteria":
+    def withListable(self) -> ListableSampleTypeSearchCriteria:
         return self._with_criterion(ListableSampleTypeSearchCriteria)
 
-    def withOrOperator(self) -> "SampleTypeSearchCriteria":
+    def withOrOperator(self) -> SampleTypeSearchCriteria:
         return self._with_criterion(SampleTypeSearchCriteria)
 
-    def withSemanticAnnotations(self) -> "SemanticAnnotationSearchCriteria":
+    def withSemanticAnnotations(self) -> SemanticAnnotationSearchCriteria:
         return self._with_criterion(SemanticAnnotationSearchCriteria)
 
 
-class SearchSampleTypesOperation(SearchObjectsOperation):
+class SearchSampleTypesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.sample.search.SearchSampleTypesOperation"""
 
     JSON_TYPE = "as.dto.sample.search.SearchSampleTypesOperation"
 
 
-class SearchSampleTypesOperationResult(SearchObjectsOperationResult):
+class SearchSampleTypesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.sample.search.SearchSampleTypesOperationResult"""
 
     JSON_TYPE = "as.dto.sample.search.SearchSampleTypesOperationResult"
 
 
-class SearchSamplesOperation(SearchObjectsOperation):
+class SearchSamplesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.sample.search.SearchSamplesOperation"""
 
     JSON_TYPE = "as.dto.sample.search.SearchSamplesOperation"
 
 
-class SearchSamplesOperationResult(SearchObjectsOperationResult):
+class SearchSamplesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.sample.search.SearchSamplesOperationResult"""
 
     JSON_TYPE = "as.dto.sample.search.SearchSamplesOperationResult"
@@ -13925,96 +13930,96 @@ class SampleTypeUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.typeId: "IEntityTypeId" | None = kwargs.get("typeId")
-        self.autoGeneratedCode: "FieldUpdateValue"[bool] | None = kwargs.get("autoGeneratedCode")
-        self.generatedCodePrefix: "FieldUpdateValue"[str] | None = kwargs.get("generatedCodePrefix")
-        self.subcodeUnique: "FieldUpdateValue"[bool] | None = kwargs.get("subcodeUnique")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.listable: "FieldUpdateValue"[bool] | None = kwargs.get("listable")
-        self.showContainer: "FieldUpdateValue"[bool] | None = kwargs.get("showContainer")
-        self.showParents: "FieldUpdateValue"[bool] | None = kwargs.get("showParents")
-        self.showParentMetadata: "FieldUpdateValue"[bool] | None = kwargs.get("showParentMetadata")
-        self.validationPluginId: "FieldUpdateValue"["IPluginId"] | None = kwargs.get("validationPluginId")
-        self.propertyAssignments: "PropertyAssignmentListUpdateValue" | None = kwargs.get("propertyAssignments")
-        self.metaData: "ListUpdateMapValues" | None = kwargs.get("metaData")
-        self.managedInternally: "FieldUpdateValue"[bool] | None = kwargs.get("managedInternally")
+        self.typeId: IEntityTypeId | None = kwargs.get("typeId")
+        self.autoGeneratedCode: FieldUpdateValue[bool] | None = kwargs.get("autoGeneratedCode")
+        self.generatedCodePrefix: FieldUpdateValue[str] | None = kwargs.get("generatedCodePrefix")
+        self.subcodeUnique: FieldUpdateValue[bool] | None = kwargs.get("subcodeUnique")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.listable: FieldUpdateValue[bool] | None = kwargs.get("listable")
+        self.showContainer: FieldUpdateValue[bool] | None = kwargs.get("showContainer")
+        self.showParents: FieldUpdateValue[bool] | None = kwargs.get("showParents")
+        self.showParentMetadata: FieldUpdateValue[bool] | None = kwargs.get("showParentMetadata")
+        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId")
+        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments")
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
 
-    def getTypeId(self) -> "IEntityTypeId" | None:
+    def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
 
-    def setTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setTypeId(self, value: IEntityTypeId | None) -> None:
         self.typeId = value
 
-    def getAutoGeneratedCode(self) -> "FieldUpdateValue"[bool] | None:
+    def getAutoGeneratedCode(self) -> FieldUpdateValue[bool] | None:
         return self.autoGeneratedCode
 
-    def setAutoGeneratedCode(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setAutoGeneratedCode(self, value: FieldUpdateValue[bool] | None) -> None:
         self.autoGeneratedCode = value
 
-    def getGeneratedCodePrefix(self) -> "FieldUpdateValue"[str] | None:
+    def getGeneratedCodePrefix(self) -> FieldUpdateValue[str] | None:
         return self.generatedCodePrefix
 
-    def setGeneratedCodePrefix(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setGeneratedCodePrefix(self, value: FieldUpdateValue[str] | None) -> None:
         self.generatedCodePrefix = value
 
-    def getSubcodeUnique(self) -> "FieldUpdateValue"[bool] | None:
+    def getSubcodeUnique(self) -> FieldUpdateValue[bool] | None:
         return self.subcodeUnique
 
-    def setSubcodeUnique(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setSubcodeUnique(self, value: FieldUpdateValue[bool] | None) -> None:
         self.subcodeUnique = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getListable(self) -> "FieldUpdateValue"[bool] | None:
+    def getListable(self) -> FieldUpdateValue[bool] | None:
         return self.listable
 
-    def setListable(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setListable(self, value: FieldUpdateValue[bool] | None) -> None:
         self.listable = value
 
-    def getShowContainer(self) -> "FieldUpdateValue"[bool] | None:
+    def getShowContainer(self) -> FieldUpdateValue[bool] | None:
         return self.showContainer
 
-    def setShowContainer(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setShowContainer(self, value: FieldUpdateValue[bool] | None) -> None:
         self.showContainer = value
 
-    def getShowParents(self) -> "FieldUpdateValue"[bool] | None:
+    def getShowParents(self) -> FieldUpdateValue[bool] | None:
         return self.showParents
 
-    def setShowParents(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setShowParents(self, value: FieldUpdateValue[bool] | None) -> None:
         self.showParents = value
 
-    def getShowParentMetadata(self) -> "FieldUpdateValue"[bool] | None:
+    def getShowParentMetadata(self) -> FieldUpdateValue[bool] | None:
         return self.showParentMetadata
 
-    def setShowParentMetadata(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setShowParentMetadata(self, value: FieldUpdateValue[bool] | None) -> None:
         self.showParentMetadata = value
 
-    def getValidationPluginId(self) -> "FieldUpdateValue"["IPluginId"] | None:
+    def getValidationPluginId(self) -> FieldUpdateValue[IPluginId] | None:
         return self.validationPluginId
 
-    def setValidationPluginId(self, value: "FieldUpdateValue"["IPluginId"] | None) -> None:
+    def setValidationPluginId(self, value: FieldUpdateValue[IPluginId] | None) -> None:
         self.validationPluginId = value
 
-    def getPropertyAssignments(self) -> "PropertyAssignmentListUpdateValue" | None:
+    def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue | None:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: "PropertyAssignmentListUpdateValue" | None) -> None:
+    def setPropertyAssignments(self, value: PropertyAssignmentListUpdateValue | None) -> None:
         self.propertyAssignments = value
 
-    def getMetaData(self) -> "ListUpdateMapValues" | None:
+    def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
-    def setMetaData(self, value: "ListUpdateMapValues" | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> "FieldUpdateValue"[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
         self.managedInternally = value
 
 
@@ -14025,29 +14030,29 @@ class SampleUpdate(AbstractEntityUpdate):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sampleId: "ISampleId" | None = kwargs.get("sampleId")
+        self.sampleId: ISampleId | None = kwargs.get("sampleId")
         self.freeze: bool | None = kwargs.get("freeze")
         self.freezeForComponents: bool | None = kwargs.get("freezeForComponents")
         self.freezeForChildren: bool | None = kwargs.get("freezeForChildren")
         self.freezeForParents: bool | None = kwargs.get("freezeForParents")
         self.freezeForDataSets: bool | None = kwargs.get("freezeForDataSets")
-        self.experimentId: "FieldUpdateValue"["IExperimentId"] | None = kwargs.get("experimentId")
-        self.projectId: "FieldUpdateValue"["IProjectId"] | None = kwargs.get("projectId")
-        self.spaceId: "FieldUpdateValue"["ISpaceId"] | None = kwargs.get("spaceId")
-        self.tagIds: "IdListUpdateValue"["ITagId"] | None = kwargs.get("tagIds")
-        self.containerId: "FieldUpdateValue"["ISampleId"] | None = kwargs.get("containerId")
-        self.componentIds: "IdListUpdateValue"["ISampleId"] | None = kwargs.get("componentIds")
-        self.parentIds: "IdListUpdateValue"["ISampleId"] | None = kwargs.get("parentIds")
-        self.childIds: "IdListUpdateValue"["ISampleId"] | None = kwargs.get("childIds")
-        self.relationships: dict[str, "RelationshipUpdate"] | None = kwargs.get("relationships")
-        self.attachments: "AttachmentListUpdateValue" | None = kwargs.get("attachments")
-        self.metaData: "ListUpdateMapValues" | None = kwargs.get("metaData")
+        self.experimentId: FieldUpdateValue[IExperimentId] | None = kwargs.get("experimentId")
+        self.projectId: FieldUpdateValue[IProjectId] | None = kwargs.get("projectId")
+        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId")
+        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds")
+        self.containerId: FieldUpdateValue[ISampleId] | None = kwargs.get("containerId")
+        self.componentIds: IdListUpdateValue[ISampleId] | None = kwargs.get("componentIds")
+        self.parentIds: IdListUpdateValue[ISampleId] | None = kwargs.get("parentIds")
+        self.childIds: IdListUpdateValue[ISampleId] | None = kwargs.get("childIds")
+        self.relationships: dict[str, RelationshipUpdate] | None = kwargs.get("relationships")
+        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments")
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
         self.immutableData: bool | None = kwargs.get("immutableData")
 
-    def getSampleId(self) -> "ISampleId" | None:
+    def getSampleId(self) -> ISampleId | None:
         return self.sampleId
 
-    def setSampleId(self, value: "ISampleId" | None) -> None:
+    def setSampleId(self, value: ISampleId | None) -> None:
         self.sampleId = value
 
     def getFreeze(self) -> bool | None:
@@ -14080,70 +14085,70 @@ class SampleUpdate(AbstractEntityUpdate):
     def setFreezeForDataSets(self, value: bool | None) -> None:
         self.freezeForDataSets = value
 
-    def getExperimentId(self) -> "FieldUpdateValue"["IExperimentId"] | None:
+    def getExperimentId(self) -> FieldUpdateValue[IExperimentId] | None:
         return self.experimentId
 
-    def setExperimentId(self, value: "FieldUpdateValue"["IExperimentId"] | None) -> None:
+    def setExperimentId(self, value: FieldUpdateValue[IExperimentId] | None) -> None:
         self.experimentId = value
 
-    def getProjectId(self) -> "FieldUpdateValue"["IProjectId"] | None:
+    def getProjectId(self) -> FieldUpdateValue[IProjectId] | None:
         return self.projectId
 
-    def setProjectId(self, value: "FieldUpdateValue"["IProjectId"] | None) -> None:
+    def setProjectId(self, value: FieldUpdateValue[IProjectId] | None) -> None:
         self.projectId = value
 
-    def getSpaceId(self) -> "FieldUpdateValue"["ISpaceId"] | None:
+    def getSpaceId(self) -> FieldUpdateValue[ISpaceId] | None:
         return self.spaceId
 
-    def setSpaceId(self, value: "FieldUpdateValue"["ISpaceId"] | None) -> None:
+    def setSpaceId(self, value: FieldUpdateValue[ISpaceId] | None) -> None:
         self.spaceId = value
 
-    def getTagIds(self) -> "IdListUpdateValue"["ITagId"] | None:
+    def getTagIds(self) -> IdListUpdateValue[ITagId] | None:
         return self.tagIds
 
-    def setTagIds(self, value: "IdListUpdateValue"["ITagId"] | None) -> None:
+    def setTagIds(self, value: IdListUpdateValue[ITagId] | None) -> None:
         self.tagIds = value
 
-    def getContainerId(self) -> "FieldUpdateValue"["ISampleId"] | None:
+    def getContainerId(self) -> FieldUpdateValue[ISampleId] | None:
         return self.containerId
 
-    def setContainerId(self, value: "FieldUpdateValue"["ISampleId"] | None) -> None:
+    def setContainerId(self, value: FieldUpdateValue[ISampleId] | None) -> None:
         self.containerId = value
 
-    def getComponentIds(self) -> "IdListUpdateValue"["ISampleId"] | None:
+    def getComponentIds(self) -> IdListUpdateValue[ISampleId] | None:
         return self.componentIds
 
-    def setComponentIds(self, value: "IdListUpdateValue"["ISampleId"] | None) -> None:
+    def setComponentIds(self, value: IdListUpdateValue[ISampleId] | None) -> None:
         self.componentIds = value
 
-    def getParentIds(self) -> "IdListUpdateValue"["ISampleId"] | None:
+    def getParentIds(self) -> IdListUpdateValue[ISampleId] | None:
         return self.parentIds
 
-    def setParentIds(self, value: "IdListUpdateValue"["ISampleId"] | None) -> None:
+    def setParentIds(self, value: IdListUpdateValue[ISampleId] | None) -> None:
         self.parentIds = value
 
-    def getChildIds(self) -> "IdListUpdateValue"["ISampleId"] | None:
+    def getChildIds(self) -> IdListUpdateValue[ISampleId] | None:
         return self.childIds
 
-    def setChildIds(self, value: "IdListUpdateValue"["ISampleId"] | None) -> None:
+    def setChildIds(self, value: IdListUpdateValue[ISampleId] | None) -> None:
         self.childIds = value
 
-    def getRelationships(self) -> dict[str, "RelationshipUpdate"] | None:
+    def getRelationships(self) -> dict[str, RelationshipUpdate] | None:
         return self.relationships
 
-    def setRelationships(self, value: dict[str, "RelationshipUpdate"] | None) -> None:
+    def setRelationships(self, value: dict[str, RelationshipUpdate] | None) -> None:
         self.relationships = value
 
-    def getAttachments(self) -> "AttachmentListUpdateValue" | None:
+    def getAttachments(self) -> AttachmentListUpdateValue | None:
         return self.attachments
 
-    def setAttachments(self, value: "AttachmentListUpdateValue" | None) -> None:
+    def setAttachments(self, value: AttachmentListUpdateValue | None) -> None:
         self.attachments = value
 
-    def getMetaData(self) -> "ListUpdateMapValues" | None:
+    def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
-    def setMetaData(self, value: "ListUpdateMapValues" | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
 
     def getImmutableData(self) -> bool | None:
@@ -14153,25 +14158,25 @@ class SampleUpdate(AbstractEntityUpdate):
         self.immutableData = value
 
 
-class UpdateSampleTypesOperation(UpdateObjectsOperation):
+class UpdateSampleTypesOperation(UpdateObjectsOperation[Any]):
     """as.dto.sample.update.UpdateSampleTypesOperation"""
 
     JSON_TYPE = "as.dto.sample.update.UpdateSampleTypesOperation"
 
 
-class UpdateSampleTypesOperationResult(UpdateObjectsOperationResult):
+class UpdateSampleTypesOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.sample.update.UpdateSampleTypesOperationResult"""
 
     JSON_TYPE = "as.dto.sample.update.UpdateSampleTypesOperationResult"
 
 
-class UpdateSamplesOperation(UpdateObjectsOperation):
+class UpdateSamplesOperation(UpdateObjectsOperation[Any]):
     """as.dto.sample.update.UpdateSamplesOperation"""
 
     JSON_TYPE = "as.dto.sample.update.UpdateSamplesOperation"
 
 
-class UpdateSamplesOperationResult(UpdateObjectsOperationResult):
+class UpdateSamplesOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.sample.update.UpdateSamplesOperationResult"""
 
     JSON_TYPE = "as.dto.sample.update.UpdateSamplesOperationResult"
@@ -14184,11 +14189,11 @@ class SemanticAnnotation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "SemanticAnnotationFetchOptions" | None = kwargs.get("fetchOptions")
-        self.entityType: "IEntityType" | None = kwargs.get("entityType")
-        self.propertyType: "PropertyType" | None = kwargs.get("propertyType")
-        self.propertyAssignment: "PropertyAssignment" | None = kwargs.get("propertyAssignment")
-        self.permId: "SemanticAnnotationPermId" | None = kwargs.get("permId")
+        self.fetchOptions: SemanticAnnotationFetchOptions | None = kwargs.get("fetchOptions")
+        self.entityType: IEntityType | None = kwargs.get("entityType")
+        self.propertyType: PropertyType | None = kwargs.get("propertyType")
+        self.propertyAssignment: PropertyAssignment | None = kwargs.get("propertyAssignment")
+        self.permId: SemanticAnnotationPermId | None = kwargs.get("permId")
         self.predicateOntologyId: str | None = kwargs.get("predicateOntologyId")
         self.predicateOntologyVersion: str | None = kwargs.get("predicateOntologyVersion")
         self.predicateAccessionId: str | None = kwargs.get("predicateAccessionId")
@@ -14197,34 +14202,34 @@ class SemanticAnnotation(DtoBase):
         self.descriptorAccessionId: str | None = kwargs.get("descriptorAccessionId")
         self.creationDate: datetime | None = kwargs.get("creationDate")
 
-    def getFetchOptions(self) -> "SemanticAnnotationFetchOptions" | None:
+    def getFetchOptions(self) -> SemanticAnnotationFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "SemanticAnnotationFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: SemanticAnnotationFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getEntityType(self) -> "IEntityType" | None:
+    def getEntityType(self) -> IEntityType | None:
         return self.entityType
 
-    def setEntityType(self, value: "IEntityType" | None) -> None:
+    def setEntityType(self, value: IEntityType | None) -> None:
         self.entityType = value
 
-    def getPropertyType(self) -> "PropertyType" | None:
+    def getPropertyType(self) -> PropertyType | None:
         return self.propertyType
 
-    def setPropertyType(self, value: "PropertyType" | None) -> None:
+    def setPropertyType(self, value: PropertyType | None) -> None:
         self.propertyType = value
 
-    def getPropertyAssignment(self) -> "PropertyAssignment" | None:
+    def getPropertyAssignment(self) -> PropertyAssignment | None:
         return self.propertyAssignment
 
-    def setPropertyAssignment(self, value: "PropertyAssignment" | None) -> None:
+    def setPropertyAssignment(self, value: PropertyAssignment | None) -> None:
         self.propertyAssignment = value
 
-    def getPermId(self) -> "SemanticAnnotationPermId" | None:
+    def getPermId(self) -> SemanticAnnotationPermId | None:
         return self.permId
 
-    def setPermId(self, value: "SemanticAnnotationPermId" | None) -> None:
+    def setPermId(self, value: SemanticAnnotationPermId | None) -> None:
         self.permId = value
 
     def getPredicateOntologyId(self) -> str | None:
@@ -14270,13 +14275,13 @@ class SemanticAnnotation(DtoBase):
         self.creationDate = value
 
 
-class CreateSemanticAnnotationsOperation(CreateObjectsOperation):
+class CreateSemanticAnnotationsOperation(CreateObjectsOperation[Any]):
     """as.dto.semanticannotation.create.CreateSemanticAnnotationsOperation"""
 
     JSON_TYPE = "as.dto.semanticannotation.create.CreateSemanticAnnotationsOperation"
 
 
-class CreateSemanticAnnotationsOperationResult(CreateObjectsOperationResult):
+class CreateSemanticAnnotationsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.semanticannotation.create.CreateSemanticAnnotationsOperationResult"""
 
     JSON_TYPE = "as.dto.semanticannotation.create.CreateSemanticAnnotationsOperationResult"
@@ -14289,9 +14294,9 @@ class SemanticAnnotationCreation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.entityTypeId: "IEntityTypeId" | None = kwargs.get("entityTypeId")
-        self.propertyTypeId: "IPropertyTypeId" | None = kwargs.get("propertyTypeId")
-        self.propertyAssignmentId: "IPropertyAssignmentId" | None = kwargs.get("propertyAssignmentId")
+        self.entityTypeId: IEntityTypeId | None = kwargs.get("entityTypeId")
+        self.propertyTypeId: IPropertyTypeId | None = kwargs.get("propertyTypeId")
+        self.propertyAssignmentId: IPropertyAssignmentId | None = kwargs.get("propertyAssignmentId")
         self.predicateOntologyId: str | None = kwargs.get("predicateOntologyId")
         self.predicateOntologyVersion: str | None = kwargs.get("predicateOntologyVersion")
         self.predicateAccessionId: str | None = kwargs.get("predicateAccessionId")
@@ -14299,22 +14304,22 @@ class SemanticAnnotationCreation(DtoBase):
         self.descriptorOntologyVersion: str | None = kwargs.get("descriptorOntologyVersion")
         self.descriptorAccessionId: str | None = kwargs.get("descriptorAccessionId")
 
-    def getEntityTypeId(self) -> "IEntityTypeId" | None:
+    def getEntityTypeId(self) -> IEntityTypeId | None:
         return self.entityTypeId
 
-    def setEntityTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setEntityTypeId(self, value: IEntityTypeId | None) -> None:
         self.entityTypeId = value
 
-    def getPropertyTypeId(self) -> "IPropertyTypeId" | None:
+    def getPropertyTypeId(self) -> IPropertyTypeId | None:
         return self.propertyTypeId
 
-    def setPropertyTypeId(self, value: "IPropertyTypeId" | None) -> None:
+    def setPropertyTypeId(self, value: IPropertyTypeId | None) -> None:
         self.propertyTypeId = value
 
-    def getPropertyAssignmentId(self) -> "IPropertyAssignmentId" | None:
+    def getPropertyAssignmentId(self) -> IPropertyAssignmentId | None:
         return self.propertyAssignmentId
 
-    def setPropertyAssignmentId(self, value: "IPropertyAssignmentId" | None) -> None:
+    def setPropertyAssignmentId(self, value: IPropertyAssignmentId | None) -> None:
         self.propertyAssignmentId = value
 
     def getPredicateOntologyId(self) -> str | None:
@@ -14354,7 +14359,7 @@ class SemanticAnnotationCreation(DtoBase):
         self.descriptorAccessionId = value
 
 
-class DeleteSemanticAnnotationsOperation(DeleteObjectsOperation):
+class DeleteSemanticAnnotationsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.semanticannotation.delete.DeleteSemanticAnnotationsOperation"""
 
     JSON_TYPE = "as.dto.semanticannotation.delete.DeleteSemanticAnnotationsOperation"
@@ -14366,80 +14371,80 @@ class DeleteSemanticAnnotationsOperationResult(DeleteObjectsWithoutTrashOperatio
     JSON_TYPE = "as.dto.semanticannotation.delete.DeleteSemanticAnnotationsOperationResult"
 
 
-class SemanticAnnotationDeletionOptions(AbstractObjectDeletionOptions):
+class SemanticAnnotationDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.semanticannotation.delete.SemanticAnnotationDeletionOptions"""
 
     JSON_TYPE = "as.dto.semanticannotation.delete.SemanticAnnotationDeletionOptions"
 
 
-class SemanticAnnotationFetchOptions(FetchOptions):
+class SemanticAnnotationFetchOptions(FetchOptions[Any]):
     """as.dto.semanticannotation.fetchoptions.SemanticAnnotationFetchOptions"""
 
     JSON_TYPE = "as.dto.semanticannotation.fetchoptions.SemanticAnnotationFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.entityType: "EntityTypeFetchOptions" | None = kwargs.get("entityType")
-        self.propertyType: "PropertyTypeFetchOptions" | None = kwargs.get("propertyType")
-        self.propertyAssignment: "PropertyAssignmentFetchOptions" | None = kwargs.get("propertyAssignment")
-        self.sort: "SemanticAnnotationSortOptions" | None = kwargs.get("sort")
+        self.entityType: EntityTypeFetchOptions | None = kwargs.get("entityType")
+        self.propertyType: PropertyTypeFetchOptions | None = kwargs.get("propertyType")
+        self.propertyAssignment: PropertyAssignmentFetchOptions | None = kwargs.get("propertyAssignment")
+        self.sort: SemanticAnnotationSortOptions | None = kwargs.get("sort")
 
-    def getEntityType(self) -> "EntityTypeFetchOptions" | None:
+    def getEntityType(self) -> EntityTypeFetchOptions | None:
         return self.entityType
 
-    def setEntityType(self, value: "EntityTypeFetchOptions" | None) -> None:
+    def setEntityType(self, value: EntityTypeFetchOptions | None) -> None:
         self.entityType = value
 
-    def getPropertyType(self) -> "PropertyTypeFetchOptions" | None:
+    def getPropertyType(self) -> PropertyTypeFetchOptions | None:
         return self.propertyType
 
-    def setPropertyType(self, value: "PropertyTypeFetchOptions" | None) -> None:
+    def setPropertyType(self, value: PropertyTypeFetchOptions | None) -> None:
         self.propertyType = value
 
-    def getPropertyAssignment(self) -> "PropertyAssignmentFetchOptions" | None:
+    def getPropertyAssignment(self) -> PropertyAssignmentFetchOptions | None:
         return self.propertyAssignment
 
-    def setPropertyAssignment(self, value: "PropertyAssignmentFetchOptions" | None) -> None:
+    def setPropertyAssignment(self, value: PropertyAssignmentFetchOptions | None) -> None:
         self.propertyAssignment = value
 
-    def getSort(self) -> "SemanticAnnotationSortOptions" | None:
+    def getSort(self) -> SemanticAnnotationSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "SemanticAnnotationSortOptions" | None) -> None:
+    def setSort(self, value: SemanticAnnotationSortOptions | None) -> None:
         self.sort = value
 
-    def withEntityType(self) -> "EntityTypeFetchOptions":
+    def withEntityType(self) -> EntityTypeFetchOptions:
         return self._with_field("entityType", EntityTypeFetchOptions)
 
-    def withEntityTypeUsing(self) -> "EntityTypeFetchOptions":
+    def withEntityTypeUsing(self) -> EntityTypeFetchOptions:
         return self._with_criterion(EntityTypeFetchOptions)
 
-    def withPropertyAssignment(self) -> "PropertyAssignmentFetchOptions":
+    def withPropertyAssignment(self) -> PropertyAssignmentFetchOptions:
         return self._with_field("propertyAssignment", PropertyAssignmentFetchOptions)
 
-    def withPropertyAssignmentUsing(self) -> "PropertyAssignmentFetchOptions":
+    def withPropertyAssignmentUsing(self) -> PropertyAssignmentFetchOptions:
         return self._with_criterion(PropertyAssignmentFetchOptions)
 
-    def withPropertyType(self) -> "PropertyTypeFetchOptions":
+    def withPropertyType(self) -> PropertyTypeFetchOptions:
         return self._with_field("propertyType", PropertyTypeFetchOptions)
 
-    def withPropertyTypeUsing(self) -> "PropertyTypeFetchOptions":
+    def withPropertyTypeUsing(self) -> PropertyTypeFetchOptions:
         return self._with_criterion(PropertyTypeFetchOptions)
 
 
-class SemanticAnnotationSortOptions(SortOptions):
+class SemanticAnnotationSortOptions(SortOptions[Any]):
     """as.dto.semanticannotation.fetchoptions.SemanticAnnotationSortOptions"""
 
     JSON_TYPE = "as.dto.semanticannotation.fetchoptions.SemanticAnnotationSortOptions"
 
 
-class GetSemanticAnnotationsOperation(GetObjectsOperation):
+class GetSemanticAnnotationsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.semanticannotation.get.GetSemanticAnnotationsOperation"""
 
     JSON_TYPE = "as.dto.semanticannotation.get.GetSemanticAnnotationsOperation"
 
 
-class GetSemanticAnnotationsOperationResult(GetObjectsOperationResult):
+class GetSemanticAnnotationsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.semanticannotation.get.GetSemanticAnnotationsOperationResult"""
 
     JSON_TYPE = "as.dto.semanticannotation.get.GetSemanticAnnotationsOperationResult"
@@ -14493,57 +14498,57 @@ class PredicateOntologyVersionSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.semanticannotation.search.PredicateOntologyVersionSearchCriteria"
 
 
-class SearchSemanticAnnotationsOperation(SearchObjectsOperation):
+class SearchSemanticAnnotationsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.semanticannotation.search.SearchSemanticAnnotationsOperation"""
 
     JSON_TYPE = "as.dto.semanticannotation.search.SearchSemanticAnnotationsOperation"
 
 
-class SearchSemanticAnnotationsOperationResult(SearchObjectsOperationResult):
+class SearchSemanticAnnotationsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.semanticannotation.search.SearchSemanticAnnotationsOperationResult"""
 
     JSON_TYPE = "as.dto.semanticannotation.search.SearchSemanticAnnotationsOperationResult"
 
 
-class SemanticAnnotationSearchCriteria(AbstractObjectSearchCriteria):
+class SemanticAnnotationSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.semanticannotation.search.SemanticAnnotationSearchCriteria"""
 
     JSON_TYPE = "as.dto.semanticannotation.search.SemanticAnnotationSearchCriteria"
 
-    def withAndOperator(self) -> "SemanticAnnotationSearchCriteria":
+    def withAndOperator(self) -> SemanticAnnotationSearchCriteria:
         return self._with_criterion(SemanticAnnotationSearchCriteria)
 
-    def withDescriptorAccessionId(self) -> "DescriptorAccessionIdSearchCriteria":
+    def withDescriptorAccessionId(self) -> DescriptorAccessionIdSearchCriteria:
         return self._with_criterion(DescriptorAccessionIdSearchCriteria)
 
-    def withDescriptorOntologyId(self) -> "DescriptorOntologyIdSearchCriteria":
+    def withDescriptorOntologyId(self) -> DescriptorOntologyIdSearchCriteria:
         return self._with_criterion(DescriptorOntologyIdSearchCriteria)
 
-    def withDescriptorOntologyVersion(self) -> "DescriptorOntologyVersionSearchCriteria":
+    def withDescriptorOntologyVersion(self) -> DescriptorOntologyVersionSearchCriteria:
         return self._with_criterion(DescriptorOntologyVersionSearchCriteria)
 
-    def withEntityType(self) -> "EntityTypeSearchCriteria":
+    def withEntityType(self) -> EntityTypeSearchCriteria:
         return self._with_criterion(EntityTypeSearchCriteria)
 
-    def withOrOperator(self) -> "SemanticAnnotationSearchCriteria":
+    def withOrOperator(self) -> SemanticAnnotationSearchCriteria:
         return self._with_criterion(SemanticAnnotationSearchCriteria)
 
-    def withPermId(self) -> "PermIdSearchCriteria":
+    def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
-    def withPredicateAccessionId(self) -> "PredicateAccessionIdSearchCriteria":
+    def withPredicateAccessionId(self) -> PredicateAccessionIdSearchCriteria:
         return self._with_criterion(PredicateAccessionIdSearchCriteria)
 
-    def withPredicateOntologyId(self) -> "PredicateOntologyIdSearchCriteria":
+    def withPredicateOntologyId(self) -> PredicateOntologyIdSearchCriteria:
         return self._with_criterion(PredicateOntologyIdSearchCriteria)
 
-    def withPredicateOntologyVersion(self) -> "PredicateOntologyVersionSearchCriteria":
+    def withPredicateOntologyVersion(self) -> PredicateOntologyVersionSearchCriteria:
         return self._with_criterion(PredicateOntologyVersionSearchCriteria)
 
-    def withPropertyAssignment(self) -> "PropertyAssignmentSearchCriteria":
+    def withPropertyAssignment(self) -> PropertyAssignmentSearchCriteria:
         return self._with_criterion(PropertyAssignmentSearchCriteria)
 
-    def withPropertyType(self) -> "PropertyTypeSearchCriteria":
+    def withPropertyType(self) -> PropertyTypeSearchCriteria:
         return self._with_criterion(PropertyTypeSearchCriteria)
 
 
@@ -14554,64 +14559,64 @@ class SemanticAnnotationUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.semanticAnnotationId: "ISemanticAnnotationId" | None = kwargs.get("semanticAnnotationId")
-        self.predicateOntologyId: "FieldUpdateValue"[str] | None = kwargs.get("predicateOntologyId")
-        self.predicateOntologyVersion: "FieldUpdateValue"[str] | None = kwargs.get("predicateOntologyVersion")
-        self.predicateAccessionId: "FieldUpdateValue"[str] | None = kwargs.get("predicateAccessionId")
-        self.descriptorOntologyId: "FieldUpdateValue"[str] | None = kwargs.get("descriptorOntologyId")
-        self.descriptorOntologyVersion: "FieldUpdateValue"[str] | None = kwargs.get("descriptorOntologyVersion")
-        self.descriptorAccessionId: "FieldUpdateValue"[str] | None = kwargs.get("descriptorAccessionId")
+        self.semanticAnnotationId: ISemanticAnnotationId | None = kwargs.get("semanticAnnotationId")
+        self.predicateOntologyId: FieldUpdateValue[str] | None = kwargs.get("predicateOntologyId")
+        self.predicateOntologyVersion: FieldUpdateValue[str] | None = kwargs.get("predicateOntologyVersion")
+        self.predicateAccessionId: FieldUpdateValue[str] | None = kwargs.get("predicateAccessionId")
+        self.descriptorOntologyId: FieldUpdateValue[str] | None = kwargs.get("descriptorOntologyId")
+        self.descriptorOntologyVersion: FieldUpdateValue[str] | None = kwargs.get("descriptorOntologyVersion")
+        self.descriptorAccessionId: FieldUpdateValue[str] | None = kwargs.get("descriptorAccessionId")
 
-    def getSemanticAnnotationId(self) -> "ISemanticAnnotationId" | None:
+    def getSemanticAnnotationId(self) -> ISemanticAnnotationId | None:
         return self.semanticAnnotationId
 
-    def setSemanticAnnotationId(self, value: "ISemanticAnnotationId" | None) -> None:
+    def setSemanticAnnotationId(self, value: ISemanticAnnotationId | None) -> None:
         self.semanticAnnotationId = value
 
-    def getPredicateOntologyId(self) -> "FieldUpdateValue"[str] | None:
+    def getPredicateOntologyId(self) -> FieldUpdateValue[str] | None:
         return self.predicateOntologyId
 
-    def setPredicateOntologyId(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setPredicateOntologyId(self, value: FieldUpdateValue[str] | None) -> None:
         self.predicateOntologyId = value
 
-    def getPredicateOntologyVersion(self) -> "FieldUpdateValue"[str] | None:
+    def getPredicateOntologyVersion(self) -> FieldUpdateValue[str] | None:
         return self.predicateOntologyVersion
 
-    def setPredicateOntologyVersion(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setPredicateOntologyVersion(self, value: FieldUpdateValue[str] | None) -> None:
         self.predicateOntologyVersion = value
 
-    def getPredicateAccessionId(self) -> "FieldUpdateValue"[str] | None:
+    def getPredicateAccessionId(self) -> FieldUpdateValue[str] | None:
         return self.predicateAccessionId
 
-    def setPredicateAccessionId(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setPredicateAccessionId(self, value: FieldUpdateValue[str] | None) -> None:
         self.predicateAccessionId = value
 
-    def getDescriptorOntologyId(self) -> "FieldUpdateValue"[str] | None:
+    def getDescriptorOntologyId(self) -> FieldUpdateValue[str] | None:
         return self.descriptorOntologyId
 
-    def setDescriptorOntologyId(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescriptorOntologyId(self, value: FieldUpdateValue[str] | None) -> None:
         self.descriptorOntologyId = value
 
-    def getDescriptorOntologyVersion(self) -> "FieldUpdateValue"[str] | None:
+    def getDescriptorOntologyVersion(self) -> FieldUpdateValue[str] | None:
         return self.descriptorOntologyVersion
 
-    def setDescriptorOntologyVersion(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescriptorOntologyVersion(self, value: FieldUpdateValue[str] | None) -> None:
         self.descriptorOntologyVersion = value
 
-    def getDescriptorAccessionId(self) -> "FieldUpdateValue"[str] | None:
+    def getDescriptorAccessionId(self) -> FieldUpdateValue[str] | None:
         return self.descriptorAccessionId
 
-    def setDescriptorAccessionId(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescriptorAccessionId(self, value: FieldUpdateValue[str] | None) -> None:
         self.descriptorAccessionId = value
 
 
-class UpdateSemanticAnnotationsOperation(UpdateObjectsOperation):
+class UpdateSemanticAnnotationsOperation(UpdateObjectsOperation[Any]):
     """as.dto.semanticannotation.update.UpdateSemanticAnnotationsOperation"""
 
     JSON_TYPE = "as.dto.semanticannotation.update.UpdateSemanticAnnotationsOperation"
 
 
-class UpdateSemanticAnnotationsOperationResult(UpdateObjectsOperationResult):
+class UpdateSemanticAnnotationsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.semanticannotation.update.UpdateSemanticAnnotationsOperationResult"""
 
     JSON_TYPE = "as.dto.semanticannotation.update.UpdateSemanticAnnotationsOperationResult"
@@ -14630,21 +14635,21 @@ class AggregationService(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "AggregationServiceFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "DssServicePermId" | None = kwargs.get("permId")
+        self.fetchOptions: AggregationServiceFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: DssServicePermId | None = kwargs.get("permId")
         self.name: str | None = kwargs.get("name")
         self.label: str | None = kwargs.get("label")
 
-    def getFetchOptions(self) -> "AggregationServiceFetchOptions" | None:
+    def getFetchOptions(self) -> AggregationServiceFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "AggregationServiceFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: AggregationServiceFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "DssServicePermId" | None:
+    def getPermId(self) -> DssServicePermId | None:
         return self.permId
 
-    def setPermId(self, value: "DssServicePermId" | None) -> None:
+    def setPermId(self, value: DssServicePermId | None) -> None:
         self.permId = value
 
     def getName(self) -> str | None:
@@ -14667,21 +14672,21 @@ class CustomASService(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "CustomASServiceFetchOptions" | None = kwargs.get("fetchOptions")
-        self.code: "CustomASServiceCode" | None = kwargs.get("code")
+        self.fetchOptions: CustomASServiceFetchOptions | None = kwargs.get("fetchOptions")
+        self.code: CustomASServiceCode | None = kwargs.get("code")
         self.label: str | None = kwargs.get("label")
         self.description: str | None = kwargs.get("description")
 
-    def getFetchOptions(self) -> "CustomASServiceFetchOptions" | None:
+    def getFetchOptions(self) -> CustomASServiceFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "CustomASServiceFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: CustomASServiceFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getCode(self) -> "CustomASServiceCode" | None:
+    def getCode(self) -> CustomASServiceCode | None:
         return self.code
 
-    def setCode(self, value: "CustomASServiceCode" | None) -> None:
+    def setCode(self, value: CustomASServiceCode | None) -> None:
         self.code = value
 
     def getLabel(self) -> str | None:
@@ -14697,7 +14702,7 @@ class CustomASService(DtoBase):
         self.description = value
 
 
-class AbstractExecutionOptionsWithParameters(DtoBase):
+class AbstractExecutionOptionsWithParameters(DtoBase, Generic[_T0, _T1]):
     """as.dto.service.execute.AbstractExecutionOptionsWithParameters"""
 
     JSON_TYPE = "as.dto.service.execute.AbstractExecutionOptionsWithParameters"
@@ -14713,7 +14718,7 @@ class AbstractExecutionOptionsWithParameters(DtoBase):
         self.parameters = value
 
 
-class CustomASServiceExecutionOptions(AbstractExecutionOptionsWithParameters):
+class CustomASServiceExecutionOptions(AbstractExecutionOptionsWithParameters[Any, Any]):
     """as.dto.service.CustomASServiceExecutionOptions"""
 
     JSON_TYPE = "as.dto.service.CustomASServiceExecutionOptions"
@@ -14726,22 +14731,22 @@ class ProcessingService(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "ProcessingServiceFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "DssServicePermId" | None = kwargs.get("permId")
+        self.fetchOptions: ProcessingServiceFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: DssServicePermId | None = kwargs.get("permId")
         self.name: str | None = kwargs.get("name")
         self.label: str | None = kwargs.get("label")
         self.dataSetTypeCodes: list[str] | None = kwargs.get("dataSetTypeCodes")
 
-    def getFetchOptions(self) -> "ProcessingServiceFetchOptions" | None:
+    def getFetchOptions(self) -> ProcessingServiceFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "ProcessingServiceFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: ProcessingServiceFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "DssServicePermId" | None:
+    def getPermId(self) -> DssServicePermId | None:
         return self.permId
 
-    def setPermId(self, value: "DssServicePermId" | None) -> None:
+    def setPermId(self, value: DssServicePermId | None) -> None:
         self.permId = value
 
     def getName(self) -> str | None:
@@ -14770,22 +14775,22 @@ class ReportingService(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "ReportingServiceFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "DssServicePermId" | None = kwargs.get("permId")
+        self.fetchOptions: ReportingServiceFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: DssServicePermId | None = kwargs.get("permId")
         self.name: str | None = kwargs.get("name")
         self.label: str | None = kwargs.get("label")
         self.dataSetTypeCodes: list[str] | None = kwargs.get("dataSetTypeCodes")
 
-    def getFetchOptions(self) -> "ReportingServiceFetchOptions" | None:
+    def getFetchOptions(self) -> ReportingServiceFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "ReportingServiceFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: ReportingServiceFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "DssServicePermId" | None:
+    def getPermId(self) -> DssServicePermId | None:
         return self.permId
 
-    def setPermId(self, value: "DssServicePermId" | None) -> None:
+    def setPermId(self, value: DssServicePermId | None) -> None:
         self.permId = value
 
     def getName(self) -> str | None:
@@ -14814,23 +14819,23 @@ class SearchDomainService(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "SearchDomainServiceFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "DssServicePermId" | None = kwargs.get("permId")
+        self.fetchOptions: SearchDomainServiceFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: DssServicePermId | None = kwargs.get("permId")
         self.name: str | None = kwargs.get("name")
         self.label: str | None = kwargs.get("label")
         self.possibleSearchOptionsKey: str | None = kwargs.get("possibleSearchOptionsKey")
-        self.possibleSearchOptions: list["SearchDomainServiceSearchOption"] | None = kwargs.get("possibleSearchOptions")
+        self.possibleSearchOptions: list[SearchDomainServiceSearchOption] | None = kwargs.get("possibleSearchOptions")
 
-    def getFetchOptions(self) -> "SearchDomainServiceFetchOptions" | None:
+    def getFetchOptions(self) -> SearchDomainServiceFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "SearchDomainServiceFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: SearchDomainServiceFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "DssServicePermId" | None:
+    def getPermId(self) -> DssServicePermId | None:
         return self.permId
 
-    def setPermId(self, value: "DssServicePermId" | None) -> None:
+    def setPermId(self, value: DssServicePermId | None) -> None:
         self.permId = value
 
     def getName(self) -> str | None:
@@ -14851,10 +14856,10 @@ class SearchDomainService(DtoBase):
     def setPossibleSearchOptionsKey(self, value: str | None) -> None:
         self.possibleSearchOptionsKey = value
 
-    def getPossibleSearchOptions(self) -> list["SearchDomainServiceSearchOption"] | None:
+    def getPossibleSearchOptions(self) -> list[SearchDomainServiceSearchOption] | None:
         return self.possibleSearchOptions
 
-    def setPossibleSearchOptions(self, value: list["SearchDomainServiceSearchOption"] | None) -> None:
+    def setPossibleSearchOptions(self, value: list[SearchDomainServiceSearchOption] | None) -> None:
         self.possibleSearchOptions = value
 
 
@@ -14865,19 +14870,19 @@ class SearchDomainServiceExecutionResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.servicePermId: "DssServicePermId" | None = kwargs.get("servicePermId")
+        self.servicePermId: DssServicePermId | None = kwargs.get("servicePermId")
         self.searchDomainName: str | None = kwargs.get("searchDomainName")
         self.searchDomainLabel: str | None = kwargs.get("searchDomainLabel")
-        self.entityKind: "EntityKind" | None = kwargs.get("entityKind")
+        self.entityKind: EntityKind | None = kwargs.get("entityKind")
         self.entityType: str | None = kwargs.get("entityType")
         self.entityIdentifier: str | None = kwargs.get("entityIdentifier")
         self.entityPermId: str | None = kwargs.get("entityPermId")
         self.resultDetails: dict[str, str] | None = kwargs.get("resultDetails")
 
-    def getServicePermId(self) -> "DssServicePermId" | None:
+    def getServicePermId(self) -> DssServicePermId | None:
         return self.servicePermId
 
-    def setServicePermId(self, value: "DssServicePermId" | None) -> None:
+    def setServicePermId(self, value: DssServicePermId | None) -> None:
         self.servicePermId = value
 
     def getSearchDomainName(self) -> str | None:
@@ -14892,10 +14897,10 @@ class SearchDomainServiceExecutionResult(DtoBase):
     def setSearchDomainLabel(self, value: str | None) -> None:
         self.searchDomainLabel = value
 
-    def getEntityKind(self) -> "EntityKind" | None:
+    def getEntityKind(self) -> EntityKind | None:
         return self.entityKind
 
-    def setEntityKind(self, value: "EntityKind" | None) -> None:
+    def setEntityKind(self, value: EntityKind | None) -> None:
         self.entityKind = value
 
     def getEntityType(self) -> str | None:
@@ -14953,7 +14958,7 @@ class SearchDomainServiceSearchOption(DtoBase):
         self.description = value
 
 
-class AggregationServiceExecutionOptions(AbstractExecutionOptionsWithParameters):
+class AggregationServiceExecutionOptions(AbstractExecutionOptionsWithParameters[Any, Any]):
     """as.dto.service.execute.AggregationServiceExecutionOptions"""
 
     JSON_TYPE = "as.dto.service.execute.AggregationServiceExecutionOptions"
@@ -14966,19 +14971,19 @@ class ExecuteAggregationServiceOperation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.serviceId: "IDssServiceId" | None = kwargs.get("serviceId")
-        self.options: "AggregationServiceExecutionOptions" | None = kwargs.get("options")
+        self.serviceId: IDssServiceId | None = kwargs.get("serviceId")
+        self.options: AggregationServiceExecutionOptions | None = kwargs.get("options")
 
-    def getServiceId(self) -> "IDssServiceId" | None:
+    def getServiceId(self) -> IDssServiceId | None:
         return self.serviceId
 
-    def setServiceId(self, value: "IDssServiceId" | None) -> None:
+    def setServiceId(self, value: IDssServiceId | None) -> None:
         self.serviceId = value
 
-    def getOptions(self) -> "AggregationServiceExecutionOptions" | None:
+    def getOptions(self) -> AggregationServiceExecutionOptions | None:
         return self.options
 
-    def setOptions(self, value: "AggregationServiceExecutionOptions" | None) -> None:
+    def setOptions(self, value: AggregationServiceExecutionOptions | None) -> None:
         self.options = value
 
 
@@ -14989,12 +14994,12 @@ class ExecuteAggregationServiceOperationResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.result: "TableModel" | None = kwargs.get("result")
+        self.result: TableModel | None = kwargs.get("result")
 
-    def getResult(self) -> "TableModel" | None:
+    def getResult(self) -> TableModel | None:
         return self.result
 
-    def setResult(self, value: "TableModel" | None) -> None:
+    def setResult(self, value: TableModel | None) -> None:
         self.result = value
 
 
@@ -15005,19 +15010,19 @@ class ExecuteCustomASServiceOperation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.serviceId: "ICustomASServiceId" | None = kwargs.get("serviceId")
-        self.options: "CustomASServiceExecutionOptions" | None = kwargs.get("options")
+        self.serviceId: ICustomASServiceId | None = kwargs.get("serviceId")
+        self.options: CustomASServiceExecutionOptions | None = kwargs.get("options")
 
-    def getServiceId(self) -> "ICustomASServiceId" | None:
+    def getServiceId(self) -> ICustomASServiceId | None:
         return self.serviceId
 
-    def setServiceId(self, value: "ICustomASServiceId" | None) -> None:
+    def setServiceId(self, value: ICustomASServiceId | None) -> None:
         self.serviceId = value
 
-    def getOptions(self) -> "CustomASServiceExecutionOptions" | None:
+    def getOptions(self) -> CustomASServiceExecutionOptions | None:
         return self.options
 
-    def setOptions(self, value: "CustomASServiceExecutionOptions" | None) -> None:
+    def setOptions(self, value: CustomASServiceExecutionOptions | None) -> None:
         self.options = value
 
 
@@ -15044,19 +15049,19 @@ class ExecuteProcessingServiceOperation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.serviceId: "IDssServiceId" | None = kwargs.get("serviceId")
-        self.options: "ProcessingServiceExecutionOptions" | None = kwargs.get("options")
+        self.serviceId: IDssServiceId | None = kwargs.get("serviceId")
+        self.options: ProcessingServiceExecutionOptions | None = kwargs.get("options")
 
-    def getServiceId(self) -> "IDssServiceId" | None:
+    def getServiceId(self) -> IDssServiceId | None:
         return self.serviceId
 
-    def setServiceId(self, value: "IDssServiceId" | None) -> None:
+    def setServiceId(self, value: IDssServiceId | None) -> None:
         self.serviceId = value
 
-    def getOptions(self) -> "ProcessingServiceExecutionOptions" | None:
+    def getOptions(self) -> ProcessingServiceExecutionOptions | None:
         return self.options
 
-    def setOptions(self, value: "ProcessingServiceExecutionOptions" | None) -> None:
+    def setOptions(self, value: ProcessingServiceExecutionOptions | None) -> None:
         self.options = value
 
 
@@ -15073,19 +15078,19 @@ class ExecuteReportingServiceOperation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.serviceId: "IDssServiceId" | None = kwargs.get("serviceId")
-        self.options: "ReportingServiceExecutionOptions" | None = kwargs.get("options")
+        self.serviceId: IDssServiceId | None = kwargs.get("serviceId")
+        self.options: ReportingServiceExecutionOptions | None = kwargs.get("options")
 
-    def getServiceId(self) -> "IDssServiceId" | None:
+    def getServiceId(self) -> IDssServiceId | None:
         return self.serviceId
 
-    def setServiceId(self, value: "IDssServiceId" | None) -> None:
+    def setServiceId(self, value: IDssServiceId | None) -> None:
         self.serviceId = value
 
-    def getOptions(self) -> "ReportingServiceExecutionOptions" | None:
+    def getOptions(self) -> ReportingServiceExecutionOptions | None:
         return self.options
 
-    def setOptions(self, value: "ReportingServiceExecutionOptions" | None) -> None:
+    def setOptions(self, value: ReportingServiceExecutionOptions | None) -> None:
         self.options = value
 
 
@@ -15096,12 +15101,12 @@ class ExecuteReportingServiceOperationResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.result: "TableModel" | None = kwargs.get("result")
+        self.result: TableModel | None = kwargs.get("result")
 
-    def getResult(self) -> "TableModel" | None:
+    def getResult(self) -> TableModel | None:
         return self.result
 
-    def setResult(self, value: "TableModel" | None) -> None:
+    def setResult(self, value: TableModel | None) -> None:
         self.result = value
 
 
@@ -15112,12 +15117,12 @@ class ExecuteSearchDomainServiceOperation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.options: "SearchDomainServiceExecutionOptions" | None = kwargs.get("options")
+        self.options: SearchDomainServiceExecutionOptions | None = kwargs.get("options")
 
-    def getOptions(self) -> "SearchDomainServiceExecutionOptions" | None:
+    def getOptions(self) -> SearchDomainServiceExecutionOptions | None:
         return self.options
 
-    def setOptions(self, value: "SearchDomainServiceExecutionOptions" | None) -> None:
+    def setOptions(self, value: SearchDomainServiceExecutionOptions | None) -> None:
         self.options = value
 
 
@@ -15128,16 +15133,16 @@ class ExecuteSearchDomainServiceOperationResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.result: "SearchResult"["SearchDomainServiceExecutionResult"] | None = kwargs.get("result")
+        self.result: SearchResult[SearchDomainServiceExecutionResult] | None = kwargs.get("result")
 
-    def getResult(self) -> "SearchResult"["SearchDomainServiceExecutionResult"] | None:
+    def getResult(self) -> SearchResult[SearchDomainServiceExecutionResult] | None:
         return self.result
 
-    def setResult(self, value: "SearchResult"["SearchDomainServiceExecutionResult"] | None) -> None:
+    def setResult(self, value: SearchResult[SearchDomainServiceExecutionResult] | None) -> None:
         self.result = value
 
 
-class ProcessingServiceExecutionOptions(AbstractExecutionOptionsWithParameters):
+class ProcessingServiceExecutionOptions(AbstractExecutionOptionsWithParameters[Any, Any]):
     """as.dto.service.execute.ProcessingServiceExecutionOptions"""
 
     JSON_TYPE = "as.dto.service.execute.ProcessingServiceExecutionOptions"
@@ -15152,7 +15157,7 @@ class ProcessingServiceExecutionOptions(AbstractExecutionOptionsWithParameters):
     def setDataSetCodes(self, value: list[str] | None) -> None:
         self.dataSetCodes = value
 
-    def withDataSets(self) -> "ProcessingServiceExecutionOptions":
+    def withDataSets(self) -> ProcessingServiceExecutionOptions:
         return self._with_criterion(ProcessingServiceExecutionOptions)
 
 
@@ -15171,11 +15176,11 @@ class ReportingServiceExecutionOptions(DtoBase):
     def setDataSetCodes(self, value: list[str] | None) -> None:
         self.dataSetCodes = value
 
-    def withDataSets(self) -> "ReportingServiceExecutionOptions":
+    def withDataSets(self) -> ReportingServiceExecutionOptions:
         return self._with_criterion(ReportingServiceExecutionOptions)
 
 
-class SearchDomainServiceExecutionOptions(AbstractExecutionOptionsWithParameters):
+class SearchDomainServiceExecutionOptions(AbstractExecutionOptionsWithParameters[Any, Any]):
     """as.dto.service.execute.SearchDomainServiceExecutionOptions"""
 
     JSON_TYPE = "as.dto.service.execute.SearchDomainServiceExecutionOptions"
@@ -15197,118 +15202,118 @@ class SearchDomainServiceExecutionOptions(AbstractExecutionOptionsWithParameters
     def setSearchString(self, value: str | None) -> None:
         self.searchString = value
 
-    def withPreferredSearchDomain(self) -> "SearchDomainServiceExecutionOptions":
+    def withPreferredSearchDomain(self) -> SearchDomainServiceExecutionOptions:
         return self._with_field("preferredSearchDomain", SearchDomainServiceExecutionOptions)
 
-    def withSearchString(self) -> "SearchDomainServiceExecutionOptions":
+    def withSearchString(self) -> SearchDomainServiceExecutionOptions:
         return self._with_field("searchString", SearchDomainServiceExecutionOptions)
 
 
-class AggregationServiceFetchOptions(FetchOptions):
+class AggregationServiceFetchOptions(FetchOptions[Any]):
     """as.dto.service.fetchoptions.AggregationServiceFetchOptions"""
 
     JSON_TYPE = "as.dto.service.fetchoptions.AggregationServiceFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "AggregationServiceSortOptions" | None = kwargs.get("sort")
+        self.sort: AggregationServiceSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "AggregationServiceSortOptions" | None:
+    def getSort(self) -> AggregationServiceSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "AggregationServiceSortOptions" | None) -> None:
+    def setSort(self, value: AggregationServiceSortOptions | None) -> None:
         self.sort = value
 
 
-class AggregationServiceSortOptions(SortOptions):
+class AggregationServiceSortOptions(SortOptions[Any]):
     """as.dto.service.fetchoptions.AggregationServiceSortOptions"""
 
     JSON_TYPE = "as.dto.service.fetchoptions.AggregationServiceSortOptions"
 
 
-class CustomASServiceFetchOptions(FetchOptions):
+class CustomASServiceFetchOptions(FetchOptions[Any]):
     """as.dto.service.fetchoptions.CustomASServiceFetchOptions"""
 
     JSON_TYPE = "as.dto.service.fetchoptions.CustomASServiceFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "CustomASServiceSortOptions" | None = kwargs.get("sort")
+        self.sort: CustomASServiceSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "CustomASServiceSortOptions" | None:
+    def getSort(self) -> CustomASServiceSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "CustomASServiceSortOptions" | None) -> None:
+    def setSort(self, value: CustomASServiceSortOptions | None) -> None:
         self.sort = value
 
 
-class CustomASServiceSortOptions(SortOptions):
+class CustomASServiceSortOptions(SortOptions[Any]):
     """as.dto.service.fetchoptions.CustomASServiceSortOptions"""
 
     JSON_TYPE = "as.dto.service.fetchoptions.CustomASServiceSortOptions"
 
 
-class ProcessingServiceFetchOptions(FetchOptions):
+class ProcessingServiceFetchOptions(FetchOptions[Any]):
     """as.dto.service.fetchoptions.ProcessingServiceFetchOptions"""
 
     JSON_TYPE = "as.dto.service.fetchoptions.ProcessingServiceFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "ProcessingServiceSortOptions" | None = kwargs.get("sort")
+        self.sort: ProcessingServiceSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "ProcessingServiceSortOptions" | None:
+    def getSort(self) -> ProcessingServiceSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "ProcessingServiceSortOptions" | None) -> None:
+    def setSort(self, value: ProcessingServiceSortOptions | None) -> None:
         self.sort = value
 
 
-class ProcessingServiceSortOptions(SortOptions):
+class ProcessingServiceSortOptions(SortOptions[Any]):
     """as.dto.service.fetchoptions.ProcessingServiceSortOptions"""
 
     JSON_TYPE = "as.dto.service.fetchoptions.ProcessingServiceSortOptions"
 
 
-class ReportingServiceFetchOptions(FetchOptions):
+class ReportingServiceFetchOptions(FetchOptions[Any]):
     """as.dto.service.fetchoptions.ReportingServiceFetchOptions"""
 
     JSON_TYPE = "as.dto.service.fetchoptions.ReportingServiceFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "ReportingServiceSortOptions" | None = kwargs.get("sort")
+        self.sort: ReportingServiceSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "ReportingServiceSortOptions" | None:
+    def getSort(self) -> ReportingServiceSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "ReportingServiceSortOptions" | None) -> None:
+    def setSort(self, value: ReportingServiceSortOptions | None) -> None:
         self.sort = value
 
 
-class ReportingServiceSortOptions(SortOptions):
+class ReportingServiceSortOptions(SortOptions[Any]):
     """as.dto.service.fetchoptions.ReportingServiceSortOptions"""
 
     JSON_TYPE = "as.dto.service.fetchoptions.ReportingServiceSortOptions"
 
 
-class SearchDomainServiceFetchOptions(FetchOptions):
+class SearchDomainServiceFetchOptions(FetchOptions[Any]):
     """as.dto.service.fetchoptions.SearchDomainServiceFetchOptions"""
 
     JSON_TYPE = "as.dto.service.fetchoptions.SearchDomainServiceFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "SearchDomainServiceSortOptions" | None = kwargs.get("sort")
+        self.sort: SearchDomainServiceSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "SearchDomainServiceSortOptions" | None:
+    def getSort(self) -> SearchDomainServiceSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "SearchDomainServiceSortOptions" | None) -> None:
+    def setSort(self, value: SearchDomainServiceSortOptions | None) -> None:
         self.sort = value
 
 
-class SearchDomainServiceSortOptions(SortOptions):
+class SearchDomainServiceSortOptions(SortOptions[Any]):
     """as.dto.service.fetchoptions.SearchDomainServiceSortOptions"""
 
     JSON_TYPE = "as.dto.service.fetchoptions.SearchDomainServiceSortOptions"
@@ -15327,12 +15332,12 @@ class DssServicePermId(ObjectPermId):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.dataStoreId: "IDataStoreId" | None = kwargs.get("dataStoreId")
+        self.dataStoreId: IDataStoreId | None = kwargs.get("dataStoreId")
 
-    def getDataStoreId(self) -> "IDataStoreId" | None:
+    def getDataStoreId(self) -> IDataStoreId | None:
         return self.dataStoreId
 
-    def setDataStoreId(self, value: "IDataStoreId" | None) -> None:
+    def setDataStoreId(self, value: IDataStoreId | None) -> None:
         self.dataStoreId = value
 
 
@@ -15348,139 +15353,139 @@ class IDssServiceId(DtoBase):
     JSON_TYPE = "as.dto.service.id.IDssServiceId"
 
 
-class AggregationServiceSearchCriteria(AbstractObjectSearchCriteria):
+class AggregationServiceSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.service.search.AggregationServiceSearchCriteria"""
 
     JSON_TYPE = "as.dto.service.search.AggregationServiceSearchCriteria"
 
-    def withAndOperator(self) -> "AggregationServiceSearchCriteria":
+    def withAndOperator(self) -> AggregationServiceSearchCriteria:
         return self._with_criterion(AggregationServiceSearchCriteria)
 
-    def withName(self) -> "NameSearchCriteria":
+    def withName(self) -> NameSearchCriteria:
         return self._with_criterion(NameSearchCriteria)
 
-    def withOrOperator(self) -> "AggregationServiceSearchCriteria":
+    def withOrOperator(self) -> AggregationServiceSearchCriteria:
         return self._with_criterion(AggregationServiceSearchCriteria)
 
 
-class CustomASServiceSearchCriteria(AbstractObjectSearchCriteria):
+class CustomASServiceSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.service.search.CustomASServiceSearchCriteria"""
 
     JSON_TYPE = "as.dto.service.search.CustomASServiceSearchCriteria"
 
-    def withAndOperator(self) -> "CustomASServiceSearchCriteria":
+    def withAndOperator(self) -> CustomASServiceSearchCriteria:
         return self._with_criterion(CustomASServiceSearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withOrOperator(self) -> "CustomASServiceSearchCriteria":
+    def withOrOperator(self) -> CustomASServiceSearchCriteria:
         return self._with_criterion(CustomASServiceSearchCriteria)
 
 
-class ProcessingServiceSearchCriteria(AbstractObjectSearchCriteria):
+class ProcessingServiceSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.service.search.ProcessingServiceSearchCriteria"""
 
     JSON_TYPE = "as.dto.service.search.ProcessingServiceSearchCriteria"
 
-    def withAndOperator(self) -> "ProcessingServiceSearchCriteria":
+    def withAndOperator(self) -> ProcessingServiceSearchCriteria:
         return self._with_criterion(ProcessingServiceSearchCriteria)
 
-    def withName(self) -> "NameSearchCriteria":
+    def withName(self) -> NameSearchCriteria:
         return self._with_criterion(NameSearchCriteria)
 
-    def withOrOperator(self) -> "ProcessingServiceSearchCriteria":
+    def withOrOperator(self) -> ProcessingServiceSearchCriteria:
         return self._with_criterion(ProcessingServiceSearchCriteria)
 
 
-class ReportingServiceSearchCriteria(AbstractObjectSearchCriteria):
+class ReportingServiceSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.service.search.ReportingServiceSearchCriteria"""
 
     JSON_TYPE = "as.dto.service.search.ReportingServiceSearchCriteria"
 
-    def withAndOperator(self) -> "ReportingServiceSearchCriteria":
+    def withAndOperator(self) -> ReportingServiceSearchCriteria:
         return self._with_criterion(ReportingServiceSearchCriteria)
 
-    def withName(self) -> "NameSearchCriteria":
+    def withName(self) -> NameSearchCriteria:
         return self._with_criterion(NameSearchCriteria)
 
-    def withOrOperator(self) -> "ReportingServiceSearchCriteria":
+    def withOrOperator(self) -> ReportingServiceSearchCriteria:
         return self._with_criterion(ReportingServiceSearchCriteria)
 
 
-class SearchAggregationServicesOperation(SearchObjectsOperation):
+class SearchAggregationServicesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.service.search.SearchAggregationServicesOperation"""
 
     JSON_TYPE = "as.dto.service.search.SearchAggregationServicesOperation"
 
 
-class SearchAggregationServicesOperationResult(SearchObjectsOperationResult):
+class SearchAggregationServicesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.service.search.SearchAggregationServicesOperationResult"""
 
     JSON_TYPE = "as.dto.service.search.SearchAggregationServicesOperationResult"
 
 
-class SearchCustomASServicesOperation(SearchObjectsOperation):
+class SearchCustomASServicesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.service.search.SearchCustomASServicesOperation"""
 
     JSON_TYPE = "as.dto.service.search.SearchCustomASServicesOperation"
 
 
-class SearchCustomASServicesOperationResult(SearchObjectsOperationResult):
+class SearchCustomASServicesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.service.search.SearchCustomASServicesOperationResult"""
 
     JSON_TYPE = "as.dto.service.search.SearchCustomASServicesOperationResult"
 
 
-class SearchDomainServiceSearchCriteria(AbstractObjectSearchCriteria):
+class SearchDomainServiceSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.service.search.SearchDomainServiceSearchCriteria"""
 
     JSON_TYPE = "as.dto.service.search.SearchDomainServiceSearchCriteria"
 
-    def withAndOperator(self) -> "SearchDomainServiceSearchCriteria":
+    def withAndOperator(self) -> SearchDomainServiceSearchCriteria:
         return self._with_criterion(SearchDomainServiceSearchCriteria)
 
-    def withName(self) -> "NameSearchCriteria":
+    def withName(self) -> NameSearchCriteria:
         return self._with_criterion(NameSearchCriteria)
 
-    def withOrOperator(self) -> "SearchDomainServiceSearchCriteria":
+    def withOrOperator(self) -> SearchDomainServiceSearchCriteria:
         return self._with_criterion(SearchDomainServiceSearchCriteria)
 
 
-class SearchProcessingServicesOperation(SearchObjectsOperation):
+class SearchProcessingServicesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.service.search.SearchProcessingServicesOperation"""
 
     JSON_TYPE = "as.dto.service.search.SearchProcessingServicesOperation"
 
 
-class SearchProcessingServicesOperationResult(SearchObjectsOperationResult):
+class SearchProcessingServicesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.service.search.SearchProcessingServicesOperationResult"""
 
     JSON_TYPE = "as.dto.service.search.SearchProcessingServicesOperationResult"
 
 
-class SearchReportingServicesOperation(SearchObjectsOperation):
+class SearchReportingServicesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.service.search.SearchReportingServicesOperation"""
 
     JSON_TYPE = "as.dto.service.search.SearchReportingServicesOperation"
 
 
-class SearchReportingServicesOperationResult(SearchObjectsOperationResult):
+class SearchReportingServicesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.service.search.SearchReportingServicesOperationResult"""
 
     JSON_TYPE = "as.dto.service.search.SearchReportingServicesOperationResult"
 
 
-class SearchSearchDomainServicesOperation(SearchObjectsOperation):
+class SearchSearchDomainServicesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.service.search.SearchSearchDomainServicesOperation"""
 
     JSON_TYPE = "as.dto.service.search.SearchSearchDomainServicesOperation"
 
 
-class SearchSearchDomainServicesOperationResult(SearchObjectsOperationResult):
+class SearchSearchDomainServicesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.service.search.SearchSearchDomainServicesOperationResult"""
 
     JSON_TYPE = "as.dto.service.search.SearchSearchDomainServicesOperationResult"
@@ -15493,19 +15498,19 @@ class SessionInformation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "SessionInformationFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: SessionInformationFetchOptions | None = kwargs.get("fetchOptions")
         self.sessionToken: str | None = kwargs.get("sessionToken")
         self.userName: str | None = kwargs.get("userName")
         self.homeGroupCode: str | None = kwargs.get("homeGroupCode")
         self.personalAccessTokenSession: bool | None = kwargs.get("personalAccessTokenSession")
         self.personalAccessTokenSessionName: str | None = kwargs.get("personalAccessTokenSessionName")
-        self.person: "Person" | None = kwargs.get("person")
-        self.creatorPerson: "Person" | None = kwargs.get("creatorPerson")
+        self.person: Person | None = kwargs.get("person")
+        self.creatorPerson: Person | None = kwargs.get("creatorPerson")
 
-    def getFetchOptions(self) -> "SessionInformationFetchOptions" | None:
+    def getFetchOptions(self) -> SessionInformationFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "SessionInformationFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: SessionInformationFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getSessionToken(self) -> str | None:
@@ -15538,62 +15543,62 @@ class SessionInformation(DtoBase):
     def setPersonalAccessTokenSessionName(self, value: str | None) -> None:
         self.personalAccessTokenSessionName = value
 
-    def getPerson(self) -> "Person" | None:
+    def getPerson(self) -> Person | None:
         return self.person
 
-    def setPerson(self, value: "Person" | None) -> None:
+    def setPerson(self, value: Person | None) -> None:
         self.person = value
 
-    def getCreatorPerson(self) -> "Person" | None:
+    def getCreatorPerson(self) -> Person | None:
         return self.creatorPerson
 
-    def setCreatorPerson(self, value: "Person" | None) -> None:
+    def setCreatorPerson(self, value: Person | None) -> None:
         self.creatorPerson = value
 
 
-class SessionInformationFetchOptions(FetchOptions):
+class SessionInformationFetchOptions(FetchOptions[Any]):
     """as.dto.session.fetchoptions.SessionInformationFetchOptions"""
 
     JSON_TYPE = "as.dto.session.fetchoptions.SessionInformationFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.person: "PersonFetchOptions" | None = kwargs.get("person")
-        self.creatorPerson: "PersonFetchOptions" | None = kwargs.get("creatorPerson")
-        self.sort: "SessionInformationSortOptions" | None = kwargs.get("sort")
+        self.person: PersonFetchOptions | None = kwargs.get("person")
+        self.creatorPerson: PersonFetchOptions | None = kwargs.get("creatorPerson")
+        self.sort: SessionInformationSortOptions | None = kwargs.get("sort")
 
-    def getPerson(self) -> "PersonFetchOptions" | None:
+    def getPerson(self) -> PersonFetchOptions | None:
         return self.person
 
-    def setPerson(self, value: "PersonFetchOptions" | None) -> None:
+    def setPerson(self, value: PersonFetchOptions | None) -> None:
         self.person = value
 
-    def getCreatorPerson(self) -> "PersonFetchOptions" | None:
+    def getCreatorPerson(self) -> PersonFetchOptions | None:
         return self.creatorPerson
 
-    def setCreatorPerson(self, value: "PersonFetchOptions" | None) -> None:
+    def setCreatorPerson(self, value: PersonFetchOptions | None) -> None:
         self.creatorPerson = value
 
-    def getSort(self) -> "SessionInformationSortOptions" | None:
+    def getSort(self) -> SessionInformationSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "SessionInformationSortOptions" | None) -> None:
+    def setSort(self, value: SessionInformationSortOptions | None) -> None:
         self.sort = value
 
-    def withCreatorPerson(self) -> "PersonFetchOptions":
+    def withCreatorPerson(self) -> PersonFetchOptions:
         return self._with_field("creatorPerson", PersonFetchOptions)
 
-    def withCreatorPersonUsing(self) -> "PersonFetchOptions":
+    def withCreatorPersonUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withPerson(self) -> "PersonFetchOptions":
+    def withPerson(self) -> PersonFetchOptions:
         return self._with_field("person", PersonFetchOptions)
 
-    def withPersonUsing(self) -> "PersonFetchOptions":
+    def withPersonUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
 
-class SessionInformationSortOptions(SortOptions):
+class SessionInformationSortOptions(SortOptions[Any]):
     """as.dto.session.fetchoptions.SessionInformationSortOptions"""
 
     JSON_TYPE = "as.dto.session.fetchoptions.SessionInformationSortOptions"
@@ -15612,12 +15617,12 @@ class GetSessionInformationOperationResult(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sessionInformation: "SessionInformation" | None = kwargs.get("sessionInformation")
+        self.sessionInformation: SessionInformation | None = kwargs.get("sessionInformation")
 
-    def getSessionInformation(self) -> "SessionInformation" | None:
+    def getSessionInformation(self) -> SessionInformation | None:
         return self.sessionInformation
 
-    def setSessionInformation(self, value: "SessionInformation" | None) -> None:
+    def setSessionInformation(self, value: SessionInformation | None) -> None:
         self.sessionInformation = value
 
 
@@ -15645,36 +15650,36 @@ class PersonalAccessTokenSessionSearchCriteria(BooleanFieldSearchCriteria):
     JSON_TYPE = "as.dto.session.search.PersonalAccessTokenSessionSearchCriteria"
 
 
-class SearchSessionInformationOperation(SearchObjectsOperation):
+class SearchSessionInformationOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.session.search.SearchSessionInformationOperation"""
 
     JSON_TYPE = "as.dto.session.search.SearchSessionInformationOperation"
 
 
-class SearchSessionInformationOperationResult(SearchObjectsOperationResult):
+class SearchSessionInformationOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.session.search.SearchSessionInformationOperationResult"""
 
     JSON_TYPE = "as.dto.session.search.SearchSessionInformationOperationResult"
 
 
-class SessionInformationSearchCriteria(AbstractObjectSearchCriteria):
+class SessionInformationSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.session.search.SessionInformationSearchCriteria"""
 
     JSON_TYPE = "as.dto.session.search.SessionInformationSearchCriteria"
 
-    def withAndOperator(self) -> "SessionInformationSearchCriteria":
+    def withAndOperator(self) -> SessionInformationSearchCriteria:
         return self._with_criterion(SessionInformationSearchCriteria)
 
-    def withOrOperator(self) -> "SessionInformationSearchCriteria":
+    def withOrOperator(self) -> SessionInformationSearchCriteria:
         return self._with_criterion(SessionInformationSearchCriteria)
 
-    def withPersonalAccessTokenSession(self) -> "PersonalAccessTokenSessionSearchCriteria":
+    def withPersonalAccessTokenSession(self) -> PersonalAccessTokenSessionSearchCriteria:
         return self._with_criterion(PersonalAccessTokenSessionSearchCriteria)
 
-    def withPersonalAccessTokenSessionName(self) -> "SessionSearchPersonalAccessTokenSessionNameSearchCriteria":
+    def withPersonalAccessTokenSessionName(self) -> SessionSearchPersonalAccessTokenSessionNameSearchCriteria:
         return self._with_criterion(SessionSearchPersonalAccessTokenSessionNameSearchCriteria)
 
-    def withUserName(self) -> "UserNameSearchCriteria":
+    def withUserName(self) -> UserNameSearchCriteria:
         return self._with_criterion(UserNameSearchCriteria)
 
 
@@ -15691,9 +15696,9 @@ class Space(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "SpaceFetchOptions" | None = kwargs.get("fetchOptions")
-        self.id: "SpaceTechId" | None = kwargs.get("id")
-        self.permId: "SpacePermId" | None = kwargs.get("permId")
+        self.fetchOptions: SpaceFetchOptions | None = kwargs.get("fetchOptions")
+        self.id: SpaceTechId | None = kwargs.get("id")
+        self.permId: SpacePermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
         self.frozen: bool | None = kwargs.get("frozen")
@@ -15701,26 +15706,26 @@ class Space(DtoBase):
         self.frozenForSamples: bool | None = kwargs.get("frozenForSamples")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.registrator: "Person" | None = kwargs.get("registrator")
-        self.samples: list["Sample"] | None = kwargs.get("samples")
-        self.projects: list["Project"] | None = kwargs.get("projects")
+        self.registrator: Person | None = kwargs.get("registrator")
+        self.samples: list[Sample] | None = kwargs.get("samples")
+        self.projects: list[Project] | None = kwargs.get("projects")
 
-    def getFetchOptions(self) -> "SpaceFetchOptions" | None:
+    def getFetchOptions(self) -> SpaceFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "SpaceFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: SpaceFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getId(self) -> "SpaceTechId" | None:
+    def getId(self) -> SpaceTechId | None:
         return self.id
 
-    def setId(self, value: "SpaceTechId" | None) -> None:
+    def setId(self, value: SpaceTechId | None) -> None:
         self.id = value
 
-    def getPermId(self) -> "SpacePermId" | None:
+    def getPermId(self) -> SpacePermId | None:
         return self.permId
 
-    def setPermId(self, value: "SpacePermId" | None) -> None:
+    def setPermId(self, value: SpacePermId | None) -> None:
         self.permId = value
 
     def getCode(self) -> str | None:
@@ -15765,32 +15770,32 @@ class Space(DtoBase):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
-    def getSamples(self) -> list["Sample"] | None:
+    def getSamples(self) -> list[Sample] | None:
         return self.samples
 
-    def setSamples(self, value: list["Sample"] | None) -> None:
+    def setSamples(self, value: list[Sample] | None) -> None:
         self.samples = value
 
-    def getProjects(self) -> list["Project"] | None:
+    def getProjects(self) -> list[Project] | None:
         return self.projects
 
-    def setProjects(self, value: list["Project"] | None) -> None:
+    def setProjects(self, value: list[Project] | None) -> None:
         self.projects = value
 
 
-class CreateSpacesOperation(CreateObjectsOperation):
+class CreateSpacesOperation(CreateObjectsOperation[Any]):
     """as.dto.space.create.CreateSpacesOperation"""
 
     JSON_TYPE = "as.dto.space.create.CreateSpacesOperation"
 
 
-class CreateSpacesOperationResult(CreateObjectsOperationResult):
+class CreateSpacesOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.space.create.CreateSpacesOperationResult"""
 
     JSON_TYPE = "as.dto.space.create.CreateSpacesOperationResult"
@@ -15805,7 +15810,7 @@ class SpaceCreation(DtoBase):
         super().__init__(**kwargs)
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
-        self.creationId: "CreationId" | None = kwargs.get("creationId")
+        self.creationId: CreationId | None = kwargs.get("creationId")
 
     def getCode(self) -> str | None:
         return self.code
@@ -15819,14 +15824,14 @@ class SpaceCreation(DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getCreationId(self) -> "CreationId" | None:
+    def getCreationId(self) -> CreationId | None:
         return self.creationId
 
-    def setCreationId(self, value: "CreationId" | None) -> None:
+    def setCreationId(self, value: CreationId | None) -> None:
         self.creationId = value
 
 
-class DeleteSpacesOperation(DeleteObjectsOperation):
+class DeleteSpacesOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.space.delete.DeleteSpacesOperation"""
 
     JSON_TYPE = "as.dto.space.delete.DeleteSpacesOperation"
@@ -15838,80 +15843,80 @@ class DeleteSpacesOperationResult(DeleteObjectsWithoutTrashOperationResult):
     JSON_TYPE = "as.dto.space.delete.DeleteSpacesOperationResult"
 
 
-class SpaceDeletionOptions(AbstractObjectDeletionOptions):
+class SpaceDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.space.delete.SpaceDeletionOptions"""
 
     JSON_TYPE = "as.dto.space.delete.SpaceDeletionOptions"
 
 
-class SpaceFetchOptions(FetchOptions):
+class SpaceFetchOptions(FetchOptions[Any]):
     """as.dto.space.fetchoptions.SpaceFetchOptions"""
 
     JSON_TYPE = "as.dto.space.fetchoptions.SpaceFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.samples: "SampleFetchOptions" | None = kwargs.get("samples")
-        self.projects: "ProjectFetchOptions" | None = kwargs.get("projects")
-        self.sort: "SpaceSortOptions" | None = kwargs.get("sort")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.samples: SampleFetchOptions | None = kwargs.get("samples")
+        self.projects: ProjectFetchOptions | None = kwargs.get("projects")
+        self.sort: SpaceSortOptions | None = kwargs.get("sort")
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getSamples(self) -> "SampleFetchOptions" | None:
+    def getSamples(self) -> SampleFetchOptions | None:
         return self.samples
 
-    def setSamples(self, value: "SampleFetchOptions" | None) -> None:
+    def setSamples(self, value: SampleFetchOptions | None) -> None:
         self.samples = value
 
-    def getProjects(self) -> "ProjectFetchOptions" | None:
+    def getProjects(self) -> ProjectFetchOptions | None:
         return self.projects
 
-    def setProjects(self, value: "ProjectFetchOptions" | None) -> None:
+    def setProjects(self, value: ProjectFetchOptions | None) -> None:
         self.projects = value
 
-    def getSort(self) -> "SpaceSortOptions" | None:
+    def getSort(self) -> SpaceSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "SpaceSortOptions" | None) -> None:
+    def setSort(self, value: SpaceSortOptions | None) -> None:
         self.sort = value
 
-    def withProjects(self) -> "ProjectFetchOptions":
+    def withProjects(self) -> ProjectFetchOptions:
         return self._with_field("projects", ProjectFetchOptions)
 
-    def withProjectsUsing(self) -> "ProjectFetchOptions":
+    def withProjectsUsing(self) -> ProjectFetchOptions:
         return self._with_criterion(ProjectFetchOptions)
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSamples(self) -> "SampleFetchOptions":
+    def withSamples(self) -> SampleFetchOptions:
         return self._with_field("samples", SampleFetchOptions)
 
-    def withSamplesUsing(self) -> "SampleFetchOptions":
+    def withSamplesUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
 
-class SpaceSortOptions(EntitySortOptions):
+class SpaceSortOptions(EntitySortOptions[Any]):
     """as.dto.space.fetchoptions.SpaceSortOptions"""
 
     JSON_TYPE = "as.dto.space.fetchoptions.SpaceSortOptions"
 
 
-class GetSpacesOperation(GetObjectsOperation):
+class GetSpacesOperation(GetObjectsOperation[Any, Any]):
     """as.dto.space.get.GetSpacesOperation"""
 
     JSON_TYPE = "as.dto.space.get.GetSpacesOperation"
 
 
-class GetSpacesOperationResult(GetObjectsOperationResult):
+class GetSpacesOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.space.get.GetSpacesOperationResult"""
 
     JSON_TYPE = "as.dto.space.get.GetSpacesOperationResult"
@@ -15941,36 +15946,36 @@ class NoSpaceSearchCriteria(DtoBase):
     JSON_TYPE = "as.dto.space.search.NoSpaceSearchCriteria"
 
 
-class SearchSpacesOperation(SearchObjectsOperation):
+class SearchSpacesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.space.search.SearchSpacesOperation"""
 
     JSON_TYPE = "as.dto.space.search.SearchSpacesOperation"
 
 
-class SearchSpacesOperationResult(SearchObjectsOperationResult):
+class SearchSpacesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.space.search.SearchSpacesOperationResult"""
 
     JSON_TYPE = "as.dto.space.search.SearchSpacesOperationResult"
 
 
-class SpaceSearchCriteria(AbstractObjectSearchCriteria):
+class SpaceSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.space.search.SpaceSearchCriteria"""
 
     JSON_TYPE = "as.dto.space.search.SpaceSearchCriteria"
 
-    def withAndOperator(self) -> "SpaceSearchCriteria":
+    def withAndOperator(self) -> SpaceSearchCriteria:
         return self._with_criterion(SpaceSearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withOrOperator(self) -> "SpaceSearchCriteria":
+    def withOrOperator(self) -> SpaceSearchCriteria:
         return self._with_criterion(SpaceSearchCriteria)
 
-    def withPermId(self) -> "PermIdSearchCriteria":
+    def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
 
@@ -15981,22 +15986,22 @@ class SpaceUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.spaceId: "ISpaceId" | None = kwargs.get("spaceId")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
+        self.spaceId: ISpaceId | None = kwargs.get("spaceId")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
         self.freeze: bool | None = kwargs.get("freeze")
         self.freezeForProjects: bool | None = kwargs.get("freezeForProjects")
         self.freezeForSamples: bool | None = kwargs.get("freezeForSamples")
 
-    def getSpaceId(self) -> "ISpaceId" | None:
+    def getSpaceId(self) -> ISpaceId | None:
         return self.spaceId
 
-    def setSpaceId(self, value: "ISpaceId" | None) -> None:
+    def setSpaceId(self, value: ISpaceId | None) -> None:
         self.spaceId = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
     def getFreeze(self) -> bool | None:
@@ -16018,13 +16023,13 @@ class SpaceUpdate(DtoBase):
         self.freezeForSamples = value
 
 
-class UpdateSpacesOperation(UpdateObjectsOperation):
+class UpdateSpacesOperation(UpdateObjectsOperation[Any]):
     """as.dto.space.update.UpdateSpacesOperation"""
 
     JSON_TYPE = "as.dto.space.update.UpdateSpacesOperation"
 
 
-class UpdateSpacesOperationResult(UpdateObjectsOperationResult):
+class UpdateSpacesOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.space.update.UpdateSpacesOperationResult"""
 
     JSON_TYPE = "as.dto.space.update.UpdateSpacesOperationResult"
@@ -16037,27 +16042,27 @@ class Tag(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "TagFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "TagPermId" | None = kwargs.get("permId")
+        self.fetchOptions: TagFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: TagPermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
         self.isPrivate: bool | None = kwargs.get("isPrivate")
-        self.experiments: list["Experiment"] | None = kwargs.get("experiments")
-        self.samples: list["Sample"] | None = kwargs.get("samples")
-        self.dataSets: list["DataSet"] | None = kwargs.get("dataSets")
+        self.experiments: list[Experiment] | None = kwargs.get("experiments")
+        self.samples: list[Sample] | None = kwargs.get("samples")
+        self.dataSets: list[DataSet] | None = kwargs.get("dataSets")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.owner: "Person" | None = kwargs.get("owner")
+        self.owner: Person | None = kwargs.get("owner")
 
-    def getFetchOptions(self) -> "TagFetchOptions" | None:
+    def getFetchOptions(self) -> TagFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "TagFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: TagFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "TagPermId" | None:
+    def getPermId(self) -> TagPermId | None:
         return self.permId
 
-    def setPermId(self, value: "TagPermId" | None) -> None:
+    def setPermId(self, value: TagPermId | None) -> None:
         self.permId = value
 
     def getCode(self) -> str | None:
@@ -16078,22 +16083,22 @@ class Tag(DtoBase):
     def setIsPrivate(self, value: bool | None) -> None:
         self.isPrivate = value
 
-    def getExperiments(self) -> list["Experiment"] | None:
+    def getExperiments(self) -> list[Experiment] | None:
         return self.experiments
 
-    def setExperiments(self, value: list["Experiment"] | None) -> None:
+    def setExperiments(self, value: list[Experiment] | None) -> None:
         self.experiments = value
 
-    def getSamples(self) -> list["Sample"] | None:
+    def getSamples(self) -> list[Sample] | None:
         return self.samples
 
-    def setSamples(self, value: list["Sample"] | None) -> None:
+    def setSamples(self, value: list[Sample] | None) -> None:
         self.samples = value
 
-    def getDataSets(self) -> list["DataSet"] | None:
+    def getDataSets(self) -> list[DataSet] | None:
         return self.dataSets
 
-    def setDataSets(self, value: list["DataSet"] | None) -> None:
+    def setDataSets(self, value: list[DataSet] | None) -> None:
         self.dataSets = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -16102,20 +16107,20 @@ class Tag(DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getOwner(self) -> "Person" | None:
+    def getOwner(self) -> Person | None:
         return self.owner
 
-    def setOwner(self, value: "Person" | None) -> None:
+    def setOwner(self, value: Person | None) -> None:
         self.owner = value
 
 
-class CreateTagsOperation(CreateObjectsOperation):
+class CreateTagsOperation(CreateObjectsOperation[Any]):
     """as.dto.tag.create.CreateTagsOperation"""
 
     JSON_TYPE = "as.dto.tag.create.CreateTagsOperation"
 
 
-class CreateTagsOperationResult(CreateObjectsOperationResult):
+class CreateTagsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.tag.create.CreateTagsOperationResult"""
 
     JSON_TYPE = "as.dto.tag.create.CreateTagsOperationResult"
@@ -16165,7 +16170,7 @@ class TagCreation(DtoBase):
         self.dataSetIds = value
 
 
-class DeleteTagsOperation(DeleteObjectsOperation):
+class DeleteTagsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.tag.delete.DeleteTagsOperation"""
 
     JSON_TYPE = "as.dto.tag.delete.DeleteTagsOperation"
@@ -16177,93 +16182,93 @@ class DeleteTagsOperationResult(DeleteObjectsWithoutTrashOperationResult):
     JSON_TYPE = "as.dto.tag.delete.DeleteTagsOperationResult"
 
 
-class TagDeletionOptions(AbstractObjectDeletionOptions):
+class TagDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.tag.delete.TagDeletionOptions"""
 
     JSON_TYPE = "as.dto.tag.delete.TagDeletionOptions"
 
 
-class TagFetchOptions(FetchOptions):
+class TagFetchOptions(FetchOptions[Any]):
     """as.dto.tag.fetchoptions.TagFetchOptions"""
 
     JSON_TYPE = "as.dto.tag.fetchoptions.TagFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.experiments: "ExperimentFetchOptions" | None = kwargs.get("experiments")
-        self.samples: "SampleFetchOptions" | None = kwargs.get("samples")
-        self.dataSets: "DataSetFetchOptions" | None = kwargs.get("dataSets")
-        self.owner: "PersonFetchOptions" | None = kwargs.get("owner")
-        self.sort: "TagSortOptions" | None = kwargs.get("sort")
+        self.experiments: ExperimentFetchOptions | None = kwargs.get("experiments")
+        self.samples: SampleFetchOptions | None = kwargs.get("samples")
+        self.dataSets: DataSetFetchOptions | None = kwargs.get("dataSets")
+        self.owner: PersonFetchOptions | None = kwargs.get("owner")
+        self.sort: TagSortOptions | None = kwargs.get("sort")
 
-    def getExperiments(self) -> "ExperimentFetchOptions" | None:
+    def getExperiments(self) -> ExperimentFetchOptions | None:
         return self.experiments
 
-    def setExperiments(self, value: "ExperimentFetchOptions" | None) -> None:
+    def setExperiments(self, value: ExperimentFetchOptions | None) -> None:
         self.experiments = value
 
-    def getSamples(self) -> "SampleFetchOptions" | None:
+    def getSamples(self) -> SampleFetchOptions | None:
         return self.samples
 
-    def setSamples(self, value: "SampleFetchOptions" | None) -> None:
+    def setSamples(self, value: SampleFetchOptions | None) -> None:
         self.samples = value
 
-    def getDataSets(self) -> "DataSetFetchOptions" | None:
+    def getDataSets(self) -> DataSetFetchOptions | None:
         return self.dataSets
 
-    def setDataSets(self, value: "DataSetFetchOptions" | None) -> None:
+    def setDataSets(self, value: DataSetFetchOptions | None) -> None:
         self.dataSets = value
 
-    def getOwner(self) -> "PersonFetchOptions" | None:
+    def getOwner(self) -> PersonFetchOptions | None:
         return self.owner
 
-    def setOwner(self, value: "PersonFetchOptions" | None) -> None:
+    def setOwner(self, value: PersonFetchOptions | None) -> None:
         self.owner = value
 
-    def getSort(self) -> "TagSortOptions" | None:
+    def getSort(self) -> TagSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "TagSortOptions" | None) -> None:
+    def setSort(self, value: TagSortOptions | None) -> None:
         self.sort = value
 
-    def withDataSets(self) -> "DataSetFetchOptions":
+    def withDataSets(self) -> DataSetFetchOptions:
         return self._with_field("dataSets", DataSetFetchOptions)
 
-    def withDataSetsUsing(self) -> "DataSetFetchOptions":
+    def withDataSetsUsing(self) -> DataSetFetchOptions:
         return self._with_criterion(DataSetFetchOptions)
 
-    def withExperiments(self) -> "ExperimentFetchOptions":
+    def withExperiments(self) -> ExperimentFetchOptions:
         return self._with_field("experiments", ExperimentFetchOptions)
 
-    def withExperimentsUsing(self) -> "ExperimentFetchOptions":
+    def withExperimentsUsing(self) -> ExperimentFetchOptions:
         return self._with_criterion(ExperimentFetchOptions)
 
-    def withOwner(self) -> "PersonFetchOptions":
+    def withOwner(self) -> PersonFetchOptions:
         return self._with_field("owner", PersonFetchOptions)
 
-    def withOwnerUsing(self) -> "PersonFetchOptions":
+    def withOwnerUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSamples(self) -> "SampleFetchOptions":
+    def withSamples(self) -> SampleFetchOptions:
         return self._with_field("samples", SampleFetchOptions)
 
-    def withSamplesUsing(self) -> "SampleFetchOptions":
+    def withSamplesUsing(self) -> SampleFetchOptions:
         return self._with_criterion(SampleFetchOptions)
 
 
-class TagSortOptions(SortOptions):
+class TagSortOptions(SortOptions[Any]):
     """as.dto.tag.fetchoptions.TagSortOptions"""
 
     JSON_TYPE = "as.dto.tag.fetchoptions.TagSortOptions"
 
 
-class GetTagsOperation(GetObjectsOperation):
+class GetTagsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.tag.get.GetTagsOperation"""
 
     JSON_TYPE = "as.dto.tag.get.GetTagsOperation"
 
 
-class GetTagsOperationResult(GetObjectsOperationResult):
+class GetTagsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.tag.get.GetTagsOperationResult"""
 
     JSON_TYPE = "as.dto.tag.get.GetTagsOperationResult"
@@ -16297,36 +16302,36 @@ class TagPermId(ObjectPermId):
     JSON_TYPE = "as.dto.tag.id.TagPermId"
 
 
-class SearchTagsOperation(SearchObjectsOperation):
+class SearchTagsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.tag.search.SearchTagsOperation"""
 
     JSON_TYPE = "as.dto.tag.search.SearchTagsOperation"
 
 
-class SearchTagsOperationResult(SearchObjectsOperationResult):
+class SearchTagsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.tag.search.SearchTagsOperationResult"""
 
     JSON_TYPE = "as.dto.tag.search.SearchTagsOperationResult"
 
 
-class TagSearchCriteria(AbstractObjectSearchCriteria):
+class TagSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.tag.search.TagSearchCriteria"""
 
     JSON_TYPE = "as.dto.tag.search.TagSearchCriteria"
 
-    def withAndOperator(self) -> "TagSearchCriteria":
+    def withAndOperator(self) -> TagSearchCriteria:
         return self._with_criterion(TagSearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withOrOperator(self) -> "TagSearchCriteria":
+    def withOrOperator(self) -> TagSearchCriteria:
         return self._with_criterion(TagSearchCriteria)
 
-    def withPermId(self) -> "PermIdSearchCriteria":
+    def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
 
@@ -16337,50 +16342,50 @@ class TagUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.tagId: "ITagId" | None = kwargs.get("tagId")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.experimentIds: "IdListUpdateValue"["IExperimentId"] | None = kwargs.get("experimentIds")
-        self.sampleIds: "IdListUpdateValue"["ISampleId"] | None = kwargs.get("sampleIds")
-        self.dataSetIds: "IdListUpdateValue"["IDataSetId"] | None = kwargs.get("dataSetIds")
+        self.tagId: ITagId | None = kwargs.get("tagId")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.experimentIds: IdListUpdateValue[IExperimentId] | None = kwargs.get("experimentIds")
+        self.sampleIds: IdListUpdateValue[ISampleId] | None = kwargs.get("sampleIds")
+        self.dataSetIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("dataSetIds")
 
-    def getTagId(self) -> "ITagId" | None:
+    def getTagId(self) -> ITagId | None:
         return self.tagId
 
-    def setTagId(self, value: "ITagId" | None) -> None:
+    def setTagId(self, value: ITagId | None) -> None:
         self.tagId = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getExperimentIds(self) -> "IdListUpdateValue"["IExperimentId"] | None:
+    def getExperimentIds(self) -> IdListUpdateValue[IExperimentId] | None:
         return self.experimentIds
 
-    def setExperimentIds(self, value: "IdListUpdateValue"["IExperimentId"] | None) -> None:
+    def setExperimentIds(self, value: IdListUpdateValue[IExperimentId] | None) -> None:
         self.experimentIds = value
 
-    def getSampleIds(self) -> "IdListUpdateValue"["ISampleId"] | None:
+    def getSampleIds(self) -> IdListUpdateValue[ISampleId] | None:
         return self.sampleIds
 
-    def setSampleIds(self, value: "IdListUpdateValue"["ISampleId"] | None) -> None:
+    def setSampleIds(self, value: IdListUpdateValue[ISampleId] | None) -> None:
         self.sampleIds = value
 
-    def getDataSetIds(self) -> "IdListUpdateValue"["IDataSetId"] | None:
+    def getDataSetIds(self) -> IdListUpdateValue[IDataSetId] | None:
         return self.dataSetIds
 
-    def setDataSetIds(self, value: "IdListUpdateValue"["IDataSetId"] | None) -> None:
+    def setDataSetIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
         self.dataSetIds = value
 
 
-class UpdateTagsOperation(UpdateObjectsOperation):
+class UpdateTagsOperation(UpdateObjectsOperation[Any]):
     """as.dto.tag.update.UpdateTagsOperation"""
 
     JSON_TYPE = "as.dto.tag.update.UpdateTagsOperation"
 
 
-class UpdateTagsOperationResult(UpdateObjectsOperationResult):
+class UpdateTagsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.tag.update.UpdateTagsOperationResult"""
 
     JSON_TYPE = "as.dto.tag.update.UpdateTagsOperationResult"
@@ -16393,27 +16398,27 @@ class TypeGroup(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.id: "TypeGroupId" | None = kwargs.get("id")
-        self.fetchOptions: "TypeGroupFetchOptions" | None = kwargs.get("fetchOptions")
+        self.id: TypeGroupId | None = kwargs.get("id")
+        self.fetchOptions: TypeGroupFetchOptions | None = kwargs.get("fetchOptions")
         self.code: str | None = kwargs.get("code")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.modifier: "Person" | None = kwargs.get("modifier")
+        self.modifier: Person | None = kwargs.get("modifier")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
-        self.typeGroupAssignments: list["TypeGroupAssignment"] | None = kwargs.get("typeGroupAssignments")
+        self.typeGroupAssignments: list[TypeGroupAssignment] | None = kwargs.get("typeGroupAssignments")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
 
-    def getId(self) -> "TypeGroupId" | None:
+    def getId(self) -> TypeGroupId | None:
         return self.id
 
-    def setId(self, value: "TypeGroupId" | None) -> None:
+    def setId(self, value: TypeGroupId | None) -> None:
         self.id = value
 
-    def getFetchOptions(self) -> "TypeGroupFetchOptions" | None:
+    def getFetchOptions(self) -> TypeGroupFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "TypeGroupFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: TypeGroupFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getCode(self) -> str | None:
@@ -16422,10 +16427,10 @@ class TypeGroup(DtoBase):
     def setCode(self, value: str | None) -> None:
         self.code = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -16434,10 +16439,10 @@ class TypeGroup(DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getModifier(self) -> "Person" | None:
+    def getModifier(self) -> Person | None:
         return self.modifier
 
-    def setModifier(self, value: "Person" | None) -> None:
+    def setModifier(self, value: Person | None) -> None:
         self.modifier = value
 
     def getModificationDate(self) -> datetime | None:
@@ -16452,10 +16457,10 @@ class TypeGroup(DtoBase):
     def setManagedInternally(self, value: bool | None) -> None:
         self.managedInternally = value
 
-    def getTypeGroupAssignments(self) -> list["TypeGroupAssignment"] | None:
+    def getTypeGroupAssignments(self) -> list[TypeGroupAssignment] | None:
         return self.typeGroupAssignments
 
-    def setTypeGroupAssignments(self, value: list["TypeGroupAssignment"] | None) -> None:
+    def setTypeGroupAssignments(self, value: list[TypeGroupAssignment] | None) -> None:
         self.typeGroupAssignments = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -16472,29 +16477,29 @@ class TypeGroupAssignment(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sampleType: "SampleType" | None = kwargs.get("sampleType")
-        self.typeGroup: "TypeGroup" | None = kwargs.get("typeGroup")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.sampleType: SampleType | None = kwargs.get("sampleType")
+        self.typeGroup: TypeGroup | None = kwargs.get("typeGroup")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
-        self.fetchOptions: "TypeGroupAssignmentFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: TypeGroupAssignmentFetchOptions | None = kwargs.get("fetchOptions")
 
-    def getSampleType(self) -> "SampleType" | None:
+    def getSampleType(self) -> SampleType | None:
         return self.sampleType
 
-    def setSampleType(self, value: "SampleType" | None) -> None:
+    def setSampleType(self, value: SampleType | None) -> None:
         self.sampleType = value
 
-    def getTypeGroup(self) -> "TypeGroup" | None:
+    def getTypeGroup(self) -> TypeGroup | None:
         return self.typeGroup
 
-    def setTypeGroup(self, value: "TypeGroup" | None) -> None:
+    def setTypeGroup(self, value: TypeGroup | None) -> None:
         self.typeGroup = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -16509,32 +16514,32 @@ class TypeGroupAssignment(DtoBase):
     def setManagedInternally(self, value: bool | None) -> None:
         self.managedInternally = value
 
-    def getFetchOptions(self) -> "TypeGroupAssignmentFetchOptions" | None:
+    def getFetchOptions(self) -> TypeGroupAssignmentFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "TypeGroupAssignmentFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: TypeGroupAssignmentFetchOptions | None) -> None:
         self.fetchOptions = value
 
 
-class CreateTypeGroupAssignmentsOperation(CreateObjectsOperation):
+class CreateTypeGroupAssignmentsOperation(CreateObjectsOperation[Any]):
     """as.dto.typegroup.create.CreateTypeGroupAssignmentsOperation"""
 
     JSON_TYPE = "as.dto.typegroup.create.CreateTypeGroupAssignmentsOperation"
 
 
-class CreateTypeGroupAssignmentsOperationResult(CreateObjectsOperationResult):
+class CreateTypeGroupAssignmentsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.typegroup.create.CreateTypeGroupAssignmentsOperationResult"""
 
     JSON_TYPE = "as.dto.typegroup.create.CreateTypeGroupAssignmentsOperationResult"
 
 
-class CreateTypeGroupsOperation(CreateObjectsOperation):
+class CreateTypeGroupsOperation(CreateObjectsOperation[Any]):
     """as.dto.typegroup.create.CreateTypeGroupsOperation"""
 
     JSON_TYPE = "as.dto.typegroup.create.CreateTypeGroupsOperation"
 
 
-class CreateTypeGroupsOperationResult(CreateObjectsOperationResult):
+class CreateTypeGroupsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.typegroup.create.CreateTypeGroupsOperationResult"""
 
     JSON_TYPE = "as.dto.typegroup.create.CreateTypeGroupsOperationResult"
@@ -16547,20 +16552,20 @@ class TypeGroupAssignmentCreation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sampleTypeId: "IEntityTypeId" | None = kwargs.get("sampleTypeId")
-        self.typeGroupId: "ITypeGroupId" | None = kwargs.get("typeGroupId")
+        self.sampleTypeId: IEntityTypeId | None = kwargs.get("sampleTypeId")
+        self.typeGroupId: ITypeGroupId | None = kwargs.get("typeGroupId")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
 
-    def getSampleTypeId(self) -> "IEntityTypeId" | None:
+    def getSampleTypeId(self) -> IEntityTypeId | None:
         return self.sampleTypeId
 
-    def setSampleTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setSampleTypeId(self, value: IEntityTypeId | None) -> None:
         self.sampleTypeId = value
 
-    def getTypeGroupId(self) -> "ITypeGroupId" | None:
+    def getTypeGroupId(self) -> ITypeGroupId | None:
         return self.typeGroupId
 
-    def setTypeGroupId(self, value: "ITypeGroupId" | None) -> None:
+    def setTypeGroupId(self, value: ITypeGroupId | None) -> None:
         self.typeGroupId = value
 
     def getManagedInternally(self) -> bool | None:
@@ -16600,7 +16605,7 @@ class TypeGroupCreation(DtoBase):
         self.metaData = value
 
 
-class DeleteTypeGroupAssignmentsOperation(DeleteObjectsOperation):
+class DeleteTypeGroupAssignmentsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.typegroup.delete.DeleteTypeGroupAssignmentOperation"""
 
     JSON_TYPE = "as.dto.typegroup.delete.DeleteTypeGroupAssignmentOperation"
@@ -16612,7 +16617,7 @@ class DeleteTypeGroupAssignmentsOperationResult(DeleteObjectsWithoutTrashOperati
     JSON_TYPE = "as.dto.typegroup.delete.DeleteTypeGroupAssignmentOperationResult"
 
 
-class DeleteTypeGroupsOperation(DeleteObjectsOperation):
+class DeleteTypeGroupsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.typegroup.delete.DeleteTypeGroupsOperation"""
 
     JSON_TYPE = "as.dto.typegroup.delete.DeleteTypeGroupsOperation"
@@ -16624,159 +16629,159 @@ class DeleteTypeGroupsOperationResult(DeleteObjectsWithoutTrashOperationResult):
     JSON_TYPE = "as.dto.typegroup.delete.DeleteTypeGroupsOperationResult"
 
 
-class TypeGroupAssignmentDeletionOptions(AbstractObjectDeletionOptions):
+class TypeGroupAssignmentDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.typegroup.delete.TypeGroupAssignmentDeletionOptions"""
 
     JSON_TYPE = "as.dto.typegroup.delete.TypeGroupAssignmentDeletionOptions"
 
 
-class TypeGroupDeletionOptions(AbstractObjectDeletionOptions):
+class TypeGroupDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.typegroup.delete.TypeGroupDeletionOptions"""
 
     JSON_TYPE = "as.dto.typegroup.delete.TypeGroupDeletionOptions"
 
 
-class TypeGroupAssignmentFetchOptions(FetchOptions):
+class TypeGroupAssignmentFetchOptions(FetchOptions[Any]):
     """as.dto.typegroup.fetchoptions.TypeGroupAssignmentFetchOptions"""
 
     JSON_TYPE = "as.dto.typegroup.fetchoptions.TypeGroupAssignmentFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.typeGroup: "TypeGroupFetchOptions" | None = kwargs.get("typeGroup")
-        self.sampleType: "SampleTypeFetchOptions" | None = kwargs.get("sampleType")
-        self.sort: "TypeGroupAssignmentSortOptions" | None = kwargs.get("sort")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.typeGroup: TypeGroupFetchOptions | None = kwargs.get("typeGroup")
+        self.sampleType: SampleTypeFetchOptions | None = kwargs.get("sampleType")
+        self.sort: TypeGroupAssignmentSortOptions | None = kwargs.get("sort")
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getTypeGroup(self) -> "TypeGroupFetchOptions" | None:
+    def getTypeGroup(self) -> TypeGroupFetchOptions | None:
         return self.typeGroup
 
-    def setTypeGroup(self, value: "TypeGroupFetchOptions" | None) -> None:
+    def setTypeGroup(self, value: TypeGroupFetchOptions | None) -> None:
         self.typeGroup = value
 
-    def getSampleType(self) -> "SampleTypeFetchOptions" | None:
+    def getSampleType(self) -> SampleTypeFetchOptions | None:
         return self.sampleType
 
-    def setSampleType(self, value: "SampleTypeFetchOptions" | None) -> None:
+    def setSampleType(self, value: SampleTypeFetchOptions | None) -> None:
         self.sampleType = value
 
-    def getSort(self) -> "TypeGroupAssignmentSortOptions" | None:
+    def getSort(self) -> TypeGroupAssignmentSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "TypeGroupAssignmentSortOptions" | None) -> None:
+    def setSort(self, value: TypeGroupAssignmentSortOptions | None) -> None:
         self.sort = value
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withSampleType(self) -> "SampleTypeFetchOptions":
+    def withSampleType(self) -> SampleTypeFetchOptions:
         return self._with_field("sampleType", SampleTypeFetchOptions)
 
-    def withSampleTypeUsing(self) -> "SampleTypeFetchOptions":
+    def withSampleTypeUsing(self) -> SampleTypeFetchOptions:
         return self._with_criterion(SampleTypeFetchOptions)
 
-    def withTypeGroup(self) -> "TypeGroupFetchOptions":
+    def withTypeGroup(self) -> TypeGroupFetchOptions:
         return self._with_field("typeGroup", TypeGroupFetchOptions)
 
-    def withTypeGroupUsing(self) -> "TypeGroupFetchOptions":
+    def withTypeGroupUsing(self) -> TypeGroupFetchOptions:
         return self._with_criterion(TypeGroupFetchOptions)
 
 
-class TypeGroupAssignmentSortOptions(SortOptions):
+class TypeGroupAssignmentSortOptions(SortOptions[Any]):
     """as.dto.typegroup.fetchoptions.TypeGroupAssignmentSortOptions"""
 
     JSON_TYPE = "as.dto.typegroup.fetchoptions.TypeGroupAssignmentSortOptions"
 
 
-class TypeGroupFetchOptions(FetchOptions):
+class TypeGroupFetchOptions(FetchOptions[Any]):
     """as.dto.typegroup.fetchoptions.TypeGroupFetchOptions"""
 
     JSON_TYPE = "as.dto.typegroup.fetchoptions.TypeGroupFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.modifier: "PersonFetchOptions" | None = kwargs.get("modifier")
-        self.typeGroupAssignments: "TypeGroupAssignmentFetchOptions" | None = kwargs.get("typeGroupAssignments")
-        self.sort: "TypeGroupSortOptions" | None = kwargs.get("sort")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.modifier: PersonFetchOptions | None = kwargs.get("modifier")
+        self.typeGroupAssignments: TypeGroupAssignmentFetchOptions | None = kwargs.get("typeGroupAssignments")
+        self.sort: TypeGroupSortOptions | None = kwargs.get("sort")
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> "PersonFetchOptions" | None:
+    def getModifier(self) -> PersonFetchOptions | None:
         return self.modifier
 
-    def setModifier(self, value: "PersonFetchOptions" | None) -> None:
+    def setModifier(self, value: PersonFetchOptions | None) -> None:
         self.modifier = value
 
-    def getTypeGroupAssignments(self) -> "TypeGroupAssignmentFetchOptions" | None:
+    def getTypeGroupAssignments(self) -> TypeGroupAssignmentFetchOptions | None:
         return self.typeGroupAssignments
 
-    def setTypeGroupAssignments(self, value: "TypeGroupAssignmentFetchOptions" | None) -> None:
+    def setTypeGroupAssignments(self, value: TypeGroupAssignmentFetchOptions | None) -> None:
         self.typeGroupAssignments = value
 
-    def getSort(self) -> "TypeGroupSortOptions" | None:
+    def getSort(self) -> TypeGroupSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "TypeGroupSortOptions" | None) -> None:
+    def setSort(self, value: TypeGroupSortOptions | None) -> None:
         self.sort = value
 
-    def withModifier(self) -> "PersonFetchOptions":
+    def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self) -> "PersonFetchOptions":
+    def withModifierUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withTypeGroupAssignments(self) -> "TypeGroupAssignmentFetchOptions":
+    def withTypeGroupAssignments(self) -> TypeGroupAssignmentFetchOptions:
         return self._with_field("typeGroupAssignments", TypeGroupAssignmentFetchOptions)
 
-    def withTypeGroupAssignmentsUsing(self) -> "TypeGroupAssignmentFetchOptions":
+    def withTypeGroupAssignmentsUsing(self) -> TypeGroupAssignmentFetchOptions:
         return self._with_criterion(TypeGroupAssignmentFetchOptions)
 
 
-class TypeGroupSortOptions(SortOptions):
+class TypeGroupSortOptions(SortOptions[Any]):
     """as.dto.typegroup.fetchoptions.TypeGroupSortOptions"""
 
     JSON_TYPE = "as.dto.typegroup.fetchoptions.TypeGroupSortOptions"
 
 
-class GetTypeGroupAssignmentsOperation(GetObjectsOperation):
+class GetTypeGroupAssignmentsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.typegroup.get.GetTypeGroupAssignmentsOperation"""
 
     JSON_TYPE = "as.dto.typegroup.get.GetTypeGroupAssignmentsOperation"
 
 
-class GetTypeGroupAssignmentsOperationResult(GetObjectsOperationResult):
+class GetTypeGroupAssignmentsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.typegroup.get.GetTypeGroupAssignmentsOperationResult"""
 
     JSON_TYPE = "as.dto.typegroup.get.GetTypeGroupAssignmentsOperationResult"
 
 
-class GetTypeGroupsOperation(GetObjectsOperation):
+class GetTypeGroupsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.typegroup.get.GetTypeGroupsOperation"""
 
     JSON_TYPE = "as.dto.typegroup.get.GetTypeGroupsOperation"
 
 
-class GetTypeGroupsOperationResult(GetObjectsOperationResult):
+class GetTypeGroupsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.typegroup.get.GetTypeGroupsOperationResult"""
 
     JSON_TYPE = "as.dto.typegroup.get.GetTypeGroupsOperationResult"
@@ -16801,19 +16806,19 @@ class TypeGroupAssignmentId(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sampleTypeId: "IEntityTypeId" | None = kwargs.get("sampleTypeId")
-        self.typeGroupId: "ITypeGroupId" | None = kwargs.get("typeGroupId")
+        self.sampleTypeId: IEntityTypeId | None = kwargs.get("sampleTypeId")
+        self.typeGroupId: ITypeGroupId | None = kwargs.get("typeGroupId")
 
-    def getSampleTypeId(self) -> "IEntityTypeId" | None:
+    def getSampleTypeId(self) -> IEntityTypeId | None:
         return self.sampleTypeId
 
-    def setSampleTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setSampleTypeId(self, value: IEntityTypeId | None) -> None:
         self.sampleTypeId = value
 
-    def getTypeGroupId(self) -> "ITypeGroupId" | None:
+    def getTypeGroupId(self) -> ITypeGroupId | None:
         return self.typeGroupId
 
-    def setTypeGroupId(self, value: "ITypeGroupId" | None) -> None:
+    def setTypeGroupId(self, value: ITypeGroupId | None) -> None:
         self.typeGroupId = value
 
 
@@ -16829,45 +16834,45 @@ class TypeGroupTechId(ObjectTechId):
     JSON_TYPE = "as.dto.typegroup.id.TypeGroupTechId"
 
 
-class SearchTypeGroupAssignmentsOperation(SearchObjectsOperation):
+class SearchTypeGroupAssignmentsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.typegroup.search.SearchTypeGroupAssignmentsOperation"""
 
     JSON_TYPE = "as.dto.typegroup.search.SearchTypeGroupAssignmentsOperation"
 
 
-class SearchTypeGroupAssignmentsOperationResult(SearchObjectsOperationResult):
+class SearchTypeGroupAssignmentsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.typegroup.search.SearchTypeGroupAssignmentsOperationResult"""
 
     JSON_TYPE = "as.dto.typegroup.search.SearchTypeGroupAssignmentsOperationResult"
 
 
-class SearchTypeGroupsOperation(SearchObjectsOperation):
+class SearchTypeGroupsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.typegroup.search.SearchTypeGroupsOperation"""
 
     JSON_TYPE = "as.dto.typegroup.search.SearchTypeGroupsOperation"
 
 
-class SearchTypeGroupsOperationResult(SearchObjectsOperationResult):
+class SearchTypeGroupsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.typegroup.search.SearchTypeGroupsOperationResult"""
 
     JSON_TYPE = "as.dto.typegroup.search.SearchTypeGroupsOperationResult"
 
 
-class TypeGroupAssignmentSearchCriteria(AbstractObjectSearchCriteria):
+class TypeGroupAssignmentSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.typegroup.search.TypeGroupAssignmentSearchCriteria"""
 
     JSON_TYPE = "as.dto.typegroup.search.TypeGroupAssignmentSearchCriteria"
 
-    def withAndOperator(self) -> "TypeGroupSearchCriteria":
+    def withAndOperator(self) -> TypeGroupSearchCriteria:
         return self._with_criterion(TypeGroupSearchCriteria)
 
-    def withOrOperator(self) -> "TypeGroupSearchCriteria":
+    def withOrOperator(self) -> TypeGroupSearchCriteria:
         return self._with_criterion(TypeGroupSearchCriteria)
 
-    def withSampleType(self) -> "SampleTypeSearchCriteria":
+    def withSampleType(self) -> SampleTypeSearchCriteria:
         return self._with_criterion(SampleTypeSearchCriteria)
 
-    def withTypeGroup(self) -> "TypeGroupSearchCriteria":
+    def withTypeGroup(self) -> TypeGroupSearchCriteria:
         return self._with_criterion(TypeGroupSearchCriteria)
 
 
@@ -16877,18 +16882,18 @@ class TypeGroupCodeSearchCriteria(StringFieldSearchCriteria):
     JSON_TYPE = "as.dto.typegroup.search.TypeGroupCodeSearchCriteria"
 
 
-class TypeGroupSearchCriteria(AbstractObjectSearchCriteria):
+class TypeGroupSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.typegroup.search.TypeGroupSearchCriteria"""
 
     JSON_TYPE = "as.dto.typegroup.search.TypeGroupSearchCriteria"
 
-    def withAndOperator(self) -> "TypeGroupSearchCriteria":
+    def withAndOperator(self) -> TypeGroupSearchCriteria:
         return self._with_criterion(TypeGroupSearchCriteria)
 
-    def withCode(self) -> "TypeGroupCodeSearchCriteria":
+    def withCode(self) -> TypeGroupCodeSearchCriteria:
         return self._with_criterion(TypeGroupCodeSearchCriteria)
 
-    def withOrOperator(self) -> "TypeGroupSearchCriteria":
+    def withOrOperator(self) -> TypeGroupSearchCriteria:
         return self._with_criterion(TypeGroupSearchCriteria)
 
 
@@ -16899,43 +16904,43 @@ class TypeGroupUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.typeGroupId: "ITypeGroupId" | None = kwargs.get("typeGroupId")
-        self.code: "FieldUpdateValue"[str] | None = kwargs.get("code")
-        self.metaData: "ListUpdateMapValues" | None = kwargs.get("metaData")
-        self.managedInternally: "FieldUpdateValue"[bool] | None = kwargs.get("managedInternally")
+        self.typeGroupId: ITypeGroupId | None = kwargs.get("typeGroupId")
+        self.code: FieldUpdateValue[str] | None = kwargs.get("code")
+        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData")
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
 
-    def getTypeGroupId(self) -> "ITypeGroupId" | None:
+    def getTypeGroupId(self) -> ITypeGroupId | None:
         return self.typeGroupId
 
-    def setTypeGroupId(self, value: "ITypeGroupId" | None) -> None:
+    def setTypeGroupId(self, value: ITypeGroupId | None) -> None:
         self.typeGroupId = value
 
-    def getCode(self) -> "FieldUpdateValue"[str] | None:
+    def getCode(self) -> FieldUpdateValue[str] | None:
         return self.code
 
-    def setCode(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setCode(self, value: FieldUpdateValue[str] | None) -> None:
         self.code = value
 
-    def getMetaData(self) -> "ListUpdateMapValues" | None:
+    def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
-    def setMetaData(self, value: "ListUpdateMapValues" | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> "FieldUpdateValue"[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
         self.managedInternally = value
 
 
-class UpdateTypeGroupsOperation(UpdateObjectsOperation):
+class UpdateTypeGroupsOperation(UpdateObjectsOperation[Any]):
     """as.dto.typegroup.update.UpdateTypeGroupsOperation"""
 
     JSON_TYPE = "as.dto.typegroup.update.UpdateTypeGroupsOperation"
 
 
-class UpdateTypeGroupsOperationResult(UpdateObjectsOperationResult):
+class UpdateTypeGroupsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.typegroup.update.UpdateTypeGroupsOperationResult"""
 
     JSON_TYPE = "as.dto.typegroup.update.UpdateTypeGroupsOperationResult"
@@ -16948,21 +16953,21 @@ class Vocabulary(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "VocabularyFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: VocabularyFetchOptions | None = kwargs.get("fetchOptions")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
         self.chosenFromList: bool | None = kwargs.get("chosenFromList")
         self.urlTemplate: str | None = kwargs.get("urlTemplate")
-        self.terms: list["VocabularyTerm"] | None = kwargs.get("terms")
+        self.terms: list[VocabularyTerm] | None = kwargs.get("terms")
 
-    def getFetchOptions(self) -> "VocabularyFetchOptions" | None:
+    def getFetchOptions(self) -> VocabularyFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "VocabularyFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: VocabularyFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getCode(self) -> str | None:
@@ -16983,10 +16988,10 @@ class Vocabulary(DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getModificationDate(self) -> datetime | None:
@@ -17013,10 +17018,10 @@ class Vocabulary(DtoBase):
     def setUrlTemplate(self, value: str | None) -> None:
         self.urlTemplate = value
 
-    def getTerms(self) -> list["VocabularyTerm"] | None:
+    def getTerms(self) -> list[VocabularyTerm] | None:
         return self.terms
 
-    def setTerms(self, value: list["VocabularyTerm"] | None) -> None:
+    def setTerms(self, value: list[VocabularyTerm] | None) -> None:
         self.terms = value
 
 
@@ -17027,29 +17032,29 @@ class VocabularyTerm(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "VocabularyTermFetchOptions" | None = kwargs.get("fetchOptions")
-        self.permId: "VocabularyTermPermId" | None = kwargs.get("permId")
+        self.fetchOptions: VocabularyTermFetchOptions | None = kwargs.get("fetchOptions")
+        self.permId: VocabularyTermPermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.label: str | None = kwargs.get("label")
         self.description: str | None = kwargs.get("description")
         self.ordinal: int | None = kwargs.get("ordinal")
         self.official: bool | None = kwargs.get("official")
-        self.vocabulary: "Vocabulary" | None = kwargs.get("vocabulary")
+        self.vocabulary: Vocabulary | None = kwargs.get("vocabulary")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.registrator: "Person" | None = kwargs.get("registrator")
+        self.registrator: Person | None = kwargs.get("registrator")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
 
-    def getFetchOptions(self) -> "VocabularyTermFetchOptions" | None:
+    def getFetchOptions(self) -> VocabularyTermFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "VocabularyTermFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: VocabularyTermFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getPermId(self) -> "VocabularyTermPermId" | None:
+    def getPermId(self) -> VocabularyTermPermId | None:
         return self.permId
 
-    def setPermId(self, value: "VocabularyTermPermId" | None) -> None:
+    def setPermId(self, value: VocabularyTermPermId | None) -> None:
         self.permId = value
 
     def getCode(self) -> str | None:
@@ -17082,10 +17087,10 @@ class VocabularyTerm(DtoBase):
     def setOfficial(self, value: bool | None) -> None:
         self.official = value
 
-    def getVocabulary(self) -> "Vocabulary" | None:
+    def getVocabulary(self) -> Vocabulary | None:
         return self.vocabulary
 
-    def setVocabulary(self, value: "Vocabulary" | None) -> None:
+    def setVocabulary(self, value: Vocabulary | None) -> None:
         self.vocabulary = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -17094,10 +17099,10 @@ class VocabularyTerm(DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> "Person" | None:
+    def getRegistrator(self) -> Person | None:
         return self.registrator
 
-    def setRegistrator(self, value: "Person" | None) -> None:
+    def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
     def getModificationDate(self) -> datetime | None:
@@ -17113,25 +17118,25 @@ class VocabularyTerm(DtoBase):
         self.managedInternally = value
 
 
-class CreateVocabulariesOperation(CreateObjectsOperation):
+class CreateVocabulariesOperation(CreateObjectsOperation[Any]):
     """as.dto.vocabulary.create.CreateVocabulariesOperation"""
 
     JSON_TYPE = "as.dto.vocabulary.create.CreateVocabulariesOperation"
 
 
-class CreateVocabulariesOperationResult(CreateObjectsOperationResult):
+class CreateVocabulariesOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.vocabulary.create.CreateVocabulariesOperationResult"""
 
     JSON_TYPE = "as.dto.vocabulary.create.CreateVocabulariesOperationResult"
 
 
-class CreateVocabularyTermsOperation(CreateObjectsOperation):
+class CreateVocabularyTermsOperation(CreateObjectsOperation[Any]):
     """as.dto.vocabulary.create.CreateVocabularyTermsOperation"""
 
     JSON_TYPE = "as.dto.vocabulary.create.CreateVocabularyTermsOperation"
 
 
-class CreateVocabularyTermsOperationResult(CreateObjectsOperationResult):
+class CreateVocabularyTermsOperationResult(CreateObjectsOperationResult[Any]):
     """as.dto.vocabulary.create.CreateVocabularyTermsOperationResult"""
 
     JSON_TYPE = "as.dto.vocabulary.create.CreateVocabularyTermsOperationResult"
@@ -17149,7 +17154,7 @@ class VocabularyCreation(DtoBase):
         self.managedInternally: bool | None = kwargs.get("managedInternally")
         self.chosenFromList: bool | None = kwargs.get("chosenFromList")
         self.urlTemplate: str | None = kwargs.get("urlTemplate")
-        self.terms: list["VocabularyTermCreation"] | None = kwargs.get("terms")
+        self.terms: list[VocabularyTermCreation] | None = kwargs.get("terms")
 
     def getCode(self) -> str | None:
         return self.code
@@ -17181,10 +17186,10 @@ class VocabularyCreation(DtoBase):
     def setUrlTemplate(self, value: str | None) -> None:
         self.urlTemplate = value
 
-    def getTerms(self) -> list["VocabularyTermCreation"] | None:
+    def getTerms(self) -> list[VocabularyTermCreation] | None:
         return self.terms
 
-    def setTerms(self, value: list["VocabularyTermCreation"] | None) -> None:
+    def setTerms(self, value: list[VocabularyTermCreation] | None) -> None:
         self.terms = value
 
 
@@ -17195,18 +17200,18 @@ class VocabularyTermCreation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.vocabularyId: "IVocabularyId" | None = kwargs.get("vocabularyId")
+        self.vocabularyId: IVocabularyId | None = kwargs.get("vocabularyId")
         self.code: str | None = kwargs.get("code")
         self.label: str | None = kwargs.get("label")
         self.description: str | None = kwargs.get("description")
         self.official: bool | None = kwargs.get("official")
-        self.previousTermId: "IVocabularyTermId" | None = kwargs.get("previousTermId")
+        self.previousTermId: IVocabularyTermId | None = kwargs.get("previousTermId")
         self.managedInternally: bool | None = kwargs.get("managedInternally")
 
-    def getVocabularyId(self) -> "IVocabularyId" | None:
+    def getVocabularyId(self) -> IVocabularyId | None:
         return self.vocabularyId
 
-    def setVocabularyId(self, value: "IVocabularyId" | None) -> None:
+    def setVocabularyId(self, value: IVocabularyId | None) -> None:
         self.vocabularyId = value
 
     def getCode(self) -> str | None:
@@ -17233,10 +17238,10 @@ class VocabularyTermCreation(DtoBase):
     def setOfficial(self, value: bool | None) -> None:
         self.official = value
 
-    def getPreviousTermId(self) -> "IVocabularyTermId" | None:
+    def getPreviousTermId(self) -> IVocabularyTermId | None:
         return self.previousTermId
 
-    def setPreviousTermId(self, value: "IVocabularyTermId" | None) -> None:
+    def setPreviousTermId(self, value: IVocabularyTermId | None) -> None:
         self.previousTermId = value
 
     def getManagedInternally(self) -> bool | None:
@@ -17246,7 +17251,7 @@ class VocabularyTermCreation(DtoBase):
         self.managedInternally = value
 
 
-class DeleteVocabulariesOperation(DeleteObjectsOperation):
+class DeleteVocabulariesOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.vocabulary.delete.DeleteVocabulariesOperation"""
 
     JSON_TYPE = "as.dto.vocabulary.delete.DeleteVocabulariesOperation"
@@ -17258,7 +17263,7 @@ class DeleteVocabulariesOperationResult(DeleteObjectsWithoutTrashOperationResult
     JSON_TYPE = "as.dto.vocabulary.delete.DeleteVocabulariesOperationResult"
 
 
-class DeleteVocabularyTermsOperation(DeleteObjectsOperation):
+class DeleteVocabularyTermsOperation(DeleteObjectsOperation[Any, Any]):
     """as.dto.vocabulary.delete.DeleteVocabularyTermsOperation"""
 
     JSON_TYPE = "as.dto.vocabulary.delete.DeleteVocabularyTermsOperation"
@@ -17270,25 +17275,25 @@ class DeleteVocabularyTermsOperationResult(DeleteObjectsWithoutTrashOperationRes
     JSON_TYPE = "as.dto.vocabulary.delete.DeleteVocabularyTermsOperationResult"
 
 
-class VocabularyDeletionOptions(AbstractObjectDeletionOptions):
+class VocabularyDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.vocabulary.delete.VocabularyDeletionOptions"""
 
     JSON_TYPE = "as.dto.vocabulary.delete.VocabularyDeletionOptions"
 
 
-class VocabularyTermDeletionOptions(AbstractObjectDeletionOptions):
+class VocabularyTermDeletionOptions(AbstractObjectDeletionOptions[Any]):
     """as.dto.vocabulary.delete.VocabularyTermDeletionOptions"""
 
     JSON_TYPE = "as.dto.vocabulary.delete.VocabularyTermDeletionOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.replacements: list["VocabularyTermReplacement"] | None = kwargs.get("replacements")
+        self.replacements: list[VocabularyTermReplacement] | None = kwargs.get("replacements")
 
-    def getReplacements(self) -> list["VocabularyTermReplacement"] | None:
+    def getReplacements(self) -> list[VocabularyTermReplacement] | None:
         return self.replacements
 
-    def setReplacements(self, value: list["VocabularyTermReplacement"] | None) -> None:
+    def setReplacements(self, value: list[VocabularyTermReplacement] | None) -> None:
         self.replacements = value
 
 
@@ -17299,137 +17304,137 @@ class VocabularyTermReplacement(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.replacedId: "IVocabularyTermId" | None = kwargs.get("replacedId")
-        self.replacementId: "IVocabularyTermId" | None = kwargs.get("replacementId")
+        self.replacedId: IVocabularyTermId | None = kwargs.get("replacedId")
+        self.replacementId: IVocabularyTermId | None = kwargs.get("replacementId")
 
-    def getReplacedId(self) -> "IVocabularyTermId" | None:
+    def getReplacedId(self) -> IVocabularyTermId | None:
         return self.replacedId
 
-    def setReplacedId(self, value: "IVocabularyTermId" | None) -> None:
+    def setReplacedId(self, value: IVocabularyTermId | None) -> None:
         self.replacedId = value
 
-    def getReplacementId(self) -> "IVocabularyTermId" | None:
+    def getReplacementId(self) -> IVocabularyTermId | None:
         return self.replacementId
 
-    def setReplacementId(self, value: "IVocabularyTermId" | None) -> None:
+    def setReplacementId(self, value: IVocabularyTermId | None) -> None:
         self.replacementId = value
 
 
-class VocabularyFetchOptions(FetchOptions):
+class VocabularyFetchOptions(FetchOptions[Any]):
     """as.dto.vocabulary.fetchoptions.VocabularyFetchOptions"""
 
     JSON_TYPE = "as.dto.vocabulary.fetchoptions.VocabularyFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.terms: "VocabularyTermFetchOptions" | None = kwargs.get("terms")
-        self.sort: "VocabularySortOptions" | None = kwargs.get("sort")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.terms: VocabularyTermFetchOptions | None = kwargs.get("terms")
+        self.sort: VocabularySortOptions | None = kwargs.get("sort")
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getTerms(self) -> "VocabularyTermFetchOptions" | None:
+    def getTerms(self) -> VocabularyTermFetchOptions | None:
         return self.terms
 
-    def setTerms(self, value: "VocabularyTermFetchOptions" | None) -> None:
+    def setTerms(self, value: VocabularyTermFetchOptions | None) -> None:
         self.terms = value
 
-    def getSort(self) -> "VocabularySortOptions" | None:
+    def getSort(self) -> VocabularySortOptions | None:
         return self.sort
 
-    def setSort(self, value: "VocabularySortOptions" | None) -> None:
+    def setSort(self, value: VocabularySortOptions | None) -> None:
         self.sort = value
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withTerms(self) -> "VocabularyTermFetchOptions":
+    def withTerms(self) -> VocabularyTermFetchOptions:
         return self._with_field("terms", VocabularyTermFetchOptions)
 
-    def withTermsUsing(self) -> "VocabularyTermFetchOptions":
+    def withTermsUsing(self) -> VocabularyTermFetchOptions:
         return self._with_criterion(VocabularyTermFetchOptions)
 
 
-class VocabularySortOptions(SortOptions):
+class VocabularySortOptions(SortOptions[Any]):
     """as.dto.vocabulary.fetchoptions.VocabularySortOptions"""
 
     JSON_TYPE = "as.dto.vocabulary.fetchoptions.VocabularySortOptions"
 
 
-class VocabularyTermFetchOptions(FetchOptions):
+class VocabularyTermFetchOptions(FetchOptions[Any]):
     """as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions"""
 
     JSON_TYPE = "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.vocabulary: "VocabularyFetchOptions" | None = kwargs.get("vocabulary")
-        self.registrator: "PersonFetchOptions" | None = kwargs.get("registrator")
-        self.sort: "VocabularyTermSortOptions" | None = kwargs.get("sort")
+        self.vocabulary: VocabularyFetchOptions | None = kwargs.get("vocabulary")
+        self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
+        self.sort: VocabularyTermSortOptions | None = kwargs.get("sort")
 
-    def getVocabulary(self) -> "VocabularyFetchOptions" | None:
+    def getVocabulary(self) -> VocabularyFetchOptions | None:
         return self.vocabulary
 
-    def setVocabulary(self, value: "VocabularyFetchOptions" | None) -> None:
+    def setVocabulary(self, value: VocabularyFetchOptions | None) -> None:
         self.vocabulary = value
 
-    def getRegistrator(self) -> "PersonFetchOptions" | None:
+    def getRegistrator(self) -> PersonFetchOptions | None:
         return self.registrator
 
-    def setRegistrator(self, value: "PersonFetchOptions" | None) -> None:
+    def setRegistrator(self, value: PersonFetchOptions | None) -> None:
         self.registrator = value
 
-    def getSort(self) -> "VocabularyTermSortOptions" | None:
+    def getSort(self) -> VocabularyTermSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "VocabularyTermSortOptions" | None) -> None:
+    def setSort(self, value: VocabularyTermSortOptions | None) -> None:
         self.sort = value
 
-    def withRegistrator(self) -> "PersonFetchOptions":
+    def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self) -> "PersonFetchOptions":
+    def withRegistratorUsing(self) -> PersonFetchOptions:
         return self._with_criterion(PersonFetchOptions)
 
-    def withVocabulary(self) -> "VocabularyFetchOptions":
+    def withVocabulary(self) -> VocabularyFetchOptions:
         return self._with_field("vocabulary", VocabularyFetchOptions)
 
-    def withVocabularyUsing(self) -> "VocabularyFetchOptions":
+    def withVocabularyUsing(self) -> VocabularyFetchOptions:
         return self._with_criterion(VocabularyFetchOptions)
 
 
-class VocabularyTermSortOptions(SortOptions):
+class VocabularyTermSortOptions(SortOptions[Any]):
     """as.dto.vocabulary.fetchoptions.VocabularyTermSortOptions"""
 
     JSON_TYPE = "as.dto.vocabulary.fetchoptions.VocabularyTermSortOptions"
 
 
-class GetVocabulariesOperation(GetObjectsOperation):
+class GetVocabulariesOperation(GetObjectsOperation[Any, Any]):
     """as.dto.vocabulary.get.GetVocabulariesOperation"""
 
     JSON_TYPE = "as.dto.vocabulary.get.GetVocabulariesOperation"
 
 
-class GetVocabulariesOperationResult(GetObjectsOperationResult):
+class GetVocabulariesOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.vocabulary.get.GetVocabulariesOperationResult"""
 
     JSON_TYPE = "as.dto.vocabulary.get.GetVocabulariesOperationResult"
 
 
-class GetVocabularyTermsOperation(GetObjectsOperation):
+class GetVocabularyTermsOperation(GetObjectsOperation[Any, Any]):
     """as.dto.vocabulary.get.GetVocabularyTermsOperation"""
 
     JSON_TYPE = "as.dto.vocabulary.get.GetVocabularyTermsOperation"
 
 
-class GetVocabularyTermsOperationResult(GetObjectsOperationResult):
+class GetVocabularyTermsOperationResult(GetObjectsOperationResult[Any, Any]):
     """as.dto.vocabulary.get.GetVocabularyTermsOperationResult"""
 
     JSON_TYPE = "as.dto.vocabulary.get.GetVocabularyTermsOperationResult"
@@ -17476,94 +17481,94 @@ class VocabularyTermPermId(DtoBase):
         self.vocabularyCode = value
 
 
-class SearchVocabulariesOperation(SearchObjectsOperation):
+class SearchVocabulariesOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.vocabulary.search.SearchVocabulariesOperation"""
 
     JSON_TYPE = "as.dto.vocabulary.search.SearchVocabulariesOperation"
 
 
-class SearchVocabulariesOperationResult(SearchObjectsOperationResult):
+class SearchVocabulariesOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.vocabulary.search.SearchVocabulariesOperationResult"""
 
     JSON_TYPE = "as.dto.vocabulary.search.SearchVocabulariesOperationResult"
 
 
-class SearchVocabularyTermsOperation(SearchObjectsOperation):
+class SearchVocabularyTermsOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.vocabulary.search.SearchVocabularyTermsOperation"""
 
     JSON_TYPE = "as.dto.vocabulary.search.SearchVocabularyTermsOperation"
 
 
-class SearchVocabularyTermsOperationResult(SearchObjectsOperationResult):
+class SearchVocabularyTermsOperationResult(SearchObjectsOperationResult[Any]):
     """as.dto.vocabulary.search.SearchVocabularyTermsOperationResult"""
 
     JSON_TYPE = "as.dto.vocabulary.search.SearchVocabularyTermsOperationResult"
 
 
-class VocabularySearchCriteria(AbstractObjectSearchCriteria):
+class VocabularySearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.vocabulary.search.VocabularySearchCriteria"""
 
     JSON_TYPE = "as.dto.vocabulary.search.VocabularySearchCriteria"
 
-    def withAndOperator(self) -> "VocabularySearchCriteria":
+    def withAndOperator(self) -> VocabularySearchCriteria:
         return self._with_criterion(VocabularySearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withOrOperator(self) -> "VocabularySearchCriteria":
+    def withOrOperator(self) -> VocabularySearchCriteria:
         return self._with_criterion(VocabularySearchCriteria)
 
-    def withPermId(self) -> "PermIdSearchCriteria":
+    def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
 
-class VocabularyTermSearchCriteria(AbstractObjectSearchCriteria):
+class VocabularyTermSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.vocabulary.search.VocabularyTermSearchCriteria"""
 
     JSON_TYPE = "as.dto.vocabulary.search.VocabularyTermSearchCriteria"
 
-    def withAndOperator(self) -> "VocabularyTermSearchCriteria":
+    def withAndOperator(self) -> VocabularyTermSearchCriteria:
         return self._with_criterion(VocabularyTermSearchCriteria)
 
-    def withCode(self) -> "CodeSearchCriteria":
+    def withCode(self) -> CodeSearchCriteria:
         return self._with_criterion(CodeSearchCriteria)
 
-    def withCodes(self) -> "CodesSearchCriteria":
+    def withCodes(self) -> CodesSearchCriteria:
         return self._with_criterion(CodesSearchCriteria)
 
-    def withOrOperator(self) -> "VocabularyTermSearchCriteria":
+    def withOrOperator(self) -> VocabularyTermSearchCriteria:
         return self._with_criterion(VocabularyTermSearchCriteria)
 
-    def withPermId(self) -> "PermIdSearchCriteria":
+    def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
-    def withVocabulary(self) -> "VocabularySearchCriteria":
+    def withVocabulary(self) -> VocabularySearchCriteria:
         return self._with_criterion(VocabularySearchCriteria)
 
 
-class UpdateVocabulariesOperation(UpdateObjectsOperation):
+class UpdateVocabulariesOperation(UpdateObjectsOperation[Any]):
     """as.dto.vocabulary.update.UpdateVocabulariesOperation"""
 
     JSON_TYPE = "as.dto.vocabulary.update.UpdateVocabulariesOperation"
 
 
-class UpdateVocabulariesOperationResult(UpdateObjectsOperationResult):
+class UpdateVocabulariesOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.vocabulary.update.UpdateVocabulariesOperationResult"""
 
     JSON_TYPE = "as.dto.vocabulary.update.UpdateVocabulariesOperationResult"
 
 
-class UpdateVocabularyTermsOperation(UpdateObjectsOperation):
+class UpdateVocabularyTermsOperation(UpdateObjectsOperation[Any]):
     """as.dto.vocabulary.update.UpdateVocabularyTermsOperation"""
 
     JSON_TYPE = "as.dto.vocabulary.update.UpdateVocabularyTermsOperation"
 
 
-class UpdateVocabularyTermsOperationResult(UpdateObjectsOperationResult):
+class UpdateVocabularyTermsOperationResult(UpdateObjectsOperationResult[Any]):
     """as.dto.vocabulary.update.UpdateVocabularyTermsOperationResult"""
 
     JSON_TYPE = "as.dto.vocabulary.update.UpdateVocabularyTermsOperationResult"
@@ -17576,47 +17581,47 @@ class VocabularyTermUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.vocabularyTermId: "IVocabularyTermId" | None = kwargs.get("vocabularyTermId")
-        self.label: "FieldUpdateValue"[str] | None = kwargs.get("label")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.previousTermId: "FieldUpdateValue"["IVocabularyTermId"] | None = kwargs.get("previousTermId")
-        self.official: "FieldUpdateValue"[bool] | None = kwargs.get("official")
-        self.managedInternally: "FieldUpdateValue"[bool] | None = kwargs.get("managedInternally")
+        self.vocabularyTermId: IVocabularyTermId | None = kwargs.get("vocabularyTermId")
+        self.label: FieldUpdateValue[str] | None = kwargs.get("label")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.previousTermId: FieldUpdateValue[IVocabularyTermId] | None = kwargs.get("previousTermId")
+        self.official: FieldUpdateValue[bool] | None = kwargs.get("official")
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
 
-    def getVocabularyTermId(self) -> "IVocabularyTermId" | None:
+    def getVocabularyTermId(self) -> IVocabularyTermId | None:
         return self.vocabularyTermId
 
-    def setVocabularyTermId(self, value: "IVocabularyTermId" | None) -> None:
+    def setVocabularyTermId(self, value: IVocabularyTermId | None) -> None:
         self.vocabularyTermId = value
 
-    def getLabel(self) -> "FieldUpdateValue"[str] | None:
+    def getLabel(self) -> FieldUpdateValue[str] | None:
         return self.label
 
-    def setLabel(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setLabel(self, value: FieldUpdateValue[str] | None) -> None:
         self.label = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getPreviousTermId(self) -> "FieldUpdateValue"["IVocabularyTermId"] | None:
+    def getPreviousTermId(self) -> FieldUpdateValue[IVocabularyTermId] | None:
         return self.previousTermId
 
-    def setPreviousTermId(self, value: "FieldUpdateValue"["IVocabularyTermId"] | None) -> None:
+    def setPreviousTermId(self, value: FieldUpdateValue[IVocabularyTermId] | None) -> None:
         self.previousTermId = value
 
-    def getOfficial(self) -> "FieldUpdateValue"[bool] | None:
+    def getOfficial(self) -> FieldUpdateValue[bool] | None:
         return self.official
 
-    def setOfficial(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setOfficial(self, value: FieldUpdateValue[bool] | None) -> None:
         self.official = value
 
-    def getManagedInternally(self) -> "FieldUpdateValue"[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
         self.managedInternally = value
 
 
@@ -17627,40 +17632,40 @@ class VocabularyUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.vocabularyId: "IVocabularyId" | None = kwargs.get("vocabularyId")
-        self.description: "FieldUpdateValue"[str] | None = kwargs.get("description")
-        self.chosenFromList: "FieldUpdateValue"[bool] | None = kwargs.get("chosenFromList")
-        self.urlTemplate: "FieldUpdateValue"[str] | None = kwargs.get("urlTemplate")
-        self.managedInternally: "FieldUpdateValue"[bool] | None = kwargs.get("managedInternally")
+        self.vocabularyId: IVocabularyId | None = kwargs.get("vocabularyId")
+        self.description: FieldUpdateValue[str] | None = kwargs.get("description")
+        self.chosenFromList: FieldUpdateValue[bool] | None = kwargs.get("chosenFromList")
+        self.urlTemplate: FieldUpdateValue[str] | None = kwargs.get("urlTemplate")
+        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally")
 
-    def getVocabularyId(self) -> "IVocabularyId" | None:
+    def getVocabularyId(self) -> IVocabularyId | None:
         return self.vocabularyId
 
-    def setVocabularyId(self, value: "IVocabularyId" | None) -> None:
+    def setVocabularyId(self, value: IVocabularyId | None) -> None:
         self.vocabularyId = value
 
-    def getDescription(self) -> "FieldUpdateValue"[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
         self.description = value
 
-    def getChosenFromList(self) -> "FieldUpdateValue"[bool] | None:
+    def getChosenFromList(self) -> FieldUpdateValue[bool] | None:
         return self.chosenFromList
 
-    def setChosenFromList(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setChosenFromList(self, value: FieldUpdateValue[bool] | None) -> None:
         self.chosenFromList = value
 
-    def getUrlTemplate(self) -> "FieldUpdateValue"[str] | None:
+    def getUrlTemplate(self) -> FieldUpdateValue[str] | None:
         return self.urlTemplate
 
-    def setUrlTemplate(self, value: "FieldUpdateValue"[str] | None) -> None:
+    def setUrlTemplate(self, value: FieldUpdateValue[str] | None) -> None:
         self.urlTemplate = value
 
-    def getManagedInternally(self) -> "FieldUpdateValue"[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: "FieldUpdateValue"[bool] | None) -> None:
+    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
         self.managedInternally = value
 
 
@@ -17694,14 +17699,14 @@ class WebAppSettings(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "WebAppSettingsFetchOptions" | None = kwargs.get("fetchOptions")
+        self.fetchOptions: WebAppSettingsFetchOptions | None = kwargs.get("fetchOptions")
         self.webAppId: str | None = kwargs.get("webAppId")
-        self.settings: dict[str, "WebAppSetting"] | None = kwargs.get("settings")
+        self.settings: dict[str, WebAppSetting] | None = kwargs.get("settings")
 
-    def getFetchOptions(self) -> "WebAppSettingsFetchOptions" | None:
+    def getFetchOptions(self) -> WebAppSettingsFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "WebAppSettingsFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: WebAppSettingsFetchOptions | None) -> None:
         self.fetchOptions = value
 
     def getWebAppId(self) -> str | None:
@@ -17710,10 +17715,10 @@ class WebAppSettings(DtoBase):
     def setWebAppId(self, value: str | None) -> None:
         self.webAppId = value
 
-    def getSettings(self) -> dict[str, "WebAppSetting"] | None:
+    def getSettings(self) -> dict[str, WebAppSetting] | None:
         return self.settings
 
-    def setSettings(self, value: dict[str, "WebAppSetting"] | None) -> None:
+    def setSettings(self, value: dict[str, WebAppSetting] | None) -> None:
         self.settings = value
 
 
@@ -17740,7 +17745,7 @@ class WebAppSettingCreation(DtoBase):
         self.value = value
 
 
-class WebAppSettingsFetchOptions(FetchOptions):
+class WebAppSettingsFetchOptions(FetchOptions[Any]):
     """as.dto.webapp.fetchoptions.WebAppSettingsFetchOptions"""
 
     JSON_TYPE = "as.dto.webapp.fetchoptions.WebAppSettingsFetchOptions"
@@ -17749,7 +17754,7 @@ class WebAppSettingsFetchOptions(FetchOptions):
         super().__init__(**kwargs)
         self.settings: list[str] | None = kwargs.get("settings")
         self.allSettings: bool | None = kwargs.get("allSettings")
-        self.sort: "WebAppSettingsSortOptions" | None = kwargs.get("sort")
+        self.sort: WebAppSettingsSortOptions | None = kwargs.get("sort")
 
     def getSettings(self) -> list[str] | None:
         return self.settings
@@ -17763,26 +17768,26 @@ class WebAppSettingsFetchOptions(FetchOptions):
     def setAllSettings(self, value: bool | None) -> None:
         self.allSettings = value
 
-    def getSort(self) -> "WebAppSettingsSortOptions" | None:
+    def getSort(self) -> WebAppSettingsSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "WebAppSettingsSortOptions" | None) -> None:
+    def setSort(self, value: WebAppSettingsSortOptions | None) -> None:
         self.sort = value
 
 
-class WebAppSettingsSortOptions(SortOptions):
+class WebAppSettingsSortOptions(SortOptions[Any]):
     """as.dto.webapp.fetchoptions.WebAppSettingsSortOptions"""
 
     JSON_TYPE = "as.dto.webapp.fetchoptions.WebAppSettingsSortOptions"
 
 
-class WebAppSettingsUpdateValue(ListUpdateValue):
+class WebAppSettingsUpdateValue(ListUpdateValue[Any, Any, Any, Any]):
     """as.dto.webapp.update.WebAppSettingsUpdateValue"""
 
     JSON_TYPE = "as.dto.webapp.update.WebAppSettingsUpdateValue"
 
 
-class IOperationResult(DtoBase):
+class DssIOperationResult(DtoBase):
     """dss.dto.common.operation.IOperationResult"""
 
     JSON_TYPE = "dss.dto.common.operation.IOperationResult"
@@ -17795,19 +17800,19 @@ class FullDataSetCreation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.metadataCreation: "DataSetCreation" | None = kwargs.get("metadataCreation")
-        self.fileMetadata: list["DataSetFileCreation"] | None = kwargs.get("fileMetadata")
+        self.metadataCreation: DataSetCreation | None = kwargs.get("metadataCreation")
+        self.fileMetadata: list[DataSetFileCreation] | None = kwargs.get("fileMetadata")
 
-    def getMetadataCreation(self) -> "DataSetCreation" | None:
+    def getMetadataCreation(self) -> DataSetCreation | None:
         return self.metadataCreation
 
-    def setMetadataCreation(self, value: "DataSetCreation" | None) -> None:
+    def setMetadataCreation(self, value: DataSetCreation | None) -> None:
         self.metadataCreation = value
 
-    def getFileMetadata(self) -> list["DataSetFileCreation"] | None:
+    def getFileMetadata(self) -> list[DataSetFileCreation] | None:
         return self.fileMetadata
 
-    def setFileMetadata(self, value: list["DataSetFileCreation"] | None) -> None:
+    def setFileMetadata(self, value: list[DataSetFileCreation] | None) -> None:
         self.fileMetadata = value
 
 
@@ -17818,29 +17823,29 @@ class UploadedDataSetCreation(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.typeId: "IEntityTypeId" | None = kwargs.get("typeId")
-        self.experimentId: "IExperimentId" | None = kwargs.get("experimentId")
-        self.sampleId: "ISampleId" | None = kwargs.get("sampleId")
+        self.typeId: IEntityTypeId | None = kwargs.get("typeId")
+        self.experimentId: IExperimentId | None = kwargs.get("experimentId")
+        self.sampleId: ISampleId | None = kwargs.get("sampleId")
         self.properties: dict[str, Any] | None = kwargs.get("properties")
         self.parentIds: list[Any] | None = kwargs.get("parentIds")
         self.uploadId: str | None = kwargs.get("uploadId")
 
-    def getTypeId(self) -> "IEntityTypeId" | None:
+    def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
 
-    def setTypeId(self, value: "IEntityTypeId" | None) -> None:
+    def setTypeId(self, value: IEntityTypeId | None) -> None:
         self.typeId = value
 
-    def getExperimentId(self) -> "IExperimentId" | None:
+    def getExperimentId(self) -> IExperimentId | None:
         return self.experimentId
 
-    def setExperimentId(self, value: "IExperimentId" | None) -> None:
+    def setExperimentId(self, value: IExperimentId | None) -> None:
         self.experimentId = value
 
-    def getSampleId(self) -> "ISampleId" | None:
+    def getSampleId(self) -> ISampleId | None:
         return self.sampleId
 
-    def setSampleId(self, value: "ISampleId" | None) -> None:
+    def setSampleId(self, value: ISampleId | None) -> None:
         self.sampleId = value
 
     def getProperties(self) -> dict[str, Any] | None:
@@ -17869,9 +17874,9 @@ class DataSetFile(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.permId: "DataSetFilePermId" | None = kwargs.get("permId")
-        self.dataSetPermId: "DataSetPermId" | None = kwargs.get("dataSetPermId")
-        self.dataStore: "DataStore" | None = kwargs.get("dataStore")
+        self.permId: DataSetFilePermId | None = kwargs.get("permId")
+        self.dataSetPermId: DataSetPermId | None = kwargs.get("dataSetPermId")
+        self.dataStore: DataStore | None = kwargs.get("dataStore")
         self.path: str | None = kwargs.get("path")
         self.directory: bool | None = kwargs.get("directory")
         self.fileLength: int | None = kwargs.get("fileLength")
@@ -17879,22 +17884,22 @@ class DataSetFile(DtoBase):
         self.checksum: str | None = kwargs.get("checksum")
         self.checksumType: str | None = kwargs.get("checksumType")
 
-    def getPermId(self) -> "DataSetFilePermId" | None:
+    def getPermId(self) -> DataSetFilePermId | None:
         return self.permId
 
-    def setPermId(self, value: "DataSetFilePermId" | None) -> None:
+    def setPermId(self, value: DataSetFilePermId | None) -> None:
         self.permId = value
 
-    def getDataSetPermId(self) -> "DataSetPermId" | None:
+    def getDataSetPermId(self) -> DataSetPermId | None:
         return self.dataSetPermId
 
-    def setDataSetPermId(self, value: "DataSetPermId" | None) -> None:
+    def setDataSetPermId(self, value: DataSetPermId | None) -> None:
         self.dataSetPermId = value
 
-    def getDataStore(self) -> "DataStore" | None:
+    def getDataStore(self) -> DataStore | None:
         return self.dataStore
 
-    def setDataStore(self, value: "DataStore" | None) -> None:
+    def setDataStore(self, value: DataStore | None) -> None:
         self.dataStore = value
 
     def getPath(self) -> str | None:
@@ -17994,8 +17999,8 @@ class FastDownloadSession(DtoBase):
         super().__init__(**kwargs)
         self.downloadUrl: str | None = kwargs.get("downloadUrl")
         self.fileTransferUserSessionId: str | None = kwargs.get("fileTransferUserSessionId")
-        self.files: list["IDataSetFileId"] | None = kwargs.get("files")
-        self.options: "FastDownloadSessionOptions" | None = kwargs.get("options")
+        self.files: list[IDataSetFileId] | None = kwargs.get("files")
+        self.options: FastDownloadSessionOptions | None = kwargs.get("options")
 
     def getDownloadUrl(self) -> str | None:
         return self.downloadUrl
@@ -18009,16 +18014,16 @@ class FastDownloadSession(DtoBase):
     def setFileTransferUserSessionId(self, value: str | None) -> None:
         self.fileTransferUserSessionId = value
 
-    def getFiles(self) -> list["IDataSetFileId"] | None:
+    def getFiles(self) -> list[IDataSetFileId] | None:
         return self.files
 
-    def setFiles(self, value: list["IDataSetFileId"] | None) -> None:
+    def setFiles(self, value: list[IDataSetFileId] | None) -> None:
         self.files = value
 
-    def getOptions(self) -> "FastDownloadSessionOptions" | None:
+    def getOptions(self) -> FastDownloadSessionOptions | None:
         return self.options
 
-    def setOptions(self, value: "FastDownloadSessionOptions" | None) -> None:
+    def setOptions(self, value: FastDownloadSessionOptions | None) -> None:
         self.options = value
 
 
@@ -18037,27 +18042,27 @@ class FastDownloadSessionOptions(DtoBase):
     def setWishedNumberOfStreams(self, value: int | None) -> None:
         self.wishedNumberOfStreams = value
 
-    def withWishedNumberOfStreams(self) -> "FastDownloadSessionOptions":
+    def withWishedNumberOfStreams(self) -> FastDownloadSessionOptions:
         return self._with_field("wishedNumberOfStreams", FastDownloadSessionOptions)
 
 
-class DataSetFileFetchOptions(FetchOptions):
+class DataSetFileFetchOptions(FetchOptions[Any]):
     """dss.dto.datasetfile.fetchoptions.DataSetFileFetchOptions"""
 
     JSON_TYPE = "dss.dto.datasetfile.fetchoptions.DataSetFileFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "DataSetFileSortOptions" | None = kwargs.get("sort")
+        self.sort: DataSetFileSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "DataSetFileSortOptions" | None:
+    def getSort(self) -> DataSetFileSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "DataSetFileSortOptions" | None) -> None:
+    def setSort(self, value: DataSetFileSortOptions | None) -> None:
         self.sort = value
 
 
-class DataSetFileSortOptions(SortOptions):
+class DataSetFileSortOptions(SortOptions[Any]):
     """dss.dto.datasetfile.fetchoptions.DataSetFileSortOptions"""
 
     JSON_TYPE = "dss.dto.datasetfile.fetchoptions.DataSetFileSortOptions"
@@ -18070,13 +18075,13 @@ class DataSetFilePermId(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.dataSetId: "IDataSetId" | None = kwargs.get("dataSetId")
+        self.dataSetId: IDataSetId | None = kwargs.get("dataSetId")
         self.filePath: str | None = kwargs.get("filePath")
 
-    def getDataSetId(self) -> "IDataSetId" | None:
+    def getDataSetId(self) -> IDataSetId | None:
         return self.dataSetId
 
-    def setDataSetId(self, value: "IDataSetId" | None) -> None:
+    def setDataSetId(self, value: IDataSetId | None) -> None:
         self.dataSetId = value
 
     def getFilePath(self) -> str | None:
@@ -18097,13 +18102,13 @@ class DataSetFileSearchCriteria(AbstractCompositeSearchCriteria):
 
     JSON_TYPE = "dss.dto.datasetfile.search.DataSetFileSearchCriteria"
 
-    def withAndOperator(self) -> "DataSetFileSearchCriteria":
+    def withAndOperator(self) -> DataSetFileSearchCriteria:
         return self._with_criterion(DataSetFileSearchCriteria)
 
-    def withDataSet(self) -> "DataSetSearchCriteria":
+    def withDataSet(self) -> DataSetSearchCriteria:
         return self._with_criterion(DataSetSearchCriteria)
 
-    def withOrOperator(self) -> "DataSetFileSearchCriteria":
+    def withOrOperator(self) -> DataSetFileSearchCriteria:
         return self._with_criterion(DataSetFileSearchCriteria)
 
 
@@ -18114,21 +18119,21 @@ class CustomDSSService(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.fetchOptions: "CustomDSSServiceFetchOptions" | None = kwargs.get("fetchOptions")
-        self.code: "CustomDssServiceCode" | None = kwargs.get("code")
+        self.fetchOptions: CustomDSSServiceFetchOptions | None = kwargs.get("fetchOptions")
+        self.code: CustomDssServiceCode | None = kwargs.get("code")
         self.label: str | None = kwargs.get("label")
         self.description: str | None = kwargs.get("description")
 
-    def getFetchOptions(self) -> "CustomDSSServiceFetchOptions" | None:
+    def getFetchOptions(self) -> CustomDSSServiceFetchOptions | None:
         return self.fetchOptions
 
-    def setFetchOptions(self, value: "CustomDSSServiceFetchOptions" | None) -> None:
+    def setFetchOptions(self, value: CustomDSSServiceFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getCode(self) -> "CustomDssServiceCode" | None:
+    def getCode(self) -> CustomDssServiceCode | None:
         return self.code
 
-    def setCode(self, value: "CustomDssServiceCode" | None) -> None:
+    def setCode(self, value: CustomDssServiceCode | None) -> None:
         self.code = value
 
     def getLabel(self) -> str | None:
@@ -18144,13 +18149,13 @@ class CustomDSSService(DtoBase):
         self.description = value
 
 
-class CustomDSSServiceExecutionOptions(AbstractExecutionOptionsWithParameters):
+class CustomDSSServiceExecutionOptions(AbstractExecutionOptionsWithParameters[Any, Any]):
     """dss.dto.service.CustomDSSServiceExecutionOptions"""
 
     JSON_TYPE = "dss.dto.service.CustomDSSServiceExecutionOptions"
 
 
-class AbstractExecutionOptionsWithParameters(DtoBase):
+class DssAbstractExecutionOptionsWithParameters(DtoBase, Generic[_T0, _T1]):
     """dss.dto.service.execute.AbstractExecutionOptionsWithParameters"""
 
     JSON_TYPE = "dss.dto.service.execute.AbstractExecutionOptionsWithParameters"
@@ -18182,23 +18187,23 @@ class ExecuteCustomDSSServiceOperationResult(DtoBase):
         self.result = value
 
 
-class CustomDSSServiceFetchOptions(FetchOptions):
+class CustomDSSServiceFetchOptions(FetchOptions[Any]):
     """dss.dto.service.fetchoptions.CustomDSSServiceFetchOptions"""
 
     JSON_TYPE = "dss.dto.service.fetchoptions.CustomDSSServiceFetchOptions"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.sort: "CustomDSSServiceSortOptions" | None = kwargs.get("sort")
+        self.sort: CustomDSSServiceSortOptions | None = kwargs.get("sort")
 
-    def getSort(self) -> "CustomDSSServiceSortOptions" | None:
+    def getSort(self) -> CustomDSSServiceSortOptions | None:
         return self.sort
 
-    def setSort(self, value: "CustomDSSServiceSortOptions" | None) -> None:
+    def setSort(self, value: CustomDSSServiceSortOptions | None) -> None:
         self.sort = value
 
 
-class CustomDSSServiceSortOptions(SortOptions):
+class CustomDSSServiceSortOptions(SortOptions[Any]):
     """dss.dto.service.fetchoptions.CustomDSSServiceSortOptions"""
 
     JSON_TYPE = "dss.dto.service.fetchoptions.CustomDSSServiceSortOptions"
@@ -18228,7 +18233,6 @@ __all__ = [
     "AbstractEntitySearchCriteria",
     "AbstractEntityTypeSearchCriteria",
     "AbstractEntityUpdate",
-    "AbstractExecutionOptionsWithParameters",
     "AbstractExecutionOptionsWithParameters",
     "AbstractFieldSearchCriteria",
     "AbstractNumberValue",
@@ -18472,6 +18476,8 @@ __all__ = [
     "DescriptorAccessionIdSearchCriteria",
     "DescriptorOntologyIdSearchCriteria",
     "DescriptorOntologyVersionSearchCriteria",
+    "DssAbstractExecutionOptionsWithParameters",
+    "DssIOperationResult",
     "DssServicePermId",
     "DynamicPropertyPluginEvaluationOptions",
     "DynamicPropertyPluginEvaluationResult",
@@ -18686,7 +18692,6 @@ __all__ = [
     "IOperationExecutionOptions",
     "IOperationExecutionProgress",
     "IOperationExecutionResults",
-    "IOperationResult",
     "IOperationResult",
     "IOwnerHolder",
     "IParentChildrenHolder",

@@ -78,8 +78,8 @@ class Openbis:
         token = self.transport.call(AS_PATH, "login", [username, password], as_objects=False)
         if not token:
             raise NotLoggedIn(f"Login failed for user '{username}'.")
-        self.token = token
-        return token
+        self.token = str(token)
+        return self.token
 
     def login_as(self, username: str, password: str, as_user: str) -> str:
         token = self.transport.call(
@@ -87,8 +87,8 @@ class Openbis:
         )
         if not token:
             raise NotLoggedIn(f"Login as '{as_user}' failed.")
-        self.token = token
-        return token
+        self.token = str(token)
+        return self.token
 
     def logout(self) -> None:
         if self.token is None:

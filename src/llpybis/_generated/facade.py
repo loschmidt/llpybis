@@ -3,515 +3,521 @@
 from __future__ import annotations
 
 from datetime import datetime  # noqa: F401
-from typing import Any  # noqa: F401
+from typing import Any, cast  # noqa: F401
 
 from .dto import *  # noqa: F401,F403
 
 
 class GeneratedApplicationServerApi:
-    """Generated V3 methods. ``_call`` is supplied by the concrete client."""
+    """Generated V3 methods. The concrete client supplies the two hooks."""
 
     def _call(self, method: str, params: list[Any], return_type: str | None) -> Any:
         raise NotImplementedError
 
-    def archiveDataSets(self, data_set_ids: list[Any] | None = None, options: "DataSetArchiveOptions" | None = None) -> None:
-        return self._call("archiveDataSets", [self._session_token(), data_set_ids, options], None)
+    def _session_token(self) -> str:
+        raise NotImplementedError
+
+    def archiveDataSets(self, data_set_ids: list[Any] | None = None, options: DataSetArchiveOptions | None = None) -> None:
+        self._call("archiveDataSets", [self._session_token(), data_set_ids, options], None)
 
     def confirmDeletions(self, deletion_ids: list[Any] | None = None) -> None:
-        return self._call("confirmDeletions", [self._session_token(), deletion_ids], None)
+        self._call("confirmDeletions", [self._session_token(), deletion_ids], None)
 
-    def createAuthorizationGroups(self, new_authorization_groups: list["AuthorizationGroupCreation"] | None = None) -> list["AuthorizationGroupPermId"]:
-        return self._call("createAuthorizationGroups", [self._session_token(), new_authorization_groups], "AuthorizationGroupPermId")
+    def createAuthorizationGroups(self, new_authorization_groups: list[AuthorizationGroupCreation] | None = None) -> list[AuthorizationGroupPermId]:
+        return cast(list[AuthorizationGroupPermId], self._call("createAuthorizationGroups", [self._session_token(), new_authorization_groups], "AuthorizationGroupPermId"))
 
-    def createCodes(self, prefix: str | None = None, entity_kind: "EntityKind" | None = None, count: int | None = None) -> list[str]:
-        return self._call("createCodes", [self._session_token(), prefix, entity_kind, count], None)
+    def createCodes(self, prefix: str | None = None, entity_kind: EntityKind | None = None, count: int | None = None) -> list[str]:
+        return cast(list[str], self._call("createCodes", [self._session_token(), prefix, entity_kind, count], None))
 
-    def createDataSetTypes(self, new_data_set_types: list["DataSetTypeCreation"] | None = None) -> list["EntityTypePermId"]:
-        return self._call("createDataSetTypes", [self._session_token(), new_data_set_types], "EntityTypePermId")
+    def createDataSetTypes(self, new_data_set_types: list[DataSetTypeCreation] | None = None) -> list[EntityTypePermId]:
+        return cast(list[EntityTypePermId], self._call("createDataSetTypes", [self._session_token(), new_data_set_types], "EntityTypePermId"))
 
-    def createDataSets(self, new_data_sets: list["DataSetCreation"] | None = None) -> list["DataSetPermId"]:
-        return self._call("createDataSets", [self._session_token(), new_data_sets], "DataSetPermId")
+    def createDataSets(self, new_data_sets: list[DataSetCreation] | None = None) -> list[DataSetPermId]:
+        return cast(list[DataSetPermId], self._call("createDataSets", [self._session_token(), new_data_sets], "DataSetPermId"))
 
-    def createDataStores(self, new_data_stores: list["DataStoreCreation"] | None = None) -> list["DataStorePermId"]:
-        return self._call("createDataStores", [self._session_token(), new_data_stores], "DataStorePermId")
+    def createDataStores(self, new_data_stores: list[DataStoreCreation] | None = None) -> list[DataStorePermId]:
+        return cast(list[DataStorePermId], self._call("createDataStores", [self._session_token(), new_data_stores], "DataStorePermId"))
 
-    def createExperimentTypes(self, new_experiment_types: list["ExperimentTypeCreation"] | None = None) -> list["EntityTypePermId"]:
-        return self._call("createExperimentTypes", [self._session_token(), new_experiment_types], "EntityTypePermId")
+    def createExperimentTypes(self, new_experiment_types: list[ExperimentTypeCreation] | None = None) -> list[EntityTypePermId]:
+        return cast(list[EntityTypePermId], self._call("createExperimentTypes", [self._session_token(), new_experiment_types], "EntityTypePermId"))
 
-    def createExperiments(self, new_experiments: list["ExperimentCreation"] | None = None) -> list["ExperimentPermId"]:
-        return self._call("createExperiments", [self._session_token(), new_experiments], "ExperimentPermId")
+    def createExperiments(self, new_experiments: list[ExperimentCreation] | None = None) -> list[ExperimentPermId]:
+        return cast(list[ExperimentPermId], self._call("createExperiments", [self._session_token(), new_experiments], "ExperimentPermId"))
 
-    def createExternalDataManagementSystems(self, new_external_data_management_systems: list["ExternalDmsCreation"] | None = None) -> list["ExternalDmsPermId"]:
-        return self._call("createExternalDataManagementSystems", [self._session_token(), new_external_data_management_systems], "ExternalDmsPermId")
+    def createExternalDataManagementSystems(self, new_external_data_management_systems: list[ExternalDmsCreation] | None = None) -> list[ExternalDmsPermId]:
+        return cast(list[ExternalDmsPermId], self._call("createExternalDataManagementSystems", [self._session_token(), new_external_data_management_systems], "ExternalDmsPermId"))
 
     def createPermIdStrings(self, count: int | None = None) -> list[str]:
-        return self._call("createPermIdStrings", [self._session_token(), count], None)
+        return cast(list[str], self._call("createPermIdStrings", [self._session_token(), count], None))
 
-    def createPersonalAccessTokens(self, new_personal_access_tokens: list["PersonalAccessTokenCreation"] | None = None) -> list["PersonalAccessTokenPermId"]:
-        return self._call("createPersonalAccessTokens", [self._session_token(), new_personal_access_tokens], "PersonalAccessTokenPermId")
+    def createPersonalAccessTokens(self, new_personal_access_tokens: list[PersonalAccessTokenCreation] | None = None) -> list[PersonalAccessTokenPermId]:
+        return cast(list[PersonalAccessTokenPermId], self._call("createPersonalAccessTokens", [self._session_token(), new_personal_access_tokens], "PersonalAccessTokenPermId"))
 
-    def createPersons(self, new_persons: list["PersonCreation"] | None = None) -> list["PersonPermId"]:
-        return self._call("createPersons", [self._session_token(), new_persons], "PersonPermId")
+    def createPersons(self, new_persons: list[PersonCreation] | None = None) -> list[PersonPermId]:
+        return cast(list[PersonPermId], self._call("createPersons", [self._session_token(), new_persons], "PersonPermId"))
 
-    def createPlugins(self, new_plugins: list["PluginCreation"] | None = None) -> list["PluginPermId"]:
-        return self._call("createPlugins", [self._session_token(), new_plugins], "PluginPermId")
+    def createPlugins(self, new_plugins: list[PluginCreation] | None = None) -> list[PluginPermId]:
+        return cast(list[PluginPermId], self._call("createPlugins", [self._session_token(), new_plugins], "PluginPermId"))
 
-    def createProjects(self, new_projects: list["ProjectCreation"] | None = None) -> list["ProjectPermId"]:
-        return self._call("createProjects", [self._session_token(), new_projects], "ProjectPermId")
+    def createProjects(self, new_projects: list[ProjectCreation] | None = None) -> list[ProjectPermId]:
+        return cast(list[ProjectPermId], self._call("createProjects", [self._session_token(), new_projects], "ProjectPermId"))
 
-    def createPropertyTypes(self, new_property_types: list["PropertyTypeCreation"] | None = None) -> list["PropertyTypePermId"]:
-        return self._call("createPropertyTypes", [self._session_token(), new_property_types], "PropertyTypePermId")
+    def createPropertyTypes(self, new_property_types: list[PropertyTypeCreation] | None = None) -> list[PropertyTypePermId]:
+        return cast(list[PropertyTypePermId], self._call("createPropertyTypes", [self._session_token(), new_property_types], "PropertyTypePermId"))
 
-    def createQueries(self, new_queries: list["QueryCreation"] | None = None) -> list["QueryTechId"]:
-        return self._call("createQueries", [self._session_token(), new_queries], "QueryTechId")
+    def createQueries(self, new_queries: list[QueryCreation] | None = None) -> list[QueryTechId]:
+        return cast(list[QueryTechId], self._call("createQueries", [self._session_token(), new_queries], "QueryTechId"))
 
-    def createRoleAssignments(self, new_role_assignments: list["RoleAssignmentCreation"] | None = None) -> list["RoleAssignmentTechId"]:
-        return self._call("createRoleAssignments", [self._session_token(), new_role_assignments], "RoleAssignmentTechId")
+    def createRoleAssignments(self, new_role_assignments: list[RoleAssignmentCreation] | None = None) -> list[RoleAssignmentTechId]:
+        return cast(list[RoleAssignmentTechId], self._call("createRoleAssignments", [self._session_token(), new_role_assignments], "RoleAssignmentTechId"))
 
-    def createSampleTypes(self, new_sample_types: list["SampleTypeCreation"] | None = None) -> list["EntityTypePermId"]:
-        return self._call("createSampleTypes", [self._session_token(), new_sample_types], "EntityTypePermId")
+    def createSampleTypes(self, new_sample_types: list[SampleTypeCreation] | None = None) -> list[EntityTypePermId]:
+        return cast(list[EntityTypePermId], self._call("createSampleTypes", [self._session_token(), new_sample_types], "EntityTypePermId"))
 
-    def createSamples(self, new_samples: list["SampleCreation"] | None = None) -> list["SamplePermId"]:
-        return self._call("createSamples", [self._session_token(), new_samples], "SamplePermId")
+    def createSamples(self, new_samples: list[SampleCreation] | None = None) -> list[SamplePermId]:
+        return cast(list[SamplePermId], self._call("createSamples", [self._session_token(), new_samples], "SamplePermId"))
 
-    def createSemanticAnnotations(self, new_annotations: list["SemanticAnnotationCreation"] | None = None) -> list["SemanticAnnotationPermId"]:
-        return self._call("createSemanticAnnotations", [self._session_token(), new_annotations], "SemanticAnnotationPermId")
+    def createSemanticAnnotations(self, new_annotations: list[SemanticAnnotationCreation] | None = None) -> list[SemanticAnnotationPermId]:
+        return cast(list[SemanticAnnotationPermId], self._call("createSemanticAnnotations", [self._session_token(), new_annotations], "SemanticAnnotationPermId"))
 
-    def createSpaces(self, new_spaces: list["SpaceCreation"] | None = None) -> list["SpacePermId"]:
-        return self._call("createSpaces", [self._session_token(), new_spaces], "SpacePermId")
+    def createSpaces(self, new_spaces: list[SpaceCreation] | None = None) -> list[SpacePermId]:
+        return cast(list[SpacePermId], self._call("createSpaces", [self._session_token(), new_spaces], "SpacePermId"))
 
-    def createTags(self, new_tags: list["TagCreation"] | None = None) -> list["TagPermId"]:
-        return self._call("createTags", [self._session_token(), new_tags], "TagPermId")
+    def createTags(self, new_tags: list[TagCreation] | None = None) -> list[TagPermId]:
+        return cast(list[TagPermId], self._call("createTags", [self._session_token(), new_tags], "TagPermId"))
 
-    def createTypeGroupAssignments(self, new_type_group_assignments: list["TypeGroupAssignmentCreation"] | None = None) -> list["TypeGroupAssignmentId"]:
-        return self._call("createTypeGroupAssignments", [self._session_token(), new_type_group_assignments], "TypeGroupAssignmentId")
+    def createTypeGroupAssignments(self, new_type_group_assignments: list[TypeGroupAssignmentCreation] | None = None) -> list[TypeGroupAssignmentId]:
+        return cast(list[TypeGroupAssignmentId], self._call("createTypeGroupAssignments", [self._session_token(), new_type_group_assignments], "TypeGroupAssignmentId"))
 
-    def createTypeGroups(self, new_type_groups: list["TypeGroupCreation"] | None = None) -> list["TypeGroupId"]:
-        return self._call("createTypeGroups", [self._session_token(), new_type_groups], "TypeGroupId")
+    def createTypeGroups(self, new_type_groups: list[TypeGroupCreation] | None = None) -> list[TypeGroupId]:
+        return cast(list[TypeGroupId], self._call("createTypeGroups", [self._session_token(), new_type_groups], "TypeGroupId"))
 
-    def createVocabularies(self, new_vocabularies: list["VocabularyCreation"] | None = None) -> list["VocabularyPermId"]:
-        return self._call("createVocabularies", [self._session_token(), new_vocabularies], "VocabularyPermId")
+    def createVocabularies(self, new_vocabularies: list[VocabularyCreation] | None = None) -> list[VocabularyPermId]:
+        return cast(list[VocabularyPermId], self._call("createVocabularies", [self._session_token(), new_vocabularies], "VocabularyPermId"))
 
-    def createVocabularyTerms(self, new_vocabulary_terms: list["VocabularyTermCreation"] | None = None) -> list["VocabularyTermPermId"]:
-        return self._call("createVocabularyTerms", [self._session_token(), new_vocabulary_terms], "VocabularyTermPermId")
+    def createVocabularyTerms(self, new_vocabulary_terms: list[VocabularyTermCreation] | None = None) -> list[VocabularyTermPermId]:
+        return cast(list[VocabularyTermPermId], self._call("createVocabularyTerms", [self._session_token(), new_vocabulary_terms], "VocabularyTermPermId"))
 
-    def deleteAuthorizationGroups(self, group_ids: list[Any] | None = None, deletion_options: "AuthorizationGroupDeletionOptions" | None = None) -> None:
-        return self._call("deleteAuthorizationGroups", [self._session_token(), group_ids, deletion_options], None)
+    def deleteAuthorizationGroups(self, group_ids: list[Any] | None = None, deletion_options: AuthorizationGroupDeletionOptions | None = None) -> None:
+        self._call("deleteAuthorizationGroups", [self._session_token(), group_ids, deletion_options], None)
 
-    def deleteDataSetTypes(self, data_set_type_ids: list[Any] | None = None, deletion_options: "DataSetTypeDeletionOptions" | None = None) -> None:
-        return self._call("deleteDataSetTypes", [self._session_token(), data_set_type_ids, deletion_options], None)
+    def deleteDataSetTypes(self, data_set_type_ids: list[Any] | None = None, deletion_options: DataSetTypeDeletionOptions | None = None) -> None:
+        self._call("deleteDataSetTypes", [self._session_token(), data_set_type_ids, deletion_options], None)
 
-    def deleteDataSets(self, data_set_ids: list[Any] | None = None, deletion_options: "DataSetDeletionOptions" | None = None) -> "IDeletionId":
-        return self._call("deleteDataSets", [self._session_token(), data_set_ids, deletion_options], "IDeletionId")
+    def deleteDataSets(self, data_set_ids: list[Any] | None = None, deletion_options: DataSetDeletionOptions | None = None) -> IDeletionId:
+        return cast(IDeletionId, self._call("deleteDataSets", [self._session_token(), data_set_ids, deletion_options], "IDeletionId"))
 
-    def deleteExperimentTypes(self, experiment_type_ids: list[Any] | None = None, deletion_options: "ExperimentTypeDeletionOptions" | None = None) -> None:
-        return self._call("deleteExperimentTypes", [self._session_token(), experiment_type_ids, deletion_options], None)
+    def deleteExperimentTypes(self, experiment_type_ids: list[Any] | None = None, deletion_options: ExperimentTypeDeletionOptions | None = None) -> None:
+        self._call("deleteExperimentTypes", [self._session_token(), experiment_type_ids, deletion_options], None)
 
-    def deleteExperiments(self, experiment_ids: list[Any] | None = None, deletion_options: "ExperimentDeletionOptions" | None = None) -> "IDeletionId":
-        return self._call("deleteExperiments", [self._session_token(), experiment_ids, deletion_options], "IDeletionId")
+    def deleteExperiments(self, experiment_ids: list[Any] | None = None, deletion_options: ExperimentDeletionOptions | None = None) -> IDeletionId:
+        return cast(IDeletionId, self._call("deleteExperiments", [self._session_token(), experiment_ids, deletion_options], "IDeletionId"))
 
-    def deleteExternalDataManagementSystems(self, external_dms_ids: list[Any] | None = None, deletion_options: "ExternalDmsDeletionOptions" | None = None) -> None:
-        return self._call("deleteExternalDataManagementSystems", [self._session_token(), external_dms_ids, deletion_options], None)
+    def deleteExternalDataManagementSystems(self, external_dms_ids: list[Any] | None = None, deletion_options: ExternalDmsDeletionOptions | None = None) -> None:
+        self._call("deleteExternalDataManagementSystems", [self._session_token(), external_dms_ids, deletion_options], None)
 
-    def deleteOperationExecutions(self, execution_ids: list[Any] | None = None, deletion_options: "OperationExecutionDeletionOptions" | None = None) -> None:
-        return self._call("deleteOperationExecutions", [self._session_token(), execution_ids, deletion_options], None)
+    def deleteOperationExecutions(self, execution_ids: list[Any] | None = None, deletion_options: OperationExecutionDeletionOptions | None = None) -> None:
+        self._call("deleteOperationExecutions", [self._session_token(), execution_ids, deletion_options], None)
 
-    def deletePersonalAccessTokens(self, personal_access_token_ids: list[Any] | None = None, deletion_options: "PersonalAccessTokenDeletionOptions" | None = None) -> None:
-        return self._call("deletePersonalAccessTokens", [self._session_token(), personal_access_token_ids, deletion_options], None)
+    def deletePersonalAccessTokens(self, personal_access_token_ids: list[Any] | None = None, deletion_options: PersonalAccessTokenDeletionOptions | None = None) -> None:
+        self._call("deletePersonalAccessTokens", [self._session_token(), personal_access_token_ids, deletion_options], None)
 
-    def deletePersons(self, person_ids: list[Any] | None = None, deletion_options: "PersonDeletionOptions" | None = None) -> None:
-        return self._call("deletePersons", [self._session_token(), person_ids, deletion_options], None)
+    def deletePersons(self, person_ids: list[Any] | None = None, deletion_options: PersonDeletionOptions | None = None) -> None:
+        self._call("deletePersons", [self._session_token(), person_ids, deletion_options], None)
 
-    def deletePlugins(self, plugin_ids: list[Any] | None = None, deletion_options: "PluginDeletionOptions" | None = None) -> None:
-        return self._call("deletePlugins", [self._session_token(), plugin_ids, deletion_options], None)
+    def deletePlugins(self, plugin_ids: list[Any] | None = None, deletion_options: PluginDeletionOptions | None = None) -> None:
+        self._call("deletePlugins", [self._session_token(), plugin_ids, deletion_options], None)
 
-    def deleteProjects(self, project_ids: list[Any] | None = None, deletion_options: "ProjectDeletionOptions" | None = None) -> None:
-        return self._call("deleteProjects", [self._session_token(), project_ids, deletion_options], None)
+    def deleteProjects(self, project_ids: list[Any] | None = None, deletion_options: ProjectDeletionOptions | None = None) -> None:
+        self._call("deleteProjects", [self._session_token(), project_ids, deletion_options], None)
 
-    def deletePropertyTypes(self, property_type_ids: list[Any] | None = None, deletion_options: "PropertyTypeDeletionOptions" | None = None) -> None:
-        return self._call("deletePropertyTypes", [self._session_token(), property_type_ids, deletion_options], None)
+    def deletePropertyTypes(self, property_type_ids: list[Any] | None = None, deletion_options: PropertyTypeDeletionOptions | None = None) -> None:
+        self._call("deletePropertyTypes", [self._session_token(), property_type_ids, deletion_options], None)
 
-    def deleteQueries(self, query_ids: list[Any] | None = None, deletion_options: "QueryDeletionOptions" | None = None) -> None:
-        return self._call("deleteQueries", [self._session_token(), query_ids, deletion_options], None)
+    def deleteQueries(self, query_ids: list[Any] | None = None, deletion_options: QueryDeletionOptions | None = None) -> None:
+        self._call("deleteQueries", [self._session_token(), query_ids, deletion_options], None)
 
-    def deleteRoleAssignments(self, assignment_ids: list[Any] | None = None, deletion_options: "RoleAssignmentDeletionOptions" | None = None) -> None:
-        return self._call("deleteRoleAssignments", [self._session_token(), assignment_ids, deletion_options], None)
+    def deleteRoleAssignments(self, assignment_ids: list[Any] | None = None, deletion_options: RoleAssignmentDeletionOptions | None = None) -> None:
+        self._call("deleteRoleAssignments", [self._session_token(), assignment_ids, deletion_options], None)
 
-    def deleteSampleTypes(self, sample_type_ids: list[Any] | None = None, deletion_options: "SampleTypeDeletionOptions" | None = None) -> None:
-        return self._call("deleteSampleTypes", [self._session_token(), sample_type_ids, deletion_options], None)
+    def deleteSampleTypes(self, sample_type_ids: list[Any] | None = None, deletion_options: SampleTypeDeletionOptions | None = None) -> None:
+        self._call("deleteSampleTypes", [self._session_token(), sample_type_ids, deletion_options], None)
 
-    def deleteSamples(self, sample_ids: list[Any] | None = None, deletion_options: "SampleDeletionOptions" | None = None) -> "IDeletionId":
-        return self._call("deleteSamples", [self._session_token(), sample_ids, deletion_options], "IDeletionId")
+    def deleteSamples(self, sample_ids: list[Any] | None = None, deletion_options: SampleDeletionOptions | None = None) -> IDeletionId:
+        return cast(IDeletionId, self._call("deleteSamples", [self._session_token(), sample_ids, deletion_options], "IDeletionId"))
 
-    def deleteSemanticAnnotations(self, annotation_ids: list[Any] | None = None, deletion_options: "SemanticAnnotationDeletionOptions" | None = None) -> None:
-        return self._call("deleteSemanticAnnotations", [self._session_token(), annotation_ids, deletion_options], None)
+    def deleteSemanticAnnotations(self, annotation_ids: list[Any] | None = None, deletion_options: SemanticAnnotationDeletionOptions | None = None) -> None:
+        self._call("deleteSemanticAnnotations", [self._session_token(), annotation_ids, deletion_options], None)
 
-    def deleteSpaces(self, space_ids: list[Any] | None = None, deletion_options: "SpaceDeletionOptions" | None = None) -> None:
-        return self._call("deleteSpaces", [self._session_token(), space_ids, deletion_options], None)
+    def deleteSpaces(self, space_ids: list[Any] | None = None, deletion_options: SpaceDeletionOptions | None = None) -> None:
+        self._call("deleteSpaces", [self._session_token(), space_ids, deletion_options], None)
 
-    def deleteTags(self, tag_ids: list[Any] | None = None, deletion_options: "TagDeletionOptions" | None = None) -> None:
-        return self._call("deleteTags", [self._session_token(), tag_ids, deletion_options], None)
+    def deleteTags(self, tag_ids: list[Any] | None = None, deletion_options: TagDeletionOptions | None = None) -> None:
+        self._call("deleteTags", [self._session_token(), tag_ids, deletion_options], None)
 
-    def deleteTypeGroupAssignments(self, type_group_assignment_ids: list[Any] | None = None, deletion_options: "TypeGroupAssignmentDeletionOptions" | None = None) -> None:
-        return self._call("deleteTypeGroupAssignments", [self._session_token(), type_group_assignment_ids, deletion_options], None)
+    def deleteTypeGroupAssignments(self, type_group_assignment_ids: list[Any] | None = None, deletion_options: TypeGroupAssignmentDeletionOptions | None = None) -> None:
+        self._call("deleteTypeGroupAssignments", [self._session_token(), type_group_assignment_ids, deletion_options], None)
 
-    def deleteTypeGroups(self, type_group_ids: list[Any] | None = None, deletion_options: "TypeGroupDeletionOptions" | None = None) -> None:
-        return self._call("deleteTypeGroups", [self._session_token(), type_group_ids, deletion_options], None)
+    def deleteTypeGroups(self, type_group_ids: list[Any] | None = None, deletion_options: TypeGroupDeletionOptions | None = None) -> None:
+        self._call("deleteTypeGroups", [self._session_token(), type_group_ids, deletion_options], None)
 
-    def deleteVocabularies(self, ids: list[Any] | None = None, deletion_options: "VocabularyDeletionOptions" | None = None) -> None:
-        return self._call("deleteVocabularies", [self._session_token(), ids, deletion_options], None)
+    def deleteVocabularies(self, ids: list[Any] | None = None, deletion_options: VocabularyDeletionOptions | None = None) -> None:
+        self._call("deleteVocabularies", [self._session_token(), ids, deletion_options], None)
 
-    def deleteVocabularyTerms(self, term_ids: list[Any] | None = None, deletion_options: "VocabularyTermDeletionOptions" | None = None) -> None:
-        return self._call("deleteVocabularyTerms", [self._session_token(), term_ids, deletion_options], None)
+    def deleteVocabularyTerms(self, term_ids: list[Any] | None = None, deletion_options: VocabularyTermDeletionOptions | None = None) -> None:
+        self._call("deleteVocabularyTerms", [self._session_token(), term_ids, deletion_options], None)
 
-    def evaluatePlugin(self, options: "PluginEvaluationOptions" | None = None) -> "PluginEvaluationResult":
-        return self._call("evaluatePlugin", [self._session_token(), options], "PluginEvaluationResult")
+    def evaluatePlugin(self, options: PluginEvaluationOptions | None = None) -> PluginEvaluationResult:
+        return cast(PluginEvaluationResult, self._call("evaluatePlugin", [self._session_token(), options], "PluginEvaluationResult"))
 
-    def executeAggregationService(self, service_id: "IDssServiceId" | None = None, options: "AggregationServiceExecutionOptions" | None = None) -> "TableModel":
-        return self._call("executeAggregationService", [self._session_token(), service_id, options], "TableModel")
+    def executeAggregationService(self, service_id: IDssServiceId | None = None, options: AggregationServiceExecutionOptions | None = None) -> TableModel:
+        return cast(TableModel, self._call("executeAggregationService", [self._session_token(), service_id, options], "TableModel"))
 
-    def executeCustomASService(self, service_id: "ICustomASServiceId" | None = None, options: "CustomASServiceExecutionOptions" | None = None) -> Any:
+    def executeCustomASService(self, service_id: ICustomASServiceId | None = None, options: CustomASServiceExecutionOptions | None = None) -> Any:
         return self._call("executeCustomASService", [self._session_token(), service_id, options], None)
 
-    def executeExport(self, export_data: "ExportData" | None = None, export_options: "ExportOptions" | None = None) -> "ExportResult":
-        return self._call("executeExport", [self._session_token(), export_data, export_options], "ExportResult")
+    def executeExport(self, export_data: ExportData | None = None, export_options: ExportOptions | None = None) -> ExportResult:
+        return cast(ExportResult, self._call("executeExport", [self._session_token(), export_data, export_options], "ExportResult"))
 
-    def executeImport(self, import_data: "ImportData" | None = None, import_options: "ImportOptions" | None = None) -> "ImportResult":
-        return self._call("executeImport", [self._session_token(), import_data, import_options], "ImportResult")
+    def executeImport(self, import_data: ImportData | None = None, import_options: ImportOptions | None = None) -> ImportResult:
+        return cast(ImportResult, self._call("executeImport", [self._session_token(), import_data, import_options], "ImportResult"))
 
-    def executeOperations(self, operations: list[Any] | None = None, options: "IOperationExecutionOptions" | None = None) -> "IOperationExecutionResults":
-        return self._call("executeOperations", [self._session_token(), operations, options], "IOperationExecutionResults")
+    def executeOperations(self, operations: list[Any] | None = None, options: IOperationExecutionOptions | None = None) -> IOperationExecutionResults:
+        return cast(IOperationExecutionResults, self._call("executeOperations", [self._session_token(), operations, options], "IOperationExecutionResults"))
 
-    def executeProcessingService(self, service_id: "IDssServiceId" | None = None, options: "ProcessingServiceExecutionOptions" | None = None) -> None:
-        return self._call("executeProcessingService", [self._session_token(), service_id, options], None)
+    def executeProcessingService(self, service_id: IDssServiceId | None = None, options: ProcessingServiceExecutionOptions | None = None) -> None:
+        self._call("executeProcessingService", [self._session_token(), service_id, options], None)
 
-    def executeQuery(self, query_id: "IQueryId" | None = None, options: "QueryExecutionOptions" | None = None) -> "TableModel":
-        return self._call("executeQuery", [self._session_token(), query_id, options], "TableModel")
+    def executeQuery(self, query_id: IQueryId | None = None, options: QueryExecutionOptions | None = None) -> TableModel:
+        return cast(TableModel, self._call("executeQuery", [self._session_token(), query_id, options], "TableModel"))
 
-    def executeReportingService(self, service_id: "IDssServiceId" | None = None, options: "ReportingServiceExecutionOptions" | None = None) -> "TableModel":
-        return self._call("executeReportingService", [self._session_token(), service_id, options], "TableModel")
+    def executeReportingService(self, service_id: IDssServiceId | None = None, options: ReportingServiceExecutionOptions | None = None) -> TableModel:
+        return cast(TableModel, self._call("executeReportingService", [self._session_token(), service_id, options], "TableModel"))
 
-    def executeSearchDomainService(self, options: "SearchDomainServiceExecutionOptions" | None = None) -> "SearchResult"["SearchDomainServiceExecutionResult"]:
-        return self._call("executeSearchDomainService", [self._session_token(), options], "SearchResult")
+    def executeSearchDomainService(self, options: SearchDomainServiceExecutionOptions | None = None) -> SearchResult[SearchDomainServiceExecutionResult]:
+        return cast(SearchResult[SearchDomainServiceExecutionResult], self._call("executeSearchDomainService", [self._session_token(), options], "SearchResult"))
 
-    def executeSql(self, sql: str | None = None, options: "SqlExecutionOptions" | None = None) -> "TableModel":
-        return self._call("executeSql", [self._session_token(), sql, options], "TableModel")
+    def executeSql(self, sql: str | None = None, options: SqlExecutionOptions | None = None) -> TableModel:
+        return cast(TableModel, self._call("executeSql", [self._session_token(), sql, options], "TableModel"))
 
-    def getAuthorizationGroups(self, group_ids: list[Any] | None = None, fetch_options: "AuthorizationGroupFetchOptions" | None = None) -> dict[str, "AuthorizationGroup"]:
-        return self._call("getAuthorizationGroups", [self._session_token(), group_ids, fetch_options], "AuthorizationGroup")
+    def getAuthorizationGroups(self, group_ids: list[Any] | None = None, fetch_options: AuthorizationGroupFetchOptions | None = None) -> dict[str, AuthorizationGroup]:
+        return cast(dict[str, AuthorizationGroup], self._call("getAuthorizationGroups", [self._session_token(), group_ids, fetch_options], "AuthorizationGroup"))
 
-    def getDataSetTypes(self, data_set_type_ids: list[Any] | None = None, fetch_options: "DataSetTypeFetchOptions" | None = None) -> dict[str, "DataSetType"]:
-        return self._call("getDataSetTypes", [self._session_token(), data_set_type_ids, fetch_options], "DataSetType")
+    def getDataSetTypes(self, data_set_type_ids: list[Any] | None = None, fetch_options: DataSetTypeFetchOptions | None = None) -> dict[str, DataSetType]:
+        return cast(dict[str, DataSetType], self._call("getDataSetTypes", [self._session_token(), data_set_type_ids, fetch_options], "DataSetType"))
 
-    def getDataSets(self, data_set_ids: list[Any] | None = None, fetch_options: "DataSetFetchOptions" | None = None) -> dict[str, "DataSet"]:
-        return self._call("getDataSets", [self._session_token(), data_set_ids, fetch_options], "DataSet")
+    def getDataSets(self, data_set_ids: list[Any] | None = None, fetch_options: DataSetFetchOptions | None = None) -> dict[str, DataSet]:
+        return cast(dict[str, DataSet], self._call("getDataSets", [self._session_token(), data_set_ids, fetch_options], "DataSet"))
 
-    def getExperimentTypes(self, experiment_type_ids: list[Any] | None = None, fetch_options: "ExperimentTypeFetchOptions" | None = None) -> dict[str, "ExperimentType"]:
-        return self._call("getExperimentTypes", [self._session_token(), experiment_type_ids, fetch_options], "ExperimentType")
+    def getExperimentTypes(self, experiment_type_ids: list[Any] | None = None, fetch_options: ExperimentTypeFetchOptions | None = None) -> dict[str, ExperimentType]:
+        return cast(dict[str, ExperimentType], self._call("getExperimentTypes", [self._session_token(), experiment_type_ids, fetch_options], "ExperimentType"))
 
-    def getExperiments(self, experiment_ids: list[Any] | None = None, fetch_options: "ExperimentFetchOptions" | None = None) -> dict[str, "Experiment"]:
-        return self._call("getExperiments", [self._session_token(), experiment_ids, fetch_options], "Experiment")
+    def getExperiments(self, experiment_ids: list[Any] | None = None, fetch_options: ExperimentFetchOptions | None = None) -> dict[str, Experiment]:
+        return cast(dict[str, Experiment], self._call("getExperiments", [self._session_token(), experiment_ids, fetch_options], "Experiment"))
 
-    def getExternalDataManagementSystems(self, external_dms_ids: list[Any] | None = None, fetch_options: "ExternalDmsFetchOptions" | None = None) -> dict[str, "ExternalDms"]:
-        return self._call("getExternalDataManagementSystems", [self._session_token(), external_dms_ids, fetch_options], "ExternalDms")
+    def getExternalDataManagementSystems(self, external_dms_ids: list[Any] | None = None, fetch_options: ExternalDmsFetchOptions | None = None) -> dict[str, ExternalDms]:
+        return cast(dict[str, ExternalDms], self._call("getExternalDataManagementSystems", [self._session_token(), external_dms_ids, fetch_options], "ExternalDms"))
 
     def getMajorVersion(self) -> int:
-        return self._call("getMajorVersion", [], None)
+        return cast(int, self._call("getMajorVersion", [], None))
 
     def getMinorVersion(self) -> int:
-        return self._call("getMinorVersion", [], None)
+        return cast(int, self._call("getMinorVersion", [], None))
 
-    def getOperationExecutions(self, execution_ids: list[Any] | None = None, fetch_options: "OperationExecutionFetchOptions" | None = None) -> dict[str, "OperationExecution"]:
-        return self._call("getOperationExecutions", [self._session_token(), execution_ids, fetch_options], "OperationExecution")
+    def getOperationExecutions(self, execution_ids: list[Any] | None = None, fetch_options: OperationExecutionFetchOptions | None = None) -> dict[str, OperationExecution]:
+        return cast(dict[str, OperationExecution], self._call("getOperationExecutions", [self._session_token(), execution_ids, fetch_options], "OperationExecution"))
 
-    def getPersonalAccessTokens(self, personal_access_token_ids: list[Any] | None = None, fetch_options: "PersonalAccessTokenFetchOptions" | None = None) -> dict[str, "PersonalAccessToken"]:
-        return self._call("getPersonalAccessTokens", [self._session_token(), personal_access_token_ids, fetch_options], "PersonalAccessToken")
+    def getPersonalAccessTokens(self, personal_access_token_ids: list[Any] | None = None, fetch_options: PersonalAccessTokenFetchOptions | None = None) -> dict[str, PersonalAccessToken]:
+        return cast(dict[str, PersonalAccessToken], self._call("getPersonalAccessTokens", [self._session_token(), personal_access_token_ids, fetch_options], "PersonalAccessToken"))
 
-    def getPersons(self, ids: list[Any] | None = None, fetch_options: "PersonFetchOptions" | None = None) -> dict[str, "Person"]:
-        return self._call("getPersons", [self._session_token(), ids, fetch_options], "Person")
+    def getPersons(self, ids: list[Any] | None = None, fetch_options: PersonFetchOptions | None = None) -> dict[str, Person]:
+        return cast(dict[str, Person], self._call("getPersons", [self._session_token(), ids, fetch_options], "Person"))
 
-    def getPlugins(self, plugin_ids: list[Any] | None = None, fetch_options: "PluginFetchOptions" | None = None) -> dict[str, "Plugin"]:
-        return self._call("getPlugins", [self._session_token(), plugin_ids, fetch_options], "Plugin")
+    def getPlugins(self, plugin_ids: list[Any] | None = None, fetch_options: PluginFetchOptions | None = None) -> dict[str, Plugin]:
+        return cast(dict[str, Plugin], self._call("getPlugins", [self._session_token(), plugin_ids, fetch_options], "Plugin"))
 
-    def getProjects(self, project_ids: list[Any] | None = None, fetch_options: "ProjectFetchOptions" | None = None) -> dict[str, "Project"]:
-        return self._call("getProjects", [self._session_token(), project_ids, fetch_options], "Project")
+    def getProjects(self, project_ids: list[Any] | None = None, fetch_options: ProjectFetchOptions | None = None) -> dict[str, Project]:
+        return cast(dict[str, Project], self._call("getProjects", [self._session_token(), project_ids, fetch_options], "Project"))
 
-    def getPropertyTypes(self, type_ids: list[Any] | None = None, fetch_options: "PropertyTypeFetchOptions" | None = None) -> dict[str, "PropertyType"]:
-        return self._call("getPropertyTypes", [self._session_token(), type_ids, fetch_options], "PropertyType")
+    def getPropertyTypes(self, type_ids: list[Any] | None = None, fetch_options: PropertyTypeFetchOptions | None = None) -> dict[str, PropertyType]:
+        return cast(dict[str, PropertyType], self._call("getPropertyTypes", [self._session_token(), type_ids, fetch_options], "PropertyType"))
 
-    def getQueries(self, query_ids: list[Any] | None = None, fetch_options: "QueryFetchOptions" | None = None) -> dict[str, "Query"]:
-        return self._call("getQueries", [self._session_token(), query_ids, fetch_options], "Query")
+    def getQueries(self, query_ids: list[Any] | None = None, fetch_options: QueryFetchOptions | None = None) -> dict[str, Query]:
+        return cast(dict[str, Query], self._call("getQueries", [self._session_token(), query_ids, fetch_options], "Query"))
 
-    def getQueryDatabases(self, query_database_ids: list[Any] | None = None, fetch_options: "QueryDatabaseFetchOptions" | None = None) -> dict[str, "QueryDatabase"]:
-        return self._call("getQueryDatabases", [self._session_token(), query_database_ids, fetch_options], "QueryDatabase")
+    def getQueryDatabases(self, query_database_ids: list[Any] | None = None, fetch_options: QueryDatabaseFetchOptions | None = None) -> dict[str, QueryDatabase]:
+        return cast(dict[str, QueryDatabase], self._call("getQueryDatabases", [self._session_token(), query_database_ids, fetch_options], "QueryDatabase"))
 
-    def getRights(self, ids: list[Any] | None = None, fetch_options: "RightsFetchOptions" | None = None) -> dict[str, "Rights"]:
-        return self._call("getRights", [self._session_token(), ids, fetch_options], "Rights")
+    def getRights(self, ids: list[Any] | None = None, fetch_options: RightsFetchOptions | None = None) -> dict[str, Rights]:
+        return cast(dict[str, Rights], self._call("getRights", [self._session_token(), ids, fetch_options], "Rights"))
 
-    def getRoleAssignments(self, ids: list[Any] | None = None, fetch_options: "RoleAssignmentFetchOptions" | None = None) -> dict[str, "RoleAssignment"]:
-        return self._call("getRoleAssignments", [self._session_token(), ids, fetch_options], "RoleAssignment")
+    def getRoleAssignments(self, ids: list[Any] | None = None, fetch_options: RoleAssignmentFetchOptions | None = None) -> dict[str, RoleAssignment]:
+        return cast(dict[str, RoleAssignment], self._call("getRoleAssignments", [self._session_token(), ids, fetch_options], "RoleAssignment"))
 
-    def getSampleTypes(self, sample_type_ids: list[Any] | None = None, fetch_options: "SampleTypeFetchOptions" | None = None) -> dict[str, "SampleType"]:
-        return self._call("getSampleTypes", [self._session_token(), sample_type_ids, fetch_options], "SampleType")
+    def getSampleTypes(self, sample_type_ids: list[Any] | None = None, fetch_options: SampleTypeFetchOptions | None = None) -> dict[str, SampleType]:
+        return cast(dict[str, SampleType], self._call("getSampleTypes", [self._session_token(), sample_type_ids, fetch_options], "SampleType"))
 
-    def getSamples(self, sample_ids: list[Any] | None = None, fetch_options: "SampleFetchOptions" | None = None) -> dict[str, "Sample"]:
-        return self._call("getSamples", [self._session_token(), sample_ids, fetch_options], "Sample")
+    def getSamples(self, sample_ids: list[Any] | None = None, fetch_options: SampleFetchOptions | None = None) -> dict[str, Sample]:
+        return cast(dict[str, Sample], self._call("getSamples", [self._session_token(), sample_ids, fetch_options], "Sample"))
 
-    def getSemanticAnnotations(self, annotation_ids: list[Any] | None = None, fetch_options: "SemanticAnnotationFetchOptions" | None = None) -> dict[str, "SemanticAnnotation"]:
-        return self._call("getSemanticAnnotations", [self._session_token(), annotation_ids, fetch_options], "SemanticAnnotation")
+    def getSemanticAnnotations(self, annotation_ids: list[Any] | None = None, fetch_options: SemanticAnnotationFetchOptions | None = None) -> dict[str, SemanticAnnotation]:
+        return cast(dict[str, SemanticAnnotation], self._call("getSemanticAnnotations", [self._session_token(), annotation_ids, fetch_options], "SemanticAnnotation"))
 
     def getServerInformation(self) -> dict[str, str]:
-        return self._call("getServerInformation", [self._session_token()], None)
+        return cast(dict[str, str], self._call("getServerInformation", [self._session_token()], None))
 
     def getServerPublicInformation(self) -> dict[str, str]:
-        return self._call("getServerPublicInformation", [], None)
+        return cast(dict[str, str], self._call("getServerPublicInformation", [], None))
 
-    def getSessionInformation(self) -> "SessionInformation":
-        return self._call("getSessionInformation", [self._session_token()], "SessionInformation")
+    def getSessionInformation(self) -> SessionInformation:
+        return cast(SessionInformation, self._call("getSessionInformation", [self._session_token()], "SessionInformation"))
 
-    def getSpaces(self, space_ids: list[Any] | None = None, fetch_options: "SpaceFetchOptions" | None = None) -> dict[str, "Space"]:
-        return self._call("getSpaces", [self._session_token(), space_ids, fetch_options], "Space")
+    def getSpaces(self, space_ids: list[Any] | None = None, fetch_options: SpaceFetchOptions | None = None) -> dict[str, Space]:
+        return cast(dict[str, Space], self._call("getSpaces", [self._session_token(), space_ids, fetch_options], "Space"))
 
-    def getTags(self, tag_ids: list[Any] | None = None, fetch_options: "TagFetchOptions" | None = None) -> dict[str, "Tag"]:
-        return self._call("getTags", [self._session_token(), tag_ids, fetch_options], "Tag")
+    def getTags(self, tag_ids: list[Any] | None = None, fetch_options: TagFetchOptions | None = None) -> dict[str, Tag]:
+        return cast(dict[str, Tag], self._call("getTags", [self._session_token(), tag_ids, fetch_options], "Tag"))
 
-    def getTypeGroupAssignments(self, ids: list[Any] | None = None, fetch_options: "TypeGroupAssignmentFetchOptions" | None = None) -> dict[str, "TypeGroupAssignment"]:
-        return self._call("getTypeGroupAssignments", [self._session_token(), ids, fetch_options], "TypeGroupAssignment")
+    def getTypeGroupAssignments(self, ids: list[Any] | None = None, fetch_options: TypeGroupAssignmentFetchOptions | None = None) -> dict[str, TypeGroupAssignment]:
+        return cast(dict[str, TypeGroupAssignment], self._call("getTypeGroupAssignments", [self._session_token(), ids, fetch_options], "TypeGroupAssignment"))
 
-    def getTypeGroups(self, type_group_ids: list[Any] | None = None, fetch_options: "TypeGroupFetchOptions" | None = None) -> dict[str, "TypeGroup"]:
-        return self._call("getTypeGroups", [self._session_token(), type_group_ids, fetch_options], "TypeGroup")
+    def getTypeGroups(self, type_group_ids: list[Any] | None = None, fetch_options: TypeGroupFetchOptions | None = None) -> dict[str, TypeGroup]:
+        return cast(dict[str, TypeGroup], self._call("getTypeGroups", [self._session_token(), type_group_ids, fetch_options], "TypeGroup"))
 
-    def getVocabularies(self, vocabulary_ids: list[Any] | None = None, fetch_options: "VocabularyFetchOptions" | None = None) -> dict[str, "Vocabulary"]:
-        return self._call("getVocabularies", [self._session_token(), vocabulary_ids, fetch_options], "Vocabulary")
+    def getVocabularies(self, vocabulary_ids: list[Any] | None = None, fetch_options: VocabularyFetchOptions | None = None) -> dict[str, Vocabulary]:
+        return cast(dict[str, Vocabulary], self._call("getVocabularies", [self._session_token(), vocabulary_ids, fetch_options], "Vocabulary"))
 
-    def getVocabularyTerms(self, vocabulary_term_ids: list[Any] | None = None, fetch_options: "VocabularyTermFetchOptions" | None = None) -> dict[str, "VocabularyTerm"]:
-        return self._call("getVocabularyTerms", [self._session_token(), vocabulary_term_ids, fetch_options], "VocabularyTerm")
+    def getVocabularyTerms(self, vocabulary_term_ids: list[Any] | None = None, fetch_options: VocabularyTermFetchOptions | None = None) -> dict[str, VocabularyTerm]:
+        return cast(dict[str, VocabularyTerm], self._call("getVocabularyTerms", [self._session_token(), vocabulary_term_ids, fetch_options], "VocabularyTerm"))
 
     def isSessionActive(self) -> bool:
-        return self._call("isSessionActive", [self._session_token()], None)
+        return cast(bool, self._call("isSessionActive", [self._session_token()], None))
 
-    def lockDataSets(self, data_set_ids: list[Any] | None = None, options: "DataSetLockOptions" | None = None) -> None:
-        return self._call("lockDataSets", [self._session_token(), data_set_ids, options], None)
+    def lockDataSets(self, data_set_ids: list[Any] | None = None, options: DataSetLockOptions | None = None) -> None:
+        self._call("lockDataSets", [self._session_token(), data_set_ids, options], None)
 
     def login(self, user_id: str | None = None, password: str | None = None) -> str:
-        return self._call("login", [user_id, password], None)
+        return cast(str, self._call("login", [user_id, password], None))
 
     def loginAs(self, user_id: str | None = None, password: str | None = None, as_user_id: str | None = None) -> str:
-        return self._call("loginAs", [user_id, password, as_user_id], None)
+        return cast(str, self._call("loginAs", [user_id, password, as_user_id], None))
 
     def loginAsAnonymousUser(self) -> str:
-        return self._call("loginAsAnonymousUser", [], None)
+        return cast(str, self._call("loginAsAnonymousUser", [], None))
 
     def logout(self) -> None:
-        return self._call("logout", [self._session_token()], None)
+        self._call("logout", [self._session_token()], None)
 
     def revertDeletions(self, deletion_ids: list[Any] | None = None) -> None:
-        return self._call("revertDeletions", [self._session_token(), deletion_ids], None)
+        self._call("revertDeletions", [self._session_token(), deletion_ids], None)
 
-    def searchAggregationServices(self, search_criteria: "AggregationServiceSearchCriteria" | None = None, fetch_options: "AggregationServiceFetchOptions" | None = None) -> "SearchResult"["AggregationService"]:
-        return self._call("searchAggregationServices", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchAggregationServices(self, search_criteria: AggregationServiceSearchCriteria | None = None, fetch_options: AggregationServiceFetchOptions | None = None) -> SearchResult[AggregationService]:
+        return cast(SearchResult[AggregationService], self._call("searchAggregationServices", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchAuthorizationGroups(self, search_criteria: "AuthorizationGroupSearchCriteria" | None = None, fetch_options: "AuthorizationGroupFetchOptions" | None = None) -> "SearchResult"["AuthorizationGroup"]:
-        return self._call("searchAuthorizationGroups", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchAuthorizationGroups(self, search_criteria: AuthorizationGroupSearchCriteria | None = None, fetch_options: AuthorizationGroupFetchOptions | None = None) -> SearchResult[AuthorizationGroup]:
+        return cast(SearchResult[AuthorizationGroup], self._call("searchAuthorizationGroups", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchCustomASServices(self, search_criteria: "CustomASServiceSearchCriteria" | None = None, fetch_options: "CustomASServiceFetchOptions" | None = None) -> "SearchResult"["CustomASService"]:
-        return self._call("searchCustomASServices", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchCustomASServices(self, search_criteria: CustomASServiceSearchCriteria | None = None, fetch_options: CustomASServiceFetchOptions | None = None) -> SearchResult[CustomASService]:
+        return cast(SearchResult[CustomASService], self._call("searchCustomASServices", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchDataSetTypes(self, search_criteria: "DataSetTypeSearchCriteria" | None = None, fetch_options: "DataSetTypeFetchOptions" | None = None) -> "SearchResult"["DataSetType"]:
-        return self._call("searchDataSetTypes", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchDataSetTypes(self, search_criteria: DataSetTypeSearchCriteria | None = None, fetch_options: DataSetTypeFetchOptions | None = None) -> SearchResult[DataSetType]:
+        return cast(SearchResult[DataSetType], self._call("searchDataSetTypes", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchDataSets(self, search_criteria: "DataSetSearchCriteria" | None = None, fetch_options: "DataSetFetchOptions" | None = None) -> "SearchResult"["DataSet"]:
-        return self._call("searchDataSets", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchDataSets(self, search_criteria: DataSetSearchCriteria | None = None, fetch_options: DataSetFetchOptions | None = None) -> SearchResult[DataSet]:
+        return cast(SearchResult[DataSet], self._call("searchDataSets", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchDataStores(self, search_criteria: "DataStoreSearchCriteria" | None = None, fetch_options: "DataStoreFetchOptions" | None = None) -> "SearchResult"["DataStore"]:
-        return self._call("searchDataStores", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchDataStores(self, search_criteria: DataStoreSearchCriteria | None = None, fetch_options: DataStoreFetchOptions | None = None) -> SearchResult[DataStore]:
+        return cast(SearchResult[DataStore], self._call("searchDataStores", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchDeletions(self, search_criteria: "DeletionSearchCriteria" | None = None, fetch_options: "DeletionFetchOptions" | None = None) -> "SearchResult"["Deletion"]:
-        return self._call("searchDeletions", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchDeletions(self, search_criteria: DeletionSearchCriteria | None = None, fetch_options: DeletionFetchOptions | None = None) -> SearchResult[Deletion]:
+        return cast(SearchResult[Deletion], self._call("searchDeletions", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchEvents(self, search_criteria: "EventSearchCriteria" | None = None, fetch_options: "EventFetchOptions" | None = None) -> "SearchResult"["Event"]:
-        return self._call("searchEvents", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchEvents(self, search_criteria: EventSearchCriteria | None = None, fetch_options: EventFetchOptions | None = None) -> SearchResult[Event]:
+        return cast(SearchResult[Event], self._call("searchEvents", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchExperimentTypes(self, search_criteria: "ExperimentTypeSearchCriteria" | None = None, fetch_options: "ExperimentTypeFetchOptions" | None = None) -> "SearchResult"["ExperimentType"]:
-        return self._call("searchExperimentTypes", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchExperimentTypes(self, search_criteria: ExperimentTypeSearchCriteria | None = None, fetch_options: ExperimentTypeFetchOptions | None = None) -> SearchResult[ExperimentType]:
+        return cast(SearchResult[ExperimentType], self._call("searchExperimentTypes", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchExperiments(self, search_criteria: "ExperimentSearchCriteria" | None = None, fetch_options: "ExperimentFetchOptions" | None = None) -> "SearchResult"["Experiment"]:
-        return self._call("searchExperiments", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchExperiments(self, search_criteria: ExperimentSearchCriteria | None = None, fetch_options: ExperimentFetchOptions | None = None) -> SearchResult[Experiment]:
+        return cast(SearchResult[Experiment], self._call("searchExperiments", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchExternalDataManagementSystems(self, search_criteria: "ExternaldmsExternalDmsSearchCriteria" | None = None, fetch_options: "ExternalDmsFetchOptions" | None = None) -> "SearchResult"["ExternalDms"]:
-        return self._call("searchExternalDataManagementSystems", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchExternalDataManagementSystems(self, search_criteria: ExternaldmsExternalDmsSearchCriteria | None = None, fetch_options: ExternalDmsFetchOptions | None = None) -> SearchResult[ExternalDms]:
+        return cast(SearchResult[ExternalDms], self._call("searchExternalDataManagementSystems", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchGlobally(self, search_criteria: "GlobalSearchCriteria" | None = None, fetch_options: "GlobalSearchObjectFetchOptions" | None = None) -> "SearchResult"["GlobalSearchObject"]:
-        return self._call("searchGlobally", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchGlobally(self, search_criteria: GlobalSearchCriteria | None = None, fetch_options: GlobalSearchObjectFetchOptions | None = None) -> SearchResult[GlobalSearchObject]:
+        return cast(SearchResult[GlobalSearchObject], self._call("searchGlobally", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchObjectKindModifications(self, search_criteria: "ObjectKindModificationSearchCriteria" | None = None, fetch_options: "ObjectKindModificationFetchOptions" | None = None) -> "SearchResult"["ObjectKindModification"]:
-        return self._call("searchObjectKindModifications", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchObjectKindModifications(self, search_criteria: ObjectKindModificationSearchCriteria | None = None, fetch_options: ObjectKindModificationFetchOptions | None = None) -> SearchResult[ObjectKindModification]:
+        return cast(SearchResult[ObjectKindModification], self._call("searchObjectKindModifications", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchOperationExecutions(self, search_criteria: "OperationExecutionSearchCriteria" | None = None, fetch_options: "OperationExecutionFetchOptions" | None = None) -> "SearchResult"["OperationExecution"]:
-        return self._call("searchOperationExecutions", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchOperationExecutions(self, search_criteria: OperationExecutionSearchCriteria | None = None, fetch_options: OperationExecutionFetchOptions | None = None) -> SearchResult[OperationExecution]:
+        return cast(SearchResult[OperationExecution], self._call("searchOperationExecutions", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchPersonalAccessTokens(self, search_criteria: "PersonalAccessTokenSearchCriteria" | None = None, fetch_options: "PersonalAccessTokenFetchOptions" | None = None) -> "SearchResult"["PersonalAccessToken"]:
-        return self._call("searchPersonalAccessTokens", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchPersonalAccessTokens(self, search_criteria: PersonalAccessTokenSearchCriteria | None = None, fetch_options: PersonalAccessTokenFetchOptions | None = None) -> SearchResult[PersonalAccessToken]:
+        return cast(SearchResult[PersonalAccessToken], self._call("searchPersonalAccessTokens", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchPersons(self, search_criteria: "PersonSearchCriteria" | None = None, fetch_options: "PersonFetchOptions" | None = None) -> "SearchResult"["Person"]:
-        return self._call("searchPersons", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchPersons(self, search_criteria: PersonSearchCriteria | None = None, fetch_options: PersonFetchOptions | None = None) -> SearchResult[Person]:
+        return cast(SearchResult[Person], self._call("searchPersons", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchPlugins(self, search_criteria: "PluginSearchCriteria" | None = None, fetch_options: "PluginFetchOptions" | None = None) -> "SearchResult"["Plugin"]:
-        return self._call("searchPlugins", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchPlugins(self, search_criteria: PluginSearchCriteria | None = None, fetch_options: PluginFetchOptions | None = None) -> SearchResult[Plugin]:
+        return cast(SearchResult[Plugin], self._call("searchPlugins", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchProcessingServices(self, search_criteria: "ProcessingServiceSearchCriteria" | None = None, fetch_options: "ProcessingServiceFetchOptions" | None = None) -> "SearchResult"["ProcessingService"]:
-        return self._call("searchProcessingServices", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchProcessingServices(self, search_criteria: ProcessingServiceSearchCriteria | None = None, fetch_options: ProcessingServiceFetchOptions | None = None) -> SearchResult[ProcessingService]:
+        return cast(SearchResult[ProcessingService], self._call("searchProcessingServices", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchProjects(self, search_criteria: "ProjectSearchCriteria" | None = None, fetch_options: "ProjectFetchOptions" | None = None) -> "SearchResult"["Project"]:
-        return self._call("searchProjects", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchProjects(self, search_criteria: ProjectSearchCriteria | None = None, fetch_options: ProjectFetchOptions | None = None) -> SearchResult[Project]:
+        return cast(SearchResult[Project], self._call("searchProjects", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchPropertyAssignments(self, search_criteria: "PropertyAssignmentSearchCriteria" | None = None, fetch_options: "PropertyAssignmentFetchOptions" | None = None) -> "SearchResult"["PropertyAssignment"]:
-        return self._call("searchPropertyAssignments", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchPropertyAssignments(self, search_criteria: PropertyAssignmentSearchCriteria | None = None, fetch_options: PropertyAssignmentFetchOptions | None = None) -> SearchResult[PropertyAssignment]:
+        return cast(SearchResult[PropertyAssignment], self._call("searchPropertyAssignments", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchPropertyTypes(self, search_criteria: "PropertyTypeSearchCriteria" | None = None, fetch_options: "PropertyTypeFetchOptions" | None = None) -> "SearchResult"["PropertyType"]:
-        return self._call("searchPropertyTypes", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchPropertyTypes(self, search_criteria: PropertyTypeSearchCriteria | None = None, fetch_options: PropertyTypeFetchOptions | None = None) -> SearchResult[PropertyType]:
+        return cast(SearchResult[PropertyType], self._call("searchPropertyTypes", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchQueries(self, search_criteria: "QuerySearchCriteria" | None = None, fetch_options: "QueryFetchOptions" | None = None) -> "SearchResult"["Query"]:
-        return self._call("searchQueries", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchQueries(self, search_criteria: QuerySearchCriteria | None = None, fetch_options: QueryFetchOptions | None = None) -> SearchResult[Query]:
+        return cast(SearchResult[Query], self._call("searchQueries", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchQueryDatabases(self, search_criteria: "QueryDatabaseSearchCriteria" | None = None, fetch_options: "QueryDatabaseFetchOptions" | None = None) -> "SearchResult"["QueryDatabase"]:
-        return self._call("searchQueryDatabases", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchQueryDatabases(self, search_criteria: QueryDatabaseSearchCriteria | None = None, fetch_options: QueryDatabaseFetchOptions | None = None) -> SearchResult[QueryDatabase]:
+        return cast(SearchResult[QueryDatabase], self._call("searchQueryDatabases", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchReportingServices(self, search_criteria: "ReportingServiceSearchCriteria" | None = None, fetch_options: "ReportingServiceFetchOptions" | None = None) -> "SearchResult"["ReportingService"]:
-        return self._call("searchReportingServices", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchReportingServices(self, search_criteria: ReportingServiceSearchCriteria | None = None, fetch_options: ReportingServiceFetchOptions | None = None) -> SearchResult[ReportingService]:
+        return cast(SearchResult[ReportingService], self._call("searchReportingServices", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchRoleAssignments(self, search_criteria: "RoleAssignmentSearchCriteria" | None = None, fetch_options: "RoleAssignmentFetchOptions" | None = None) -> "SearchResult"["RoleAssignment"]:
-        return self._call("searchRoleAssignments", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchRoleAssignments(self, search_criteria: RoleAssignmentSearchCriteria | None = None, fetch_options: RoleAssignmentFetchOptions | None = None) -> SearchResult[RoleAssignment]:
+        return cast(SearchResult[RoleAssignment], self._call("searchRoleAssignments", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchSampleTypes(self, search_criteria: "SampleTypeSearchCriteria" | None = None, fetch_options: "SampleTypeFetchOptions" | None = None) -> "SearchResult"["SampleType"]:
-        return self._call("searchSampleTypes", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchSampleTypes(self, search_criteria: SampleTypeSearchCriteria | None = None, fetch_options: SampleTypeFetchOptions | None = None) -> SearchResult[SampleType]:
+        return cast(SearchResult[SampleType], self._call("searchSampleTypes", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchSamples(self, search_criteria: "SampleSearchCriteria" | None = None, fetch_options: "SampleFetchOptions" | None = None) -> "SearchResult"["Sample"]:
-        return self._call("searchSamples", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchSamples(self, search_criteria: SampleSearchCriteria | None = None, fetch_options: SampleFetchOptions | None = None) -> SearchResult[Sample]:
+        return cast(SearchResult[Sample], self._call("searchSamples", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchSearchDomainServices(self, search_criteria: "SearchDomainServiceSearchCriteria" | None = None, fetch_options: "SearchDomainServiceFetchOptions" | None = None) -> "SearchResult"["SearchDomainService"]:
-        return self._call("searchSearchDomainServices", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchSearchDomainServices(self, search_criteria: SearchDomainServiceSearchCriteria | None = None, fetch_options: SearchDomainServiceFetchOptions | None = None) -> SearchResult[SearchDomainService]:
+        return cast(SearchResult[SearchDomainService], self._call("searchSearchDomainServices", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchSemanticAnnotations(self, search_criteria: "SemanticAnnotationSearchCriteria" | None = None, fetch_options: "SemanticAnnotationFetchOptions" | None = None) -> "SearchResult"["SemanticAnnotation"]:
-        return self._call("searchSemanticAnnotations", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchSemanticAnnotations(self, search_criteria: SemanticAnnotationSearchCriteria | None = None, fetch_options: SemanticAnnotationFetchOptions | None = None) -> SearchResult[SemanticAnnotation]:
+        return cast(SearchResult[SemanticAnnotation], self._call("searchSemanticAnnotations", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchSessionInformation(self, search_criteria: "SessionInformationSearchCriteria" | None = None, fetch_options: "SessionInformationFetchOptions" | None = None) -> "SearchResult"["SessionInformation"]:
-        return self._call("searchSessionInformation", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchSessionInformation(self, search_criteria: SessionInformationSearchCriteria | None = None, fetch_options: SessionInformationFetchOptions | None = None) -> SearchResult[SessionInformation]:
+        return cast(SearchResult[SessionInformation], self._call("searchSessionInformation", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchSpaces(self, search_criteria: "SpaceSearchCriteria" | None = None, fetch_options: "SpaceFetchOptions" | None = None) -> "SearchResult"["Space"]:
-        return self._call("searchSpaces", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchSpaces(self, search_criteria: SpaceSearchCriteria | None = None, fetch_options: SpaceFetchOptions | None = None) -> SearchResult[Space]:
+        return cast(SearchResult[Space], self._call("searchSpaces", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchTags(self, search_criteria: "TagSearchCriteria" | None = None, fetch_options: "TagFetchOptions" | None = None) -> "SearchResult"["Tag"]:
-        return self._call("searchTags", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchTags(self, search_criteria: TagSearchCriteria | None = None, fetch_options: TagFetchOptions | None = None) -> SearchResult[Tag]:
+        return cast(SearchResult[Tag], self._call("searchTags", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchTypeGroupAssignments(self, search_criteria: "TypeGroupAssignmentSearchCriteria" | None = None, fetch_options: "TypeGroupAssignmentFetchOptions" | None = None) -> "SearchResult"["TypeGroupAssignment"]:
-        return self._call("searchTypeGroupAssignments", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchTypeGroupAssignments(self, search_criteria: TypeGroupAssignmentSearchCriteria | None = None, fetch_options: TypeGroupAssignmentFetchOptions | None = None) -> SearchResult[TypeGroupAssignment]:
+        return cast(SearchResult[TypeGroupAssignment], self._call("searchTypeGroupAssignments", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchTypeGroups(self, search_criteria: "TypeGroupSearchCriteria" | None = None, fetch_options: "TypeGroupFetchOptions" | None = None) -> "SearchResult"["TypeGroup"]:
-        return self._call("searchTypeGroups", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchTypeGroups(self, search_criteria: TypeGroupSearchCriteria | None = None, fetch_options: TypeGroupFetchOptions | None = None) -> SearchResult[TypeGroup]:
+        return cast(SearchResult[TypeGroup], self._call("searchTypeGroups", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchVocabularies(self, search_criteria: "VocabularySearchCriteria" | None = None, fetch_options: "VocabularyFetchOptions" | None = None) -> "SearchResult"["Vocabulary"]:
-        return self._call("searchVocabularies", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchVocabularies(self, search_criteria: VocabularySearchCriteria | None = None, fetch_options: VocabularyFetchOptions | None = None) -> SearchResult[Vocabulary]:
+        return cast(SearchResult[Vocabulary], self._call("searchVocabularies", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def searchVocabularyTerms(self, search_criteria: "VocabularyTermSearchCriteria" | None = None, fetch_options: "VocabularyTermFetchOptions" | None = None) -> "SearchResult"["VocabularyTerm"]:
-        return self._call("searchVocabularyTerms", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchVocabularyTerms(self, search_criteria: VocabularyTermSearchCriteria | None = None, fetch_options: VocabularyTermFetchOptions | None = None) -> SearchResult[VocabularyTerm]:
+        return cast(SearchResult[VocabularyTerm], self._call("searchVocabularyTerms", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
 
-    def unarchiveDataSets(self, data_set_ids: list[Any] | None = None, options: "DataSetUnarchiveOptions" | None = None) -> None:
-        return self._call("unarchiveDataSets", [self._session_token(), data_set_ids, options], None)
+    def unarchiveDataSets(self, data_set_ids: list[Any] | None = None, options: DataSetUnarchiveOptions | None = None) -> None:
+        self._call("unarchiveDataSets", [self._session_token(), data_set_ids, options], None)
 
-    def unlockDataSets(self, data_set_ids: list[Any] | None = None, options: "DataSetUnlockOptions" | None = None) -> None:
-        return self._call("unlockDataSets", [self._session_token(), data_set_ids, options], None)
+    def unlockDataSets(self, data_set_ids: list[Any] | None = None, options: DataSetUnlockOptions | None = None) -> None:
+        self._call("unlockDataSets", [self._session_token(), data_set_ids, options], None)
 
-    def updateAuthorizationGroups(self, authorization_group_updates: list["AuthorizationGroupUpdate"] | None = None) -> None:
-        return self._call("updateAuthorizationGroups", [self._session_token(), authorization_group_updates], None)
+    def updateAuthorizationGroups(self, authorization_group_updates: list[AuthorizationGroupUpdate] | None = None) -> None:
+        self._call("updateAuthorizationGroups", [self._session_token(), authorization_group_updates], None)
 
-    def updateDataSetTypes(self, data_set_type_updates: list["DataSetTypeUpdate"] | None = None) -> None:
-        return self._call("updateDataSetTypes", [self._session_token(), data_set_type_updates], None)
+    def updateDataSetTypes(self, data_set_type_updates: list[DataSetTypeUpdate] | None = None) -> None:
+        self._call("updateDataSetTypes", [self._session_token(), data_set_type_updates], None)
 
-    def updateDataSets(self, data_set_updates: list["DataSetUpdate"] | None = None) -> None:
-        return self._call("updateDataSets", [self._session_token(), data_set_updates], None)
+    def updateDataSets(self, data_set_updates: list[DataSetUpdate] | None = None) -> None:
+        self._call("updateDataSets", [self._session_token(), data_set_updates], None)
 
-    def updateExperimentTypes(self, experiment_type_updates: list["ExperimentTypeUpdate"] | None = None) -> None:
-        return self._call("updateExperimentTypes", [self._session_token(), experiment_type_updates], None)
+    def updateExperimentTypes(self, experiment_type_updates: list[ExperimentTypeUpdate] | None = None) -> None:
+        self._call("updateExperimentTypes", [self._session_token(), experiment_type_updates], None)
 
-    def updateExperiments(self, experiment_updates: list["ExperimentUpdate"] | None = None) -> None:
-        return self._call("updateExperiments", [self._session_token(), experiment_updates], None)
+    def updateExperiments(self, experiment_updates: list[ExperimentUpdate] | None = None) -> None:
+        self._call("updateExperiments", [self._session_token(), experiment_updates], None)
 
-    def updateExternalDataManagementSystems(self, external_dms_updates: list["ExternalDmsUpdate"] | None = None) -> None:
-        return self._call("updateExternalDataManagementSystems", [self._session_token(), external_dms_updates], None)
+    def updateExternalDataManagementSystems(self, external_dms_updates: list[ExternalDmsUpdate] | None = None) -> None:
+        self._call("updateExternalDataManagementSystems", [self._session_token(), external_dms_updates], None)
 
-    def updateOperationExecutions(self, execution_updates: list["OperationExecutionUpdate"] | None = None) -> None:
-        return self._call("updateOperationExecutions", [self._session_token(), execution_updates], None)
+    def updateOperationExecutions(self, execution_updates: list[OperationExecutionUpdate] | None = None) -> None:
+        self._call("updateOperationExecutions", [self._session_token(), execution_updates], None)
 
-    def updatePersonalAccessTokens(self, personal_access_token_updates: list["PersonalAccessTokenUpdate"] | None = None) -> None:
-        return self._call("updatePersonalAccessTokens", [self._session_token(), personal_access_token_updates], None)
+    def updatePersonalAccessTokens(self, personal_access_token_updates: list[PersonalAccessTokenUpdate] | None = None) -> None:
+        self._call("updatePersonalAccessTokens", [self._session_token(), personal_access_token_updates], None)
 
-    def updatePersons(self, person_updates: list["PersonUpdate"] | None = None) -> None:
-        return self._call("updatePersons", [self._session_token(), person_updates], None)
+    def updatePersons(self, person_updates: list[PersonUpdate] | None = None) -> None:
+        self._call("updatePersons", [self._session_token(), person_updates], None)
 
-    def updatePlugins(self, plugin_updates: list["PluginUpdate"] | None = None) -> None:
-        return self._call("updatePlugins", [self._session_token(), plugin_updates], None)
+    def updatePlugins(self, plugin_updates: list[PluginUpdate] | None = None) -> None:
+        self._call("updatePlugins", [self._session_token(), plugin_updates], None)
 
-    def updateProjects(self, project_updates: list["ProjectUpdate"] | None = None) -> None:
-        return self._call("updateProjects", [self._session_token(), project_updates], None)
+    def updateProjects(self, project_updates: list[ProjectUpdate] | None = None) -> None:
+        self._call("updateProjects", [self._session_token(), project_updates], None)
 
-    def updatePropertyTypes(self, property_type_updates: list["PropertyTypeUpdate"] | None = None) -> None:
-        return self._call("updatePropertyTypes", [self._session_token(), property_type_updates], None)
+    def updatePropertyTypes(self, property_type_updates: list[PropertyTypeUpdate] | None = None) -> None:
+        self._call("updatePropertyTypes", [self._session_token(), property_type_updates], None)
 
-    def updateQueries(self, query_updates: list["QueryUpdate"] | None = None) -> None:
-        return self._call("updateQueries", [self._session_token(), query_updates], None)
+    def updateQueries(self, query_updates: list[QueryUpdate] | None = None) -> None:
+        self._call("updateQueries", [self._session_token(), query_updates], None)
 
-    def updateSampleTypes(self, sample_type_updates: list["SampleTypeUpdate"] | None = None) -> None:
-        return self._call("updateSampleTypes", [self._session_token(), sample_type_updates], None)
+    def updateSampleTypes(self, sample_type_updates: list[SampleTypeUpdate] | None = None) -> None:
+        self._call("updateSampleTypes", [self._session_token(), sample_type_updates], None)
 
-    def updateSamples(self, sample_updates: list["SampleUpdate"] | None = None) -> None:
-        return self._call("updateSamples", [self._session_token(), sample_updates], None)
+    def updateSamples(self, sample_updates: list[SampleUpdate] | None = None) -> None:
+        self._call("updateSamples", [self._session_token(), sample_updates], None)
 
-    def updateSemanticAnnotations(self, annotation_updates: list["SemanticAnnotationUpdate"] | None = None) -> None:
-        return self._call("updateSemanticAnnotations", [self._session_token(), annotation_updates], None)
+    def updateSemanticAnnotations(self, annotation_updates: list[SemanticAnnotationUpdate] | None = None) -> None:
+        self._call("updateSemanticAnnotations", [self._session_token(), annotation_updates], None)
 
-    def updateSpaces(self, space_updates: list["SpaceUpdate"] | None = None) -> None:
-        return self._call("updateSpaces", [self._session_token(), space_updates], None)
+    def updateSpaces(self, space_updates: list[SpaceUpdate] | None = None) -> None:
+        self._call("updateSpaces", [self._session_token(), space_updates], None)
 
-    def updateTags(self, tag_updates: list["TagUpdate"] | None = None) -> None:
-        return self._call("updateTags", [self._session_token(), tag_updates], None)
+    def updateTags(self, tag_updates: list[TagUpdate] | None = None) -> None:
+        self._call("updateTags", [self._session_token(), tag_updates], None)
 
-    def updateTypeGroups(self, type_group_updates: list["TypeGroupUpdate"] | None = None) -> None:
-        return self._call("updateTypeGroups", [self._session_token(), type_group_updates], None)
+    def updateTypeGroups(self, type_group_updates: list[TypeGroupUpdate] | None = None) -> None:
+        self._call("updateTypeGroups", [self._session_token(), type_group_updates], None)
 
-    def updateVocabularies(self, vocabulary_updates: list["VocabularyUpdate"] | None = None) -> None:
-        return self._call("updateVocabularies", [self._session_token(), vocabulary_updates], None)
+    def updateVocabularies(self, vocabulary_updates: list[VocabularyUpdate] | None = None) -> None:
+        self._call("updateVocabularies", [self._session_token(), vocabulary_updates], None)
 
-    def updateVocabularyTerms(self, vocabulary_term_updates: list["VocabularyTermUpdate"] | None = None) -> None:
-        return self._call("updateVocabularyTerms", [self._session_token(), vocabulary_term_updates], None)
+    def updateVocabularyTerms(self, vocabulary_term_updates: list[VocabularyTermUpdate] | None = None) -> None:
+        self._call("updateVocabularyTerms", [self._session_token(), vocabulary_term_updates], None)
 
 
 class GeneratedDataStoreServerApi:
-    """Generated V3 methods. ``_call`` is supplied by the concrete client."""
+    """Generated V3 methods. The concrete client supplies the two hooks."""
 
     def _call(self, method: str, params: list[Any], return_type: str | None) -> Any:
         raise NotImplementedError
 
-    def createDataSets(self, new_data_sets: list["FullDataSetCreation"] | None = None) -> list["DataSetPermId"]:
-        return self._call("createDataSets", [self._session_token(), new_data_sets], "DataSetPermId")
+    def _session_token(self) -> str:
+        raise NotImplementedError
 
-    def createFastDownloadSession(self, file_ids: list[Any] | None = None, options: "FastDownloadSessionOptions" | None = None) -> "FastDownloadSession":
-        return self._call("createFastDownloadSession", [self._session_token(), file_ids, options], "FastDownloadSession")
+    def createDataSets(self, new_data_sets: list[FullDataSetCreation] | None = None) -> list[DataSetPermId]:
+        return cast(list[DataSetPermId], self._call("createDataSets", [self._session_token(), new_data_sets], "DataSetPermId"))
 
-    def createUploadedDataSet(self, new_data_set: "UploadedDataSetCreation" | None = None) -> "DataSetPermId":
-        return self._call("createUploadedDataSet", [self._session_token(), new_data_set], "DataSetPermId")
+    def createFastDownloadSession(self, file_ids: list[Any] | None = None, options: FastDownloadSessionOptions | None = None) -> FastDownloadSession:
+        return cast(FastDownloadSession, self._call("createFastDownloadSession", [self._session_token(), file_ids, options], "FastDownloadSession"))
 
-    def downloadFiles(self, file_ids: list[Any] | None = None, download_options: "DataSetFileDownloadOptions" | None = None) -> Any:
+    def createUploadedDataSet(self, new_data_set: UploadedDataSetCreation | None = None) -> DataSetPermId:
+        return cast(DataSetPermId, self._call("createUploadedDataSet", [self._session_token(), new_data_set], "DataSetPermId"))
+
+    def downloadFiles(self, file_ids: list[Any] | None = None, download_options: Any | None = None) -> Any:
         return self._call("downloadFiles", [self._session_token(), file_ids, download_options], None)
 
-    def executeCustomDSSService(self, service_id: "ICustomDSSServiceId" | None = None, options: "CustomDSSServiceExecutionOptions" | None = None) -> Any:
+    def executeCustomDSSService(self, service_id: ICustomDSSServiceId | None = None, options: CustomDSSServiceExecutionOptions | None = None) -> Any:
         return self._call("executeCustomDSSService", [self._session_token(), service_id, options], None)
 
     def getMajorVersion(self) -> int:
-        return self._call("getMajorVersion", [], None)
+        return cast(int, self._call("getMajorVersion", [], None))
 
     def getMinorVersion(self) -> int:
-        return self._call("getMinorVersion", [], None)
+        return cast(int, self._call("getMinorVersion", [], None))
 
-    def searchFiles(self, search_criteria: "DataSetFileSearchCriteria" | None = None, fetch_options: "DataSetFileFetchOptions" | None = None) -> "SearchResult"["DataSetFile"]:
-        return self._call("searchFiles", [self._session_token(), search_criteria, fetch_options], "SearchResult")
+    def searchFiles(self, search_criteria: DataSetFileSearchCriteria | None = None, fetch_options: DataSetFileFetchOptions | None = None) -> SearchResult[DataSetFile]:
+        return cast(SearchResult[DataSetFile], self._call("searchFiles", [self._session_token(), search_criteria, fetch_options], "SearchResult"))
