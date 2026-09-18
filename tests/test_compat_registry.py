@@ -1,0 +1,81 @@
+"""The table-driven ``get_x`` / ``get_xs`` pairs.
+
+pybis exposes the same getter pair per entity, differing only in criteria class, fetch options and
+facade method, so they are described once in ``registry.py`` and attached from one implementation.
+These tests guard the table against the generated API drifting away from it.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from llpybis._generated import dto
+from llpybis._generated.facade import GeneratedApplicationServerApi
+from llpybis.compat import Openbis
+from llpybis.compat.generated_getters import _apply_identifier, family_names
+from llpybis.compat.registry import ALIASES, FAMILIES
+from llpybis.errors import LLPybisError
+from llpybis.serialization import serialize
+
+
+def test_every_family_names_real_generated_classes():
+    """A typo in the table would otherwise only surface on a live call."""
+    for family in FAMILIES:
+        assert hasattr(dto, family.criteria), f"{family.singular}: {family.criteria}"
+        assert hasattr(dto, family.fetch_options), f"{family.singular}: {family.fetch_options}"
+        assert hasattr(GeneratedApplicationServerApi, family.search_method), family.search_method
+        if family.id_class is not None:
+            assert hasattr(dto, family.id_class), family.id_class
+
+
+def test_all_registry_getters_are_installed():
+    for name in family_names():
+        assert hasattr(Openbis, name), name
+
+
+def test_aliases_point_at_their_target():
+    for alias, target in ALIASES.items():
+        assert getattr(Openbis, alias) is getattr(Openbis, target)
+
+
+def test_hand_written_methods_win_over_the_table():
+    """get_samples is irregular and stays hand-written."""
+    assert "get_samples" in vars(Openbis)
+    assert "get_experiments" in vars(Openbis)
+
+
+@pytest.mark.parametrize("singular", [f.singular for f in FAMILIES])
+def test_identifier_lookup_produces_a_criterion(singular: str):
+    """Criteria with no condition make the server answer 500, so every family must add one."""
+    family = next(f for f in FAMILIES if f.singular == singular)
+    criteria = getattr(dto, family.criteria)()
+    # A techId family needs a numeric key; everything else takes a code-like string.
+    key = 1 if (family.id_class or "").endswith("TechId") else "X"
+    _apply_identifier(criteria, family, key)
+
+    wire = serialize(criteria)
+    assert isinstance(wire, dict)
+    assert wire.get("criteria"), f"{singular} produced no search criterion"
+
+
+def test_id_object_families_wrap_the_key():
+    """Role assignments and deletions are matched by an id object, not a string."""
+    family = next(f for f in FAMILIES if f.singular == "role_assignment")
+    criteria = getattr(dto, family.criteria)()
+    _apply_identifier(criteria, family, 64)
+
+    criterion = serialize(criteria)["criteria"][0]
+    assert criterion["@type"].endswith("IdSearchCriteria")
+    assert criterion["id"]["techId"] == 64
+
+
+def test_unmatchable_identifier_raises_instead_of_searching_for_everything():
+    family = next(f for f in FAMILIES if f.singular == "vocabulary")._replace(
+        identifier="nonsense", id_class=None
+    )
+
+    class Bare:
+        pass
+
+    with pytest.raises(LLPybisError, match="cannot be looked up"):
+        _apply_identifier(Bare(), family, "X")

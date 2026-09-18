@@ -378,6 +378,10 @@ public class Emitter
                 case SET_FIELD_VALUE -> emitSetFieldValue(sb, m, name, body);
                 case SET_OPERATOR -> emitSetOperator(sb, m, name, body);
                 case ASSIGN_AND_RETURN -> emitAssignAndReturn(sb, name, returnType, body);
+                // IdSearchCriteria.thatEquals(id) is a plain assignment, but the reflector files
+                // every that*/with* under builders, so it must be handled here as well.
+                case SETTER -> emitNamedSetter(sb, m, name, body);
+                case GETTER -> emitNamedGetter(sb, m, name, body);
                 case UNKNOWN -> emitUnimplemented(sb, name, body);
                 default -> { }
             }
@@ -393,6 +397,26 @@ public class Emitter
             {
                 case GUARDED_GETTER -> emitGuardedGetter(sb, m, name, body);
                 case MULTI_SETTER -> emitMultiSetter(sb, m, name, body);
+                // A plain getter/setter whose name is not get*/set* would otherwise be dropped:
+                // IdSearchCriteria.thatEquals(id) is just `this.id = id`.
+                case SETTER -> {
+                    if (!isAccessorOf(m, name) && !m.builders.containsKey(name))
+                    {
+                        emitNamedSetter(sb, m, name, body);
+                    }
+                }
+                case GETTER -> {
+                    if (!isAccessorOf(m, name) && !m.builders.containsKey(name))
+                    {
+                        emitNamedGetter(sb, m, name, body);
+                    }
+                }
+                case CONSTANT -> {
+                    if (!m.builders.containsKey(name))
+                    {
+                        emitConstant(sb, name, body);
+                    }
+                }
                 // Reflection reports withOrOperator as declared on an abstract base, so it never
                 // reaches the builder table; drive it from the analysed body instead.
                 case SET_OPERATOR -> {
@@ -557,6 +581,57 @@ public class Emitter
         }
     }
 
+    /** A body that returns a fixed value: {@code NoSampleSearchCriteria.isNegated()} is false. */
+    private void emitConstant(StringBuilder sb, String name, MethodBody body)
+    {
+        String value = switch (body.target)
+        {
+            case "true" -> "True";
+            case "false" -> "False";
+            default -> "None";
+        };
+        sb.append("\n    def ").append(Naming.attr(name)).append("(self) -> Any:\n");
+        sb.append("        return ").append(value).append("\n");
+    }
+
+    /** A setter that is not named set*, so the accessor pass does not cover it. */
+    private void emitNamedSetter(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    {
+        if (body.field == null || !hasField(m, body.field))
+        {
+            return;
+        }
+        sb.append("\n    def ").append(Naming.attr(name)).append("(self, value: Any) -> None:\n");
+        sb.append("        self.").append(attrFor(m, body.field)).append(" = value\n");
+    }
+
+    /** A getter whose name follows no accessor convention. */
+    private void emitNamedGetter(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    {
+        // Skip a read of something that is not an instance field: serialVersionUID is static,
+        // so the reflector rightly never recorded it.
+        if (body.field == null || !hasField(m, body.field))
+        {
+            return;
+        }
+        sb.append("\n    def ").append(Naming.attr(name)).append("(self) -> Any:\n");
+        sb.append("        return self.").append(attrFor(m, body.field)).append("\n");
+    }
+
+    /** Whether a field exists on this model or any of its bases. */
+    private boolean hasField(TypeModel m, String field)
+    {
+        for (TypeModel c = m; c != null;
+                c = c.superJavaName == null ? null : types.get(c.superJavaName))
+        {
+            if (c.fields.containsKey(field))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void emitHasCheck(StringBuilder sb, String name, MethodBody body)
     {
         sb.append("\n    def ").append(name).append("(self) -> bool:\n");
@@ -675,6 +750,12 @@ public class Emitter
                 c = c.superJavaName == null ? null : types.get(c.superJavaName))
         {
             MethodBody body = analyzer.get(c.pythonName, method);
+            if (body == null)
+            {
+                // The analyser keys on the Java file name, which differs from the Python name for
+                // the two collision-renamed classes (DatasetExternalDmsSearchCriteria).
+                body = analyzer.get(javaSimpleName(c), method);
+            }
             if (body != null && body.kind != MethodBody.Kind.UNKNOWN)
             {
                 return body;
@@ -683,9 +764,22 @@ public class Emitter
         return null;
     }
 
+    private static String javaSimpleName(TypeModel m)
+    {
+        String n = m.javaName;
+        int dollar = n.lastIndexOf('$');
+        return dollar >= 0 ? n.substring(dollar + 1) : n.substring(n.lastIndexOf('.') + 1);
+    }
+
     private Map<String, MethodBody> bodiesFor(TypeModel m)
     {
-        return analyzer == null ? Map.of() : analyzer.forClass(m.pythonName);
+        if (analyzer == null)
+        {
+            return Map.of();
+        }
+        Map<String, MethodBody> out = new TreeMap<>(analyzer.forClass(javaSimpleName(m)));
+        out.putAll(analyzer.forClass(m.pythonName));
+        return out;
     }
 
     /** Parents before children so a Python base class is always already defined. */

@@ -16,7 +16,7 @@ from typing import Any, Sequence
 from .._generated import dto
 from ..client import Openbis as _TypedOpenbis
 from ..errors import LLPybisError
-from . import search
+from . import generated_getters, search
 from .entities import DataSet, Experiment, Project, Sample, Space, _code_of
 from .things import Things
 
@@ -378,6 +378,10 @@ class Openbis(_TypedOpenbis):
         entity = wrapper(self, type_=getattr(data, "type", None))
         entity._set_data(data)
         return entity
+
+
+# The regular get_x/get_xs pairs come from the registry; a hand-written method above wins.
+_INSTALLED_GETTERS = generated_getters.install(Openbis)
 
 
 def _single(found: Things, only_data: bool, entity: str, wanted: Any) -> Any:

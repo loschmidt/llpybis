@@ -16,6 +16,8 @@ public class MethodBody
     {
         /** {@code return this.field;} */
         GETTER,
+        /** {@code return false;} / {@code return null;} — a fixed answer, not a field. */
+        CONSTANT,
         /** {@code this.field = value;} */
         SETTER,
         /** A setter assigning several fields, e.g. {@code value = v; isModified = true;}. */

@@ -267,6 +267,9 @@ class AttachmentFetchOptions(FetchOptions[Any]):
         setattr(self, "registrator", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasContent(self) -> bool:
         return getattr(self, "content", None) is not None
 
@@ -705,6 +708,9 @@ class AuthorizationGroupFetchOptions(FetchOptions[Any]):
         setattr(self, "users", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
 
@@ -822,6 +828,9 @@ class AbstractSearchCriteria(ISearchCriteria, DtoBase):
     """as.dto.common.search.AbstractSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.AbstractSearchCriteria"
+
+    def isNegated(self) -> Any:
+        return False
 
 
 class AbstractCompositeSearchCriteria(AbstractSearchCriteria):
@@ -992,6 +1001,12 @@ class AuthorizationGroupUpdate(IMetaDataUpdateHolder, IObjectUpdate[Any], DtoBas
 
     def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
+
+    def getAuthorizationGroupId(self) -> Any:
+        return self.groupId
+
+    def setAuthorizationGroupId(self, value: Any) -> None:
+        self.groupId = value
 
     def setDescription(self, value: Any) -> None:
         self._field_update("description").setValue(value)
@@ -1424,17 +1439,32 @@ class AbstractEntity(AbstractEntityPropertyHolder, Generic[_T0]):
         self._require_fetched("hasProperties", "properties")
         return self.properties
 
+    def setProperties(self, value: Any) -> None:
+        self.properties = value
+
 
 class AbstractEntityCreation(AbstractEntityPropertyHolder):
     """as.dto.common.entity.AbstractEntityCreation"""
 
     JSON_TYPE = "as.dto.common.entity.AbstractEntityCreation"
 
+    def getProperties(self) -> Any:
+        return self.properties
+
+    def setProperties(self, value: Any) -> None:
+        self.properties = value
+
 
 class AbstractEntityUpdate(AbstractEntityPropertyHolder):
     """as.dto.common.entity.AbstractEntityUpdate"""
 
     JSON_TYPE = "as.dto.common.entity.AbstractEntityUpdate"
+
+    def getProperties(self) -> Any:
+        return self.properties
+
+    def setProperties(self, value: Any) -> None:
+        self.properties = value
 
 
 class AbstractEntityFetchOptions(FetchOptions[Any], Generic[_T0]):
@@ -1479,6 +1509,12 @@ class EmptyFetchOptions(FetchOptions[Any]):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
+
+    def getSortBy(self) -> Any:
+        return None
+
+    def sortBy(self) -> Any:
+        return None
 
 
 class EntitySortOptions(SortOptions[Any], Generic[_T0]):
@@ -1967,10 +2003,16 @@ class Spreadsheet(DtoBase):
             "Spreadsheet.getFormulas is not ported: its Java body has a shape the generator does not recognise."
         )
 
+    def getMetaData(self) -> Any:
+        return self.meta
+
     def getRowCount(self) -> Any:
         raise NotImplementedError(
             "Spreadsheet.getRowCount is not ported: its Java body has a shape the generator does not recognise."
         )
+
+    def setMetaData(self, value: Any) -> None:
+        self.meta = value
 
 
 class AbstractValue(DtoBase, Generic[_T0]):
@@ -2505,6 +2547,9 @@ class IdSearchCriteria(AbstractSearchCriteria, Generic[_T0]):
     def setId(self, value: Any | None) -> None:
         self.id = value
 
+    def thatEquals(self, value: Any) -> None:
+        self.id = value
+
 
 class IdentifierSearchCriteria(StringFieldSearchCriteria):
     """as.dto.common.search.IdentifierSearchCriteria"""
@@ -2863,6 +2908,9 @@ class FieldUpdateValue(DtoBase, Generic[_T0]):
 
     def getValue(self) -> Any | None:
         return self.value
+
+    def isModified(self) -> Any:
+        return self.isModified_
 
     def setValue(self, value: Any) -> None:
         self.value = value
@@ -4518,6 +4566,9 @@ class DataSetFetchOptions(AbstractEntityFetchOptions[Any]):
         setattr(self, "unknownHistory", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasChildren(self) -> bool:
         return getattr(self, "children", None) is not None
 
@@ -4641,6 +4692,9 @@ class DataSetTypeFetchOptions(FetchOptions[Any]):
         setattr(self, "validationPlugin", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasPropertyAssignments(self) -> bool:
         return getattr(self, "propertyAssignments", None) is not None
 
@@ -4684,6 +4738,9 @@ class LinkedDataFetchOptions(FetchOptions[Any]):
         setattr(self, "externalDms", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasExternalDms(self) -> bool:
         return getattr(self, "externalDms", None) is not None
 
@@ -4709,6 +4766,9 @@ class LocatorTypeFetchOptions(FetchOptions[Any]):
 
     def setSort(self, value: LocatorTypeSortOptions | None) -> None:
         self.sort = value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
 
 class LocatorTypeSortOptions(SortOptions[Any]):
@@ -4761,6 +4821,9 @@ class PhysicalDataFetchOptions(FetchOptions[Any]):
         setattr(self, "storageFormat", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasLocatorType(self) -> bool:
         return getattr(self, "locatorType", None) is not None
 
@@ -4789,6 +4852,9 @@ class StorageFormatFetchOptions(FetchOptions[Any]):
 
     def setSort(self, value: StorageFormatSortOptions | None) -> None:
         self.sort = value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
 
 class StorageFormatSortOptions(SortOptions[Any]):
@@ -5168,6 +5234,21 @@ class DatasetExternalDmsSearchCriteria(AbstractObjectSearchCriteria[Any]):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.operator = kwargs.get("operator", "AND")
+
+    def withAddress(self) -> AddressSearchCriteria:
+        return self._with_criterion(AddressSearchCriteria)
+
+    def withCode(self) -> CodeSearchCriteria:
+        return self._with_criterion(CodeSearchCriteria)
+
+    def withCodes(self) -> CodesSearchCriteria:
+        return self._with_criterion(CodesSearchCriteria)
+
+    def withLabel(self) -> LabelSearchCriteria:
+        return self._with_criterion(LabelSearchCriteria)
+
+    def withType(self) -> ExternalDmsTypeSearchCriteria:
+        return self._with_criterion(ExternalDmsTypeSearchCriteria)
 
 
 class GitCommitHashSearchCriteria(StringFieldSearchCriteria):
@@ -5663,6 +5744,9 @@ class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpd
     def getAccessDate(self) -> FieldUpdateValue[datetime] | None:
         return self.accessDate
 
+    def freeze(self, value: Any) -> None:
+        self.freeze_ = value
+
     def freezeForChildren(self) -> None:
         self.freeze_ = True
         self.freezeForChildren_ = True
@@ -5693,6 +5777,21 @@ class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpd
 
     def setSampleId(self, value: Any) -> None:
         self._field_update("sampleId").setValue(value)
+
+    def shouldBeFrozen(self) -> Any:
+        return self.freeze_
+
+    def shouldBeFrozenForChildren(self) -> Any:
+        return self.freezeForChildren_
+
+    def shouldBeFrozenForComponents(self) -> Any:
+        return self.freezeForComponents_
+
+    def shouldBeFrozenForContainers(self) -> Any:
+        return self.freezeForContainers_
+
+    def shouldBeFrozenForParents(self) -> Any:
+        return self.freezeForParents_
 
 
 class LinkedDataUpdate(IUpdate, DtoBase):
@@ -5922,6 +6021,9 @@ class DataStoreFetchOptions(FetchOptions[Any]):
 
     def setSort(self, value: DataStoreSortOptions | None) -> None:
         self.sort = value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
 
 class DataStoreSortOptions(SortOptions[Any]):
@@ -6185,6 +6287,9 @@ class DeletionFetchOptions(FetchOptions[Any]):
         setattr(self, "deletedObjects", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasDeletedObjects(self) -> bool:
         return getattr(self, "deletedObjects", None) is not None
 
@@ -6374,6 +6479,9 @@ class EntityTypeFetchOptions(FetchOptions[Any]):
     def withPropertyAssignmentsUsing(self, value: PropertyAssignmentFetchOptions) -> PropertyAssignmentFetchOptions:
         setattr(self, "propertyAssignments", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasPropertyAssignments(self) -> bool:
         return getattr(self, "propertyAssignments", None) is not None
@@ -6635,6 +6743,9 @@ class EventFetchOptions(FetchOptions[Any]):
     def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
@@ -7548,6 +7659,9 @@ class ExperimentFetchOptions(AbstractEntityFetchOptions[Any]):
         setattr(self, "unknownHistory", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasAttachments(self) -> bool:
         return getattr(self, "attachments", None) is not None
 
@@ -7643,6 +7757,9 @@ class ExperimentTypeFetchOptions(FetchOptions[Any]):
     def withValidationPluginUsing(self, value: PluginFetchOptions) -> PluginFetchOptions:
         setattr(self, "validationPlugin", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasPropertyAssignments(self) -> bool:
         return getattr(self, "propertyAssignments", None) is not None
@@ -7760,6 +7877,9 @@ class NoExperimentSearchCriteria(ISearchCriteria, DtoBase):
     """as.dto.experiment.search.NoExperimentSearchCriteria"""
 
     JSON_TYPE = "as.dto.experiment.search.NoExperimentSearchCriteria"
+
+    def isNegated(self) -> Any:
+        return False
 
 
 class SearchExperimentTypesOperation(SearchObjectsOperation[Any, Any]):
@@ -7919,8 +8039,20 @@ class ExperimentUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntity
         self.freezeForSamples_ = True
         self.immutableData = True
 
+    def makeDataImmutable(self, value: Any) -> None:
+        self.immutableData = value
+
     def setProjectId(self, value: Any) -> None:
         self._field_update("projectId").setValue(value)
+
+    def shouldBeFrozen(self) -> Any:
+        return self.freeze_
+
+    def shouldBeFrozenForDataSets(self) -> Any:
+        return self.freezeForDataSets_
+
+    def shouldBeFrozenForSamples(self) -> Any:
+        return self.freezeForSamples_
 
 
 class UpdateExperimentTypesOperation(UpdateObjectsOperation[Any]):
@@ -8019,6 +8151,12 @@ class AllFields(IExportableFields, DtoBase):
     """as.dto.exporter.data.AllFields"""
 
     JSON_TYPE = "as.dto.exporter.data.AllFields"
+
+    def getAttributes(self) -> Any:
+        return None
+
+    def getProperties(self) -> Any:
+        return None
 
 
 class Attribute(str, Enum):
@@ -8403,6 +8541,9 @@ class ExternalDmsFetchOptions(FetchOptions[Any]):
     def setSort(self, value: ExternalDmsSortOptions | None) -> None:
         self.sort = value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
 
 class ExternalDmsSortOptions(SortOptions[Any]):
     """as.dto.externaldms.fetchoptions.ExternalDmsSortOptions"""
@@ -8680,6 +8821,9 @@ class GlobalSearchObjectFetchOptions(FetchOptions[Any]):
         setattr(self, "sample", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasDataSet(self) -> bool:
         return getattr(self, "dataSet", None) is not None
 
@@ -8757,6 +8901,9 @@ class GlobalSearchObjectKindCriteria(AbstractSearchCriteria):
         return self.objectKinds
 
     def setObjectKinds(self, value: list[GlobalSearchObjectKind] | None) -> None:
+        self.objectKinds = value
+
+    def thatIn(self, value: Any) -> None:
         self.objectKinds = value
 
 
@@ -8979,6 +9126,9 @@ class HistoryEntryFetchOptions(FetchOptions[Any]):
     def withAuthorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "author", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasAuthor(self) -> bool:
         return getattr(self, "author", None) is not None
@@ -9223,6 +9373,9 @@ class ObjectKindModificationFetchOptions(FetchOptions[Any]):
     def setSort(self, value: ObjectKindModificationSortOptions | None) -> None:
         self.sort = value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
 
 class ObjectKindModificationSortOptions(SortOptions[Any]):
     """as.dto.objectkindmodification.fetchoptions.ObjectKindModificationSortOptions"""
@@ -9243,6 +9396,9 @@ class ObjectKindCriteria(AbstractSearchCriteria):
         return self.objectKinds
 
     def setObjectKinds(self, value: list[ObjectKind] | None) -> None:
+        self.objectKinds = value
+
+    def thatIn(self, value: Any) -> None:
         self.objectKinds = value
 
 
@@ -9275,6 +9431,9 @@ class OperationKindCriteria(AbstractSearchCriteria):
         return self.operationKinds
 
     def setOperationKinds(self, value: list[OperationKind] | None) -> None:
+        self.operationKinds = value
+
+    def thatIn(self, value: Any) -> None:
         self.operationKinds = value
 
 
@@ -9825,6 +9984,9 @@ class OperationExecutionDetailsFetchOptions(FetchOptions[Any]):
         setattr(self, "results", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasError(self) -> bool:
         return getattr(self, "error", None) is not None
 
@@ -9916,6 +10078,9 @@ class OperationExecutionFetchOptions(FetchOptions[Any]):
         setattr(self, "summary", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasDetails(self) -> bool:
         return getattr(self, "details", None) is not None
 
@@ -9944,6 +10109,9 @@ class OperationExecutionNotificationFetchOptions(FetchOptions[Any]):
 
     def setSort(self, value: OperationExecutionNotificationSortOptions | None) -> None:
         self.sort = value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
 
 class OperationExecutionNotificationSortOptions(SortOptions[Any]):
@@ -10029,6 +10197,9 @@ class OperationExecutionSummaryFetchOptions(FetchOptions[Any]):
     def withResultsUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "results", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasError(self) -> bool:
         return getattr(self, "error", None) is not None
@@ -10127,6 +10298,18 @@ class OperationExecutionUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def setDeleteDetailsRequested(self, value: bool | None) -> None:
         self.deleteDetailsRequested = value
+
+    def deleteDetails(self, value: Any) -> None:
+        self.deleteDetailsRequested = value
+
+    def deleteSummary(self, value: Any) -> None:
+        self.deleteSummaryRequested = value
+
+    def isDeleteDetails(self) -> Any:
+        return self.deleteDetailsRequested
+
+    def isDeleteSummary(self) -> Any:
+        return self.deleteSummaryRequested
 
     def setDescription(self, value: Any) -> None:
         self._field_update("description").setValue(value)
@@ -10364,6 +10547,9 @@ class PersonalAccessTokenFetchOptions(FetchOptions[Any]):
     def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasModifier(self) -> bool:
         return getattr(self, "modifier", None) is not None
@@ -10790,6 +10976,12 @@ class PersonFetchOptions(FetchOptions[Any]):
     def withWebAppSettingsUsing(self, value: dict[str, WebAppSettingsFetchOptions]) -> dict[str, WebAppSettingsFetchOptions]:
         setattr(self, "webAppSettings", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
+
+    def hasAllWebAppSettings(self) -> Any:
+        return self.allWebAppSettings
 
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
@@ -11273,6 +11465,12 @@ class EntityValidationPluginEvaluationOptions(PluginEvaluationOptions):
     def setIsNew(self, value: bool | None) -> None:
         self.isNew_ = value
 
+    def isNew(self) -> Any:
+        return self.isNew_
+
+    def setNew(self, value: Any) -> None:
+        self.isNew_ = value
+
 
 class EntityValidationPluginEvaluationResult(PluginEvaluationResult):
     """as.dto.plugin.evaluate.EntityValidationPluginEvaluationResult"""
@@ -11372,6 +11570,9 @@ class PluginFetchOptions(FetchOptions[Any]):
     def withScriptUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "script", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
@@ -11963,6 +12164,9 @@ class ProjectFetchOptions(FetchOptions[Any]):
         setattr(self, "unknownHistory", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasAttachments(self) -> bool:
         return getattr(self, "attachments", None) is not None
 
@@ -12042,6 +12246,9 @@ class NoProjectSearchCriteria(ISearchCriteria, DtoBase):
     """as.dto.project.search.NoProjectSearchCriteria"""
 
     JSON_TYPE = "as.dto.project.search.NoProjectSearchCriteria"
+
+    def isNegated(self) -> Any:
+        return False
 
 
 class ProjectSearchCriteria(AbstractObjectSearchCriteria[Any]):
@@ -12137,6 +12344,9 @@ class ProjectUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setAttachments(self, value: AttachmentListUpdateValue | None) -> None:
         self.attachments = value
 
+    def freeze(self, value: Any) -> None:
+        self.freeze_ = value
+
     def freezeForExperiments(self) -> None:
         self.freeze_ = True
         self.freezeForExperiments_ = True
@@ -12150,6 +12360,15 @@ class ProjectUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def setSpaceId(self, value: Any) -> None:
         self._field_update("spaceId").setValue(value)
+
+    def shouldBeFrozen(self) -> Any:
+        return self.freeze_
+
+    def shouldBeFrozenForExperiments(self) -> Any:
+        return self.freezeForExperiments_
+
+    def shouldBeFrozenForSamples(self) -> Any:
+        return self.freezeForSamples_
 
 
 class UpdateProjectsOperation(UpdateObjectsOperation[Any]):
@@ -12749,6 +12968,9 @@ class PropertyAssignmentFetchOptions(FetchOptions[Any]):
         setattr(self, "semanticAnnotations", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasEntityType(self) -> bool:
         return getattr(self, "entityType", None) is not None
 
@@ -12852,6 +13074,9 @@ class PropertyTypeFetchOptions(FetchOptions[Any]):
     def withVocabularyUsing(self, value: VocabularyFetchOptions) -> VocabularyFetchOptions:
         setattr(self, "vocabulary", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
@@ -13058,6 +13283,12 @@ class PropertyTypeUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
+    def convertToDataType(self, value: Any) -> None:
+        self.dataType = value
+
+    def getDataTypeToBeConverted(self) -> Any:
+        return self.dataType
+
     def setDescription(self, value: Any) -> None:
         self._field_update("description").setValue(value)
 
@@ -13185,6 +13416,12 @@ class Query(IDescriptionHolder, IModificationDateHolder, IRegistrationDateHolder
     def getRegistrator(self) -> Person | None:
         self._require_fetched("hasRegistrator", "registrator")
         return self.registrator
+
+    def isPublic(self) -> Any:
+        return self.publicFlag
+
+    def setPublic(self, value: Any) -> None:
+        self.publicFlag = value
 
 
 class QueryDatabase(IPermIdHolder, ISpaceHolder, DtoBase):
@@ -13322,6 +13559,12 @@ class QueryCreation(ICreation, IObjectCreation, DtoBase):
         return self.publicFlag
 
     def setPublicFlag(self, value: bool | None) -> None:
+        self.publicFlag = value
+
+    def isPublic(self) -> Any:
+        return self.publicFlag
+
+    def setPublic(self, value: Any) -> None:
         self.publicFlag = value
 
 
@@ -13500,6 +13743,9 @@ class QueryDatabaseFetchOptions(FetchOptions[Any]):
         setattr(self, "space", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasSpace(self) -> bool:
         return getattr(self, "space", None) is not None
 
@@ -13539,6 +13785,9 @@ class QueryFetchOptions(FetchOptions[Any]):
     def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
@@ -13788,6 +14037,9 @@ class QueryUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def setPublicFlag(self, value: FieldUpdateValue[bool] | None) -> None:
         self.publicFlag = value
+
+    def isPublic(self) -> Any:
+        return self.publicFlag
 
     def setDatabaseId(self, value: Any) -> None:
         self._field_update("databaseId").setValue(value)
@@ -14131,6 +14383,9 @@ class RoleAssignmentFetchOptions(FetchOptions[Any]):
     def withUserUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "user", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasAuthorizationGroup(self) -> bool:
         return getattr(self, "authorizationGroup", None) is not None
@@ -15328,6 +15583,9 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
         setattr(self, "unknownHistory", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasAttachments(self) -> bool:
         return getattr(self, "attachments", None) is not None
 
@@ -15482,6 +15740,9 @@ class SampleTypeFetchOptions(FetchOptions[Any]):
         setattr(self, "validationPlugin", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasPropertyAssignments(self) -> bool:
         return getattr(self, "propertyAssignments", None) is not None
 
@@ -15609,6 +15870,9 @@ class NoSampleSearchCriteria(ISearchCriteria, DtoBase):
     """as.dto.sample.search.NoSampleSearchCriteria"""
 
     JSON_TYPE = "as.dto.sample.search.NoSampleSearchCriteria"
+
+    def isNegated(self) -> Any:
+        return False
 
 
 class NoSampleContainerSearchCriteria(NoSampleSearchCriteria):
@@ -15986,6 +16250,9 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
         self.freezeForParents_ = True
         self.immutableData = True
 
+    def makeDataImmutable(self, value: Any) -> None:
+        self.immutableData = value
+
     def setContainerId(self, value: Any) -> None:
         self._field_update("containerId").setValue(value)
 
@@ -15997,6 +16264,21 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
 
     def setSpaceId(self, value: Any) -> None:
         self._field_update("spaceId").setValue(value)
+
+    def shouldBeFrozen(self) -> Any:
+        return self.freeze_
+
+    def shouldBeFrozenForChildren(self) -> Any:
+        return self.freezeForChildren_
+
+    def shouldBeFrozenForComponents(self) -> Any:
+        return self.freezeForComponents_
+
+    def shouldBeFrozenForDataSets(self) -> Any:
+        return self.freezeForDataSets_
+
+    def shouldBeFrozenForParents(self) -> Any:
+        return self.freezeForParents_
 
 
 class UpdateSampleTypesOperation(UpdateObjectsOperation[Any]):
@@ -16278,6 +16560,9 @@ class SemanticAnnotationFetchOptions(FetchOptions[Any]):
     def withPropertyTypeUsing(self, value: PropertyTypeFetchOptions) -> PropertyTypeFetchOptions:
         setattr(self, "propertyType", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasEntityType(self) -> bool:
         return getattr(self, "entityType", None) is not None
@@ -17117,6 +17402,9 @@ class AggregationServiceFetchOptions(FetchOptions[Any]):
     def setSort(self, value: AggregationServiceSortOptions | None) -> None:
         self.sort = value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
 
 class AggregationServiceSortOptions(SortOptions[Any]):
     """as.dto.service.fetchoptions.AggregationServiceSortOptions"""
@@ -17139,6 +17427,9 @@ class CustomASServiceFetchOptions(FetchOptions[Any]):
 
     def setSort(self, value: CustomASServiceSortOptions | None) -> None:
         self.sort = value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
 
 class CustomASServiceSortOptions(SortOptions[Any]):
@@ -17163,6 +17454,9 @@ class ProcessingServiceFetchOptions(FetchOptions[Any]):
     def setSort(self, value: ProcessingServiceSortOptions | None) -> None:
         self.sort = value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
 
 class ProcessingServiceSortOptions(SortOptions[Any]):
     """as.dto.service.fetchoptions.ProcessingServiceSortOptions"""
@@ -17186,6 +17480,9 @@ class ReportingServiceFetchOptions(FetchOptions[Any]):
     def setSort(self, value: ReportingServiceSortOptions | None) -> None:
         self.sort = value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
 
 class ReportingServiceSortOptions(SortOptions[Any]):
     """as.dto.service.fetchoptions.ReportingServiceSortOptions"""
@@ -17208,6 +17505,9 @@ class SearchDomainServiceFetchOptions(FetchOptions[Any]):
 
     def setSort(self, value: SearchDomainServiceSortOptions | None) -> None:
         self.sort = value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
 
 class SearchDomainServiceSortOptions(SortOptions[Any]):
@@ -17528,6 +17828,9 @@ class SessionInformationFetchOptions(FetchOptions[Any]):
     def withPersonUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "person", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasCreatorPerson(self) -> bool:
         return getattr(self, "creatorPerson", None) is not None
@@ -17871,6 +18174,9 @@ class SpaceFetchOptions(FetchOptions[Any]):
         setattr(self, "samples", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasProjects(self) -> bool:
         return getattr(self, "projects", None) is not None
 
@@ -17920,6 +18226,9 @@ class NoSpaceSearchCriteria(ISearchCriteria, DtoBase):
     """as.dto.space.search.NoSpaceSearchCriteria"""
 
     JSON_TYPE = "as.dto.space.search.NoSpaceSearchCriteria"
+
+    def isNegated(self) -> Any:
+        return False
 
 
 class SearchSpacesOperation(SearchObjectsOperation[Any, Any]):
@@ -18001,6 +18310,9 @@ class SpaceUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setFreezeForSamples(self, value: bool | None) -> None:
         self.freezeForSamples_ = value
 
+    def freeze(self, value: Any) -> None:
+        self.freeze_ = value
+
     def freezeForProjects(self) -> None:
         self.freeze_ = True
         self.freezeForProjects_ = True
@@ -18011,6 +18323,15 @@ class SpaceUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def setDescription(self, value: Any) -> None:
         self._field_update("description").setValue(value)
+
+    def shouldBeFrozen(self) -> Any:
+        return self.freeze_
+
+    def shouldBeFrozenForProjects(self) -> Any:
+        return self.freezeForProjects_
+
+    def shouldBeFrozenForSamples(self) -> Any:
+        return self.freezeForSamples_
 
 
 class UpdateSpacesOperation(UpdateObjectsOperation[Any]):
@@ -18106,6 +18427,12 @@ class Tag(ICodeHolder, IDataSetsHolder, IDescriptionHolder, IExperimentsHolder, 
     def getSamples(self) -> list[Sample] | None:
         self._require_fetched("hasSamples", "samples")
         return self.samples
+
+    def isPrivate(self) -> Any:
+        return self.isPrivate_
+
+    def setPrivate(self, value: Any) -> None:
+        self.isPrivate_ = value
 
 
 class CreateTagsOperation(CreateObjectsOperation[Any]):
@@ -18253,6 +18580,9 @@ class TagFetchOptions(FetchOptions[Any]):
     def withSamplesUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "samples", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasDataSets(self) -> bool:
         return getattr(self, "dataSets", None) is not None
@@ -18717,6 +19047,9 @@ class TypeGroupAssignmentFetchOptions(FetchOptions[Any]):
         setattr(self, "typeGroup", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
 
@@ -18790,6 +19123,9 @@ class TypeGroupFetchOptions(FetchOptions[Any]):
     def withTypeGroupAssignmentsUsing(self, value: TypeGroupAssignmentFetchOptions) -> TypeGroupAssignmentFetchOptions:
         setattr(self, "typeGroupAssignments", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasModifier(self) -> bool:
         return getattr(self, "modifier", None) is not None
@@ -19440,6 +19776,9 @@ class VocabularyFetchOptions(FetchOptions[Any]):
         setattr(self, "terms", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
 
@@ -19496,6 +19835,9 @@ class VocabularyTermFetchOptions(FetchOptions[Any]):
     def withVocabularyUsing(self, value: VocabularyFetchOptions) -> VocabularyFetchOptions:
         setattr(self, "vocabulary", value)
         return value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
@@ -19897,6 +20239,12 @@ class WebAppSettingsFetchOptions(FetchOptions[Any]):
         setattr(self, "settings", value)
         return value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
+    def hasAllSettings(self) -> Any:
+        return self.allSettings
+
     def hasSetting(self, setting: Any) -> Any:
         raise NotImplementedError(
             "WebAppSettingsFetchOptions.hasSetting is not ported: its Java body has a shape the generator does not recognise."
@@ -20290,6 +20638,11 @@ class DssAbstractExecutionOptionsWithParameters(DtoBase, Generic[_T0, _T1]):
 
     def setParameters(self, value: dict[str, Any] | None) -> None:
         self.parameters = value
+
+    def withParameter(self, parameterName: Any, value: Any) -> Any:
+        raise NotImplementedError(
+            "AbstractExecutionOptionsWithParameters.withParameter is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class ExecuteCustomDSSServiceOperationResult(DssIOperationResult, DtoBase):

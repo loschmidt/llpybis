@@ -40,7 +40,11 @@ public class BodyAnalyzer
     private static final Pattern SET_FIELD_VALUE = Pattern.compile(
             "setFieldValue\\s*\\(\\s*new\\s+(\\w+)\\s*\\(");
 
+    /** {@code return this.field;} — a bare literal is a constant, not a field read. */
     private static final Pattern PLAIN_GETTER = Pattern.compile("^return\\s+(?:this\\.)?(\\w+);$");
+
+    private static final java.util.Set<String> JAVA_LITERALS =
+            java.util.Set.of("true", "false", "null");
 
     private static final Pattern PLAIN_SETTER = Pattern.compile("^this\\.(\\w+)\\s*=\\s*\\w+;$");
 
@@ -246,6 +250,11 @@ public class BodyAnalyzer
             Matcher getter = PLAIN_GETTER.matcher(lines.get(0));
             if (getter.matches())
             {
+                if (JAVA_LITERALS.contains(getter.group(1)))
+                {
+                    return new MethodBody(MethodBody.Kind.CONSTANT, null, null,
+                            getter.group(1), lines);
+                }
                 return new MethodBody(MethodBody.Kind.GETTER, getter.group(1), null, null, lines);
             }
             Matcher setter = PLAIN_SETTER.matcher(lines.get(0));
@@ -289,7 +298,7 @@ public class BodyAnalyzer
         for (String line : lines)
         {
             Matcher m = PLAIN_GETTER.matcher(line);
-            if (m.matches())
+            if (m.matches() && !JAVA_LITERALS.contains(m.group(1)))
             {
                 return m.group(1);
             }
