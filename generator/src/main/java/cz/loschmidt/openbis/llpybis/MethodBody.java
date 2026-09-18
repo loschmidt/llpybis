@@ -1,0 +1,81 @@
+package cz.loschmidt.openbis.llpybis;
+
+import java.util.List;
+
+/**
+ * What a Java method actually does, recognised from its body.
+ *
+ * <p>Reflection gives signatures but not behaviour, and inferring behaviour from a method's *name*
+ * is what produced a string of wrong emissions (an operator method treated as a criterion factory,
+ * a property builder that dropped the code it applies to). The generator therefore reads each body
+ * and classifies it; an unrecognised shape fails the build rather than being guessed at.
+ */
+public class MethodBody
+{
+    public enum Kind
+    {
+        /** {@code return this.field;} */
+        GETTER,
+        /** {@code this.field = value;} */
+        SETTER,
+        /** A setter assigning several fields, e.g. {@code value = v; isModified = true;}. */
+        MULTI_SETTER,
+        /** Throws {@code NotFetchedException} unless the fetch options requested the field. */
+        GUARDED_GETTER,
+        /** {@code if (f == null) { f = new T(); } return f;} — a fetch option. */
+        LAZY_INIT,
+        /** {@code return with(new T());} — appends a search criterion. */
+        ADD_CRITERION,
+        /** {@code setFieldValue(new SomeValue(x));} — a terminal comparison. */
+        SET_FIELD_VALUE,
+        /** {@code this.operator = OR; return this;} */
+        SET_OPERATOR,
+        /** {@code return field != null;} — whether a fetch option was requested. */
+        HAS_CHECK,
+        /** {@code this.field.setValue(x);} — marks a FieldUpdateValue modified. */
+        FIELD_UPDATE_SET,
+        /** {@code return field = fetchOptions;} — assigns sub-options and returns them. */
+        ASSIGN_AND_RETURN,
+        /** A single call to another method of the same object, or to super. */
+        DELEGATION,
+        /** Recognised, but deliberately not ported (toString/equals/hashCode). */
+        SKIP,
+        /** Not recognised — the generator reports these and fails. */
+        UNKNOWN,
+    }
+
+    public final Kind kind;
+
+    /** Field the method reads, writes or lazily creates. */
+    public final String field;
+
+    /** Type constructed by LAZY_INIT, ADD_CRITERION or SET_FIELD_VALUE. */
+    public final String constructedType;
+
+    /** Target of a DELEGATION, or the operator constant of SET_OPERATOR. */
+    public final String target;
+
+    /** Raw body lines, kept so an UNKNOWN can be reported usefully. */
+    public final List<String> lines;
+
+    public MethodBody(Kind kind, String field, String constructedType, String target,
+            List<String> lines)
+    {
+        this.kind = kind;
+        this.field = field;
+        this.constructedType = constructedType;
+        this.target = target;
+        this.lines = lines;
+    }
+
+    public static MethodBody of(Kind kind)
+    {
+        return new MethodBody(kind, null, null, null, List.of());
+    }
+
+    @Override
+    public String toString()
+    {
+        return kind + (field != null ? "(" + field + ")" : "");
+    }
+}

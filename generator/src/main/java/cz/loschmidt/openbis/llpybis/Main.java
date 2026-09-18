@@ -20,6 +20,13 @@ public class Main
 
     private static final String DSS_API = "ch.ethz.sis.openbis.generic.dssapi.v3.IDataStoreServerApi";
 
+    /**
+     * Bodies whose shape the generator does not recognise. These are genuinely bespoke methods
+     * (typed property accessors, Spreadsheet cells) that the compat layer hand-writes. The budget
+     * exists so a *new* unrecognised shape fails the build instead of being silently dropped.
+     */
+    private static final int UNKNOWN_BODY_BUDGET = 200;
+
     public static void main(String[] args) throws Exception
     {
         if (args.length < 3)
@@ -60,16 +67,27 @@ public class Main
                     "parameter names missing - recompile the API interfaces with -parameters");
         }
 
-        Path searchPackage = apiSource.resolve(
-                "ch/ethz/sis/openbis/generic/asapi/v3/dto/common/search");
-        Map<String, Map<String, String>> criterionValues = CriterionValues.parse(searchPackage);
-        System.err.println("  criterion value classes: " + criterionValues.size() + " base types");
-        if (criterionValues.isEmpty())
+        // Behaviour comes from the Java bodies, not from method names: see BodyAnalyzer.
+        Path dtoRoot = apiSource.resolve("ch/ethz/sis/openbis/generic/asapi/v3/dto");
+        BodyAnalyzer analyzer = new BodyAnalyzer(dtoRoot);
+        int unknown = analyzer.unknownMethods().size();
+        System.err.println("  method bodies: " + analyzer.size() + " analysed, " + unknown
+                + " of unrecognised shape");
+        if (analyzer.size() < 2000)
         {
-            throw new IllegalStateException("no that*-to-value mappings parsed from " + searchPackage);
+            throw new IllegalStateException("implausibly few method bodies parsed from " + dtoRoot);
+        }
+        if (unknown > UNKNOWN_BODY_BUDGET)
+        {
+            System.err.println("  unrecognised shapes (first 20):");
+            analyzer.unknownMethods().stream().limit(20)
+                    .forEach(u -> System.err.println("    " + u));
+            throw new IllegalStateException(
+                    "too many unrecognised method bodies: " + unknown + " > " + UNKNOWN_BODY_BUDGET
+                            + ". Teach BodyAnalyzer the new shape rather than guessing at it.");
         }
 
-        Emitter e = new Emitter(out, types, criterionValues);
+        Emitter e = new Emitter(out, types, analyzer);
         e.emitTypeTable();
         e.emitDtos();
         e.emitFacade(as, dss);

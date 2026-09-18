@@ -27,5 +27,13 @@ class NotLoggedIn(LLPybisError):
     """An API call needs a session token and none is set."""
 
 
+class NotFetchedException(LLPybisError):
+    """A field was read that the fetch options did not request.
+
+    Mirrors the Java client. Returning ``None`` instead would make an unfetched field look
+    identical to an empty one.
+    """
+
+
 class TransactionError(LLPybisError):
     """A two-phase-commit transaction could not be started, committed or rolled back."""

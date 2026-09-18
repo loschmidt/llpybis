@@ -19,18 +19,17 @@ public class Emitter
 
     private final Map<String, TypeModel> types;
 
-    /** {criteria class: {that*-method: value class}}, parsed from the Java sources. */
-    private final Map<String, Map<String, String>> criterionValues;
+    /** What each Java method body actually does, so behaviour is ported rather than guessed. */
+    private final BodyAnalyzer analyzer;
 
     /** Python names actually emitted, so a hint never names a class that does not exist. */
     private final java.util.Set<String> emittedNames = new java.util.HashSet<>();
 
-    public Emitter(Path out, Map<String, TypeModel> types,
-            Map<String, Map<String, String>> criterionValues)
+    public Emitter(Path out, Map<String, TypeModel> types, BodyAnalyzer analyzer)
     {
         this.out = out;
         this.types = types;
-        this.criterionValues = criterionValues;
+        this.analyzer = analyzer;
         for (TypeModel m : types.values())
         {
             emittedNames.add(m.pythonName);
@@ -111,7 +110,10 @@ public class Emitter
             {
                 for (String f : c.fields.keySet())
                 {
-                    if (!Naming.attr(f).equals(f))
+                    if (c.shadowedFields.contains(f))
+                    {
+                        esc.put(f + "_", f);
+                    } else if (!Naming.attr(f).equals(f))
                     {
                         esc.put(Naming.attr(f), f);
                     }
@@ -284,9 +286,8 @@ public class Emitter
             }
         }
 
-        Map<String, String> values = criterionValues.get(m.pythonName);
-        if (m.fields.isEmpty() && m.builders.isEmpty() && values == null
-                && inheritedConstants.isEmpty())
+        if (m.fields.isEmpty() && m.builders.isEmpty() && inheritedConstants.isEmpty()
+                && bodiesFor(m).isEmpty())
         {
             sb.append("\n");
             return;
@@ -304,7 +305,7 @@ public class Emitter
             }
             for (Map.Entry<String, String> f : m.fields.entrySet())
             {
-                String attr = Naming.attr(f.getKey());
+                String attr = attrFor(m, f.getKey());
                 String def = m.defaults.get(f.getKey());
                 String constant = m.constantDefaults.get(f.getKey());
                 sb.append("        self.").append(attr).append(": ")
@@ -325,114 +326,294 @@ public class Emitter
             for (Map.Entry<String, String> f : m.fields.entrySet())
             {
                 String cap = capitalize(f.getKey());
-                String attr = Naming.attr(f.getKey());
+                String attr = attrFor(m, f.getKey());
                 String hint = hint(f.getValue());
-                sb.append("\n    def get").append(cap).append("(self) -> ").append(hint).append(" | None:\n");
-                sb.append("        return self.").append(attr).append("\n");
-                sb.append("\n    def set").append(cap).append("(self, value: ").append(hint)
-                  .append(" | None) -> None:\n");
-                sb.append("        self.").append(attr).append(" = value\n");
+                // A guarded getter is emitted from its body below; do not also emit a plain one.
+                MethodBody getterBody = bodyOf(m, "get" + cap);
+                if (getterBody == null || getterBody.kind != MethodBody.Kind.GUARDED_GETTER)
+                {
+                    sb.append("\n    def get").append(cap).append("(self) -> ").append(hint)
+                      .append(" | None:\n");
+                    sb.append("        return self.").append(attr).append("\n");
+                }
+                MethodBody setterBody = bodyOf(m, "set" + cap);
+                if (setterBody == null
+                        || (setterBody.kind != MethodBody.Kind.FIELD_UPDATE_SET
+                            && setterBody.kind != MethodBody.Kind.MULTI_SETTER))
+                {
+                    sb.append("\n    def set").append(cap).append("(self, value: ").append(hint)
+                      .append(" | None) -> None:\n");
+                    sb.append("        self.").append(attr).append(" = value\n");
+                }
             }
         }
 
-        java.util.Set<String> inherited = new java.util.HashSet<>();
-        for (TypeModel c = m.superJavaName == null ? null : types.get(m.superJavaName);
-                c != null; c = c.superJavaName == null ? null : types.get(c.superJavaName))
-        {
-            inherited.addAll(c.fields.keySet());
-        }
-        emitBuilders(sb, m, inherited);
-
-        if (values != null)
-        {
-            for (Map.Entry<String, String> e : values.entrySet())
-            {
-                sb.append("\n    def ").append(e.getKey()).append("(self, value: Any) -> None:\n");
-                sb.append("        self._set_field_value(").append(e.getValue()).append(", value)\n");
-            }
-        }
+        emitPortedMethods(sb, m);
         sb.append("\n");
     }
 
     /**
-     * Two different Java behaviours hide behind a {@code with*} name, and conflating them silently
-     * produces requests the server ignores:
-     * <ul>
-     * <li>a fetch option assigns a real field lazily ({@code SampleFetchOptions.withType()} sets
-     * {@code type}), so it must be emitted as a lazily-created attribute;</li>
-     * <li>a search criterion appends to the inherited {@code criteria} list
-     * ({@code withCode()} -> {@code with(new CodeSearchCriteria())}).</li>
-     * </ul>
-     * A terminal {@code that*} returns void in Java and sets {@code fieldValue}.
+     * Emits each method from what its Java body actually does.
+     *
+     * <p>Behaviour is never inferred from a method's name: that produced an operator method
+     * emitted as a criterion factory, a property builder that dropped its argument, and a missing
+     * {@code fieldType}. {@link BodyAnalyzer} classifies the body and an unrecognised shape is
+     * reported by {@link Main} rather than guessed at.
      */
-    private void emitBuilders(StringBuilder sb, TypeModel m, java.util.Set<String> inherited)
+    private void emitPortedMethods(StringBuilder sb, TypeModel m)
     {
-        for (Map.Entry<String, String> b : m.builders.entrySet())
+        for (Map.Entry<String, String> entry : m.builders.entrySet())
         {
-            String name = b.getKey();
-            String ret = b.getValue();
-            if (!Naming.isDto(ret))
+            String name = entry.getKey();
+            String returnType = entry.getValue();
+            MethodBody body = bodyOf(m, name);
+            if (body == null)
             {
+                // Inherited from a base whose source declares it; the base emits it.
                 continue;
             }
-            String cls = Naming.pythonClassName(ret);
-            String field = uncapitalize(name.startsWith("with") ? name.substring(4) : name);
-            boolean isField = m.fields.containsKey(field) || inherited.contains(field);
-            String argType = m.builderArgs.get(name);
-
-            // `withXUsing(fetchOptions)` assigns the sub-options rather than creating them.
-            if (argType != null && name.endsWith("Using"))
+            switch (body.kind)
             {
-                String target = uncapitalize(name.substring(4, name.length() - 5));
-                sb.append("\n    def ").append(name).append("(self, value: ")
-                  .append(hint(argType)).append(") -> None:\n");
-                sb.append("        setattr(self, ").append(q(target)).append(", value)\n");
-                continue;
-            }
-
-            // withOrOperator()/withAndOperator() return *self* to set the composite operator;
-            // treating them as criterion factories would append a bogus criterion.
-            if (name.equals("withOrOperator") || name.equals("withAndOperator"))
-            {
-                String op = name.equals("withOrOperator") ? "OR" : "AND";
-                StringBuilder selfHint = new StringBuilder(m.pythonName);
-                if (m.typeParameterCount > 0)
-                {
-                    selfHint.append("[");
-                    for (int i = 0; i < m.typeParameterCount; i++)
-                    {
-                        selfHint.append(i == 0 ? "" : ", ").append("Any");
-                    }
-                    selfHint.append("]");
-                }
-                sb.append("\n    def ").append(name).append("(self) -> \"")
-                  .append(selfHint).append("\":\n");
-                sb.append("        setattr(self, \"operator\", ").append(q(op)).append(")\n");
-                sb.append("        return self\n");
-                continue;
-            }
-
-            // The annotation may need type arguments; the constructor call must not have them.
-            sb.append("\n    def ").append(name).append("(self");
-            if (argType != null)
-            {
-                sb.append(", value: ").append(hint(argType));
-            }
-            sb.append(") -> ").append(hint(ret)).append(":\n");
-            if (argType != null)
-            {
-                // withProperty("CODE") names the field the criterion applies to.
-                sb.append("        return self._with_criterion(").append(cls)
-                  .append(", value)\n");
-            } else if (isField)
-            {
-                sb.append("        return self._with_field(").append(q(field)).append(", ")
-                  .append(cls).append(")\n");
-            } else
-            {
-                sb.append("        return self._with_criterion(").append(cls).append(")\n");
+                case LAZY_INIT -> emitLazyInit(sb, m, name, returnType, body);
+                case ADD_CRITERION -> emitAddCriterion(sb, name, returnType, body);
+                case SET_FIELD_VALUE -> emitSetFieldValue(sb, m, name, body);
+                case SET_OPERATOR -> emitSetOperator(sb, m, name, body);
+                case ASSIGN_AND_RETURN -> emitAssignAndReturn(sb, name, returnType, body);
+                default -> { }
             }
         }
+
+        // Guarded getters, has-checks and FieldUpdateValue setters are not builders, so they are
+        // driven from the analysed bodies of this class rather than the builder table.
+        for (Map.Entry<String, MethodBody> entry : bodiesFor(m).entrySet())
+        {
+            String name = entry.getKey();
+            MethodBody body = entry.getValue();
+            switch (body.kind)
+            {
+                case GUARDED_GETTER -> emitGuardedGetter(sb, m, name, body);
+                case MULTI_SETTER -> emitMultiSetter(sb, m, name, body);
+                // Reflection reports withOrOperator as declared on an abstract base, so it never
+                // reaches the builder table; drive it from the analysed body instead.
+                case SET_OPERATOR -> {
+                    if (!m.builders.containsKey(name))
+                    {
+                        emitSetOperator(sb, m, name, body);
+                    }
+                }
+                case HAS_CHECK -> emitHasCheck(sb, name, body);
+                case FIELD_UPDATE_SET -> emitFieldUpdateSet(sb, name, body);
+                default -> { }
+            }
+        }
+    }
+
+    private void emitLazyInit(StringBuilder sb, TypeModel m, String name, String returnType,
+            MethodBody body)
+    {
+        String cls = body.constructedType != null
+                ? resolveClass(Naming.pythonClassName(body.constructedType), returnType)
+                : Naming.pythonClassName(returnType);
+        // A lazily-created *Java collection* (HashSet of setting names) is a plain container here.
+        String factory = switch (cls)
+        {
+            case "HashSet", "TreeSet", "LinkedHashSet" -> "set";
+            case "ArrayList", "LinkedList" -> "list";
+            case "HashMap", "TreeMap", "LinkedHashMap" -> "dict";
+            default -> cls;
+        };
+        if (!factory.equals(cls) || emittedNames.contains(cls))
+        {
+            boolean isContainer = !factory.equals(cls);
+            sb.append("\n    def ").append(name).append("(self) -> ").append(hint(returnType))
+              .append(":\n");
+            if (isContainer)
+            {
+                sb.append("        self._with_container(").append(q(body.field)).append(", ")
+                  .append(factory).append(")\n");
+            } else
+            {
+                sb.append("        return self._with_field(").append(q(body.field)).append(", ")
+                  .append(factory).append(")\n");
+            }
+        }
+    }
+
+    private void emitAddCriterion(StringBuilder sb, String name, String returnType, MethodBody body)
+    {
+        String cls = resolveClass(Naming.pythonClassName(body.constructedType), returnType);
+        String arg = m_hasArgument(body) ? ", value" : "";
+        sb.append("\n    def ").append(name).append("(self");
+        if (m_hasArgument(body))
+        {
+            sb.append(", value: str");
+        }
+        sb.append(") -> ").append(hint(returnType)).append(":\n");
+        sb.append("        return self._with_criterion(").append(cls).append(arg).append(")\n");
+    }
+
+    /** {@code new CodeSearchCriteria()} takes nothing; {@code new StringPropertySearchCriteria(x)} does. */
+    private boolean m_hasArgument(MethodBody body)
+    {
+        for (String line : body.lines)
+        {
+            int idx = line.indexOf("new " + body.constructedType);
+            if (idx >= 0)
+            {
+                int open = line.indexOf('(', idx);
+                int close = line.indexOf(')', open);
+                return close > open + 1;
+            }
+        }
+        return false;
+    }
+
+    private void emitSetFieldValue(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    {
+        sb.append("\n    def ").append(name).append("(self, value: Any) -> None:\n");
+        sb.append("        self._set_field_value(").append(body.constructedType)
+          .append(", value)\n");
+    }
+
+    private void emitSetOperator(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    {
+        StringBuilder selfHint = new StringBuilder(m.pythonName);
+        if (m.typeParameterCount > 0)
+        {
+            selfHint.append("[");
+            for (int i = 0; i < m.typeParameterCount; i++)
+            {
+                selfHint.append(i == 0 ? "" : ", ").append("Any");
+            }
+            selfHint.append("]");
+        }
+        sb.append("\n    def ").append(name).append("(self) -> \"").append(selfHint).append("\":\n");
+        sb.append("        setattr(self, \"operator\", ").append(q(body.target)).append(")\n");
+        sb.append("        return self\n");
+    }
+
+    private void emitAssignAndReturn(StringBuilder sb, String name, String returnType,
+            MethodBody body)
+    {
+        sb.append("\n    def ").append(name).append("(self, value: ").append(hint(returnType))
+          .append(") -> ").append(hint(returnType)).append(":\n");
+        sb.append("        setattr(self, ").append(q(body.field)).append(", value)\n");
+        sb.append("        return value\n");
+    }
+
+    /**
+     * Java raises {@code NotFetchedException} when a field was not requested, so that a missing
+     * fetch option is a loud error rather than an indistinguishable {@code None}.
+     */
+    private void emitGuardedGetter(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    {
+        String field = body.field != null ? body.field
+                : uncapitalize(name.startsWith("get") ? name.substring(3) : name);
+        String declared = m.fields.get(field);
+        String hint = declared != null ? hint(declared) : "Any";
+        sb.append("\n    def ").append(name).append("(self) -> ").append(hint).append(" | None:\n");
+        sb.append("        self._require_fetched(").append(q("has" + body.target)).append(", ")
+          .append(q(field)).append(")\n");
+        sb.append("        return self.").append(attrFor(m, field)).append("\n");
+    }
+
+    /**
+     * A body assigning several fields: {@code FieldUpdateValue.setValue} also flips
+     * {@code isModified} (which the server gates on), and {@code freezeForChildren()} sets both
+     * {@code freeze} and its own flag. Only a body that assigns the incoming argument takes one.
+     */
+    private void emitMultiSetter(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    {
+        String[] assigns = body.target.split(",");
+        boolean takesValue = false;
+        for (String assign : assigns)
+        {
+            String rhs = assign.split("=", 2)[1];
+            if (!rhs.equals("true") && !rhs.equals("false") && !rhs.equals("null"))
+            {
+                takesValue = true;
+            }
+        }
+        sb.append("\n    def ").append(name).append("(self");
+        if (takesValue)
+        {
+            sb.append(", value: Any");
+        }
+        sb.append(") -> None:\n");
+        for (String assign : assigns)
+        {
+            String[] parts = assign.split("=", 2);
+            String rhs = parts[1].equals("true") ? "True"
+                    : parts[1].equals("false") ? "False"
+                    : parts[1].equals("null") ? "None" : "value";
+            sb.append("        self.").append(attrFor(m, parts[0])).append(" = ").append(rhs)
+              .append("\n");
+        }
+    }
+
+    private void emitHasCheck(StringBuilder sb, String name, MethodBody body)
+    {
+        sb.append("\n    def ").append(name).append("(self) -> bool:\n");
+        sb.append("        return getattr(self, ").append(q(body.field)).append(", None) is not None\n");
+    }
+
+    private void emitFieldUpdateSet(StringBuilder sb, String name, MethodBody body)
+    {
+        sb.append("\n    def ").append(name).append("(self, value: Any) -> None:\n");
+        sb.append("        self._field_update(").append(q(body.field)).append(").setValue(value)\n");
+    }
+
+    /**
+     * The body implementing {@code method} for this class, searched up the superclass chain:
+     * a method can be declared abstract on one base and implemented on another
+     * (AbstractEntitySearchCriteria declares withOrOperator, AbstractSampleSearchCriteria
+     * implements it).
+     */
+    /**
+     * Attribute a field is stored under. A field whose name is also a method's would shadow it,
+     * so it is escaped and mapped back to the wire name by ATTR_TO_WIRE.
+     */
+    private String attrFor(TypeModel m, String field)
+    {
+        return m.shadowedFields.contains(field) ? field + "_" : Naming.attr(field);
+    }
+
+    /**
+     * A body gives only a simple class name; two of those were renamed to avoid a collision
+     * (ExternalDmsSearchCriteria exists in both the dataset and externaldms packages). Resolve
+     * through the declared return type, falling back to the emitted name.
+     */
+    private String resolveClass(String simpleName, String returnType)
+    {
+        String fromReturn = Naming.pythonClassName(returnType);
+        if (!emittedNames.contains(simpleName) && emittedNames.contains(fromReturn))
+        {
+            return fromReturn;
+        }
+        return simpleName;
+    }
+
+    private MethodBody bodyOf(TypeModel m, String method)
+    {
+        if (analyzer == null)
+        {
+            return null;
+        }
+        for (TypeModel c = m; c != null;
+                c = c.superJavaName == null ? null : types.get(c.superJavaName))
+        {
+            MethodBody body = analyzer.get(c.pythonName, method);
+            if (body != null && body.kind != MethodBody.Kind.UNKNOWN)
+            {
+                return body;
+            }
+        }
+        return null;
+    }
+
+    private Map<String, MethodBody> bodiesFor(TypeModel m)
+    {
+        return analyzer == null ? Map.of() : analyzer.forClass(m.pythonName);
     }
 
     /** Parents before children so a Python base class is always already defined. */

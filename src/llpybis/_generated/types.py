@@ -998,5 +998,18 @@ TYPE_TO_CLASS: dict[str, str] = {
 
 # python attribute -> wire field name, where they differ
 ATTR_TO_WIRE: dict[str, str] = {
+    "asc_": "asc",
+    "freezeForChildren_": "freezeForChildren",
+    "freezeForComponents_": "freezeForComponents",
+    "freezeForContainers_": "freezeForContainers",
+    "freezeForDataSets_": "freezeForDataSets",
+    "freezeForExperiments_": "freezeForExperiments",
+    "freezeForParents_": "freezeForParents",
+    "freezeForProjects_": "freezeForProjects",
+    "freezeForSamples_": "freezeForSamples",
+    "freeze_": "freeze",
     "from_": "from",
+    "isModified_": "isModified",
+    "isNew_": "isNew",
+    "isPrivate_": "isPrivate",
 }

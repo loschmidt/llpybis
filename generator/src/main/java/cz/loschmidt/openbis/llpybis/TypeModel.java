@@ -48,6 +48,13 @@ public class TypeModel
 
     public final Set<String> enumConstants = new LinkedHashSet<>();
 
+    /**
+     * Fields whose name is also a method name on the same class ({@code freeze} the field vs
+     * {@code freeze()} the method). Java allows both; in Python one shadows the other, so the
+     * method keeps the name and the field is stored under an escaped attribute.
+     */
+    public final java.util.Set<String> shadowedFields = new java.util.TreeSet<>();
+
     /** Number of Java type parameters, so the Python class can declare itself Generic. */
     public int typeParameterCount;
 

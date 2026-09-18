@@ -125,7 +125,11 @@ public class Reflector
             for (Method meth : c.getMethods())
             {
                 String mn = meth.getName();
-                if (!(mn.startsWith("with") || mn.startsWith("that")) || meth.getDeclaringClass() != c)
+                if (!(mn.startsWith("with") || mn.startsWith("that")))
+                {
+                    continue;
+                }
+                if (meth.getDeclaringClass() != c)
                 {
                     continue;
                 }
@@ -137,6 +141,14 @@ public class Reflector
                 if (meth.getParameterCount() == 1)
                 {
                     m.builderArgs.put(mn, meth.getGenericParameterTypes()[0].getTypeName());
+                }
+            }
+
+            for (Method meth : c.getMethods())
+            {
+                if (meth.getParameterCount() == 0 && m.fields.containsKey(meth.getName()))
+                {
+                    m.shadowedFields.add(meth.getName());
                 }
             }
 

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any, TypeVar, cast
 
+from .errors import NotFetchedException
+
 _D = TypeVar("_D", bound="DtoBase")
 
 
@@ -30,6 +32,32 @@ class DtoBase:
 
         return set(fields_for(cls))
 
+    def _require_fetched(self, has_method: str, field: str) -> None:
+        """Raise unless the fetch options asked for this field.
+
+        Ported from the Java getters, which throw ``NotFetchedException``. Returning ``None``
+        instead would make "you did not request it" indistinguishable from "it is empty".
+        """
+        options = getattr(self, "fetchOptions", None)
+        if options is None:
+            return
+        check = getattr(options, has_method, None)
+        if callable(check) and not check():
+            raise NotFetchedException(
+                f"{type(self).__name__}.{field} has not been fetched. "
+                f"Add {has_method.replace('has', 'with', 1)}() to the fetch options."
+            )
+
+    def _field_update(self, field: str) -> Any:
+        """The ``FieldUpdateValue`` for an update field, created on demand."""
+        from ._generated import dto
+
+        existing = getattr(self, field, None)
+        if existing is None:
+            existing = dto.FieldUpdateValue()
+            setattr(self, field, existing)
+        return existing
+
     def _with_field(self, field: str, factory: type[_D]) -> _D:
         """A fetch option: lazily create the sub-object and store it in its real field.
 
@@ -40,6 +68,15 @@ class DtoBase:
             existing = factory()
             setattr(self, field, existing)
         return cast(_D, existing)
+
+    def _with_container(self, field: str, factory: type) -> None:
+        """A fetch option that lazily creates a plain container rather than a DTO.
+
+        ``WebAppSettingsFetchOptions.withSetting()`` keeps a set of setting names; Java returns
+        void, so this does too.
+        """
+        if getattr(self, field, None) is None:
+            setattr(self, field, factory())
 
     def _with_criterion(self, factory: type[_D], field_name: Any = None) -> _D:
         """A search criterion: append to the inherited ``criteria`` list and return it.

@@ -99,23 +99,26 @@ class Attachment(IDescriptionHolder, IRegistrationDateHolder, IRegistratorHolder
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
-
-    def getPreviousVersion(self) -> Attachment | None:
-        return self.previousVersion
 
     def setPreviousVersion(self, value: Attachment | None) -> None:
         self.previousVersion = value
 
-    def getContent(self) -> list[Any] | None:
-        return self.content
-
     def setContent(self, value: list[Any] | None) -> None:
         self.content = value
+
+    def getContent(self) -> list[Any] | None:
+        self._require_fetched("hasContent", "content")
+        return self.content
+
+    def getPreviousVersion(self) -> Attachment | None:
+        self._require_fetched("hasPreviousVersion", "previousVersion")
+        return self.previousVersion
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
 
 
 class ICreation(DtoBase):
@@ -231,20 +234,32 @@ class AttachmentFetchOptions(FetchOptions[Any]):
     def withContent(self) -> EmptyFetchOptions:
         return self._with_field("content", EmptyFetchOptions)
 
-    def withContentUsing(self, value: EmptyFetchOptions) -> None:
+    def withContentUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "content", value)
+        return value
 
     def withPreviousVersion(self) -> AttachmentFetchOptions:
         return self._with_field("previousVersion", AttachmentFetchOptions)
 
-    def withPreviousVersionUsing(self, value: AttachmentFetchOptions) -> None:
+    def withPreviousVersionUsing(self, value: AttachmentFetchOptions) -> AttachmentFetchOptions:
         setattr(self, "previousVersion", value)
+        return value
 
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
+
+    def hasContent(self) -> bool:
+        return getattr(self, "content", None) is not None
+
+    def hasPreviousVersion(self) -> bool:
+        return getattr(self, "previousVersion", None) is not None
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
 
 
 class SortOptions(DtoBase, Generic[_T0]):
@@ -385,9 +400,6 @@ class AuthorizationGroup(IPermIdHolder, ICodeHolder, IDescriptionHolder, IRegist
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
@@ -397,14 +409,8 @@ class AuthorizationGroup(IPermIdHolder, ICodeHolder, IDescriptionHolder, IRegist
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getUsers(self) -> list[Person] | None:
-        return self.users
-
     def setUsers(self, value: list[Person] | None) -> None:
         self.users = value
-
-    def getRoleAssignments(self) -> list[RoleAssignment] | None:
-        return self.roleAssignments
 
     def setRoleAssignments(self, value: list[RoleAssignment] | None) -> None:
         self.roleAssignments = value
@@ -414,6 +420,18 @@ class AuthorizationGroup(IPermIdHolder, ICodeHolder, IDescriptionHolder, IRegist
 
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getRoleAssignments(self) -> list[RoleAssignment] | None:
+        self._require_fetched("hasRoleAssignments", "roleAssignments")
+        return self.roleAssignments
+
+    def getUsers(self) -> list[Person] | None:
+        self._require_fetched("hasUsers", "users")
+        return self.users
 
 
 class IObjectCreation(DtoBase):
@@ -624,20 +642,32 @@ class AuthorizationGroupFetchOptions(FetchOptions[Any]):
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withRoleAssignments(self) -> RoleAssignmentFetchOptions:
         return self._with_field("roleAssignments", RoleAssignmentFetchOptions)
 
-    def withRoleAssignmentsUsing(self, value: RoleAssignmentFetchOptions) -> None:
+    def withRoleAssignmentsUsing(self, value: RoleAssignmentFetchOptions) -> RoleAssignmentFetchOptions:
         setattr(self, "roleAssignments", value)
+        return value
 
     def withUsers(self) -> PersonFetchOptions:
         return self._with_field("users", PersonFetchOptions)
 
-    def withUsersUsing(self, value: PersonFetchOptions) -> None:
+    def withUsersUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "users", value)
+        return value
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasRoleAssignments(self) -> bool:
+        return getattr(self, "roleAssignments", None) is not None
+
+    def hasUsers(self) -> bool:
+        return getattr(self, "users", None) is not None
 
 
 class AuthorizationGroupSortOptions(SortOptions[Any]):
@@ -765,9 +795,6 @@ class AbstractCompositeSearchCriteria(AbstractSearchCriteria):
 
     def setOperator(self, value: SearchOperator | None) -> None:
         self.operator = value
-
-    def withOperator(self, value: SearchOperator) -> AbstractCompositeSearchCriteria:
-        return self._with_criterion(AbstractCompositeSearchCriteria, value)
 
 
 class AbstractObjectSearchCriteria(AbstractCompositeSearchCriteria, Generic[_T0]):
@@ -899,9 +926,6 @@ class AuthorizationGroupUpdate(IMetaDataUpdateHolder, IObjectUpdate[Any], DtoBas
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
-
     def getUserIds(self) -> IdListUpdateValue[IPersonId] | None:
         return self.userIds
 
@@ -913,6 +937,9 @@ class AuthorizationGroupUpdate(IMetaDataUpdateHolder, IObjectUpdate[Any], DtoBas
 
     def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
+
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
 
 
 class UpdateObjectsOperation(IOperation, DtoBase, Generic[_T0]):
@@ -1128,6 +1155,10 @@ class AbstractEntity(AbstractEntityPropertyHolder, Generic[_T0]):
     def setFetchOptions(self, value: AbstractEntityFetchOptions[Any] | None) -> None:
         self.fetchOptions = value
 
+    def getProperties(self) -> Any | None:
+        self._require_fetched("hasProperties", "properties")
+        return self.properties
+
 
 class AbstractEntityCreation(AbstractEntityPropertyHolder):
     """as.dto.common.entity.AbstractEntityCreation"""
@@ -1159,8 +1190,12 @@ class AbstractEntityFetchOptions(FetchOptions[Any], Generic[_T0]):
     def withProperties(self) -> PropertyFetchOptions:
         return self._with_field("properties", PropertyFetchOptions)
 
-    def withPropertiesUsing(self, value: PropertyFetchOptions) -> None:
+    def withPropertiesUsing(self, value: PropertyFetchOptions) -> PropertyFetchOptions:
         setattr(self, "properties", value)
+        return value
+
+    def hasProperties(self) -> bool:
+        return getattr(self, "properties", None) is not None
 
 
 class CacheMode(str, Enum):
@@ -1200,13 +1235,13 @@ class SortOrder(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.asc: bool | None = kwargs.get("asc", True)
+        self.asc_: bool | None = kwargs.get("asc", True)
 
     def getAsc(self) -> bool | None:
-        return self.asc
+        return self.asc_
 
     def setAsc(self, value: bool | None) -> None:
-        self.asc = value
+        self.asc_ = value
 
 
 class SortParameter(str, Enum):
@@ -1642,10 +1677,6 @@ class AbstractEntitySearchCriteria(AbstractObjectSearchCriteria[Any], Generic[_T
     def setNegated(self, value: bool | None) -> None:
         self.negated = value
 
-    def withAndOperator(self) -> "AbstractEntitySearchCriteria[Any]":
-        setattr(self, "operator", "AND")
-        return self
-
     def withAnyBooleanProperty(self) -> AnyBooleanPropertySearchCriteria:
         return self._with_criterion(AnyBooleanPropertySearchCriteria)
 
@@ -1684,10 +1715,6 @@ class AbstractEntitySearchCriteria(AbstractObjectSearchCriteria[Any], Generic[_T
 
     def withNumberProperty(self, value: str) -> NumberPropertySearchCriteria:
         return self._with_criterion(NumberPropertySearchCriteria, value)
-
-    def withOrOperator(self) -> "AbstractEntitySearchCriteria[Any]":
-        setattr(self, "operator", "OR")
-        return self
 
     def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
@@ -1771,26 +1798,20 @@ class DateFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
     def setTimeZone(self, value: ITimeZone | None) -> None:
         self.timeZone = value
 
-    def withServerTimeZone(self) -> DateFieldSearchCriteria:
-        return self._with_criterion(DateFieldSearchCriteria)
-
-    def withTimeZone(self, value: int) -> DateFieldSearchCriteria:
-        return self._with_criterion(DateFieldSearchCriteria, value)
-
     def thatEquals(self, value: Any) -> None:
         self._set_field_value(DateEqualToValue, value)
 
-    def thatIsLaterThanOrEqualTo(self, value: Any) -> None:
-        self._set_field_value(DateLaterThanOrEqualToValue, value)
-
-    def thatIsLaterThan(self, value: Any) -> None:
-        self._set_field_value(DateLaterThanValue, value)
+    def thatIsEarlierThan(self, value: Any) -> None:
+        self._set_field_value(DateEarlierThanValue, value)
 
     def thatIsEarlierThanOrEqualTo(self, value: Any) -> None:
         self._set_field_value(DateEarlierThanOrEqualToValue, value)
 
-    def thatIsEarlierThan(self, value: Any) -> None:
-        self._set_field_value(DateEarlierThanValue, value)
+    def thatIsLaterThan(self, value: Any) -> None:
+        self._set_field_value(DateLaterThanValue, value)
+
+    def thatIsLaterThanOrEqualTo(self, value: Any) -> None:
+        self._set_field_value(DateLaterThanOrEqualToValue, value)
 
 
 class AccessDateSearchCriteria(DateFieldSearchCriteria):
@@ -1847,23 +1868,20 @@ class StringFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
     def setUseWildcards(self, value: bool | None) -> None:
         self.useWildcards = value
 
-    def withWildcards(self) -> StringFieldSearchCriteria:
-        return self._with_criterion(StringFieldSearchCriteria)
-
-    def withoutWildcards(self) -> StringFieldSearchCriteria:
-        return self._with_criterion(StringFieldSearchCriteria)
-
-    def thatEquals(self, value: Any) -> None:
-        self._set_field_value(StringEqualToValue, value)
-
-    def thatStartsWith(self, value: Any) -> None:
-        self._set_field_value(StringStartsWithValue, value)
+    def thatContains(self, value: Any) -> None:
+        self._set_field_value(StringContainsValue, value)
 
     def thatEndsWith(self, value: Any) -> None:
         self._set_field_value(StringEndsWithValue, value)
 
-    def thatContains(self, value: Any) -> None:
-        self._set_field_value(StringContainsValue, value)
+    def thatEquals(self, value: Any) -> None:
+        self._set_field_value(StringEqualToValue, value)
+
+    def thatIsGreaterThan(self, value: Any) -> None:
+        self._set_field_value(StringGreaterThanValue, value)
+
+    def thatIsGreaterThanOrEqualTo(self, value: Any) -> None:
+        self._set_field_value(StringGreaterThanOrEqualToValue, value)
 
     def thatIsLessThan(self, value: Any) -> None:
         self._set_field_value(StringLessThanValue, value)
@@ -1871,11 +1889,8 @@ class StringFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
     def thatIsLessThanOrEqualTo(self, value: Any) -> None:
         self._set_field_value(StringLessThanOrEqualToValue, value)
 
-    def thatIsGreaterThan(self, value: Any) -> None:
-        self._set_field_value(StringGreaterThanValue, value)
-
-    def thatIsGreaterThanOrEqualTo(self, value: Any) -> None:
-        self._set_field_value(StringGreaterThanOrEqualToValue, value)
+    def thatStartsWith(self, value: Any) -> None:
+        self._set_field_value(StringStartsWithValue, value)
 
 
 class AnyFieldSearchCriteria(StringFieldSearchCriteria):
@@ -1901,17 +1916,17 @@ class NumberFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
     def thatEquals(self, value: Any) -> None:
         self._set_field_value(NumberEqualToValue, value)
 
-    def thatIsLessThan(self, value: Any) -> None:
-        self._set_field_value(NumberLessThanValue, value)
-
-    def thatIsLessThanOrEqualTo(self, value: Any) -> None:
-        self._set_field_value(NumberLessThanOrEqualToValue, value)
-
     def thatIsGreaterThan(self, value: Any) -> None:
         self._set_field_value(NumberGreaterThanValue, value)
 
     def thatIsGreaterThanOrEqualTo(self, value: Any) -> None:
         self._set_field_value(NumberGreaterThanOrEqualToValue, value)
+
+    def thatIsLessThan(self, value: Any) -> None:
+        self._set_field_value(NumberLessThanValue, value)
+
+    def thatIsLessThanOrEqualTo(self, value: Any) -> None:
+        self._set_field_value(NumberLessThanOrEqualToValue, value)
 
 
 class AnyNumberPropertySearchCriteria(NumberFieldSearchCriteria):
@@ -1936,6 +1951,9 @@ class AnyPropertySearchCriteria(StringFieldSearchCriteria):
         self.fieldType = kwargs.get("fieldType", "ANY_PROPERTY")
         self.useWildcards = kwargs.get("useWildcards", True)
 
+    def thatMatches(self, value: Any) -> None:
+        self._set_field_value(StringMatchesValue, value)
+
 
 class AnyStringPropertySearchCriteria(StringFieldSearchCriteria):
     """as.dto.common.search.AnyStringPropertySearchCriteria"""
@@ -1947,6 +1965,9 @@ class AnyStringPropertySearchCriteria(StringFieldSearchCriteria):
         self.fieldName = kwargs.get("fieldName", "any string")
         self.fieldType = kwargs.get("fieldType", "ANY_PROPERTY")
         self.useWildcards = kwargs.get("useWildcards", True)
+
+    def thatMatches(self, value: Any) -> None:
+        self._set_field_value(StringMatchesValue, value)
 
 
 class AnyStringValue(AbstractStringValue):
@@ -2323,6 +2344,9 @@ class StrictlyStringPropertySearchCriteria(StringFieldSearchCriteria):
         self.fieldType = kwargs.get("fieldType", "PROPERTY")
         self.useWildcards = kwargs.get("useWildcards", True)
 
+    def thatMatches(self, value: Any) -> None:
+        self._set_field_value(StringMatchesValue, value)
+
 
 class StringContainsExactlyValue(AbstractStringValue):
     """as.dto.common.search.StringContainsExactlyValue"""
@@ -2388,6 +2412,9 @@ class StringPropertySearchCriteria(StringFieldSearchCriteria):
         self.fieldType = kwargs.get("fieldType", "PROPERTY")
         self.useWildcards = kwargs.get("useWildcards", True)
 
+    def thatMatches(self, value: Any) -> None:
+        self._set_field_value(StringMatchesValue, value)
+
 
 class StringStartsWithValue(AbstractStringValue):
     """as.dto.common.search.StringStartsWithValue"""
@@ -2445,20 +2472,21 @@ class FieldUpdateValue(DtoBase, Generic[_T0]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.isModified: bool | None = kwargs.get("isModified", False)
+        self.isModified_: bool | None = kwargs.get("isModified", False)
         self.value: Any | None = kwargs.get("value")
 
     def getIsModified(self) -> bool | None:
-        return self.isModified
+        return self.isModified_
 
     def setIsModified(self, value: bool | None) -> None:
-        self.isModified = value
+        self.isModified_ = value
 
     def getValue(self) -> Any | None:
         return self.value
 
-    def setValue(self, value: Any | None) -> None:
+    def setValue(self, value: Any) -> None:
         self.value = value
+        self.isModified_ = True
 
 
 class IdListUpdateValue(ListUpdateValue[Any, Any, Any, Any], Generic[_T0]):
@@ -2690,9 +2718,6 @@ class DataSet(ICodeHolder, IEntityTypeHolder, IExperimentHolder, IModificationDa
     def setFrozenForContainers(self, value: bool | None) -> None:
         self.frozenForContainers = value
 
-    def getType(self) -> DataSetType | None:
-        return self.type
-
     def setType(self, value: DataSetType | None) -> None:
         self.type = value
 
@@ -2701,9 +2726,6 @@ class DataSet(ICodeHolder, IEntityTypeHolder, IExperimentHolder, IModificationDa
 
     def setKind(self, value: DataSetKind | None) -> None:
         self.kind = value
-
-    def getDataStore(self) -> DataStore | None:
-        return self.dataStore
 
     def setDataStore(self, value: DataStore | None) -> None:
         self.dataStore = value
@@ -2720,122 +2742,62 @@ class DataSet(ICodeHolder, IEntityTypeHolder, IExperimentHolder, IModificationDa
     def setPostRegistered(self, value: bool | None) -> None:
         self.postRegistered = value
 
-    def getPhysicalData(self) -> PhysicalData | None:
-        return self.physicalData
-
     def setPhysicalData(self, value: PhysicalData | None) -> None:
         self.physicalData = value
-
-    def getLinkedData(self) -> LinkedData | None:
-        return self.linkedData
 
     def setLinkedData(self, value: LinkedData | None) -> None:
         self.linkedData = value
 
-    def getExperiment(self) -> Experiment | None:
-        return self.experiment
-
     def setExperiment(self, value: Experiment | None) -> None:
         self.experiment = value
-
-    def getSample(self) -> Sample | None:
-        return self.sample
 
     def setSample(self, value: Sample | None) -> None:
         self.sample = value
 
-    def getSampleProperties(self) -> dict[str, Sample] | None:
-        return self.sampleProperties
-
     def setSampleProperties(self, value: dict[str, Sample] | None) -> None:
         self.sampleProperties = value
-
-    def getParents(self) -> list[DataSet] | None:
-        return self.parents
 
     def setParents(self, value: list[DataSet] | None) -> None:
         self.parents = value
 
-    def getChildren(self) -> list[DataSet] | None:
-        return self.children
-
     def setChildren(self, value: list[DataSet] | None) -> None:
         self.children = value
-
-    def getContainers(self) -> list[DataSet] | None:
-        return self.containers
 
     def setContainers(self, value: list[DataSet] | None) -> None:
         self.containers = value
 
-    def getComponents(self) -> list[DataSet] | None:
-        return self.components
-
     def setComponents(self, value: list[DataSet] | None) -> None:
         self.components = value
-
-    def getTags(self) -> list[Tag] | None:
-        return self.tags
 
     def setTags(self, value: list[Tag] | None) -> None:
         self.tags = value
 
-    def getHistory(self) -> list[HistoryEntry] | None:
-        return self.history
-
     def setHistory(self, value: list[HistoryEntry] | None) -> None:
         self.history = value
-
-    def getPropertiesHistory(self) -> list[HistoryEntry] | None:
-        return self.propertiesHistory
 
     def setPropertiesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.propertiesHistory = value
 
-    def getExperimentHistory(self) -> list[HistoryEntry] | None:
-        return self.experimentHistory
-
     def setExperimentHistory(self, value: list[HistoryEntry] | None) -> None:
         self.experimentHistory = value
-
-    def getSampleHistory(self) -> list[HistoryEntry] | None:
-        return self.sampleHistory
 
     def setSampleHistory(self, value: list[HistoryEntry] | None) -> None:
         self.sampleHistory = value
 
-    def getParentsHistory(self) -> list[HistoryEntry] | None:
-        return self.parentsHistory
-
     def setParentsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.parentsHistory = value
-
-    def getChildrenHistory(self) -> list[HistoryEntry] | None:
-        return self.childrenHistory
 
     def setChildrenHistory(self, value: list[HistoryEntry] | None) -> None:
         self.childrenHistory = value
 
-    def getContainersHistory(self) -> list[HistoryEntry] | None:
-        return self.containersHistory
-
     def setContainersHistory(self, value: list[HistoryEntry] | None) -> None:
         self.containersHistory = value
-
-    def getComponentsHistory(self) -> list[HistoryEntry] | None:
-        return self.componentsHistory
 
     def setComponentsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.componentsHistory = value
 
-    def getContentCopiesHistory(self) -> list[HistoryEntry] | None:
-        return self.contentCopiesHistory
-
     def setContentCopiesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.contentCopiesHistory = value
-
-    def getUnknownHistory(self) -> list[HistoryEntry] | None:
-        return self.unknownHistory
 
     def setUnknownHistory(self, value: list[HistoryEntry] | None) -> None:
         self.unknownHistory = value
@@ -2846,9 +2808,6 @@ class DataSet(ICodeHolder, IEntityTypeHolder, IExperimentHolder, IModificationDa
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getModifier(self) -> Person | None:
-        return self.modifier
-
     def setModifier(self, value: Person | None) -> None:
         self.modifier = value
 
@@ -2857,9 +2816,6 @@ class DataSet(ICodeHolder, IEntityTypeHolder, IExperimentHolder, IModificationDa
 
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
-
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
 
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
@@ -2887,6 +2843,102 @@ class DataSet(ICodeHolder, IEntityTypeHolder, IExperimentHolder, IModificationDa
 
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
+
+    def getChildren(self) -> list[DataSet] | None:
+        self._require_fetched("hasChildren", "children")
+        return self.children
+
+    def getChildrenHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasChildrenHistory", "childrenHistory")
+        return self.childrenHistory
+
+    def getComponents(self) -> list[DataSet] | None:
+        self._require_fetched("hasComponents", "components")
+        return self.components
+
+    def getComponentsHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasComponentsHistory", "componentsHistory")
+        return self.componentsHistory
+
+    def getContainers(self) -> list[DataSet] | None:
+        self._require_fetched("hasContainers", "containers")
+        return self.containers
+
+    def getContainersHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasContainersHistory", "containersHistory")
+        return self.containersHistory
+
+    def getContentCopiesHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasContentCopiesHistory", "contentCopiesHistory")
+        return self.contentCopiesHistory
+
+    def getDataStore(self) -> DataStore | None:
+        self._require_fetched("hasDataStore", "dataStore")
+        return self.dataStore
+
+    def getExperiment(self) -> Experiment | None:
+        self._require_fetched("hasExperiment", "experiment")
+        return self.experiment
+
+    def getExperimentHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasExperimentHistory", "experimentHistory")
+        return self.experimentHistory
+
+    def getHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasHistory", "history")
+        return self.history
+
+    def getLinkedData(self) -> LinkedData | None:
+        self._require_fetched("hasLinkedData", "linkedData")
+        return self.linkedData
+
+    def getModifier(self) -> Person | None:
+        self._require_fetched("hasModifier", "modifier")
+        return self.modifier
+
+    def getParents(self) -> list[DataSet] | None:
+        self._require_fetched("hasParents", "parents")
+        return self.parents
+
+    def getParentsHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasParentsHistory", "parentsHistory")
+        return self.parentsHistory
+
+    def getPhysicalData(self) -> PhysicalData | None:
+        self._require_fetched("hasPhysicalData", "physicalData")
+        return self.physicalData
+
+    def getPropertiesHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasPropertiesHistory", "propertiesHistory")
+        return self.propertiesHistory
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getSample(self) -> Sample | None:
+        self._require_fetched("hasSample", "sample")
+        return self.sample
+
+    def getSampleHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasSampleHistory", "sampleHistory")
+        return self.sampleHistory
+
+    def getSampleProperties(self) -> dict[str, Sample] | None:
+        self._require_fetched("hasSampleProperties", "sampleProperties")
+        return self.sampleProperties
+
+    def getTags(self) -> list[Tag] | None:
+        self._require_fetched("hasTags", "tags")
+        return self.tags
+
+    def getType(self) -> DataSetType | None:
+        self._require_fetched("hasType", "type")
+        return self.type
+
+    def getUnknownHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasUnknownHistory", "unknownHistory")
+        return self.unknownHistory
 
 
 class DataSetKind(str, Enum):
@@ -2965,14 +3017,8 @@ class DataSetType(IEntityType, DtoBase):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getPropertyAssignments(self) -> list[PropertyAssignment] | None:
-        return self.propertyAssignments
-
     def setPropertyAssignments(self, value: list[PropertyAssignment] | None) -> None:
         self.propertyAssignments = value
-
-    def getValidationPlugin(self) -> Plugin | None:
-        return self.validationPlugin
 
     def setValidationPlugin(self, value: Plugin | None) -> None:
         self.validationPlugin = value
@@ -2988,6 +3034,14 @@ class DataSetType(IEntityType, DtoBase):
 
     def setManagedInternally(self, value: bool | None) -> None:
         self.managedInternally = value
+
+    def getPropertyAssignments(self) -> list[PropertyAssignment] | None:
+        self._require_fetched("hasPropertyAssignments", "propertyAssignments")
+        return self.propertyAssignments
+
+    def getValidationPlugin(self) -> Plugin | None:
+        self._require_fetched("hasValidationPlugin", "validationPlugin")
+        return self.validationPlugin
 
 
 class LinkedData(DtoBase):
@@ -3104,14 +3158,8 @@ class PhysicalData(DtoBase):
     def setSize(self, value: int | None) -> None:
         self.size = value
 
-    def getStorageFormat(self) -> StorageFormat | None:
-        return self.storageFormat
-
     def setStorageFormat(self, value: StorageFormat | None) -> None:
         self.storageFormat = value
-
-    def getLocatorType(self) -> LocatorType | None:
-        return self.locatorType
 
     def setLocatorType(self, value: LocatorType | None) -> None:
         self.locatorType = value
@@ -3169,6 +3217,14 @@ class PhysicalData(DtoBase):
 
     def setH5arFolders(self, value: bool | None) -> None:
         self.h5arFolders = value
+
+    def getLocatorType(self) -> LocatorType | None:
+        self._require_fetched("hasLocatorType", "locatorType")
+        return self.locatorType
+
+    def getStorageFormat(self) -> StorageFormat | None:
+        self._require_fetched("hasStorageFormat", "storageFormat")
+        return self.storageFormat
 
 
 class StorageFormat(ICodeHolder, DtoBase):
@@ -3890,11 +3946,13 @@ class DataSetFetchOptions(AbstractEntityFetchOptions[Any]):
     def withChildrenHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("childrenHistory", HistoryEntryFetchOptions)
 
-    def withChildrenHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withChildrenHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "childrenHistory", value)
+        return value
 
-    def withChildrenUsing(self, value: DataSetFetchOptions) -> None:
+    def withChildrenUsing(self, value: DataSetFetchOptions) -> DataSetFetchOptions:
         setattr(self, "children", value)
+        return value
 
     def withComponents(self) -> DataSetFetchOptions:
         return self._with_field("components", DataSetFetchOptions)
@@ -3902,11 +3960,13 @@ class DataSetFetchOptions(AbstractEntityFetchOptions[Any]):
     def withComponentsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("componentsHistory", HistoryEntryFetchOptions)
 
-    def withComponentsHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withComponentsHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "componentsHistory", value)
+        return value
 
-    def withComponentsUsing(self, value: DataSetFetchOptions) -> None:
+    def withComponentsUsing(self, value: DataSetFetchOptions) -> DataSetFetchOptions:
         setattr(self, "components", value)
+        return value
 
     def withContainers(self) -> DataSetFetchOptions:
         return self._with_field("containers", DataSetFetchOptions)
@@ -3914,23 +3974,27 @@ class DataSetFetchOptions(AbstractEntityFetchOptions[Any]):
     def withContainersHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("containersHistory", HistoryEntryFetchOptions)
 
-    def withContainersHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withContainersHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "containersHistory", value)
+        return value
 
-    def withContainersUsing(self, value: DataSetFetchOptions) -> None:
+    def withContainersUsing(self, value: DataSetFetchOptions) -> DataSetFetchOptions:
         setattr(self, "containers", value)
+        return value
 
     def withContentCopiesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("contentCopiesHistory", HistoryEntryFetchOptions)
 
-    def withContentCopiesHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withContentCopiesHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "contentCopiesHistory", value)
+        return value
 
     def withDataStore(self) -> DataStoreFetchOptions:
         return self._with_field("dataStore", DataStoreFetchOptions)
 
-    def withDataStoreUsing(self, value: DataStoreFetchOptions) -> None:
+    def withDataStoreUsing(self, value: DataStoreFetchOptions) -> DataStoreFetchOptions:
         setattr(self, "dataStore", value)
+        return value
 
     def withExperiment(self) -> ExperimentFetchOptions:
         return self._with_field("experiment", ExperimentFetchOptions)
@@ -3938,29 +4002,34 @@ class DataSetFetchOptions(AbstractEntityFetchOptions[Any]):
     def withExperimentHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("experimentHistory", HistoryEntryFetchOptions)
 
-    def withExperimentHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withExperimentHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "experimentHistory", value)
+        return value
 
-    def withExperimentUsing(self, value: ExperimentFetchOptions) -> None:
+    def withExperimentUsing(self, value: ExperimentFetchOptions) -> ExperimentFetchOptions:
         setattr(self, "experiment", value)
+        return value
 
     def withHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("history", HistoryEntryFetchOptions)
 
-    def withHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "history", value)
+        return value
 
     def withLinkedData(self) -> LinkedDataFetchOptions:
         return self._with_field("linkedData", LinkedDataFetchOptions)
 
-    def withLinkedDataUsing(self, value: LinkedDataFetchOptions) -> None:
+    def withLinkedDataUsing(self, value: LinkedDataFetchOptions) -> LinkedDataFetchOptions:
         setattr(self, "linkedData", value)
+        return value
 
     def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self, value: PersonFetchOptions) -> None:
+    def withModifierUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "modifier", value)
+        return value
 
     def withParents(self) -> DataSetFetchOptions:
         return self._with_field("parents", DataSetFetchOptions)
@@ -3968,29 +4037,34 @@ class DataSetFetchOptions(AbstractEntityFetchOptions[Any]):
     def withParentsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("parentsHistory", HistoryEntryFetchOptions)
 
-    def withParentsHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withParentsHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "parentsHistory", value)
+        return value
 
-    def withParentsUsing(self, value: DataSetFetchOptions) -> None:
+    def withParentsUsing(self, value: DataSetFetchOptions) -> DataSetFetchOptions:
         setattr(self, "parents", value)
+        return value
 
     def withPhysicalData(self) -> PhysicalDataFetchOptions:
         return self._with_field("physicalData", PhysicalDataFetchOptions)
 
-    def withPhysicalDataUsing(self, value: PhysicalDataFetchOptions) -> None:
+    def withPhysicalDataUsing(self, value: PhysicalDataFetchOptions) -> PhysicalDataFetchOptions:
         setattr(self, "physicalData", value)
+        return value
 
     def withPropertiesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("propertiesHistory", HistoryEntryFetchOptions)
 
-    def withPropertiesHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withPropertiesHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "propertiesHistory", value)
+        return value
 
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withSample(self) -> SampleFetchOptions:
         return self._with_field("sample", SampleFetchOptions)
@@ -3998,35 +4072,113 @@ class DataSetFetchOptions(AbstractEntityFetchOptions[Any]):
     def withSampleHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("sampleHistory", HistoryEntryFetchOptions)
 
-    def withSampleHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withSampleHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "sampleHistory", value)
+        return value
 
     def withSampleProperties(self) -> SampleFetchOptions:
         return self._with_field("sampleProperties", SampleFetchOptions)
 
-    def withSamplePropertiesUsing(self, value: SampleFetchOptions) -> None:
+    def withSamplePropertiesUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "sampleProperties", value)
+        return value
 
-    def withSampleUsing(self, value: SampleFetchOptions) -> None:
+    def withSampleUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "sample", value)
+        return value
 
     def withTags(self) -> TagFetchOptions:
         return self._with_field("tags", TagFetchOptions)
 
-    def withTagsUsing(self, value: TagFetchOptions) -> None:
+    def withTagsUsing(self, value: TagFetchOptions) -> TagFetchOptions:
         setattr(self, "tags", value)
+        return value
 
     def withType(self) -> DataSetTypeFetchOptions:
         return self._with_field("type", DataSetTypeFetchOptions)
 
-    def withTypeUsing(self, value: DataSetTypeFetchOptions) -> None:
+    def withTypeUsing(self, value: DataSetTypeFetchOptions) -> DataSetTypeFetchOptions:
         setattr(self, "type", value)
+        return value
 
     def withUnknownHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
-    def withUnknownHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withUnknownHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "unknownHistory", value)
+        return value
+
+    def hasChildren(self) -> bool:
+        return getattr(self, "children", None) is not None
+
+    def hasChildrenHistory(self) -> bool:
+        return getattr(self, "childrenHistory", None) is not None
+
+    def hasComponents(self) -> bool:
+        return getattr(self, "components", None) is not None
+
+    def hasComponentsHistory(self) -> bool:
+        return getattr(self, "componentsHistory", None) is not None
+
+    def hasContainers(self) -> bool:
+        return getattr(self, "containers", None) is not None
+
+    def hasContainersHistory(self) -> bool:
+        return getattr(self, "containersHistory", None) is not None
+
+    def hasContentCopiesHistory(self) -> bool:
+        return getattr(self, "contentCopiesHistory", None) is not None
+
+    def hasDataStore(self) -> bool:
+        return getattr(self, "dataStore", None) is not None
+
+    def hasExperiment(self) -> bool:
+        return getattr(self, "experiment", None) is not None
+
+    def hasExperimentHistory(self) -> bool:
+        return getattr(self, "experimentHistory", None) is not None
+
+    def hasHistory(self) -> bool:
+        return getattr(self, "history", None) is not None
+
+    def hasLinkedData(self) -> bool:
+        return getattr(self, "linkedData", None) is not None
+
+    def hasModifier(self) -> bool:
+        return getattr(self, "modifier", None) is not None
+
+    def hasParents(self) -> bool:
+        return getattr(self, "parents", None) is not None
+
+    def hasParentsHistory(self) -> bool:
+        return getattr(self, "parentsHistory", None) is not None
+
+    def hasPhysicalData(self) -> bool:
+        return getattr(self, "physicalData", None) is not None
+
+    def hasPropertiesHistory(self) -> bool:
+        return getattr(self, "propertiesHistory", None) is not None
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasSample(self) -> bool:
+        return getattr(self, "sample", None) is not None
+
+    def hasSampleHistory(self) -> bool:
+        return getattr(self, "sampleHistory", None) is not None
+
+    def hasSampleProperties(self) -> bool:
+        return getattr(self, "sampleProperties", None) is not None
+
+    def hasTags(self) -> bool:
+        return getattr(self, "tags", None) is not None
+
+    def hasType(self) -> bool:
+        return getattr(self, "type", None) is not None
+
+    def hasUnknownHistory(self) -> bool:
+        return getattr(self, "unknownHistory", None) is not None
 
 
 class DataSetSortOptions(EntityWithPropertiesSortOptions[Any]):
@@ -4068,14 +4220,22 @@ class DataSetTypeFetchOptions(FetchOptions[Any]):
     def withPropertyAssignments(self) -> PropertyAssignmentFetchOptions:
         return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
-    def withPropertyAssignmentsUsing(self, value: PropertyAssignmentFetchOptions) -> None:
+    def withPropertyAssignmentsUsing(self, value: PropertyAssignmentFetchOptions) -> PropertyAssignmentFetchOptions:
         setattr(self, "propertyAssignments", value)
+        return value
 
     def withValidationPlugin(self) -> PluginFetchOptions:
         return self._with_field("validationPlugin", PluginFetchOptions)
 
-    def withValidationPluginUsing(self, value: PluginFetchOptions) -> None:
+    def withValidationPluginUsing(self, value: PluginFetchOptions) -> PluginFetchOptions:
         setattr(self, "validationPlugin", value)
+        return value
+
+    def hasPropertyAssignments(self) -> bool:
+        return getattr(self, "propertyAssignments", None) is not None
+
+    def hasValidationPlugin(self) -> bool:
+        return getattr(self, "validationPlugin", None) is not None
 
 
 class DataSetTypeSortOptions(SortOptions[Any]):
@@ -4110,8 +4270,12 @@ class LinkedDataFetchOptions(FetchOptions[Any]):
     def withExternalDms(self) -> ExternalDmsFetchOptions:
         return self._with_field("externalDms", ExternalDmsFetchOptions)
 
-    def withExternalDmsUsing(self, value: ExternalDmsFetchOptions) -> None:
+    def withExternalDmsUsing(self, value: ExternalDmsFetchOptions) -> ExternalDmsFetchOptions:
         setattr(self, "externalDms", value)
+        return value
+
+    def hasExternalDms(self) -> bool:
+        return getattr(self, "externalDms", None) is not None
 
 
 class LinkedDataSortOptions(SortOptions[Any]):
@@ -4176,14 +4340,22 @@ class PhysicalDataFetchOptions(FetchOptions[Any]):
     def withLocatorType(self) -> LocatorTypeFetchOptions:
         return self._with_field("locatorType", LocatorTypeFetchOptions)
 
-    def withLocatorTypeUsing(self, value: LocatorTypeFetchOptions) -> None:
+    def withLocatorTypeUsing(self, value: LocatorTypeFetchOptions) -> LocatorTypeFetchOptions:
         setattr(self, "locatorType", value)
+        return value
 
     def withStorageFormat(self) -> StorageFormatFetchOptions:
         return self._with_field("storageFormat", StorageFormatFetchOptions)
 
-    def withStorageFormatUsing(self, value: StorageFormatFetchOptions) -> None:
+    def withStorageFormatUsing(self, value: StorageFormatFetchOptions) -> StorageFormatFetchOptions:
         setattr(self, "storageFormat", value)
+        return value
+
+    def hasLocatorType(self) -> bool:
+        return getattr(self, "locatorType", None) is not None
+
+    def hasStorageFormat(self) -> bool:
+        return getattr(self, "storageFormat", None) is not None
 
 
 class PhysicalDataSortOptions(SortOptions[Any]):
@@ -4391,6 +4563,10 @@ class AbstractDataSetSearchCriteria(AbstractEntitySearchCriteria[Any], Generic[_
     def withLinkedData(self) -> LinkedDataSearchCriteria:
         return self._with_criterion(LinkedDataSearchCriteria)
 
+    def withOrOperator(self) -> "AbstractDataSetSearchCriteria[Any]":
+        setattr(self, "operator", "OR")
+        return self
+
     def withPhysicalData(self) -> PhysicalDataSearchCriteria:
         return self._with_criterion(PhysicalDataSearchCriteria)
 
@@ -4582,21 +4758,6 @@ class DatasetExternalDmsSearchCriteria(AbstractObjectSearchCriteria[Any]):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.operator = kwargs.get("operator", "AND")
-
-    def withAddress(self) -> AddressSearchCriteria:
-        return self._with_criterion(AddressSearchCriteria)
-
-    def withCode(self) -> CodeSearchCriteria:
-        return self._with_criterion(CodeSearchCriteria)
-
-    def withCodes(self) -> CodesSearchCriteria:
-        return self._with_criterion(CodesSearchCriteria)
-
-    def withLabel(self) -> LabelSearchCriteria:
-        return self._with_criterion(LabelSearchCriteria)
-
-    def withType(self) -> ExternalDmsTypeSearchCriteria:
-        return self._with_criterion(ExternalDmsTypeSearchCriteria)
 
 
 class GitCommitHashSearchCriteria(StringFieldSearchCriteria):
@@ -4934,32 +5095,17 @@ class DataSetTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def getMainDataSetPattern(self) -> FieldUpdateValue[str] | None:
         return self.mainDataSetPattern
 
-    def setMainDataSetPattern(self, value: FieldUpdateValue[str] | None) -> None:
-        self.mainDataSetPattern = value
-
     def getMainDataSetPath(self) -> FieldUpdateValue[str] | None:
         return self.mainDataSetPath
-
-    def setMainDataSetPath(self, value: FieldUpdateValue[str] | None) -> None:
-        self.mainDataSetPath = value
 
     def getDisallowDeletion(self) -> FieldUpdateValue[bool] | None:
         return self.disallowDeletion
 
-    def setDisallowDeletion(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.disallowDeletion = value
-
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
-
     def getValidationPluginId(self) -> FieldUpdateValue[IPluginId] | None:
         return self.validationPluginId
-
-    def setValidationPluginId(self, value: FieldUpdateValue[IPluginId] | None) -> None:
-        self.validationPluginId = value
 
     def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue | None:
         return self.propertyAssignments
@@ -4976,8 +5122,23 @@ class DataSetTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.managedInternally = value
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
+
+    def setDisallowDeletion(self, value: Any) -> None:
+        self._field_update("disallowDeletion").setValue(value)
+
+    def setMainDataSetPath(self, value: Any) -> None:
+        self._field_update("mainDataSetPath").setValue(value)
+
+    def setMainDataSetPattern(self, value: Any) -> None:
+        self._field_update("mainDataSetPattern").setValue(value)
+
+    def setManagedInternally(self, value: Any) -> None:
+        self._field_update("managedInternally").setValue(value)
+
+    def setValidationPluginId(self, value: Any) -> None:
+        self._field_update("validationPluginId").setValue(value)
 
 
 class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpdate):
@@ -4988,11 +5149,11 @@ class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpd
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.dataSetId: IDataSetId | None = kwargs.get("dataSetId")
-        self.freeze: bool | None = kwargs.get("freeze", False)
-        self.freezeForChildren: bool | None = kwargs.get("freezeForChildren", False)
-        self.freezeForParents: bool | None = kwargs.get("freezeForParents", False)
-        self.freezeForComponents: bool | None = kwargs.get("freezeForComponents", False)
-        self.freezeForContainers: bool | None = kwargs.get("freezeForContainers", False)
+        self.freeze_: bool | None = kwargs.get("freeze", False)
+        self.freezeForChildren_: bool | None = kwargs.get("freezeForChildren", False)
+        self.freezeForParents_: bool | None = kwargs.get("freezeForParents", False)
+        self.freezeForComponents_: bool | None = kwargs.get("freezeForComponents", False)
+        self.freezeForContainers_: bool | None = kwargs.get("freezeForContainers", False)
         self.experimentId: FieldUpdateValue[IExperimentId] | None = kwargs.get("experimentId", FieldUpdateValue())
         self.sampleId: FieldUpdateValue[ISampleId] | None = kwargs.get("sampleId", FieldUpdateValue())
         self.physicalData: FieldUpdateValue[PhysicalDataUpdate] | None = kwargs.get("physicalData", FieldUpdateValue())
@@ -5012,58 +5173,46 @@ class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpd
         self.dataSetId = value
 
     def getFreeze(self) -> bool | None:
-        return self.freeze
+        return self.freeze_
 
     def setFreeze(self, value: bool | None) -> None:
-        self.freeze = value
+        self.freeze_ = value
 
     def getFreezeForChildren(self) -> bool | None:
-        return self.freezeForChildren
+        return self.freezeForChildren_
 
     def setFreezeForChildren(self, value: bool | None) -> None:
-        self.freezeForChildren = value
+        self.freezeForChildren_ = value
 
     def getFreezeForParents(self) -> bool | None:
-        return self.freezeForParents
+        return self.freezeForParents_
 
     def setFreezeForParents(self, value: bool | None) -> None:
-        self.freezeForParents = value
+        self.freezeForParents_ = value
 
     def getFreezeForComponents(self) -> bool | None:
-        return self.freezeForComponents
+        return self.freezeForComponents_
 
     def setFreezeForComponents(self, value: bool | None) -> None:
-        self.freezeForComponents = value
+        self.freezeForComponents_ = value
 
     def getFreezeForContainers(self) -> bool | None:
-        return self.freezeForContainers
+        return self.freezeForContainers_
 
     def setFreezeForContainers(self, value: bool | None) -> None:
-        self.freezeForContainers = value
+        self.freezeForContainers_ = value
 
     def getExperimentId(self) -> FieldUpdateValue[IExperimentId] | None:
         return self.experimentId
 
-    def setExperimentId(self, value: FieldUpdateValue[IExperimentId] | None) -> None:
-        self.experimentId = value
-
     def getSampleId(self) -> FieldUpdateValue[ISampleId] | None:
         return self.sampleId
-
-    def setSampleId(self, value: FieldUpdateValue[ISampleId] | None) -> None:
-        self.sampleId = value
 
     def getPhysicalData(self) -> FieldUpdateValue[PhysicalDataUpdate] | None:
         return self.physicalData
 
-    def setPhysicalData(self, value: FieldUpdateValue[PhysicalDataUpdate] | None) -> None:
-        self.physicalData = value
-
     def getLinkedData(self) -> FieldUpdateValue[LinkedDataUpdate] | None:
         return self.linkedData
-
-    def setLinkedData(self, value: FieldUpdateValue[LinkedDataUpdate] | None) -> None:
-        self.linkedData = value
 
     def getTagIds(self) -> IdListUpdateValue[ITagId] | None:
         return self.tagIds
@@ -5104,8 +5253,36 @@ class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpd
     def getAccessDate(self) -> FieldUpdateValue[datetime] | None:
         return self.accessDate
 
-    def setAccessDate(self, value: FieldUpdateValue[datetime] | None) -> None:
-        self.accessDate = value
+    def freezeForChildren(self) -> None:
+        self.freeze_ = True
+        self.freezeForChildren_ = True
+
+    def freezeForComponents(self) -> None:
+        self.freeze_ = True
+        self.freezeForComponents_ = True
+
+    def freezeForContainers(self) -> None:
+        self.freeze_ = True
+        self.freezeForContainers_ = True
+
+    def freezeForParents(self) -> None:
+        self.freeze_ = True
+        self.freezeForParents_ = True
+
+    def setAccessDate(self, value: Any) -> None:
+        self._field_update("accessDate").setValue(value)
+
+    def setExperimentId(self, value: Any) -> None:
+        self._field_update("experimentId").setValue(value)
+
+    def setLinkedData(self, value: Any) -> None:
+        self._field_update("linkedData").setValue(value)
+
+    def setPhysicalData(self, value: Any) -> None:
+        self._field_update("physicalData").setValue(value)
+
+    def setSampleId(self, value: Any) -> None:
+        self._field_update("sampleId").setValue(value)
 
 
 class LinkedDataUpdate(IUpdate, DtoBase):
@@ -5122,20 +5299,20 @@ class LinkedDataUpdate(IUpdate, DtoBase):
     def getExternalCode(self) -> FieldUpdateValue[str] | None:
         return self.externalCode
 
-    def setExternalCode(self, value: FieldUpdateValue[str] | None) -> None:
-        self.externalCode = value
-
     def getExternalDmsId(self) -> FieldUpdateValue[IExternalDmsId] | None:
         return self.externalDmsId
-
-    def setExternalDmsId(self, value: FieldUpdateValue[IExternalDmsId] | None) -> None:
-        self.externalDmsId = value
 
     def getContentCopies(self) -> ContentCopyListUpdateValue | None:
         return self.contentCopies
 
     def setContentCopies(self, value: ContentCopyListUpdateValue | None) -> None:
         self.contentCopies = value
+
+    def setExternalCode(self, value: Any) -> None:
+        self._field_update("externalCode").setValue(value)
+
+    def setExternalDmsId(self, value: Any) -> None:
+        self._field_update("externalDmsId").setValue(value)
 
 
 class PhysicalDataUpdate(IUpdate, DtoBase):
@@ -5155,38 +5332,38 @@ class PhysicalDataUpdate(IUpdate, DtoBase):
     def getArchivingRequested(self) -> FieldUpdateValue[bool] | None:
         return self.archivingRequested
 
-    def setArchivingRequested(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.archivingRequested = value
-
     def getUnarchivingRequested(self) -> FieldUpdateValue[bool] | None:
         return self.unarchivingRequested
-
-    def setUnarchivingRequested(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.unarchivingRequested = value
 
     def getPresentInArchive(self) -> FieldUpdateValue[bool] | None:
         return self.presentInArchive
 
-    def setPresentInArchive(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.presentInArchive = value
-
     def getStatus(self) -> FieldUpdateValue[ArchivingStatus] | None:
         return self.status
-
-    def setStatus(self, value: FieldUpdateValue[ArchivingStatus] | None) -> None:
-        self.status = value
 
     def getShareId(self) -> FieldUpdateValue[str] | None:
         return self.shareId
 
-    def setShareId(self, value: FieldUpdateValue[str] | None) -> None:
-        self.shareId = value
-
     def getSize(self) -> FieldUpdateValue[int] | None:
         return self.size
 
-    def setSize(self, value: FieldUpdateValue[int] | None) -> None:
-        self.size = value
+    def setArchivingRequested(self, value: Any) -> None:
+        self._field_update("archivingRequested").setValue(value)
+
+    def setPresentInArchive(self, value: Any) -> None:
+        self._field_update("presentInArchive").setValue(value)
+
+    def setShareId(self, value: Any) -> None:
+        self._field_update("shareId").setValue(value)
+
+    def setSize(self, value: Any) -> None:
+        self._field_update("size").setValue(value)
+
+    def setStatus(self, value: Any) -> None:
+        self._field_update("status").setValue(value)
+
+    def setUnarchivingRequested(self, value: Any) -> None:
+        self._field_update("unarchivingRequested").setValue(value)
 
 
 class UpdateDataSetTypesOperation(UpdateObjectsOperation[Any]):
@@ -5407,9 +5584,6 @@ class DataStoreSearchCriteria(AbstractObjectSearchCriteria[Any]):
     def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
 
-    def withSubcriteria(self, value: DataStoreSearchCriteria) -> DataStoreSearchCriteria:
-        return self._with_criterion(DataStoreSearchCriteria, value)
-
 
 class SearchDataStoresOperation(SearchObjectsOperation[Any, Any]):
     """as.dto.datastore.search.SearchDataStoresOperation"""
@@ -5597,8 +5771,12 @@ class DeletionFetchOptions(FetchOptions[Any]):
     def withDeletedObjects(self) -> DeletedObjectFetchOptions:
         return self._with_field("deletedObjects", DeletedObjectFetchOptions)
 
-    def withDeletedObjectsUsing(self, value: DeletedObjectFetchOptions) -> None:
+    def withDeletedObjectsUsing(self, value: DeletedObjectFetchOptions) -> DeletedObjectFetchOptions:
         setattr(self, "deletedObjects", value)
+        return value
+
+    def hasDeletedObjects(self) -> bool:
+        return getattr(self, "deletedObjects", None) is not None
 
 
 class DeletionSortOptions(SortOptions[Any]):
@@ -5783,8 +5961,12 @@ class EntityTypeFetchOptions(FetchOptions[Any]):
     def withPropertyAssignments(self) -> PropertyAssignmentFetchOptions:
         return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
-    def withPropertyAssignmentsUsing(self, value: PropertyAssignmentFetchOptions) -> None:
+    def withPropertyAssignmentsUsing(self, value: PropertyAssignmentFetchOptions) -> PropertyAssignmentFetchOptions:
         setattr(self, "propertyAssignments", value)
+        return value
+
+    def hasPropertyAssignments(self) -> bool:
+        return getattr(self, "propertyAssignments", None) is not None
 
 
 class EntityTypeSortOptions(SortOptions[Any]):
@@ -5992,9 +6174,6 @@ class Event(IRegistrationDateHolder, IRegistratorHolder, DtoBase):
     def setContent(self, value: str | None) -> None:
         self.content = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
@@ -6003,6 +6182,10 @@ class Event(IRegistrationDateHolder, IRegistratorHolder, DtoBase):
 
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
 
 
 class EventType(str, Enum):
@@ -6039,8 +6222,12 @@ class EventFetchOptions(FetchOptions[Any]):
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
 
 
 class EventSortOptions(SortOptions[Any]):
@@ -6354,92 +6541,47 @@ class Experiment(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHo
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getType(self) -> ExperimentType | None:
-        return self.type
-
     def setType(self, value: ExperimentType | None) -> None:
         self.type = value
-
-    def getProject(self) -> Project | None:
-        return self.project
 
     def setProject(self, value: Project | None) -> None:
         self.project = value
 
-    def getDataSets(self) -> list[DataSet] | None:
-        return self.dataSets
-
     def setDataSets(self, value: list[DataSet] | None) -> None:
         self.dataSets = value
-
-    def getSamples(self) -> list[Sample] | None:
-        return self.samples
 
     def setSamples(self, value: list[Sample] | None) -> None:
         self.samples = value
 
-    def getHistory(self) -> list[HistoryEntry] | None:
-        return self.history
-
     def setHistory(self, value: list[HistoryEntry] | None) -> None:
         self.history = value
-
-    def getPropertiesHistory(self) -> list[HistoryEntry] | None:
-        return self.propertiesHistory
 
     def setPropertiesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.propertiesHistory = value
 
-    def getProjectHistory(self) -> list[HistoryEntry] | None:
-        return self.projectHistory
-
     def setProjectHistory(self, value: list[HistoryEntry] | None) -> None:
         self.projectHistory = value
-
-    def getSamplesHistory(self) -> list[HistoryEntry] | None:
-        return self.samplesHistory
 
     def setSamplesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.samplesHistory = value
 
-    def getDataSetsHistory(self) -> list[HistoryEntry] | None:
-        return self.dataSetsHistory
-
     def setDataSetsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.dataSetsHistory = value
-
-    def getUnknownHistory(self) -> list[HistoryEntry] | None:
-        return self.unknownHistory
 
     def setUnknownHistory(self, value: list[HistoryEntry] | None) -> None:
         self.unknownHistory = value
 
-    def getSampleProperties(self) -> dict[str, Sample] | None:
-        return self.sampleProperties
-
     def setSampleProperties(self, value: dict[str, Sample] | None) -> None:
         self.sampleProperties = value
-
-    def getTags(self) -> list[Tag] | None:
-        return self.tags
 
     def setTags(self, value: list[Tag] | None) -> None:
         self.tags = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> Person | None:
-        return self.modifier
-
     def setModifier(self, value: Person | None) -> None:
         self.modifier = value
-
-    def getAttachments(self) -> list[Attachment] | None:
-        return self.attachments
 
     def setAttachments(self, value: list[Attachment] | None) -> None:
         self.attachments = value
@@ -6455,6 +6597,69 @@ class Experiment(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHo
 
     def setImmutableDataDate(self, value: datetime | None) -> None:
         self.immutableDataDate = value
+
+    def getAttachments(self) -> list[Attachment] | None:
+        self._require_fetched("hasAttachments", "attachments")
+        return self.attachments
+
+    def getDataSets(self) -> list[DataSet] | None:
+        self._require_fetched("hasDataSets", "dataSets")
+        return self.dataSets
+
+    def getDataSetsHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasDataSetsHistory", "dataSetsHistory")
+        return self.dataSetsHistory
+
+    def getHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasHistory", "history")
+        return self.history
+
+    def getModifier(self) -> Person | None:
+        self._require_fetched("hasModifier", "modifier")
+        return self.modifier
+
+    def getProject(self) -> Project | None:
+        self._require_fetched("hasProject", "project")
+        return self.project
+
+    def getProjectHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasProjectHistory", "projectHistory")
+        return self.projectHistory
+
+    def getPropertiesHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasPropertiesHistory", "propertiesHistory")
+        return self.propertiesHistory
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getSampleProperties(self) -> dict[str, Sample] | None:
+        self._require_fetched("hasSampleProperties", "sampleProperties")
+        return self.sampleProperties
+
+    def getSamples(self) -> list[Sample] | None:
+        self._require_fetched("hasSamples", "samples")
+        return self.samples
+
+    def getSamplesHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasSamplesHistory", "samplesHistory")
+        return self.samplesHistory
+
+    def getTags(self) -> list[Tag] | None:
+        self._require_fetched("hasTags", "tags")
+        return self.tags
+
+    def getType(self) -> ExperimentType | None:
+        self._require_fetched("hasType", "type")
+        return self.type
+
+    def getUnknownHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasUnknownHistory", "unknownHistory")
+        return self.unknownHistory
+
+    def isImmutableData(self) -> bool:
+        return getattr(self, "immutableDataDate", None) is not None
 
 
 class ExperimentType(IEntityType, DtoBase):
@@ -6504,14 +6709,8 @@ class ExperimentType(IEntityType, DtoBase):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getPropertyAssignments(self) -> list[PropertyAssignment] | None:
-        return self.propertyAssignments
-
     def setPropertyAssignments(self, value: list[PropertyAssignment] | None) -> None:
         self.propertyAssignments = value
-
-    def getValidationPlugin(self) -> Plugin | None:
-        return self.validationPlugin
 
     def setValidationPlugin(self, value: Plugin | None) -> None:
         self.validationPlugin = value
@@ -6527,6 +6726,14 @@ class ExperimentType(IEntityType, DtoBase):
 
     def setManagedInternally(self, value: bool | None) -> None:
         self.managedInternally = value
+
+    def getPropertyAssignments(self) -> list[PropertyAssignment] | None:
+        self._require_fetched("hasPropertyAssignments", "propertyAssignments")
+        return self.propertyAssignments
+
+    def getValidationPlugin(self) -> Plugin | None:
+        self._require_fetched("hasValidationPlugin", "validationPlugin")
+        return self.validationPlugin
 
 
 class CreateExperimentTypesOperation(CreateObjectsOperation[Any]):
@@ -6829,8 +7036,9 @@ class ExperimentFetchOptions(AbstractEntityFetchOptions[Any]):
     def withAttachments(self) -> AttachmentFetchOptions:
         return self._with_field("attachments", AttachmentFetchOptions)
 
-    def withAttachmentsUsing(self, value: AttachmentFetchOptions) -> None:
+    def withAttachmentsUsing(self, value: AttachmentFetchOptions) -> AttachmentFetchOptions:
         setattr(self, "attachments", value)
+        return value
 
     def withDataSets(self) -> DataSetFetchOptions:
         return self._with_field("dataSets", DataSetFetchOptions)
@@ -6838,23 +7046,27 @@ class ExperimentFetchOptions(AbstractEntityFetchOptions[Any]):
     def withDataSetsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("dataSetsHistory", HistoryEntryFetchOptions)
 
-    def withDataSetsHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withDataSetsHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "dataSetsHistory", value)
+        return value
 
-    def withDataSetsUsing(self, value: DataSetFetchOptions) -> None:
+    def withDataSetsUsing(self, value: DataSetFetchOptions) -> DataSetFetchOptions:
         setattr(self, "dataSets", value)
+        return value
 
     def withHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("history", HistoryEntryFetchOptions)
 
-    def withHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "history", value)
+        return value
 
     def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self, value: PersonFetchOptions) -> None:
+    def withModifierUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "modifier", value)
+        return value
 
     def withProject(self) -> ProjectFetchOptions:
         return self._with_field("project", ProjectFetchOptions)
@@ -6862,29 +7074,34 @@ class ExperimentFetchOptions(AbstractEntityFetchOptions[Any]):
     def withProjectHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("projectHistory", HistoryEntryFetchOptions)
 
-    def withProjectHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withProjectHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "projectHistory", value)
+        return value
 
-    def withProjectUsing(self, value: ProjectFetchOptions) -> None:
+    def withProjectUsing(self, value: ProjectFetchOptions) -> ProjectFetchOptions:
         setattr(self, "project", value)
+        return value
 
     def withPropertiesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("propertiesHistory", HistoryEntryFetchOptions)
 
-    def withPropertiesHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withPropertiesHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "propertiesHistory", value)
+        return value
 
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withSampleProperties(self) -> SampleFetchOptions:
         return self._with_field("sampleProperties", SampleFetchOptions)
 
-    def withSamplePropertiesUsing(self, value: SampleFetchOptions) -> None:
+    def withSamplePropertiesUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "sampleProperties", value)
+        return value
 
     def withSamples(self) -> SampleFetchOptions:
         return self._with_field("samples", SampleFetchOptions)
@@ -6892,29 +7109,79 @@ class ExperimentFetchOptions(AbstractEntityFetchOptions[Any]):
     def withSamplesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("samplesHistory", HistoryEntryFetchOptions)
 
-    def withSamplesHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withSamplesHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "samplesHistory", value)
+        return value
 
-    def withSamplesUsing(self, value: SampleFetchOptions) -> None:
+    def withSamplesUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "samples", value)
+        return value
 
     def withTags(self) -> TagFetchOptions:
         return self._with_field("tags", TagFetchOptions)
 
-    def withTagsUsing(self, value: TagFetchOptions) -> None:
+    def withTagsUsing(self, value: TagFetchOptions) -> TagFetchOptions:
         setattr(self, "tags", value)
+        return value
 
     def withType(self) -> ExperimentTypeFetchOptions:
         return self._with_field("type", ExperimentTypeFetchOptions)
 
-    def withTypeUsing(self, value: ExperimentTypeFetchOptions) -> None:
+    def withTypeUsing(self, value: ExperimentTypeFetchOptions) -> ExperimentTypeFetchOptions:
         setattr(self, "type", value)
+        return value
 
     def withUnknownHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
-    def withUnknownHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withUnknownHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "unknownHistory", value)
+        return value
+
+    def hasAttachments(self) -> bool:
+        return getattr(self, "attachments", None) is not None
+
+    def hasDataSets(self) -> bool:
+        return getattr(self, "dataSets", None) is not None
+
+    def hasDataSetsHistory(self) -> bool:
+        return getattr(self, "dataSetsHistory", None) is not None
+
+    def hasHistory(self) -> bool:
+        return getattr(self, "history", None) is not None
+
+    def hasModifier(self) -> bool:
+        return getattr(self, "modifier", None) is not None
+
+    def hasProject(self) -> bool:
+        return getattr(self, "project", None) is not None
+
+    def hasProjectHistory(self) -> bool:
+        return getattr(self, "projectHistory", None) is not None
+
+    def hasPropertiesHistory(self) -> bool:
+        return getattr(self, "propertiesHistory", None) is not None
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasSampleProperties(self) -> bool:
+        return getattr(self, "sampleProperties", None) is not None
+
+    def hasSamples(self) -> bool:
+        return getattr(self, "samples", None) is not None
+
+    def hasSamplesHistory(self) -> bool:
+        return getattr(self, "samplesHistory", None) is not None
+
+    def hasTags(self) -> bool:
+        return getattr(self, "tags", None) is not None
+
+    def hasType(self) -> bool:
+        return getattr(self, "type", None) is not None
+
+    def hasUnknownHistory(self) -> bool:
+        return getattr(self, "unknownHistory", None) is not None
 
 
 class ExperimentSortOptions(EntityWithPropertiesSortOptions[Any]):
@@ -6956,14 +7223,22 @@ class ExperimentTypeFetchOptions(FetchOptions[Any]):
     def withPropertyAssignments(self) -> PropertyAssignmentFetchOptions:
         return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
-    def withPropertyAssignmentsUsing(self, value: PropertyAssignmentFetchOptions) -> None:
+    def withPropertyAssignmentsUsing(self, value: PropertyAssignmentFetchOptions) -> PropertyAssignmentFetchOptions:
         setattr(self, "propertyAssignments", value)
+        return value
 
     def withValidationPlugin(self) -> PluginFetchOptions:
         return self._with_field("validationPlugin", PluginFetchOptions)
 
-    def withValidationPluginUsing(self, value: PluginFetchOptions) -> None:
+    def withValidationPluginUsing(self, value: PluginFetchOptions) -> PluginFetchOptions:
         setattr(self, "validationPlugin", value)
+        return value
+
+    def hasPropertyAssignments(self) -> bool:
+        return getattr(self, "propertyAssignments", None) is not None
+
+    def hasValidationPlugin(self) -> bool:
+        return getattr(self, "validationPlugin", None) is not None
 
 
 class ExperimentTypeSortOptions(SortOptions[Any]):
@@ -7124,14 +7399,8 @@ class ExperimentTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
-
     def getValidationPluginId(self) -> FieldUpdateValue[IPluginId] | None:
         return self.validationPluginId
-
-    def setValidationPluginId(self, value: FieldUpdateValue[IPluginId] | None) -> None:
-        self.validationPluginId = value
 
     def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue | None:
         return self.propertyAssignments
@@ -7148,8 +7417,14 @@ class ExperimentTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.managedInternally = value
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
+
+    def setManagedInternally(self, value: Any) -> None:
+        self._field_update("managedInternally").setValue(value)
+
+    def setValidationPluginId(self, value: Any) -> None:
+        self._field_update("validationPluginId").setValue(value)
 
 
 class ExperimentUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpdate):
@@ -7160,9 +7435,9 @@ class ExperimentUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntity
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.experimentId: IExperimentId | None = kwargs.get("experimentId")
-        self.freeze: bool | None = kwargs.get("freeze", False)
-        self.freezeForDataSets: bool | None = kwargs.get("freezeForDataSets", False)
-        self.freezeForSamples: bool | None = kwargs.get("freezeForSamples", False)
+        self.freeze_: bool | None = kwargs.get("freeze", False)
+        self.freezeForDataSets_: bool | None = kwargs.get("freezeForDataSets", False)
+        self.freezeForSamples_: bool | None = kwargs.get("freezeForSamples", False)
         self.projectId: FieldUpdateValue[IProjectId] | None = kwargs.get("projectId", FieldUpdateValue())
         self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds", IdListUpdateValue())
         self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments", AttachmentListUpdateValue())
@@ -7176,28 +7451,25 @@ class ExperimentUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntity
         self.experimentId = value
 
     def getFreeze(self) -> bool | None:
-        return self.freeze
+        return self.freeze_
 
     def setFreeze(self, value: bool | None) -> None:
-        self.freeze = value
+        self.freeze_ = value
 
     def getFreezeForDataSets(self) -> bool | None:
-        return self.freezeForDataSets
+        return self.freezeForDataSets_
 
     def setFreezeForDataSets(self, value: bool | None) -> None:
-        self.freezeForDataSets = value
+        self.freezeForDataSets_ = value
 
     def getFreezeForSamples(self) -> bool | None:
-        return self.freezeForSamples
+        return self.freezeForSamples_
 
     def setFreezeForSamples(self, value: bool | None) -> None:
-        self.freezeForSamples = value
+        self.freezeForSamples_ = value
 
     def getProjectId(self) -> FieldUpdateValue[IProjectId] | None:
         return self.projectId
-
-    def setProjectId(self, value: FieldUpdateValue[IProjectId] | None) -> None:
-        self.projectId = value
 
     def getTagIds(self) -> IdListUpdateValue[ITagId] | None:
         return self.tagIds
@@ -7222,6 +7494,23 @@ class ExperimentUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntity
 
     def setImmutableData(self, value: bool | None) -> None:
         self.immutableData = value
+
+    def freeze(self) -> None:
+        self.freeze_ = True
+        self.immutableData = True
+
+    def freezeForDataSets(self) -> None:
+        self.freeze_ = True
+        self.freezeForDataSets_ = True
+        self.immutableData = True
+
+    def freezeForSamples(self) -> None:
+        self.freeze_ = True
+        self.freezeForSamples_ = True
+        self.immutableData = True
+
+    def setProjectId(self, value: Any) -> None:
+        self._field_update("projectId").setValue(value)
 
 
 class UpdateExperimentTypesOperation(UpdateObjectsOperation[Any]):
@@ -7812,14 +8101,14 @@ class ExternalDmsUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getLabel(self) -> FieldUpdateValue[str] | None:
         return self.label
 
-    def setLabel(self, value: FieldUpdateValue[str] | None) -> None:
-        self.label = value
-
     def getAddress(self) -> FieldUpdateValue[str] | None:
         return self.address
 
-    def setAddress(self, value: FieldUpdateValue[str] | None) -> None:
-        self.address = value
+    def setAddress(self, value: Any) -> None:
+        self._field_update("address").setValue(value)
+
+    def setLabel(self, value: Any) -> None:
+        self._field_update("label").setValue(value)
 
 
 class UpdateExternalDmsOperation(UpdateObjectsOperation[Any]):
@@ -7887,23 +8176,26 @@ class GlobalSearchObject(DtoBase):
     def setScore(self, value: float | None) -> None:
         self.score = value
 
-    def getExperiment(self) -> Experiment | None:
-        return self.experiment
-
     def setExperiment(self, value: Experiment | None) -> None:
         self.experiment = value
-
-    def getSample(self) -> Sample | None:
-        return self.sample
 
     def setSample(self, value: Sample | None) -> None:
         self.sample = value
 
-    def getDataSet(self) -> DataSet | None:
-        return self.dataSet
-
     def setDataSet(self, value: DataSet | None) -> None:
         self.dataSet = value
+
+    def getDataSet(self) -> DataSet | None:
+        self._require_fetched("hasDataSet", "dataSet")
+        return self.dataSet
+
+    def getExperiment(self) -> Experiment | None:
+        self._require_fetched("hasExperiment", "experiment")
+        return self.experiment
+
+    def getSample(self) -> Sample | None:
+        self._require_fetched("hasSample", "sample")
+        return self.sample
 
 
 class GlobalSearchObjectFetchOptions(FetchOptions[Any]):
@@ -7953,26 +8245,42 @@ class GlobalSearchObjectFetchOptions(FetchOptions[Any]):
     def withDataSet(self) -> DataSetFetchOptions:
         return self._with_field("dataSet", DataSetFetchOptions)
 
-    def withDataSetUsing(self, value: DataSetFetchOptions) -> None:
+    def withDataSetUsing(self, value: DataSetFetchOptions) -> DataSetFetchOptions:
         setattr(self, "dataSet", value)
+        return value
 
     def withExperiment(self) -> ExperimentFetchOptions:
         return self._with_field("experiment", ExperimentFetchOptions)
 
-    def withExperimentUsing(self, value: ExperimentFetchOptions) -> None:
+    def withExperimentUsing(self, value: ExperimentFetchOptions) -> ExperimentFetchOptions:
         setattr(self, "experiment", value)
+        return value
 
     def withMatch(self) -> MatchFetchOptions:
         return self._with_field("match", MatchFetchOptions)
 
-    def withMatchUsing(self, value: MatchFetchOptions) -> None:
+    def withMatchUsing(self, value: MatchFetchOptions) -> MatchFetchOptions:
         setattr(self, "match", value)
+        return value
 
     def withSample(self) -> SampleFetchOptions:
         return self._with_field("sample", SampleFetchOptions)
 
-    def withSampleUsing(self, value: SampleFetchOptions) -> None:
+    def withSampleUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "sample", value)
+        return value
+
+    def hasDataSet(self) -> bool:
+        return getattr(self, "dataSet", None) is not None
+
+    def hasExperiment(self) -> bool:
+        return getattr(self, "experiment", None) is not None
+
+    def hasMatch(self) -> bool:
+        return getattr(self, "match", None) is not None
+
+    def hasSample(self) -> bool:
+        return getattr(self, "sample", None) is not None
 
 
 class GlobalSearchObjectSortOptions(SortOptions[Any]):
@@ -8052,6 +8360,18 @@ class GlobalSearchTextCriteria(AbstractFieldSearchCriteria[Any]):
         self.fieldName = kwargs.get("fieldName", "anything")
         self.fieldType = kwargs.get("fieldType", "ANY_FIELD")
 
+    def thatContains(self, value: Any) -> None:
+        self._set_field_value(StringContainsValue, value)
+
+    def thatContainsExactly(self, value: Any) -> None:
+        self._set_field_value(StringContainsExactlyValue, value)
+
+    def thatMatches(self, value: Any) -> None:
+        self._set_field_value(StringMatchesValue, value)
+
+    def thatStartsWith(self, value: Any) -> None:
+        self._set_field_value(StringStartsWithValue, value)
+
 
 class GlobalSearchWildCardsCriteria(AbstractSearchCriteria):
     """as.dto.global.search.GlobalSearchWildCardsCriteria"""
@@ -8101,11 +8421,12 @@ class HistoryEntry(DtoBase):
     def setValidTo(self, value: datetime | None) -> None:
         self.validTo = value
 
-    def getAuthor(self) -> Person | None:
-        return self.author
-
     def setAuthor(self, value: Person | None) -> None:
         self.author = value
+
+    def getAuthor(self) -> Person | None:
+        self._require_fetched("hasAuthor", "author")
+        return self.author
 
 
 class ContentCopyHistoryEntry(HistoryEntry):
@@ -8245,8 +8566,12 @@ class HistoryEntryFetchOptions(FetchOptions[Any]):
     def withAuthor(self) -> PersonFetchOptions:
         return self._with_field("author", PersonFetchOptions)
 
-    def withAuthorUsing(self, value: PersonFetchOptions) -> None:
+    def withAuthorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "author", value)
+        return value
+
+    def hasAuthor(self) -> bool:
+        return getattr(self, "author", None) is not None
 
 
 class HistoryEntrySortOptions(SortOptions[Any]):
@@ -8700,9 +9025,6 @@ class OperationExecution(ICodeHolder, IDescriptionHolder, IPermIdHolder, DtoBase
     def setState(self, value: OperationExecutionState | None) -> None:
         self.state = value
 
-    def getOwner(self) -> Person | None:
-        return self.owner
-
     def setOwner(self, value: Person | None) -> None:
         self.owner = value
 
@@ -8711,9 +9033,6 @@ class OperationExecution(ICodeHolder, IDescriptionHolder, IPermIdHolder, DtoBase
 
     def setDescription(self, value: str | None) -> None:
         self.description = value
-
-    def getNotification(self) -> IOperationExecutionNotification | None:
-        return self.notification
 
     def setNotification(self, value: IOperationExecutionNotification | None) -> None:
         self.notification = value
@@ -8730,9 +9049,6 @@ class OperationExecution(ICodeHolder, IDescriptionHolder, IPermIdHolder, DtoBase
     def setAvailabilityTime(self, value: int | None) -> None:
         self.availabilityTime = value
 
-    def getSummary(self) -> OperationExecutionSummary | None:
-        return self.summary
-
     def setSummary(self, value: OperationExecutionSummary | None) -> None:
         self.summary = value
 
@@ -8747,9 +9063,6 @@ class OperationExecution(ICodeHolder, IDescriptionHolder, IPermIdHolder, DtoBase
 
     def setSummaryAvailabilityTime(self, value: int | None) -> None:
         self.summaryAvailabilityTime = value
-
-    def getDetails(self) -> OperationExecutionDetails | None:
-        return self.details
 
     def setDetails(self, value: OperationExecutionDetails | None) -> None:
         self.details = value
@@ -8784,6 +9097,22 @@ class OperationExecution(ICodeHolder, IDescriptionHolder, IPermIdHolder, DtoBase
     def setFinishDate(self, value: datetime | None) -> None:
         self.finishDate = value
 
+    def getDetails(self) -> OperationExecutionDetails | None:
+        self._require_fetched("hasDetails", "details")
+        return self.details
+
+    def getNotification(self) -> IOperationExecutionNotification | None:
+        self._require_fetched("hasNotification", "notification")
+        return self.notification
+
+    def getOwner(self) -> Person | None:
+        self._require_fetched("hasOwner", "owner")
+        return self.owner
+
+    def getSummary(self) -> OperationExecutionSummary | None:
+        self._require_fetched("hasSummary", "summary")
+        return self.summary
+
 
 class OperationExecutionAvailability(str, Enum):
     """as.dto.operation.OperationExecutionAvailability"""
@@ -8814,29 +9143,33 @@ class OperationExecutionDetails(DtoBase):
     def setFetchOptions(self, value: OperationExecutionDetailsFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getOperations(self) -> list[Any] | None:
-        return self.operations
-
     def setOperations(self, value: list[Any] | None) -> None:
         self.operations = value
-
-    def getProgress(self) -> IOperationExecutionProgress | None:
-        return self.progress
 
     def setProgress(self, value: IOperationExecutionProgress | None) -> None:
         self.progress = value
 
-    def getError(self) -> IOperationExecutionError | None:
-        return self.error
-
     def setError(self, value: IOperationExecutionError | None) -> None:
         self.error = value
 
-    def getResults(self) -> list[Any] | None:
-        return self.results
-
     def setResults(self, value: list[Any] | None) -> None:
         self.results = value
+
+    def getError(self) -> IOperationExecutionError | None:
+        self._require_fetched("hasError", "error")
+        return self.error
+
+    def getOperations(self) -> list[Any] | None:
+        self._require_fetched("hasOperations", "operations")
+        return self.operations
+
+    def getProgress(self) -> IOperationExecutionProgress | None:
+        self._require_fetched("hasProgress", "progress")
+        return self.progress
+
+    def getResults(self) -> list[Any] | None:
+        self._require_fetched("hasResults", "results")
+        return self.results
 
 
 class OperationExecutionEmailNotification(IOperationExecutionNotification, DtoBase):
@@ -8930,29 +9263,33 @@ class OperationExecutionSummary(DtoBase):
     def setFetchOptions(self, value: OperationExecutionSummaryFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getOperations(self) -> list[str] | None:
-        return self.operations
-
     def setOperations(self, value: list[str] | None) -> None:
         self.operations = value
-
-    def getProgress(self) -> str | None:
-        return self.progress
 
     def setProgress(self, value: str | None) -> None:
         self.progress = value
 
-    def getError(self) -> str | None:
-        return self.error
-
     def setError(self, value: str | None) -> None:
         self.error = value
 
-    def getResults(self) -> list[str] | None:
-        return self.results
-
     def setResults(self, value: list[str] | None) -> None:
         self.results = value
+
+    def getError(self) -> str | None:
+        self._require_fetched("hasError", "error")
+        return self.error
+
+    def getOperations(self) -> list[str] | None:
+        self._require_fetched("hasOperations", "operations")
+        return self.operations
+
+    def getProgress(self) -> str | None:
+        self._require_fetched("hasProgress", "progress")
+        return self.progress
+
+    def getResults(self) -> list[str] | None:
+        self._require_fetched("hasResults", "results")
+        return self.results
 
 
 class SynchronousOperationExecutionOptions(AbstractOperationExecutionOptions):
@@ -9053,26 +9390,42 @@ class OperationExecutionDetailsFetchOptions(FetchOptions[Any]):
     def withError(self) -> EmptyFetchOptions:
         return self._with_field("error", EmptyFetchOptions)
 
-    def withErrorUsing(self, value: EmptyFetchOptions) -> None:
+    def withErrorUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "error", value)
+        return value
 
     def withOperations(self) -> EmptyFetchOptions:
         return self._with_field("operations", EmptyFetchOptions)
 
-    def withOperationsUsing(self, value: EmptyFetchOptions) -> None:
+    def withOperationsUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "operations", value)
+        return value
 
     def withProgress(self) -> EmptyFetchOptions:
         return self._with_field("progress", EmptyFetchOptions)
 
-    def withProgressUsing(self, value: EmptyFetchOptions) -> None:
+    def withProgressUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "progress", value)
+        return value
 
     def withResults(self) -> EmptyFetchOptions:
         return self._with_field("results", EmptyFetchOptions)
 
-    def withResultsUsing(self, value: EmptyFetchOptions) -> None:
+    def withResultsUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "results", value)
+        return value
+
+    def hasError(self) -> bool:
+        return getattr(self, "error", None) is not None
+
+    def hasOperations(self) -> bool:
+        return getattr(self, "operations", None) is not None
+
+    def hasProgress(self) -> bool:
+        return getattr(self, "progress", None) is not None
+
+    def hasResults(self) -> bool:
+        return getattr(self, "results", None) is not None
 
 
 class OperationExecutionDetailsSortOptions(SortOptions[Any]):
@@ -9128,26 +9481,42 @@ class OperationExecutionFetchOptions(FetchOptions[Any]):
     def withDetails(self) -> OperationExecutionDetailsFetchOptions:
         return self._with_field("details", OperationExecutionDetailsFetchOptions)
 
-    def withDetailsUsing(self, value: OperationExecutionDetailsFetchOptions) -> None:
+    def withDetailsUsing(self, value: OperationExecutionDetailsFetchOptions) -> OperationExecutionDetailsFetchOptions:
         setattr(self, "details", value)
+        return value
 
     def withNotification(self) -> OperationExecutionNotificationFetchOptions:
         return self._with_field("notification", OperationExecutionNotificationFetchOptions)
 
-    def withNotificationUsing(self, value: OperationExecutionNotificationFetchOptions) -> None:
+    def withNotificationUsing(self, value: OperationExecutionNotificationFetchOptions) -> OperationExecutionNotificationFetchOptions:
         setattr(self, "notification", value)
+        return value
 
     def withOwner(self) -> PersonFetchOptions:
         return self._with_field("owner", PersonFetchOptions)
 
-    def withOwnerUsing(self, value: PersonFetchOptions) -> None:
+    def withOwnerUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "owner", value)
+        return value
 
     def withSummary(self) -> OperationExecutionSummaryFetchOptions:
         return self._with_field("summary", OperationExecutionSummaryFetchOptions)
 
-    def withSummaryUsing(self, value: OperationExecutionSummaryFetchOptions) -> None:
+    def withSummaryUsing(self, value: OperationExecutionSummaryFetchOptions) -> OperationExecutionSummaryFetchOptions:
         setattr(self, "summary", value)
+        return value
+
+    def hasDetails(self) -> bool:
+        return getattr(self, "details", None) is not None
+
+    def hasNotification(self) -> bool:
+        return getattr(self, "notification", None) is not None
+
+    def hasOwner(self) -> bool:
+        return getattr(self, "owner", None) is not None
+
+    def hasSummary(self) -> bool:
+        return getattr(self, "summary", None) is not None
 
 
 class OperationExecutionNotificationFetchOptions(FetchOptions[Any]):
@@ -9226,26 +9595,42 @@ class OperationExecutionSummaryFetchOptions(FetchOptions[Any]):
     def withError(self) -> EmptyFetchOptions:
         return self._with_field("error", EmptyFetchOptions)
 
-    def withErrorUsing(self, value: EmptyFetchOptions) -> None:
+    def withErrorUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "error", value)
+        return value
 
     def withOperations(self) -> EmptyFetchOptions:
         return self._with_field("operations", EmptyFetchOptions)
 
-    def withOperationsUsing(self, value: EmptyFetchOptions) -> None:
+    def withOperationsUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "operations", value)
+        return value
 
     def withProgress(self) -> EmptyFetchOptions:
         return self._with_field("progress", EmptyFetchOptions)
 
-    def withProgressUsing(self, value: EmptyFetchOptions) -> None:
+    def withProgressUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "progress", value)
+        return value
 
     def withResults(self) -> EmptyFetchOptions:
         return self._with_field("results", EmptyFetchOptions)
 
-    def withResultsUsing(self, value: EmptyFetchOptions) -> None:
+    def withResultsUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "results", value)
+        return value
+
+    def hasError(self) -> bool:
+        return getattr(self, "error", None) is not None
+
+    def hasOperations(self) -> bool:
+        return getattr(self, "operations", None) is not None
+
+    def hasProgress(self) -> bool:
+        return getattr(self, "progress", None) is not None
+
+    def hasResults(self) -> bool:
+        return getattr(self, "results", None) is not None
 
 
 class OperationExecutionSummarySortOptions(SortOptions[Any]):
@@ -9279,7 +9664,7 @@ class OperationExecutionPermId(IOperationExecutionId, ObjectPermId):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.permId = kwargs.get("permId", "a25f028a-e9fa-4363-825c-9e5d6521cbb3")
+        self.permId = kwargs.get("permId", "f03200a2-f829-4952-8e12-20967d92e0b8")
 
 
 class OperationExecutionSearchCriteria(AbstractCompositeSearchCriteria):
@@ -9325,9 +9710,6 @@ class OperationExecutionUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
-
     def getDeleteSummaryRequested(self) -> bool | None:
         return self.deleteSummaryRequested
 
@@ -9339,6 +9721,9 @@ class OperationExecutionUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def setDeleteDetailsRequested(self, value: bool | None) -> None:
         self.deleteDetailsRequested = value
+
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
 
 
 class UpdateOperationExecutionsOperation(UpdateObjectsOperation[Any]):
@@ -9409,20 +9794,11 @@ class PersonalAccessToken(IModificationDateHolder, IModifierHolder, IOwnerHolder
     def setValidToDate(self, value: datetime | None) -> None:
         self.validToDate = value
 
-    def getOwner(self) -> Person | None:
-        return self.owner
-
     def setOwner(self, value: Person | None) -> None:
         self.owner = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
-
-    def getModifier(self) -> Person | None:
-        return self.modifier
 
     def setModifier(self, value: Person | None) -> None:
         self.modifier = value
@@ -9444,6 +9820,18 @@ class PersonalAccessToken(IModificationDateHolder, IModifierHolder, IOwnerHolder
 
     def setAccessDate(self, value: datetime | None) -> None:
         self.accessDate = value
+
+    def getModifier(self) -> Person | None:
+        self._require_fetched("hasModifier", "modifier")
+        return self.modifier
+
+    def getOwner(self) -> Person | None:
+        self._require_fetched("hasOwner", "owner")
+        return self.owner
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
 
 
 class CreatePersonalAccessTokensOperation(CreateObjectsOperation[Any]):
@@ -9553,20 +9941,32 @@ class PersonalAccessTokenFetchOptions(FetchOptions[Any]):
     def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self, value: PersonFetchOptions) -> None:
+    def withModifierUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "modifier", value)
+        return value
 
     def withOwner(self) -> PersonFetchOptions:
         return self._with_field("owner", PersonFetchOptions)
 
-    def withOwnerUsing(self, value: PersonFetchOptions) -> None:
+    def withOwnerUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "owner", value)
+        return value
 
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
+
+    def hasModifier(self) -> bool:
+        return getattr(self, "modifier", None) is not None
+
+    def hasOwner(self) -> bool:
+        return getattr(self, "owner", None) is not None
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
 
 
 class PersonalAccessTokenSortOptions(SortOptions[Any]):
@@ -9709,8 +10109,8 @@ class PersonalAccessTokenUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getAccessDate(self) -> FieldUpdateValue[datetime] | None:
         return self.accessDate
 
-    def setAccessDate(self, value: FieldUpdateValue[datetime] | None) -> None:
-        self.accessDate = value
+    def setAccessDate(self, value: Any) -> None:
+        self._field_update("accessDate").setValue(value)
 
 
 class UpdatePersonalAccessTokensOperation(UpdateObjectsOperation[Any]):
@@ -9795,20 +10195,11 @@ class Person(IPermIdHolder, IRegistrationDateHolder, IRegistratorHolder, ISpaceH
     def setActive(self, value: bool | None) -> None:
         self.active = value
 
-    def getSpace(self) -> Space | None:
-        return self.space
-
     def setSpace(self, value: Space | None) -> None:
         self.space = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
-
-    def getRoleAssignments(self) -> list[RoleAssignment] | None:
-        return self.roleAssignments
 
     def setRoleAssignments(self, value: list[RoleAssignment] | None) -> None:
         self.roleAssignments = value
@@ -9830,6 +10221,18 @@ class Person(IPermIdHolder, IRegistrationDateHolder, IRegistratorHolder, ISpaceH
 
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getRoleAssignments(self) -> list[RoleAssignment] | None:
+        self._require_fetched("hasRoleAssignments", "roleAssignments")
+        return self.roleAssignments
+
+    def getSpace(self) -> Space | None:
+        self._require_fetched("hasSpace", "space")
+        return self.space
 
 
 class CreatePersonsOperation(CreateObjectsOperation[Any]):
@@ -9950,26 +10353,46 @@ class PersonFetchOptions(FetchOptions[Any]):
     def setSort(self, value: PersonSortOptions | None) -> None:
         self.sort = value
 
+    def withAllWebAppSettingsUsing(self, value: bool) -> bool:
+        setattr(self, "allWebAppSettings", value)
+        return value
+
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withRoleAssignments(self) -> RoleAssignmentFetchOptions:
         return self._with_field("roleAssignments", RoleAssignmentFetchOptions)
 
-    def withRoleAssignmentsUsing(self, value: RoleAssignmentFetchOptions) -> None:
+    def withRoleAssignmentsUsing(self, value: RoleAssignmentFetchOptions) -> RoleAssignmentFetchOptions:
         setattr(self, "roleAssignments", value)
+        return value
 
     def withSpace(self) -> SpaceFetchOptions:
         return self._with_field("space", SpaceFetchOptions)
 
-    def withSpaceUsing(self, value: SpaceFetchOptions) -> None:
+    def withSpaceUsing(self, value: SpaceFetchOptions) -> SpaceFetchOptions:
         setattr(self, "space", value)
+        return value
 
-    def withWebAppSettings(self, value: str) -> WebAppSettingsFetchOptions:
-        return self._with_criterion(WebAppSettingsFetchOptions, value)
+    def withWebAppSettings(self) -> WebAppSettingsFetchOptions:
+        return self._with_field("webAppFo", WebAppSettingsFetchOptions)
+
+    def withWebAppSettingsUsing(self, value: dict[str, WebAppSettingsFetchOptions]) -> dict[str, WebAppSettingsFetchOptions]:
+        setattr(self, "webAppSettings", value)
+        return value
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasRoleAssignments(self) -> bool:
+        return getattr(self, "roleAssignments", None) is not None
+
+    def hasSpace(self) -> bool:
+        return getattr(self, "space", None) is not None
 
 
 class PersonSortOptions(SortOptions[Any]):
@@ -10122,9 +10545,6 @@ class PersonUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def getSpaceId(self) -> FieldUpdateValue[ISpaceId] | None:
         return self.spaceId
 
-    def setSpaceId(self, value: FieldUpdateValue[ISpaceId] | None) -> None:
-        self.spaceId = value
-
     def getActive(self) -> FieldUpdateValue[bool] | None:
         return self.active
 
@@ -10140,14 +10560,23 @@ class PersonUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def getExpiryDate(self) -> FieldUpdateValue[datetime] | None:
         return self.expiryDate
 
-    def setExpiryDate(self, value: FieldUpdateValue[datetime] | None) -> None:
-        self.expiryDate = value
-
     def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
     def setMetaData(self, value: ListUpdateMapValues | None) -> None:
         self.metaData = value
+
+    def activate(self, value: Any) -> None:
+        self._field_update("active").setValue(value)
+
+    def deactivate(self, value: Any) -> None:
+        self._field_update("active").setValue(value)
+
+    def setExpiryDate(self, value: Any) -> None:
+        self._field_update("expiryDate").setValue(value)
+
+    def setSpaceId(self, value: Any) -> None:
+        self._field_update("spaceId").setValue(value)
 
 
 class UpdatePersonsOperation(UpdateObjectsOperation[Any]):
@@ -10205,9 +10634,6 @@ class Plugin(IDescriptionHolder, IPermIdHolder, IRegistrationDateHolder, IRegist
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
@@ -10235,9 +10661,6 @@ class Plugin(IDescriptionHolder, IPermIdHolder, IRegistrationDateHolder, IRegist
     def setPluginType(self, value: PluginType | None) -> None:
         self.pluginType = value
 
-    def getScript(self) -> str | None:
-        return self.script
-
     def setScript(self, value: str | None) -> None:
         self.script = value
 
@@ -10246,6 +10669,14 @@ class Plugin(IDescriptionHolder, IPermIdHolder, IRegistrationDateHolder, IRegist
 
     def setAvailable(self, value: bool | None) -> None:
         self.available = value
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getScript(self) -> str | None:
+        self._require_fetched("hasScript", "script")
+        return self.script
 
 
 class PluginKind(str, Enum):
@@ -10412,7 +10843,7 @@ class EntityValidationPluginEvaluationOptions(PluginEvaluationOptions):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.objectId: IObjectId | None = kwargs.get("objectId")
-        self.isNew: bool | None = kwargs.get("isNew", False)
+        self.isNew_: bool | None = kwargs.get("isNew", False)
 
     def getObjectId(self) -> IObjectId | None:
         return self.objectId
@@ -10421,10 +10852,10 @@ class EntityValidationPluginEvaluationOptions(PluginEvaluationOptions):
         self.objectId = value
 
     def getIsNew(self) -> bool | None:
-        return self.isNew
+        return self.isNew_
 
     def setIsNew(self, value: bool | None) -> None:
-        self.isNew = value
+        self.isNew_ = value
 
 
 class EntityValidationPluginEvaluationResult(PluginEvaluationResult):
@@ -10515,14 +10946,22 @@ class PluginFetchOptions(FetchOptions[Any]):
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withScript(self) -> EmptyFetchOptions:
         return self._with_field("script", EmptyFetchOptions)
 
-    def withScriptUsing(self, value: EmptyFetchOptions) -> None:
+    def withScriptUsing(self, value: EmptyFetchOptions) -> EmptyFetchOptions:
         setattr(self, "script", value)
+        return value
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasScript(self) -> bool:
+        return getattr(self, "script", None) is not None
 
 
 class PluginSortOptions(SortOptions[Any]):
@@ -10640,20 +11079,20 @@ class PluginUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
-
     def getScript(self) -> FieldUpdateValue[str] | None:
         return self.script
-
-    def setScript(self, value: FieldUpdateValue[str] | None) -> None:
-        self.script = value
 
     def getAvailable(self) -> FieldUpdateValue[bool] | None:
         return self.available
 
-    def setAvailable(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.available = value
+    def setAvailable(self, value: Any) -> None:
+        self._field_update("available").setValue(value)
+
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
+
+    def setScript(self, value: Any) -> None:
+        self._field_update("script").setValue(value)
 
 
 class UpdatePluginsOperation(UpdateObjectsOperation[Any]):
@@ -10758,77 +11197,89 @@ class Project(IAttachmentsHolder, ICodeHolder, IDescriptionHolder, IExperimentsH
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getExperiments(self) -> list[Experiment] | None:
-        return self.experiments
-
     def setExperiments(self, value: list[Experiment] | None) -> None:
         self.experiments = value
-
-    def getSamples(self) -> list[Sample] | None:
-        return self.samples
 
     def setSamples(self, value: list[Sample] | None) -> None:
         self.samples = value
 
-    def getHistory(self) -> list[HistoryEntry] | None:
-        return self.history
-
     def setHistory(self, value: list[HistoryEntry] | None) -> None:
         self.history = value
-
-    def getSpaceHistory(self) -> list[HistoryEntry] | None:
-        return self.spaceHistory
 
     def setSpaceHistory(self, value: list[HistoryEntry] | None) -> None:
         self.spaceHistory = value
 
-    def getExperimentsHistory(self) -> list[HistoryEntry] | None:
-        return self.experimentsHistory
-
     def setExperimentsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.experimentsHistory = value
-
-    def getSamplesHistory(self) -> list[HistoryEntry] | None:
-        return self.samplesHistory
 
     def setSamplesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.samplesHistory = value
 
-    def getUnknownHistory(self) -> list[HistoryEntry] | None:
-        return self.unknownHistory
-
     def setUnknownHistory(self, value: list[HistoryEntry] | None) -> None:
         self.unknownHistory = value
-
-    def getSpace(self) -> Space | None:
-        return self.space
 
     def setSpace(self, value: Space | None) -> None:
         self.space = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
-
-    def getModifier(self) -> Person | None:
-        return self.modifier
 
     def setModifier(self, value: Person | None) -> None:
         self.modifier = value
 
-    def getLeader(self) -> Person | None:
-        return self.leader
-
     def setLeader(self, value: Person | None) -> None:
         self.leader = value
 
-    def getAttachments(self) -> list[Attachment] | None:
-        return self.attachments
-
     def setAttachments(self, value: list[Attachment] | None) -> None:
         self.attachments = value
+
+    def getAttachments(self) -> list[Attachment] | None:
+        self._require_fetched("hasAttachments", "attachments")
+        return self.attachments
+
+    def getExperiments(self) -> list[Experiment] | None:
+        self._require_fetched("hasExperiments", "experiments")
+        return self.experiments
+
+    def getExperimentsHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasExperimentsHistory", "experimentsHistory")
+        return self.experimentsHistory
+
+    def getHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasHistory", "history")
+        return self.history
+
+    def getLeader(self) -> Person | None:
+        self._require_fetched("hasLeader", "leader")
+        return self.leader
+
+    def getModifier(self) -> Person | None:
+        self._require_fetched("hasModifier", "modifier")
+        return self.modifier
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getSamples(self) -> list[Sample] | None:
+        self._require_fetched("hasSamples", "samples")
+        return self.samples
+
+    def getSamplesHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasSamplesHistory", "samplesHistory")
+        return self.samplesHistory
+
+    def getSpace(self) -> Space | None:
+        self._require_fetched("hasSpace", "space")
+        return self.space
+
+    def getSpaceHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasSpaceHistory", "spaceHistory")
+        return self.spaceHistory
+
+    def getUnknownHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasUnknownHistory", "unknownHistory")
+        return self.unknownHistory
 
 
 class CreateProjectsOperation(CreateObjectsOperation[Any]):
@@ -11015,8 +11466,9 @@ class ProjectFetchOptions(FetchOptions[Any]):
     def withAttachments(self) -> AttachmentFetchOptions:
         return self._with_field("attachments", AttachmentFetchOptions)
 
-    def withAttachmentsUsing(self, value: AttachmentFetchOptions) -> None:
+    def withAttachmentsUsing(self, value: AttachmentFetchOptions) -> AttachmentFetchOptions:
         setattr(self, "attachments", value)
+        return value
 
     def withExperiments(self) -> ExperimentFetchOptions:
         return self._with_field("experiments", ExperimentFetchOptions)
@@ -11024,35 +11476,41 @@ class ProjectFetchOptions(FetchOptions[Any]):
     def withExperimentsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("experimentsHistory", HistoryEntryFetchOptions)
 
-    def withExperimentsHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withExperimentsHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "experimentsHistory", value)
+        return value
 
-    def withExperimentsUsing(self, value: ExperimentFetchOptions) -> None:
+    def withExperimentsUsing(self, value: ExperimentFetchOptions) -> ExperimentFetchOptions:
         setattr(self, "experiments", value)
+        return value
 
     def withHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("history", HistoryEntryFetchOptions)
 
-    def withHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "history", value)
+        return value
 
     def withLeader(self) -> PersonFetchOptions:
         return self._with_field("leader", PersonFetchOptions)
 
-    def withLeaderUsing(self, value: PersonFetchOptions) -> None:
+    def withLeaderUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "leader", value)
+        return value
 
     def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self, value: PersonFetchOptions) -> None:
+    def withModifierUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "modifier", value)
+        return value
 
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withSamples(self) -> SampleFetchOptions:
         return self._with_field("samples", SampleFetchOptions)
@@ -11060,11 +11518,13 @@ class ProjectFetchOptions(FetchOptions[Any]):
     def withSamplesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("samplesHistory", HistoryEntryFetchOptions)
 
-    def withSamplesHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withSamplesHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "samplesHistory", value)
+        return value
 
-    def withSamplesUsing(self, value: SampleFetchOptions) -> None:
+    def withSamplesUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "samples", value)
+        return value
 
     def withSpace(self) -> SpaceFetchOptions:
         return self._with_field("space", SpaceFetchOptions)
@@ -11072,17 +11532,56 @@ class ProjectFetchOptions(FetchOptions[Any]):
     def withSpaceHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("spaceHistory", HistoryEntryFetchOptions)
 
-    def withSpaceHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withSpaceHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "spaceHistory", value)
+        return value
 
-    def withSpaceUsing(self, value: SpaceFetchOptions) -> None:
+    def withSpaceUsing(self, value: SpaceFetchOptions) -> SpaceFetchOptions:
         setattr(self, "space", value)
+        return value
 
     def withUnknownHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
-    def withUnknownHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withUnknownHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "unknownHistory", value)
+        return value
+
+    def hasAttachments(self) -> bool:
+        return getattr(self, "attachments", None) is not None
+
+    def hasExperiments(self) -> bool:
+        return getattr(self, "experiments", None) is not None
+
+    def hasExperimentsHistory(self) -> bool:
+        return getattr(self, "experimentsHistory", None) is not None
+
+    def hasHistory(self) -> bool:
+        return getattr(self, "history", None) is not None
+
+    def hasLeader(self) -> bool:
+        return getattr(self, "leader", None) is not None
+
+    def hasModifier(self) -> bool:
+        return getattr(self, "modifier", None) is not None
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasSamples(self) -> bool:
+        return getattr(self, "samples", None) is not None
+
+    def hasSamplesHistory(self) -> bool:
+        return getattr(self, "samplesHistory", None) is not None
+
+    def hasSpace(self) -> bool:
+        return getattr(self, "space", None) is not None
+
+    def hasSpaceHistory(self) -> bool:
+        return getattr(self, "spaceHistory", None) is not None
+
+    def hasUnknownHistory(self) -> bool:
+        return getattr(self, "unknownHistory", None) is not None
 
 
 class ProjectSortOptions(EntitySortOptions[Any]):
@@ -11179,9 +11678,9 @@ class ProjectUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.projectId: IProjectId | None = kwargs.get("projectId")
-        self.freeze: bool | None = kwargs.get("freeze", False)
-        self.freezeForExperiments: bool | None = kwargs.get("freezeForExperiments", False)
-        self.freezeForSamples: bool | None = kwargs.get("freezeForSamples", False)
+        self.freeze_: bool | None = kwargs.get("freeze", False)
+        self.freezeForExperiments_: bool | None = kwargs.get("freezeForExperiments", False)
+        self.freezeForSamples_: bool | None = kwargs.get("freezeForSamples", False)
         self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId", FieldUpdateValue())
         self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
         self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments", AttachmentListUpdateValue())
@@ -11193,40 +11692,48 @@ class ProjectUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
         self.projectId = value
 
     def getFreeze(self) -> bool | None:
-        return self.freeze
+        return self.freeze_
 
     def setFreeze(self, value: bool | None) -> None:
-        self.freeze = value
+        self.freeze_ = value
 
     def getFreezeForExperiments(self) -> bool | None:
-        return self.freezeForExperiments
+        return self.freezeForExperiments_
 
     def setFreezeForExperiments(self, value: bool | None) -> None:
-        self.freezeForExperiments = value
+        self.freezeForExperiments_ = value
 
     def getFreezeForSamples(self) -> bool | None:
-        return self.freezeForSamples
+        return self.freezeForSamples_
 
     def setFreezeForSamples(self, value: bool | None) -> None:
-        self.freezeForSamples = value
+        self.freezeForSamples_ = value
 
     def getSpaceId(self) -> FieldUpdateValue[ISpaceId] | None:
         return self.spaceId
 
-    def setSpaceId(self, value: FieldUpdateValue[ISpaceId] | None) -> None:
-        self.spaceId = value
-
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
-
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
 
     def getAttachments(self) -> AttachmentListUpdateValue | None:
         return self.attachments
 
     def setAttachments(self, value: AttachmentListUpdateValue | None) -> None:
         self.attachments = value
+
+    def freezeForExperiments(self) -> None:
+        self.freeze_ = True
+        self.freezeForExperiments_ = True
+
+    def freezeForSamples(self) -> None:
+        self.freeze_ = True
+        self.freezeForSamples_ = True
+
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
+
+    def setSpaceId(self, value: Any) -> None:
+        self._field_update("spaceId").setValue(value)
 
 
 class UpdateProjectsOperation(UpdateObjectsOperation[Any]):
@@ -11312,14 +11819,8 @@ class PropertyAssignment(IPermIdHolder, IPropertyTypeHolder, IRegistrationDateHo
     def setOrdinal(self, value: int | None) -> None:
         self.ordinal = value
 
-    def getEntityType(self) -> IEntityType | None:
-        return self.entityType
-
     def setEntityType(self, value: IEntityType | None) -> None:
         self.entityType = value
-
-    def getPropertyType(self) -> PropertyType | None:
-        return self.propertyType
 
     def setPropertyType(self, value: PropertyType | None) -> None:
         self.propertyType = value
@@ -11342,9 +11843,6 @@ class PropertyAssignment(IPermIdHolder, IPropertyTypeHolder, IRegistrationDateHo
     def setShowRawValueInForms(self, value: bool | None) -> None:
         self.showRawValueInForms = value
 
-    def getSemanticAnnotations(self) -> list[SemanticAnnotation] | None:
-        return self.semanticAnnotations
-
     def setSemanticAnnotations(self, value: list[SemanticAnnotation] | None) -> None:
         self.semanticAnnotations = value
 
@@ -11354,9 +11852,6 @@ class PropertyAssignment(IPermIdHolder, IPropertyTypeHolder, IRegistrationDateHo
     def setSemanticAnnotationsInherited(self, value: bool | None) -> None:
         self.semanticAnnotationsInherited = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
@@ -11365,9 +11860,6 @@ class PropertyAssignment(IPermIdHolder, IPropertyTypeHolder, IRegistrationDateHo
 
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
-
-    def getPlugin(self) -> Plugin | None:
-        return self.plugin
 
     def setPlugin(self, value: Plugin | None) -> None:
         self.plugin = value
@@ -11395,6 +11887,30 @@ class PropertyAssignment(IPermIdHolder, IPropertyTypeHolder, IRegistrationDateHo
 
     def setPatternType(self, value: str | None) -> None:
         self.patternType = value
+
+    def getEntityType(self) -> IEntityType | None:
+        self._require_fetched("hasEntityType", "entityType")
+        return self.entityType
+
+    def getPlugin(self) -> Plugin | None:
+        self._require_fetched("hasPlugin", "plugin")
+        return self.plugin
+
+    def getPropertyType(self) -> PropertyType | None:
+        self._require_fetched("hasPropertyType", "propertyType")
+        return self.propertyType
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getSemanticAnnotations(self) -> list[SemanticAnnotation] | None:
+        self._require_fetched("hasSemanticAnnotations", "semanticAnnotations")
+        return self.semanticAnnotations
+
+    def isSemanticAnnotationsInherited(self) -> bool | None:
+        self._require_fetched("hasSemanticAnnotations", "semanticAnnotationsInherited")
+        return self.semanticAnnotationsInherited
 
 
 class PropertyType(ICodeHolder, IDescriptionHolder, IPermIdHolder, IRegistrationDateHolder, IRegistratorHolder, ISemanticAnnotationsHolder, DtoBase):
@@ -11463,14 +11979,8 @@ class PropertyType(ICodeHolder, IDescriptionHolder, IPermIdHolder, IRegistration
     def setDataType(self, value: DataType | None) -> None:
         self.dataType = value
 
-    def getVocabulary(self) -> Vocabulary | None:
-        return self.vocabulary
-
     def setVocabulary(self, value: Vocabulary | None) -> None:
         self.vocabulary = value
-
-    def getSampleType(self) -> SampleType | None:
-        return self.sampleType
 
     def setSampleType(self, value: SampleType | None) -> None:
         self.sampleType = value
@@ -11487,14 +11997,8 @@ class PropertyType(ICodeHolder, IDescriptionHolder, IPermIdHolder, IRegistration
     def setTransformation(self, value: str | None) -> None:
         self.transformation = value
 
-    def getSemanticAnnotations(self) -> list[SemanticAnnotation] | None:
-        return self.semanticAnnotations
-
     def setSemanticAnnotations(self, value: list[SemanticAnnotation] | None) -> None:
         self.semanticAnnotations = value
-
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
 
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
@@ -11516,6 +12020,22 @@ class PropertyType(ICodeHolder, IDescriptionHolder, IPermIdHolder, IRegistration
 
     def setMultiValue(self, value: bool | None) -> None:
         self.multiValue = value
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getSampleType(self) -> SampleType | None:
+        self._require_fetched("hasSampleType", "sampleType")
+        return self.sampleType
+
+    def getSemanticAnnotations(self) -> list[SemanticAnnotation] | None:
+        self._require_fetched("hasSemanticAnnotations", "semanticAnnotations")
+        return self.semanticAnnotations
+
+    def getVocabulary(self) -> Vocabulary | None:
+        self._require_fetched("hasVocabulary", "vocabulary")
+        return self.vocabulary
 
 
 class CreatePropertyTypesOperation(CreateObjectsOperation[Any]):
@@ -11781,32 +12301,52 @@ class PropertyAssignmentFetchOptions(FetchOptions[Any]):
     def withEntityType(self) -> EntityTypeFetchOptions:
         return self._with_field("entityType", EntityTypeFetchOptions)
 
-    def withEntityTypeUsing(self, value: EntityTypeFetchOptions) -> None:
+    def withEntityTypeUsing(self, value: EntityTypeFetchOptions) -> EntityTypeFetchOptions:
         setattr(self, "entityType", value)
+        return value
 
     def withPlugin(self) -> PluginFetchOptions:
         return self._with_field("plugin", PluginFetchOptions)
 
-    def withPluginUsing(self, value: PluginFetchOptions) -> None:
+    def withPluginUsing(self, value: PluginFetchOptions) -> PluginFetchOptions:
         setattr(self, "plugin", value)
+        return value
 
     def withPropertyType(self) -> PropertyTypeFetchOptions:
         return self._with_field("propertyType", PropertyTypeFetchOptions)
 
-    def withPropertyTypeUsing(self, value: PropertyTypeFetchOptions) -> None:
+    def withPropertyTypeUsing(self, value: PropertyTypeFetchOptions) -> PropertyTypeFetchOptions:
         setattr(self, "propertyType", value)
+        return value
 
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withSemanticAnnotations(self) -> SemanticAnnotationFetchOptions:
         return self._with_field("semanticAnnotations", SemanticAnnotationFetchOptions)
 
-    def withSemanticAnnotationsUsing(self, value: SemanticAnnotationFetchOptions) -> None:
+    def withSemanticAnnotationsUsing(self, value: SemanticAnnotationFetchOptions) -> SemanticAnnotationFetchOptions:
         setattr(self, "semanticAnnotations", value)
+        return value
+
+    def hasEntityType(self) -> bool:
+        return getattr(self, "entityType", None) is not None
+
+    def hasPlugin(self) -> bool:
+        return getattr(self, "plugin", None) is not None
+
+    def hasPropertyType(self) -> bool:
+        return getattr(self, "propertyType", None) is not None
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasSemanticAnnotations(self) -> bool:
+        return getattr(self, "semanticAnnotations", None) is not None
 
 
 class PropertyAssignmentSortOptions(SortOptions[Any]):
@@ -11872,26 +12412,42 @@ class PropertyTypeFetchOptions(FetchOptions[Any]):
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withSampleType(self) -> SampleTypeFetchOptions:
         return self._with_field("sampleType", SampleTypeFetchOptions)
 
-    def withSampleTypeUsing(self, value: SampleTypeFetchOptions) -> None:
+    def withSampleTypeUsing(self, value: SampleTypeFetchOptions) -> SampleTypeFetchOptions:
         setattr(self, "sampleType", value)
+        return value
 
     def withSemanticAnnotations(self) -> SemanticAnnotationFetchOptions:
         return self._with_field("semanticAnnotations", SemanticAnnotationFetchOptions)
 
-    def withSemanticAnnotationsUsing(self, value: SemanticAnnotationFetchOptions) -> None:
+    def withSemanticAnnotationsUsing(self, value: SemanticAnnotationFetchOptions) -> SemanticAnnotationFetchOptions:
         setattr(self, "semanticAnnotations", value)
+        return value
 
     def withVocabulary(self) -> VocabularyFetchOptions:
         return self._with_field("vocabulary", VocabularyFetchOptions)
 
-    def withVocabularyUsing(self, value: VocabularyFetchOptions) -> None:
+    def withVocabularyUsing(self, value: VocabularyFetchOptions) -> VocabularyFetchOptions:
         setattr(self, "vocabulary", value)
+        return value
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasSampleType(self) -> bool:
+        return getattr(self, "sampleType", None) is not None
+
+    def hasSemanticAnnotations(self) -> bool:
+        return getattr(self, "semanticAnnotations", None) is not None
+
+    def hasVocabulary(self) -> bool:
+        return getattr(self, "vocabulary", None) is not None
 
 
 class PropertyTypeSortOptions(SortOptions[Any]):
@@ -12068,26 +12624,14 @@ class PropertyTypeUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def getLabel(self) -> FieldUpdateValue[str] | None:
         return self.label
 
-    def setLabel(self, value: FieldUpdateValue[str] | None) -> None:
-        self.label = value
-
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
-
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
 
     def getSchema(self) -> FieldUpdateValue[str] | None:
         return self.schema
 
-    def setSchema(self, value: FieldUpdateValue[str] | None) -> None:
-        self.schema = value
-
     def getTransformation(self) -> FieldUpdateValue[str] | None:
         return self.transformation
-
-    def setTransformation(self, value: FieldUpdateValue[str] | None) -> None:
-        self.transformation = value
 
     def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
@@ -12098,8 +12642,20 @@ class PropertyTypeUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.managedInternally = value
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
+
+    def setLabel(self, value: Any) -> None:
+        self._field_update("label").setValue(value)
+
+    def setManagedInternally(self, value: Any) -> None:
+        self._field_update("managedInternally").setValue(value)
+
+    def setSchema(self, value: Any) -> None:
+        self._field_update("schema").setValue(value)
+
+    def setTransformation(self, value: Any) -> None:
+        self._field_update("transformation").setValue(value)
 
 
 class UpdatePropertyTypesOperation(UpdateObjectsOperation[Any]):
@@ -12201,9 +12757,6 @@ class Query(IDescriptionHolder, IModificationDateHolder, IRegistrationDateHolder
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
@@ -12212,6 +12765,10 @@ class Query(IDescriptionHolder, IModificationDateHolder, IRegistrationDateHolder
 
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
 
 
 class QueryDatabase(IPermIdHolder, ISpaceHolder, DtoBase):
@@ -12253,9 +12810,6 @@ class QueryDatabase(IPermIdHolder, ISpaceHolder, DtoBase):
     def setLabel(self, value: str | None) -> None:
         self.label = value
 
-    def getSpace(self) -> Space | None:
-        return self.space
-
     def setSpace(self, value: Space | None) -> None:
         self.space = value
 
@@ -12270,6 +12824,10 @@ class QueryDatabase(IPermIdHolder, ISpaceHolder, DtoBase):
 
     def setCreatorMinimalRoleLevel(self, value: RoleLevel | None) -> None:
         self.creatorMinimalRoleLevel = value
+
+    def getSpace(self) -> Space | None:
+        self._require_fetched("hasSpace", "space")
+        return self.space
 
 
 class QueryType(str, Enum):
@@ -12462,9 +13020,6 @@ class QueryExecutionOptions(DtoBase):
     def setParameters(self, value: dict[str, str] | None) -> None:
         self.parameters = value
 
-    def withParameters(self, value: dict[str, str]) -> QueryExecutionOptions:
-        return self._with_criterion(QueryExecutionOptions, value)
-
 
 class SqlExecutionOptions(DtoBase):
     """as.dto.query.execute.SqlExecutionOptions"""
@@ -12487,12 +13042,6 @@ class SqlExecutionOptions(DtoBase):
 
     def setParameters(self, value: dict[str, str] | None) -> None:
         self.parameters = value
-
-    def withDatabaseId(self, value: IQueryDatabaseId) -> SqlExecutionOptions:
-        return self._with_criterion(SqlExecutionOptions, value)
-
-    def withParameters(self, value: dict[str, str]) -> SqlExecutionOptions:
-        return self._with_criterion(SqlExecutionOptions, value)
 
 
 class QueryDatabaseFetchOptions(FetchOptions[Any]):
@@ -12521,8 +13070,12 @@ class QueryDatabaseFetchOptions(FetchOptions[Any]):
     def withSpace(self) -> SpaceFetchOptions:
         return self._with_field("space", SpaceFetchOptions)
 
-    def withSpaceUsing(self, value: SpaceFetchOptions) -> None:
+    def withSpaceUsing(self, value: SpaceFetchOptions) -> SpaceFetchOptions:
         setattr(self, "space", value)
+        return value
+
+    def hasSpace(self) -> bool:
+        return getattr(self, "space", None) is not None
 
 
 class QueryDatabaseSortOptions(SortOptions[Any]):
@@ -12557,8 +13110,12 @@ class QueryFetchOptions(FetchOptions[Any]):
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
 
 
 class QuerySortOptions(SortOptions[Any]):
@@ -12785,44 +13342,47 @@ class QueryUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getName(self) -> FieldUpdateValue[str] | None:
         return self.name
 
-    def setName(self, value: FieldUpdateValue[str] | None) -> None:
-        self.name = value
-
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
-
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
 
     def getDatabaseId(self) -> FieldUpdateValue[IQueryDatabaseId] | None:
         return self.databaseId
 
-    def setDatabaseId(self, value: FieldUpdateValue[IQueryDatabaseId] | None) -> None:
-        self.databaseId = value
-
     def getQueryType(self) -> FieldUpdateValue[QueryType] | None:
         return self.queryType
-
-    def setQueryType(self, value: FieldUpdateValue[QueryType] | None) -> None:
-        self.queryType = value
 
     def getEntityTypeCodePattern(self) -> FieldUpdateValue[str] | None:
         return self.entityTypeCodePattern
 
-    def setEntityTypeCodePattern(self, value: FieldUpdateValue[str] | None) -> None:
-        self.entityTypeCodePattern = value
-
     def getSql(self) -> FieldUpdateValue[str] | None:
         return self.sql
-
-    def setSql(self, value: FieldUpdateValue[str] | None) -> None:
-        self.sql = value
 
     def getPublicFlag(self) -> FieldUpdateValue[bool] | None:
         return self.publicFlag
 
     def setPublicFlag(self, value: FieldUpdateValue[bool] | None) -> None:
         self.publicFlag = value
+
+    def setDatabaseId(self, value: Any) -> None:
+        self._field_update("databaseId").setValue(value)
+
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
+
+    def setEntityTypeCodePattern(self, value: Any) -> None:
+        self._field_update("entityTypeCodePattern").setValue(value)
+
+    def setName(self, value: Any) -> None:
+        self._field_update("name").setValue(value)
+
+    def setPublic(self, value: Any) -> None:
+        self._field_update("publicFlag").setValue(value)
+
+    def setQueryType(self, value: Any) -> None:
+        self._field_update("queryType").setValue(value)
+
+    def setSql(self, value: Any) -> None:
+        self._field_update("sql").setValue(value)
 
 
 class UpdateQueriesOperation(UpdateObjectsOperation[Any]):
@@ -12924,14 +13484,8 @@ class RoleAssignment(ISpaceHolder, IRegistrationDateHolder, IRegistratorHolder, 
     def setId(self, value: IRoleAssignmentId | None) -> None:
         self.id = value
 
-    def getUser(self) -> Person | None:
-        return self.user
-
     def setUser(self, value: Person | None) -> None:
         self.user = value
-
-    def getAuthorizationGroup(self) -> AuthorizationGroup | None:
-        return self.authorizationGroup
 
     def setAuthorizationGroup(self, value: AuthorizationGroup | None) -> None:
         self.authorizationGroup = value
@@ -12948,14 +13502,8 @@ class RoleAssignment(ISpaceHolder, IRegistrationDateHolder, IRegistratorHolder, 
     def setRoleLevel(self, value: RoleLevel | None) -> None:
         self.roleLevel = value
 
-    def getSpace(self) -> Space | None:
-        return self.space
-
     def setSpace(self, value: Space | None) -> None:
         self.space = value
-
-    def getProject(self) -> Project | None:
-        return self.project
 
     def setProject(self, value: Project | None) -> None:
         self.project = value
@@ -12966,11 +13514,28 @@ class RoleAssignment(ISpaceHolder, IRegistrationDateHolder, IRegistratorHolder, 
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
+
+    def getAuthorizationGroup(self) -> AuthorizationGroup | None:
+        self._require_fetched("hasAuthorizationGroup", "authorizationGroup")
+        return self.authorizationGroup
+
+    def getProject(self) -> Project | None:
+        self._require_fetched("hasProject", "project")
+        return self.project
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getSpace(self) -> Space | None:
+        self._require_fetched("hasSpace", "space")
+        return self.space
+
+    def getUser(self) -> Person | None:
+        self._require_fetched("hasUser", "user")
+        return self.user
 
 
 class RoleLevel(str, Enum):
@@ -13109,32 +13674,52 @@ class RoleAssignmentFetchOptions(FetchOptions[Any]):
     def withAuthorizationGroup(self) -> AuthorizationGroupFetchOptions:
         return self._with_field("authorizationGroup", AuthorizationGroupFetchOptions)
 
-    def withAuthorizationGroupUsing(self, value: AuthorizationGroupFetchOptions) -> None:
+    def withAuthorizationGroupUsing(self, value: AuthorizationGroupFetchOptions) -> AuthorizationGroupFetchOptions:
         setattr(self, "authorizationGroup", value)
+        return value
 
     def withProject(self) -> ProjectFetchOptions:
         return self._with_field("project", ProjectFetchOptions)
 
-    def withProjectUsing(self, value: ProjectFetchOptions) -> None:
+    def withProjectUsing(self, value: ProjectFetchOptions) -> ProjectFetchOptions:
         setattr(self, "project", value)
+        return value
 
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withSpace(self) -> SpaceFetchOptions:
         return self._with_field("space", SpaceFetchOptions)
 
-    def withSpaceUsing(self, value: SpaceFetchOptions) -> None:
+    def withSpaceUsing(self, value: SpaceFetchOptions) -> SpaceFetchOptions:
         setattr(self, "space", value)
+        return value
 
     def withUser(self) -> PersonFetchOptions:
         return self._with_field("user", PersonFetchOptions)
 
-    def withUserUsing(self, value: PersonFetchOptions) -> None:
+    def withUserUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "user", value)
+        return value
+
+    def hasAuthorizationGroup(self) -> bool:
+        return getattr(self, "authorizationGroup", None) is not None
+
+    def hasProject(self) -> bool:
+        return getattr(self, "project", None) is not None
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasSpace(self) -> bool:
+        return getattr(self, "space", None) is not None
+
+    def hasUser(self) -> bool:
+        return getattr(self, "user", None) is not None
 
 
 class RoleAssignmentSortOptions(SortOptions[Any]):
@@ -13316,164 +13901,83 @@ class Sample(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHolder
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getType(self) -> SampleType | None:
-        return self.type
-
     def setType(self, value: SampleType | None) -> None:
         self.type = value
-
-    def getProject(self) -> Project | None:
-        return self.project
 
     def setProject(self, value: Project | None) -> None:
         self.project = value
 
-    def getSpace(self) -> Space | None:
-        return self.space
-
     def setSpace(self, value: Space | None) -> None:
         self.space = value
-
-    def getExperiment(self) -> Experiment | None:
-        return self.experiment
 
     def setExperiment(self, value: Experiment | None) -> None:
         self.experiment = value
 
-    def getSampleProperties(self) -> dict[str, Sample] | None:
-        return self.sampleProperties
-
     def setSampleProperties(self, value: dict[str, Sample] | None) -> None:
         self.sampleProperties = value
-
-    def getParents(self) -> list[Sample] | None:
-        return self.parents
 
     def setParents(self, value: list[Sample] | None) -> None:
         self.parents = value
 
-    def getParentsRelationships(self) -> dict[str, Relationship] | None:
-        return self.parentsRelationships
-
     def setParentsRelationships(self, value: dict[str, Relationship] | None) -> None:
         self.parentsRelationships = value
-
-    def getChildren(self) -> list[Sample] | None:
-        return self.children
 
     def setChildren(self, value: list[Sample] | None) -> None:
         self.children = value
 
-    def getChildrenRelationships(self) -> dict[str, Relationship] | None:
-        return self.childrenRelationships
-
     def setChildrenRelationships(self, value: dict[str, Relationship] | None) -> None:
         self.childrenRelationships = value
-
-    def getContainer(self) -> Sample | None:
-        return self.container
 
     def setContainer(self, value: Sample | None) -> None:
         self.container = value
 
-    def getComponents(self) -> list[Sample] | None:
-        return self.components
-
     def setComponents(self, value: list[Sample] | None) -> None:
         self.components = value
-
-    def getDataSets(self) -> list[DataSet] | None:
-        return self.dataSets
 
     def setDataSets(self, value: list[DataSet] | None) -> None:
         self.dataSets = value
 
-    def getHistory(self) -> list[HistoryEntry] | None:
-        return self.history
-
     def setHistory(self, value: list[HistoryEntry] | None) -> None:
         self.history = value
-
-    def getPropertiesHistory(self) -> list[HistoryEntry] | None:
-        return self.propertiesHistory
 
     def setPropertiesHistory(self, value: list[HistoryEntry] | None) -> None:
         self.propertiesHistory = value
 
-    def getSpaceHistory(self) -> list[HistoryEntry] | None:
-        return self.spaceHistory
-
     def setSpaceHistory(self, value: list[HistoryEntry] | None) -> None:
         self.spaceHistory = value
-
-    def getProjectHistory(self) -> list[HistoryEntry] | None:
-        return self.projectHistory
 
     def setProjectHistory(self, value: list[HistoryEntry] | None) -> None:
         self.projectHistory = value
 
-    def getExperimentHistory(self) -> list[HistoryEntry] | None:
-        return self.experimentHistory
-
     def setExperimentHistory(self, value: list[HistoryEntry] | None) -> None:
         self.experimentHistory = value
-
-    def getParentsHistory(self) -> list[HistoryEntry] | None:
-        return self.parentsHistory
 
     def setParentsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.parentsHistory = value
 
-    def getChildrenHistory(self) -> list[HistoryEntry] | None:
-        return self.childrenHistory
-
     def setChildrenHistory(self, value: list[HistoryEntry] | None) -> None:
         self.childrenHistory = value
-
-    def getContainerHistory(self) -> list[HistoryEntry] | None:
-        return self.containerHistory
 
     def setContainerHistory(self, value: list[HistoryEntry] | None) -> None:
         self.containerHistory = value
 
-    def getComponentsHistory(self) -> list[HistoryEntry] | None:
-        return self.componentsHistory
-
     def setComponentsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.componentsHistory = value
-
-    def getDataSetsHistory(self) -> list[HistoryEntry] | None:
-        return self.dataSetsHistory
 
     def setDataSetsHistory(self, value: list[HistoryEntry] | None) -> None:
         self.dataSetsHistory = value
 
-    def getUnknownHistory(self) -> list[HistoryEntry] | None:
-        return self.unknownHistory
-
     def setUnknownHistory(self, value: list[HistoryEntry] | None) -> None:
         self.unknownHistory = value
-
-    def getTags(self) -> list[Tag] | None:
-        return self.tags
 
     def setTags(self, value: list[Tag] | None) -> None:
         self.tags = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
-    def getModifier(self) -> Person | None:
-        return self.modifier
-
     def setModifier(self, value: Person | None) -> None:
         self.modifier = value
-
-    def getAttachments(self) -> list[Attachment] | None:
-        return self.attachments
 
     def setAttachments(self, value: list[Attachment] | None) -> None:
         self.attachments = value
@@ -13489,6 +13993,117 @@ class Sample(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHolder
 
     def setImmutableDataDate(self, value: datetime | None) -> None:
         self.immutableDataDate = value
+
+    def getAttachments(self) -> list[Attachment] | None:
+        self._require_fetched("hasAttachments", "attachments")
+        return self.attachments
+
+    def getChildren(self) -> list[Sample] | None:
+        self._require_fetched("hasChildren", "children")
+        return self.children
+
+    def getChildrenHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasChildrenHistory", "childrenHistory")
+        return self.childrenHistory
+
+    def getChildrenRelationships(self) -> dict[str, Relationship] | None:
+        self._require_fetched("hasChildren", "childrenRelationships")
+        return self.childrenRelationships
+
+    def getComponents(self) -> list[Sample] | None:
+        self._require_fetched("hasComponents", "components")
+        return self.components
+
+    def getComponentsHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasComponentsHistory", "componentsHistory")
+        return self.componentsHistory
+
+    def getContainer(self) -> Sample | None:
+        self._require_fetched("hasContainer", "container")
+        return self.container
+
+    def getContainerHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasContainerHistory", "containerHistory")
+        return self.containerHistory
+
+    def getDataSets(self) -> list[DataSet] | None:
+        self._require_fetched("hasDataSets", "dataSets")
+        return self.dataSets
+
+    def getDataSetsHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasDataSetsHistory", "dataSetsHistory")
+        return self.dataSetsHistory
+
+    def getExperiment(self) -> Experiment | None:
+        self._require_fetched("hasExperiment", "experiment")
+        return self.experiment
+
+    def getExperimentHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasExperimentHistory", "experimentHistory")
+        return self.experimentHistory
+
+    def getHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasHistory", "history")
+        return self.history
+
+    def getModifier(self) -> Person | None:
+        self._require_fetched("hasModifier", "modifier")
+        return self.modifier
+
+    def getParents(self) -> list[Sample] | None:
+        self._require_fetched("hasParents", "parents")
+        return self.parents
+
+    def getParentsHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasParentsHistory", "parentsHistory")
+        return self.parentsHistory
+
+    def getParentsRelationships(self) -> dict[str, Relationship] | None:
+        self._require_fetched("hasParents", "parentsRelationships")
+        return self.parentsRelationships
+
+    def getProject(self) -> Project | None:
+        self._require_fetched("hasProject", "project")
+        return self.project
+
+    def getProjectHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasProjectHistory", "projectHistory")
+        return self.projectHistory
+
+    def getPropertiesHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasPropertiesHistory", "propertiesHistory")
+        return self.propertiesHistory
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getSampleProperties(self) -> dict[str, Sample] | None:
+        self._require_fetched("hasSampleProperties", "sampleProperties")
+        return self.sampleProperties
+
+    def getSpace(self) -> Space | None:
+        self._require_fetched("hasSpace", "space")
+        return self.space
+
+    def getSpaceHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasSpaceHistory", "spaceHistory")
+        return self.spaceHistory
+
+    def getTags(self) -> list[Tag] | None:
+        self._require_fetched("hasTags", "tags")
+        return self.tags
+
+    def getType(self) -> SampleType | None:
+        self._require_fetched("hasType", "type")
+        return self.type
+
+    def getUnknownHistory(self) -> list[HistoryEntry] | None:
+        self._require_fetched("hasUnknownHistory", "unknownHistory")
+        return self.unknownHistory
+
+    def isImmutableData(self) -> bool:
+        return getattr(self, "immutableDataDate", None) is not None
 
 
 class SampleType(IEntityType, ISemanticAnnotationsHolder, DtoBase):
@@ -13589,26 +14204,14 @@ class SampleType(IEntityType, ISemanticAnnotationsHolder, DtoBase):
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getPropertyAssignments(self) -> list[PropertyAssignment] | None:
-        return self.propertyAssignments
-
     def setPropertyAssignments(self, value: list[PropertyAssignment] | None) -> None:
         self.propertyAssignments = value
-
-    def getSemanticAnnotations(self) -> list[SemanticAnnotation] | None:
-        return self.semanticAnnotations
 
     def setSemanticAnnotations(self, value: list[SemanticAnnotation] | None) -> None:
         self.semanticAnnotations = value
 
-    def getTypeGroupAssignments(self) -> list[TypeGroupAssignment] | None:
-        return self.typeGroupAssignments
-
     def setTypeGroupAssignments(self, value: list[TypeGroupAssignment] | None) -> None:
         self.typeGroupAssignments = value
-
-    def getValidationPlugin(self) -> Plugin | None:
-        return self.validationPlugin
 
     def setValidationPlugin(self, value: Plugin | None) -> None:
         self.validationPlugin = value
@@ -13624,6 +14227,22 @@ class SampleType(IEntityType, ISemanticAnnotationsHolder, DtoBase):
 
     def setManagedInternally(self, value: bool | None) -> None:
         self.managedInternally = value
+
+    def getPropertyAssignments(self) -> list[PropertyAssignment] | None:
+        self._require_fetched("hasPropertyAssignments", "propertyAssignments")
+        return self.propertyAssignments
+
+    def getSemanticAnnotations(self) -> list[SemanticAnnotation] | None:
+        self._require_fetched("hasSemanticAnnotations", "semanticAnnotations")
+        return self.semanticAnnotations
+
+    def getTypeGroupAssignments(self) -> list[TypeGroupAssignment] | None:
+        self._require_fetched("hasTypeGroupAssignments", "typeGroupAssignments")
+        return self.typeGroupAssignments
+
+    def getValidationPlugin(self) -> Plugin | None:
+        self._require_fetched("hasValidationPlugin", "validationPlugin")
+        return self.validationPlugin
 
 
 class CreateSampleTypesOperation(CreateObjectsOperation[Any]):
@@ -14101,8 +14720,9 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     def withAttachments(self) -> AttachmentFetchOptions:
         return self._with_field("attachments", AttachmentFetchOptions)
 
-    def withAttachmentsUsing(self, value: AttachmentFetchOptions) -> None:
+    def withAttachmentsUsing(self, value: AttachmentFetchOptions) -> AttachmentFetchOptions:
         setattr(self, "attachments", value)
+        return value
 
     def withChildren(self) -> SampleFetchOptions:
         return self._with_field("children", SampleFetchOptions)
@@ -14110,11 +14730,13 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     def withChildrenHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("childrenHistory", HistoryEntryFetchOptions)
 
-    def withChildrenHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withChildrenHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "childrenHistory", value)
+        return value
 
-    def withChildrenUsing(self, value: SampleFetchOptions) -> None:
+    def withChildrenUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "children", value)
+        return value
 
     def withComponents(self) -> SampleFetchOptions:
         return self._with_field("components", SampleFetchOptions)
@@ -14122,11 +14744,13 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     def withComponentsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("componentsHistory", HistoryEntryFetchOptions)
 
-    def withComponentsHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withComponentsHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "componentsHistory", value)
+        return value
 
-    def withComponentsUsing(self, value: SampleFetchOptions) -> None:
+    def withComponentsUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "components", value)
+        return value
 
     def withContainer(self) -> SampleFetchOptions:
         return self._with_field("container", SampleFetchOptions)
@@ -14134,11 +14758,13 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     def withContainerHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("containerHistory", HistoryEntryFetchOptions)
 
-    def withContainerHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withContainerHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "containerHistory", value)
+        return value
 
-    def withContainerUsing(self, value: SampleFetchOptions) -> None:
+    def withContainerUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "container", value)
+        return value
 
     def withDataSets(self) -> DataSetFetchOptions:
         return self._with_field("dataSets", DataSetFetchOptions)
@@ -14146,11 +14772,13 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     def withDataSetsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("dataSetsHistory", HistoryEntryFetchOptions)
 
-    def withDataSetsHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withDataSetsHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "dataSetsHistory", value)
+        return value
 
-    def withDataSetsUsing(self, value: DataSetFetchOptions) -> None:
+    def withDataSetsUsing(self, value: DataSetFetchOptions) -> DataSetFetchOptions:
         setattr(self, "dataSets", value)
+        return value
 
     def withExperiment(self) -> ExperimentFetchOptions:
         return self._with_field("experiment", ExperimentFetchOptions)
@@ -14158,23 +14786,27 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     def withExperimentHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("experimentHistory", HistoryEntryFetchOptions)
 
-    def withExperimentHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withExperimentHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "experimentHistory", value)
+        return value
 
-    def withExperimentUsing(self, value: ExperimentFetchOptions) -> None:
+    def withExperimentUsing(self, value: ExperimentFetchOptions) -> ExperimentFetchOptions:
         setattr(self, "experiment", value)
+        return value
 
     def withHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("history", HistoryEntryFetchOptions)
 
-    def withHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "history", value)
+        return value
 
     def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self, value: PersonFetchOptions) -> None:
+    def withModifierUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "modifier", value)
+        return value
 
     def withParents(self) -> SampleFetchOptions:
         return self._with_field("parents", SampleFetchOptions)
@@ -14182,11 +14814,13 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     def withParentsHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("parentsHistory", HistoryEntryFetchOptions)
 
-    def withParentsHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withParentsHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "parentsHistory", value)
+        return value
 
-    def withParentsUsing(self, value: SampleFetchOptions) -> None:
+    def withParentsUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "parents", value)
+        return value
 
     def withProject(self) -> ProjectFetchOptions:
         return self._with_field("project", ProjectFetchOptions)
@@ -14194,29 +14828,34 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     def withProjectHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("projectHistory", HistoryEntryFetchOptions)
 
-    def withProjectHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withProjectHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "projectHistory", value)
+        return value
 
-    def withProjectUsing(self, value: ProjectFetchOptions) -> None:
+    def withProjectUsing(self, value: ProjectFetchOptions) -> ProjectFetchOptions:
         setattr(self, "project", value)
+        return value
 
     def withPropertiesHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("propertiesHistory", HistoryEntryFetchOptions)
 
-    def withPropertiesHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withPropertiesHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "propertiesHistory", value)
+        return value
 
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withSampleProperties(self) -> SampleFetchOptions:
         return self._with_field("sampleProperties", SampleFetchOptions)
 
-    def withSamplePropertiesUsing(self, value: SampleFetchOptions) -> None:
+    def withSamplePropertiesUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "sampleProperties", value)
+        return value
 
     def withSpace(self) -> SpaceFetchOptions:
         return self._with_field("space", SpaceFetchOptions)
@@ -14224,29 +14863,109 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     def withSpaceHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("spaceHistory", HistoryEntryFetchOptions)
 
-    def withSpaceHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withSpaceHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "spaceHistory", value)
+        return value
 
-    def withSpaceUsing(self, value: SpaceFetchOptions) -> None:
+    def withSpaceUsing(self, value: SpaceFetchOptions) -> SpaceFetchOptions:
         setattr(self, "space", value)
+        return value
 
     def withTags(self) -> TagFetchOptions:
         return self._with_field("tags", TagFetchOptions)
 
-    def withTagsUsing(self, value: TagFetchOptions) -> None:
+    def withTagsUsing(self, value: TagFetchOptions) -> TagFetchOptions:
         setattr(self, "tags", value)
+        return value
 
     def withType(self) -> SampleTypeFetchOptions:
         return self._with_field("type", SampleTypeFetchOptions)
 
-    def withTypeUsing(self, value: SampleTypeFetchOptions) -> None:
+    def withTypeUsing(self, value: SampleTypeFetchOptions) -> SampleTypeFetchOptions:
         setattr(self, "type", value)
+        return value
 
     def withUnknownHistory(self) -> HistoryEntryFetchOptions:
         return self._with_field("unknownHistory", HistoryEntryFetchOptions)
 
-    def withUnknownHistoryUsing(self, value: HistoryEntryFetchOptions) -> None:
+    def withUnknownHistoryUsing(self, value: HistoryEntryFetchOptions) -> HistoryEntryFetchOptions:
         setattr(self, "unknownHistory", value)
+        return value
+
+    def hasAttachments(self) -> bool:
+        return getattr(self, "attachments", None) is not None
+
+    def hasChildren(self) -> bool:
+        return getattr(self, "children", None) is not None
+
+    def hasChildrenHistory(self) -> bool:
+        return getattr(self, "childrenHistory", None) is not None
+
+    def hasComponents(self) -> bool:
+        return getattr(self, "components", None) is not None
+
+    def hasComponentsHistory(self) -> bool:
+        return getattr(self, "componentsHistory", None) is not None
+
+    def hasContainer(self) -> bool:
+        return getattr(self, "container", None) is not None
+
+    def hasContainerHistory(self) -> bool:
+        return getattr(self, "containerHistory", None) is not None
+
+    def hasDataSets(self) -> bool:
+        return getattr(self, "dataSets", None) is not None
+
+    def hasDataSetsHistory(self) -> bool:
+        return getattr(self, "dataSetsHistory", None) is not None
+
+    def hasExperiment(self) -> bool:
+        return getattr(self, "experiment", None) is not None
+
+    def hasExperimentHistory(self) -> bool:
+        return getattr(self, "experimentHistory", None) is not None
+
+    def hasHistory(self) -> bool:
+        return getattr(self, "history", None) is not None
+
+    def hasModifier(self) -> bool:
+        return getattr(self, "modifier", None) is not None
+
+    def hasParents(self) -> bool:
+        return getattr(self, "parents", None) is not None
+
+    def hasParentsHistory(self) -> bool:
+        return getattr(self, "parentsHistory", None) is not None
+
+    def hasProject(self) -> bool:
+        return getattr(self, "project", None) is not None
+
+    def hasProjectHistory(self) -> bool:
+        return getattr(self, "projectHistory", None) is not None
+
+    def hasPropertiesHistory(self) -> bool:
+        return getattr(self, "propertiesHistory", None) is not None
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasSampleProperties(self) -> bool:
+        return getattr(self, "sampleProperties", None) is not None
+
+    def hasSpace(self) -> bool:
+        return getattr(self, "space", None) is not None
+
+    def hasSpaceHistory(self) -> bool:
+        return getattr(self, "spaceHistory", None) is not None
+
+    def hasTags(self) -> bool:
+        return getattr(self, "tags", None) is not None
+
+    def hasType(self) -> bool:
+        return getattr(self, "type", None) is not None
+
+    def hasUnknownHistory(self) -> bool:
+        return getattr(self, "unknownHistory", None) is not None
 
 
 class SampleSortOptions(EntityWithPropertiesSortOptions[Any]):
@@ -14302,26 +15021,42 @@ class SampleTypeFetchOptions(FetchOptions[Any]):
     def withPropertyAssignments(self) -> PropertyAssignmentFetchOptions:
         return self._with_field("propertyAssignments", PropertyAssignmentFetchOptions)
 
-    def withPropertyAssignmentsUsing(self, value: PropertyAssignmentFetchOptions) -> None:
+    def withPropertyAssignmentsUsing(self, value: PropertyAssignmentFetchOptions) -> PropertyAssignmentFetchOptions:
         setattr(self, "propertyAssignments", value)
+        return value
 
     def withSemanticAnnotations(self) -> SemanticAnnotationFetchOptions:
         return self._with_field("semanticAnnotations", SemanticAnnotationFetchOptions)
 
-    def withSemanticAnnotationsUsing(self, value: SemanticAnnotationFetchOptions) -> None:
+    def withSemanticAnnotationsUsing(self, value: SemanticAnnotationFetchOptions) -> SemanticAnnotationFetchOptions:
         setattr(self, "semanticAnnotations", value)
+        return value
 
     def withTypeGroupAssignments(self) -> TypeGroupAssignmentFetchOptions:
         return self._with_field("typeGroupAssignments", TypeGroupAssignmentFetchOptions)
 
-    def withTypeGroupAssignmentsUsing(self, value: TypeGroupAssignmentFetchOptions) -> None:
+    def withTypeGroupAssignmentsUsing(self, value: TypeGroupAssignmentFetchOptions) -> TypeGroupAssignmentFetchOptions:
         setattr(self, "typeGroupAssignments", value)
+        return value
 
     def withValidationPlugin(self) -> PluginFetchOptions:
         return self._with_field("validationPlugin", PluginFetchOptions)
 
-    def withValidationPluginUsing(self, value: PluginFetchOptions) -> None:
+    def withValidationPluginUsing(self, value: PluginFetchOptions) -> PluginFetchOptions:
         setattr(self, "validationPlugin", value)
+        return value
+
+    def hasPropertyAssignments(self) -> bool:
+        return getattr(self, "propertyAssignments", None) is not None
+
+    def hasSemanticAnnotations(self) -> bool:
+        return getattr(self, "semanticAnnotations", None) is not None
+
+    def hasTypeGroupAssignments(self) -> bool:
+        return getattr(self, "typeGroupAssignments", None) is not None
+
+    def hasValidationPlugin(self) -> bool:
+        return getattr(self, "validationPlugin", None) is not None
 
 
 class SampleTypeSortOptions(SortOptions[Any]):
@@ -14403,6 +15138,10 @@ class AbstractSampleSearchCriteria(AbstractEntitySearchCriteria[Any], Generic[_T
 
     def withIdentifier(self) -> IdentifierSearchCriteria:
         return self._with_criterion(IdentifierSearchCriteria)
+
+    def withOrOperator(self) -> "AbstractSampleSearchCriteria[Any]":
+        setattr(self, "operator", "OR")
+        return self
 
     def withProject(self) -> ProjectSearchCriteria:
         return self._with_criterion(ProjectSearchCriteria)
@@ -14595,56 +15334,29 @@ class SampleTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def getAutoGeneratedCode(self) -> FieldUpdateValue[bool] | None:
         return self.autoGeneratedCode
 
-    def setAutoGeneratedCode(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.autoGeneratedCode = value
-
     def getGeneratedCodePrefix(self) -> FieldUpdateValue[str] | None:
         return self.generatedCodePrefix
-
-    def setGeneratedCodePrefix(self, value: FieldUpdateValue[str] | None) -> None:
-        self.generatedCodePrefix = value
 
     def getSubcodeUnique(self) -> FieldUpdateValue[bool] | None:
         return self.subcodeUnique
 
-    def setSubcodeUnique(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.subcodeUnique = value
-
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
-
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
 
     def getListable(self) -> FieldUpdateValue[bool] | None:
         return self.listable
 
-    def setListable(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.listable = value
-
     def getShowContainer(self) -> FieldUpdateValue[bool] | None:
         return self.showContainer
-
-    def setShowContainer(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.showContainer = value
 
     def getShowParents(self) -> FieldUpdateValue[bool] | None:
         return self.showParents
 
-    def setShowParents(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.showParents = value
-
     def getShowParentMetadata(self) -> FieldUpdateValue[bool] | None:
         return self.showParentMetadata
 
-    def setShowParentMetadata(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.showParentMetadata = value
-
     def getValidationPluginId(self) -> FieldUpdateValue[IPluginId] | None:
         return self.validationPluginId
-
-    def setValidationPluginId(self, value: FieldUpdateValue[IPluginId] | None) -> None:
-        self.validationPluginId = value
 
     def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue | None:
         return self.propertyAssignments
@@ -14661,8 +15373,35 @@ class SampleTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.managedInternally = value
+    def setAutoGeneratedCode(self, value: Any) -> None:
+        self._field_update("autoGeneratedCode").setValue(value)
+
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
+
+    def setGeneratedCodePrefix(self, value: Any) -> None:
+        self._field_update("generatedCodePrefix").setValue(value)
+
+    def setListable(self, value: Any) -> None:
+        self._field_update("listable").setValue(value)
+
+    def setManagedInternally(self, value: Any) -> None:
+        self._field_update("managedInternally").setValue(value)
+
+    def setShowContainer(self, value: Any) -> None:
+        self._field_update("showContainer").setValue(value)
+
+    def setShowParentMetadata(self, value: Any) -> None:
+        self._field_update("showParentMetadata").setValue(value)
+
+    def setShowParents(self, value: Any) -> None:
+        self._field_update("showParents").setValue(value)
+
+    def setSubcodeUnique(self, value: Any) -> None:
+        self._field_update("subcodeUnique").setValue(value)
+
+    def setValidationPluginId(self, value: Any) -> None:
+        self._field_update("validationPluginId").setValue(value)
 
 
 class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpdate):
@@ -14673,11 +15412,11 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.sampleId: ISampleId | None = kwargs.get("sampleId")
-        self.freeze: bool | None = kwargs.get("freeze", False)
-        self.freezeForComponents: bool | None = kwargs.get("freezeForComponents", False)
-        self.freezeForChildren: bool | None = kwargs.get("freezeForChildren", False)
-        self.freezeForParents: bool | None = kwargs.get("freezeForParents", False)
-        self.freezeForDataSets: bool | None = kwargs.get("freezeForDataSets", False)
+        self.freeze_: bool | None = kwargs.get("freeze", False)
+        self.freezeForComponents_: bool | None = kwargs.get("freezeForComponents", False)
+        self.freezeForChildren_: bool | None = kwargs.get("freezeForChildren", False)
+        self.freezeForParents_: bool | None = kwargs.get("freezeForParents", False)
+        self.freezeForDataSets_: bool | None = kwargs.get("freezeForDataSets", False)
         self.experimentId: FieldUpdateValue[IExperimentId] | None = kwargs.get("experimentId", FieldUpdateValue())
         self.projectId: FieldUpdateValue[IProjectId] | None = kwargs.get("projectId", FieldUpdateValue())
         self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId", FieldUpdateValue())
@@ -14698,52 +15437,43 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
         self.sampleId = value
 
     def getFreeze(self) -> bool | None:
-        return self.freeze
+        return self.freeze_
 
     def setFreeze(self, value: bool | None) -> None:
-        self.freeze = value
+        self.freeze_ = value
 
     def getFreezeForComponents(self) -> bool | None:
-        return self.freezeForComponents
+        return self.freezeForComponents_
 
     def setFreezeForComponents(self, value: bool | None) -> None:
-        self.freezeForComponents = value
+        self.freezeForComponents_ = value
 
     def getFreezeForChildren(self) -> bool | None:
-        return self.freezeForChildren
+        return self.freezeForChildren_
 
     def setFreezeForChildren(self, value: bool | None) -> None:
-        self.freezeForChildren = value
+        self.freezeForChildren_ = value
 
     def getFreezeForParents(self) -> bool | None:
-        return self.freezeForParents
+        return self.freezeForParents_
 
     def setFreezeForParents(self, value: bool | None) -> None:
-        self.freezeForParents = value
+        self.freezeForParents_ = value
 
     def getFreezeForDataSets(self) -> bool | None:
-        return self.freezeForDataSets
+        return self.freezeForDataSets_
 
     def setFreezeForDataSets(self, value: bool | None) -> None:
-        self.freezeForDataSets = value
+        self.freezeForDataSets_ = value
 
     def getExperimentId(self) -> FieldUpdateValue[IExperimentId] | None:
         return self.experimentId
 
-    def setExperimentId(self, value: FieldUpdateValue[IExperimentId] | None) -> None:
-        self.experimentId = value
-
     def getProjectId(self) -> FieldUpdateValue[IProjectId] | None:
         return self.projectId
 
-    def setProjectId(self, value: FieldUpdateValue[IProjectId] | None) -> None:
-        self.projectId = value
-
     def getSpaceId(self) -> FieldUpdateValue[ISpaceId] | None:
         return self.spaceId
-
-    def setSpaceId(self, value: FieldUpdateValue[ISpaceId] | None) -> None:
-        self.spaceId = value
 
     def getTagIds(self) -> IdListUpdateValue[ITagId] | None:
         return self.tagIds
@@ -14753,9 +15483,6 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
 
     def getContainerId(self) -> FieldUpdateValue[ISampleId] | None:
         return self.containerId
-
-    def setContainerId(self, value: FieldUpdateValue[ISampleId] | None) -> None:
-        self.containerId = value
 
     def getComponentIds(self) -> IdListUpdateValue[ISampleId] | None:
         return self.componentIds
@@ -14798,6 +15525,42 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
 
     def setImmutableData(self, value: bool | None) -> None:
         self.immutableData = value
+
+    def freeze(self) -> None:
+        self.freeze_ = True
+        self.immutableData = True
+
+    def freezeForChildren(self) -> None:
+        self.freeze_ = True
+        self.freezeForChildren_ = True
+        self.immutableData = True
+
+    def freezeForComponents(self) -> None:
+        self.freeze_ = True
+        self.freezeForComponents_ = True
+        self.immutableData = True
+
+    def freezeForDataSets(self) -> None:
+        self.freeze_ = True
+        self.freezeForDataSets_ = True
+        self.immutableData = True
+
+    def freezeForParents(self) -> None:
+        self.freeze_ = True
+        self.freezeForParents_ = True
+        self.immutableData = True
+
+    def setContainerId(self, value: Any) -> None:
+        self._field_update("containerId").setValue(value)
+
+    def setExperimentId(self, value: Any) -> None:
+        self._field_update("experimentId").setValue(value)
+
+    def setProjectId(self, value: Any) -> None:
+        self._field_update("projectId").setValue(value)
+
+    def setSpaceId(self, value: Any) -> None:
+        self._field_update("spaceId").setValue(value)
 
 
 class UpdateSampleTypesOperation(UpdateObjectsOperation[Any]):
@@ -14850,20 +15613,11 @@ class SemanticAnnotation(IPermIdHolder, DtoBase):
     def setFetchOptions(self, value: SemanticAnnotationFetchOptions | None) -> None:
         self.fetchOptions = value
 
-    def getEntityType(self) -> IEntityType | None:
-        return self.entityType
-
     def setEntityType(self, value: IEntityType | None) -> None:
         self.entityType = value
 
-    def getPropertyType(self) -> PropertyType | None:
-        return self.propertyType
-
     def setPropertyType(self, value: PropertyType | None) -> None:
         self.propertyType = value
-
-    def getPropertyAssignment(self) -> PropertyAssignment | None:
-        return self.propertyAssignment
 
     def setPropertyAssignment(self, value: PropertyAssignment | None) -> None:
         self.propertyAssignment = value
@@ -14915,6 +15669,18 @@ class SemanticAnnotation(IPermIdHolder, DtoBase):
 
     def setCreationDate(self, value: datetime | None) -> None:
         self.creationDate = value
+
+    def getEntityType(self) -> IEntityType | None:
+        self._require_fetched("hasEntityType", "entityType")
+        return self.entityType
+
+    def getPropertyAssignment(self) -> PropertyAssignment | None:
+        self._require_fetched("hasPropertyAssignment", "propertyAssignment")
+        return self.propertyAssignment
+
+    def getPropertyType(self) -> PropertyType | None:
+        self._require_fetched("hasPropertyType", "propertyType")
+        return self.propertyType
 
 
 class CreateSemanticAnnotationsOperation(CreateObjectsOperation[Any]):
@@ -15059,20 +15825,32 @@ class SemanticAnnotationFetchOptions(FetchOptions[Any]):
     def withEntityType(self) -> EntityTypeFetchOptions:
         return self._with_field("entityType", EntityTypeFetchOptions)
 
-    def withEntityTypeUsing(self, value: EntityTypeFetchOptions) -> None:
+    def withEntityTypeUsing(self, value: EntityTypeFetchOptions) -> EntityTypeFetchOptions:
         setattr(self, "entityType", value)
+        return value
 
     def withPropertyAssignment(self) -> PropertyAssignmentFetchOptions:
         return self._with_field("propertyAssignment", PropertyAssignmentFetchOptions)
 
-    def withPropertyAssignmentUsing(self, value: PropertyAssignmentFetchOptions) -> None:
+    def withPropertyAssignmentUsing(self, value: PropertyAssignmentFetchOptions) -> PropertyAssignmentFetchOptions:
         setattr(self, "propertyAssignment", value)
+        return value
 
     def withPropertyType(self) -> PropertyTypeFetchOptions:
         return self._with_field("propertyType", PropertyTypeFetchOptions)
 
-    def withPropertyTypeUsing(self, value: PropertyTypeFetchOptions) -> None:
+    def withPropertyTypeUsing(self, value: PropertyTypeFetchOptions) -> PropertyTypeFetchOptions:
         setattr(self, "propertyType", value)
+        return value
+
+    def hasEntityType(self) -> bool:
+        return getattr(self, "entityType", None) is not None
+
+    def hasPropertyAssignment(self) -> bool:
+        return getattr(self, "propertyAssignment", None) is not None
+
+    def hasPropertyType(self) -> bool:
+        return getattr(self, "propertyType", None) is not None
 
 
 class SemanticAnnotationSortOptions(SortOptions[Any]):
@@ -15261,38 +16039,38 @@ class SemanticAnnotationUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getPredicateOntologyId(self) -> FieldUpdateValue[str] | None:
         return self.predicateOntologyId
 
-    def setPredicateOntologyId(self, value: FieldUpdateValue[str] | None) -> None:
-        self.predicateOntologyId = value
-
     def getPredicateOntologyVersion(self) -> FieldUpdateValue[str] | None:
         return self.predicateOntologyVersion
-
-    def setPredicateOntologyVersion(self, value: FieldUpdateValue[str] | None) -> None:
-        self.predicateOntologyVersion = value
 
     def getPredicateAccessionId(self) -> FieldUpdateValue[str] | None:
         return self.predicateAccessionId
 
-    def setPredicateAccessionId(self, value: FieldUpdateValue[str] | None) -> None:
-        self.predicateAccessionId = value
-
     def getDescriptorOntologyId(self) -> FieldUpdateValue[str] | None:
         return self.descriptorOntologyId
-
-    def setDescriptorOntologyId(self, value: FieldUpdateValue[str] | None) -> None:
-        self.descriptorOntologyId = value
 
     def getDescriptorOntologyVersion(self) -> FieldUpdateValue[str] | None:
         return self.descriptorOntologyVersion
 
-    def setDescriptorOntologyVersion(self, value: FieldUpdateValue[str] | None) -> None:
-        self.descriptorOntologyVersion = value
-
     def getDescriptorAccessionId(self) -> FieldUpdateValue[str] | None:
         return self.descriptorAccessionId
 
-    def setDescriptorAccessionId(self, value: FieldUpdateValue[str] | None) -> None:
-        self.descriptorAccessionId = value
+    def setDescriptorAccessionId(self, value: Any) -> None:
+        self._field_update("descriptorAccessionId").setValue(value)
+
+    def setDescriptorOntologyId(self, value: Any) -> None:
+        self._field_update("descriptorOntologyId").setValue(value)
+
+    def setDescriptorOntologyVersion(self, value: Any) -> None:
+        self._field_update("descriptorOntologyVersion").setValue(value)
+
+    def setPredicateAccessionId(self, value: Any) -> None:
+        self._field_update("predicateAccessionId").setValue(value)
+
+    def setPredicateOntologyId(self, value: Any) -> None:
+        self._field_update("predicateOntologyId").setValue(value)
+
+    def setPredicateOntologyVersion(self, value: Any) -> None:
+        self._field_update("predicateOntologyVersion").setValue(value)
 
 
 class UpdateSemanticAnnotationsOperation(UpdateObjectsOperation[Any]):
@@ -15842,9 +16620,6 @@ class ProcessingServiceExecutionOptions(IDataSetCodesHolder, AbstractExecutionOp
     def setDataSetCodes(self, value: list[str] | None) -> None:
         self.dataSetCodes = value
 
-    def withDataSets(self, value: list[str]) -> ProcessingServiceExecutionOptions:
-        return self._with_criterion(ProcessingServiceExecutionOptions, value)
-
 
 class ReportingServiceExecutionOptions(IDataSetCodesHolder, DtoBase):
     """as.dto.service.execute.ReportingServiceExecutionOptions"""
@@ -15860,9 +16635,6 @@ class ReportingServiceExecutionOptions(IDataSetCodesHolder, DtoBase):
 
     def setDataSetCodes(self, value: list[str] | None) -> None:
         self.dataSetCodes = value
-
-    def withDataSets(self, value: list[str]) -> ReportingServiceExecutionOptions:
-        return self._with_criterion(ReportingServiceExecutionOptions, value)
 
 
 class SearchDomainServiceExecutionOptions(AbstractExecutionOptionsWithParameters[Any, Any]):
@@ -15886,12 +16658,6 @@ class SearchDomainServiceExecutionOptions(AbstractExecutionOptionsWithParameters
 
     def setSearchString(self, value: str | None) -> None:
         self.searchString = value
-
-    def withPreferredSearchDomain(self, value: str) -> SearchDomainServiceExecutionOptions:
-        return self._with_criterion(SearchDomainServiceExecutionOptions, value)
-
-    def withSearchString(self, value: str) -> SearchDomainServiceExecutionOptions:
-        return self._with_criterion(SearchDomainServiceExecutionOptions, value)
 
 
 class AggregationServiceFetchOptions(FetchOptions[Any]):
@@ -16263,17 +17029,19 @@ class SessionInformation(DtoBase):
     def setPersonalAccessTokenSessionName(self, value: str | None) -> None:
         self.personalAccessTokenSessionName = value
 
-    def getPerson(self) -> Person | None:
-        return self.person
-
     def setPerson(self, value: Person | None) -> None:
         self.person = value
 
-    def getCreatorPerson(self) -> Person | None:
-        return self.creatorPerson
-
     def setCreatorPerson(self, value: Person | None) -> None:
         self.creatorPerson = value
+
+    def getCreatorPerson(self) -> Person | None:
+        self._require_fetched("hasCreatorPerson", "creatorPerson")
+        return self.creatorPerson
+
+    def getPerson(self) -> Person | None:
+        self._require_fetched("hasPerson", "person")
+        return self.person
 
 
 class SessionInformationFetchOptions(FetchOptions[Any]):
@@ -16309,14 +17077,22 @@ class SessionInformationFetchOptions(FetchOptions[Any]):
     def withCreatorPerson(self) -> PersonFetchOptions:
         return self._with_field("creatorPerson", PersonFetchOptions)
 
-    def withCreatorPersonUsing(self, value: PersonFetchOptions) -> None:
+    def withCreatorPersonUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "creatorPerson", value)
+        return value
 
     def withPerson(self) -> PersonFetchOptions:
         return self._with_field("person", PersonFetchOptions)
 
-    def withPersonUsing(self, value: PersonFetchOptions) -> None:
+    def withPersonUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "person", value)
+        return value
+
+    def hasCreatorPerson(self) -> bool:
+        return getattr(self, "creatorPerson", None) is not None
+
+    def hasPerson(self) -> bool:
+        return getattr(self, "person", None) is not None
 
 
 class SessionInformationSortOptions(SortOptions[Any]):
@@ -16514,23 +17290,26 @@ class Space(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IPermIdHol
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
-
-    def getSamples(self) -> list[Sample] | None:
-        return self.samples
 
     def setSamples(self, value: list[Sample] | None) -> None:
         self.samples = value
 
-    def getProjects(self) -> list[Project] | None:
-        return self.projects
-
     def setProjects(self, value: list[Project] | None) -> None:
         self.projects = value
+
+    def getProjects(self) -> list[Project] | None:
+        self._require_fetched("hasProjects", "projects")
+        return self.projects
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getSamples(self) -> list[Sample] | None:
+        self._require_fetched("hasSamples", "samples")
+        return self.samples
 
 
 class CreateSpacesOperation(CreateObjectsOperation[Any]):
@@ -16633,20 +17412,32 @@ class SpaceFetchOptions(FetchOptions[Any]):
     def withProjects(self) -> ProjectFetchOptions:
         return self._with_field("projects", ProjectFetchOptions)
 
-    def withProjectsUsing(self, value: ProjectFetchOptions) -> None:
+    def withProjectsUsing(self, value: ProjectFetchOptions) -> ProjectFetchOptions:
         setattr(self, "projects", value)
+        return value
 
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withSamples(self) -> SampleFetchOptions:
         return self._with_field("samples", SampleFetchOptions)
 
-    def withSamplesUsing(self, value: SampleFetchOptions) -> None:
+    def withSamplesUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "samples", value)
+        return value
+
+    def hasProjects(self) -> bool:
+        return getattr(self, "projects", None) is not None
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasSamples(self) -> bool:
+        return getattr(self, "samples", None) is not None
 
 
 class SpaceSortOptions(EntitySortOptions[Any]):
@@ -16733,9 +17524,9 @@ class SpaceUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
         super().__init__(**kwargs)
         self.spaceId: ISpaceId | None = kwargs.get("spaceId")
         self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.freeze: bool | None = kwargs.get("freeze", False)
-        self.freezeForProjects: bool | None = kwargs.get("freezeForProjects", False)
-        self.freezeForSamples: bool | None = kwargs.get("freezeForSamples", False)
+        self.freeze_: bool | None = kwargs.get("freeze", False)
+        self.freezeForProjects_: bool | None = kwargs.get("freezeForProjects", False)
+        self.freezeForSamples_: bool | None = kwargs.get("freezeForSamples", False)
 
     def getSpaceId(self) -> ISpaceId | None:
         return self.spaceId
@@ -16746,26 +17537,34 @@ class SpaceUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
-
     def getFreeze(self) -> bool | None:
-        return self.freeze
+        return self.freeze_
 
     def setFreeze(self, value: bool | None) -> None:
-        self.freeze = value
+        self.freeze_ = value
 
     def getFreezeForProjects(self) -> bool | None:
-        return self.freezeForProjects
+        return self.freezeForProjects_
 
     def setFreezeForProjects(self, value: bool | None) -> None:
-        self.freezeForProjects = value
+        self.freezeForProjects_ = value
 
     def getFreezeForSamples(self) -> bool | None:
-        return self.freezeForSamples
+        return self.freezeForSamples_
 
     def setFreezeForSamples(self, value: bool | None) -> None:
-        self.freezeForSamples = value
+        self.freezeForSamples_ = value
+
+    def freezeForProjects(self) -> None:
+        self.freeze_ = True
+        self.freezeForProjects_ = True
+
+    def freezeForSamples(self) -> None:
+        self.freeze_ = True
+        self.freezeForSamples_ = True
+
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
 
 
 class UpdateSpacesOperation(UpdateObjectsOperation[Any]):
@@ -16791,7 +17590,7 @@ class Tag(ICodeHolder, IDataSetsHolder, IDescriptionHolder, IExperimentsHolder, 
         self.permId: TagPermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
-        self.isPrivate: bool | None = kwargs.get("isPrivate")
+        self.isPrivate_: bool | None = kwargs.get("isPrivate")
         self.experiments: list[Experiment] | None = kwargs.get("experiments")
         self.samples: list[Sample] | None = kwargs.get("samples")
         self.dataSets: list[DataSet] | None = kwargs.get("dataSets")
@@ -16823,25 +17622,16 @@ class Tag(ICodeHolder, IDataSetsHolder, IDescriptionHolder, IExperimentsHolder, 
         self.description = value
 
     def getIsPrivate(self) -> bool | None:
-        return self.isPrivate
+        return self.isPrivate_
 
     def setIsPrivate(self, value: bool | None) -> None:
-        self.isPrivate = value
-
-    def getExperiments(self) -> list[Experiment] | None:
-        return self.experiments
+        self.isPrivate_ = value
 
     def setExperiments(self, value: list[Experiment] | None) -> None:
         self.experiments = value
 
-    def getSamples(self) -> list[Sample] | None:
-        return self.samples
-
     def setSamples(self, value: list[Sample] | None) -> None:
         self.samples = value
-
-    def getDataSets(self) -> list[DataSet] | None:
-        return self.dataSets
 
     def setDataSets(self, value: list[DataSet] | None) -> None:
         self.dataSets = value
@@ -16852,11 +17642,24 @@ class Tag(ICodeHolder, IDataSetsHolder, IDescriptionHolder, IExperimentsHolder, 
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getOwner(self) -> Person | None:
-        return self.owner
-
     def setOwner(self, value: Person | None) -> None:
         self.owner = value
+
+    def getDataSets(self) -> list[DataSet] | None:
+        self._require_fetched("hasDataSets", "dataSets")
+        return self.dataSets
+
+    def getExperiments(self) -> list[Experiment] | None:
+        self._require_fetched("hasExperiments", "experiments")
+        return self.experiments
+
+    def getOwner(self) -> Person | None:
+        self._require_fetched("hasOwner", "owner")
+        return self.owner
+
+    def getSamples(self) -> list[Sample] | None:
+        self._require_fetched("hasSamples", "samples")
+        return self.samples
 
 
 class CreateTagsOperation(CreateObjectsOperation[Any]):
@@ -16980,26 +17783,42 @@ class TagFetchOptions(FetchOptions[Any]):
     def withDataSets(self) -> DataSetFetchOptions:
         return self._with_field("dataSets", DataSetFetchOptions)
 
-    def withDataSetsUsing(self, value: DataSetFetchOptions) -> None:
+    def withDataSetsUsing(self, value: DataSetFetchOptions) -> DataSetFetchOptions:
         setattr(self, "dataSets", value)
+        return value
 
     def withExperiments(self) -> ExperimentFetchOptions:
         return self._with_field("experiments", ExperimentFetchOptions)
 
-    def withExperimentsUsing(self, value: ExperimentFetchOptions) -> None:
+    def withExperimentsUsing(self, value: ExperimentFetchOptions) -> ExperimentFetchOptions:
         setattr(self, "experiments", value)
+        return value
 
     def withOwner(self) -> PersonFetchOptions:
         return self._with_field("owner", PersonFetchOptions)
 
-    def withOwnerUsing(self, value: PersonFetchOptions) -> None:
+    def withOwnerUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "owner", value)
+        return value
 
     def withSamples(self) -> SampleFetchOptions:
         return self._with_field("samples", SampleFetchOptions)
 
-    def withSamplesUsing(self, value: SampleFetchOptions) -> None:
+    def withSamplesUsing(self, value: SampleFetchOptions) -> SampleFetchOptions:
         setattr(self, "samples", value)
+        return value
+
+    def hasDataSets(self) -> bool:
+        return getattr(self, "dataSets", None) is not None
+
+    def hasExperiments(self) -> bool:
+        return getattr(self, "experiments", None) is not None
+
+    def hasOwner(self) -> bool:
+        return getattr(self, "owner", None) is not None
+
+    def hasSamples(self) -> bool:
+        return getattr(self, "samples", None) is not None
 
 
 class TagSortOptions(SortOptions[Any]):
@@ -17109,9 +17928,6 @@ class TagUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
-
     def getExperimentIds(self) -> IdListUpdateValue[IExperimentId] | None:
         return self.experimentIds
 
@@ -17129,6 +17945,9 @@ class TagUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def setDataSetIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
         self.dataSetIds = value
+
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
 
 
 class UpdateTagsOperation(UpdateObjectsOperation[Any]):
@@ -17209,9 +18028,6 @@ class TypeGroup(IModificationDateHolder, ICodeHolder, IModifierHolder, IRegistra
     def setManagedInternally(self, value: bool | None) -> None:
         self.managedInternally = value
 
-    def getTypeGroupAssignments(self) -> list[TypeGroupAssignment] | None:
-        return self.typeGroupAssignments
-
     def setTypeGroupAssignments(self, value: list[TypeGroupAssignment] | None) -> None:
         self.typeGroupAssignments = value
 
@@ -17220,6 +18036,10 @@ class TypeGroup(IModificationDateHolder, ICodeHolder, IModifierHolder, IRegistra
 
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
+
+    def getTypeGroupAssignments(self) -> list[TypeGroupAssignment] | None:
+        self._require_fetched("hasTypeGroupAssignments", "typeGroupAssignments")
+        return self.typeGroupAssignments
 
 
 class TypeGroupAssignment(IRegistrationDateHolder, IRegistratorHolder, DtoBase):
@@ -17433,20 +18253,32 @@ class TypeGroupAssignmentFetchOptions(FetchOptions[Any]):
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withSampleType(self) -> SampleTypeFetchOptions:
         return self._with_field("sampleType", SampleTypeFetchOptions)
 
-    def withSampleTypeUsing(self, value: SampleTypeFetchOptions) -> None:
+    def withSampleTypeUsing(self, value: SampleTypeFetchOptions) -> SampleTypeFetchOptions:
         setattr(self, "sampleType", value)
+        return value
 
     def withTypeGroup(self) -> TypeGroupFetchOptions:
         return self._with_field("typeGroup", TypeGroupFetchOptions)
 
-    def withTypeGroupUsing(self, value: TypeGroupFetchOptions) -> None:
+    def withTypeGroupUsing(self, value: TypeGroupFetchOptions) -> TypeGroupFetchOptions:
         setattr(self, "typeGroup", value)
+        return value
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasSampleType(self) -> bool:
+        return getattr(self, "sampleType", None) is not None
+
+    def hasTypeGroup(self) -> bool:
+        return getattr(self, "typeGroup", None) is not None
 
 
 class TypeGroupAssignmentSortOptions(SortOptions[Any]):
@@ -17495,20 +18327,32 @@ class TypeGroupFetchOptions(FetchOptions[Any]):
     def withModifier(self) -> PersonFetchOptions:
         return self._with_field("modifier", PersonFetchOptions)
 
-    def withModifierUsing(self, value: PersonFetchOptions) -> None:
+    def withModifierUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "modifier", value)
+        return value
 
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withTypeGroupAssignments(self) -> TypeGroupAssignmentFetchOptions:
         return self._with_field("typeGroupAssignments", TypeGroupAssignmentFetchOptions)
 
-    def withTypeGroupAssignmentsUsing(self, value: TypeGroupAssignmentFetchOptions) -> None:
+    def withTypeGroupAssignmentsUsing(self, value: TypeGroupAssignmentFetchOptions) -> TypeGroupAssignmentFetchOptions:
         setattr(self, "typeGroupAssignments", value)
+        return value
+
+    def hasModifier(self) -> bool:
+        return getattr(self, "modifier", None) is not None
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasTypeGroupAssignments(self) -> bool:
+        return getattr(self, "typeGroupAssignments", None) is not None
 
 
 class TypeGroupSortOptions(SortOptions[Any]):
@@ -17690,9 +18534,6 @@ class TypeGroupUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def getCode(self) -> FieldUpdateValue[str] | None:
         return self.code
 
-    def setCode(self, value: FieldUpdateValue[str] | None) -> None:
-        self.code = value
-
     def getMetaData(self) -> ListUpdateMapValues | None:
         return self.metaData
 
@@ -17702,8 +18543,11 @@ class TypeGroupUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.managedInternally = value
+    def setCode(self, value: Any) -> None:
+        self._field_update("code").setValue(value)
+
+    def setManagedInternally(self, value: Any) -> None:
+        self._field_update("managedInternally").setValue(value)
 
 
 class UpdateTypeGroupsOperation(UpdateObjectsOperation[Any]):
@@ -17760,9 +18604,6 @@ class Vocabulary(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IRegi
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
-
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
 
@@ -17790,11 +18631,16 @@ class Vocabulary(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IRegi
     def setUrlTemplate(self, value: str | None) -> None:
         self.urlTemplate = value
 
-    def getTerms(self) -> list[VocabularyTerm] | None:
-        return self.terms
-
     def setTerms(self, value: list[VocabularyTerm] | None) -> None:
         self.terms = value
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getTerms(self) -> list[VocabularyTerm] | None:
+        self._require_fetched("hasTerms", "terms")
+        return self.terms
 
 
 class VocabularyTerm(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IPermIdHolder, IRegistrationDateHolder, IRegistratorHolder, DtoBase):
@@ -17859,9 +18705,6 @@ class VocabularyTerm(ICodeHolder, IDescriptionHolder, IModificationDateHolder, I
     def setOfficial(self, value: bool | None) -> None:
         self.official = value
 
-    def getVocabulary(self) -> Vocabulary | None:
-        return self.vocabulary
-
     def setVocabulary(self, value: Vocabulary | None) -> None:
         self.vocabulary = value
 
@@ -17870,9 +18713,6 @@ class VocabularyTerm(ICodeHolder, IDescriptionHolder, IModificationDateHolder, I
 
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
-
-    def getRegistrator(self) -> Person | None:
-        return self.registrator
 
     def setRegistrator(self, value: Person | None) -> None:
         self.registrator = value
@@ -17888,6 +18728,14 @@ class VocabularyTerm(ICodeHolder, IDescriptionHolder, IModificationDateHolder, I
 
     def setManagedInternally(self, value: bool | None) -> None:
         self.managedInternally = value
+
+    def getRegistrator(self) -> Person | None:
+        self._require_fetched("hasRegistrator", "registrator")
+        return self.registrator
+
+    def getVocabulary(self) -> Vocabulary | None:
+        self._require_fetched("hasVocabulary", "vocabulary")
+        return self.vocabulary
 
 
 class CreateVocabulariesOperation(CreateObjectsOperation[Any]):
@@ -18125,14 +18973,22 @@ class VocabularyFetchOptions(FetchOptions[Any]):
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withTerms(self) -> VocabularyTermFetchOptions:
         return self._with_field("terms", VocabularyTermFetchOptions)
 
-    def withTermsUsing(self, value: VocabularyTermFetchOptions) -> None:
+    def withTermsUsing(self, value: VocabularyTermFetchOptions) -> VocabularyTermFetchOptions:
         setattr(self, "terms", value)
+        return value
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasTerms(self) -> bool:
+        return getattr(self, "terms", None) is not None
 
 
 class VocabularySortOptions(SortOptions[Any]):
@@ -18174,14 +19030,22 @@ class VocabularyTermFetchOptions(FetchOptions[Any]):
     def withRegistrator(self) -> PersonFetchOptions:
         return self._with_field("registrator", PersonFetchOptions)
 
-    def withRegistratorUsing(self, value: PersonFetchOptions) -> None:
+    def withRegistratorUsing(self, value: PersonFetchOptions) -> PersonFetchOptions:
         setattr(self, "registrator", value)
+        return value
 
     def withVocabulary(self) -> VocabularyFetchOptions:
         return self._with_field("vocabulary", VocabularyFetchOptions)
 
-    def withVocabularyUsing(self, value: VocabularyFetchOptions) -> None:
+    def withVocabularyUsing(self, value: VocabularyFetchOptions) -> VocabularyFetchOptions:
         setattr(self, "vocabulary", value)
+        return value
+
+    def hasRegistrator(self) -> bool:
+        return getattr(self, "registrator", None) is not None
+
+    def hasVocabulary(self) -> bool:
+        return getattr(self, "vocabulary", None) is not None
 
 
 class VocabularyTermSortOptions(SortOptions[Any]):
@@ -18383,32 +19247,32 @@ class VocabularyTermUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getLabel(self) -> FieldUpdateValue[str] | None:
         return self.label
 
-    def setLabel(self, value: FieldUpdateValue[str] | None) -> None:
-        self.label = value
-
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
-
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
 
     def getPreviousTermId(self) -> FieldUpdateValue[IVocabularyTermId] | None:
         return self.previousTermId
 
-    def setPreviousTermId(self, value: FieldUpdateValue[IVocabularyTermId] | None) -> None:
-        self.previousTermId = value
-
     def getOfficial(self) -> FieldUpdateValue[bool] | None:
         return self.official
-
-    def setOfficial(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.official = value
 
     def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.managedInternally = value
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
+
+    def setLabel(self, value: Any) -> None:
+        self._field_update("label").setValue(value)
+
+    def setManagedInternally(self, value: Any) -> None:
+        self._field_update("managedInternally").setValue(value)
+
+    def setOfficial(self, value: Any) -> None:
+        self._field_update("official").setValue(value)
+
+    def setPreviousTermId(self, value: Any) -> None:
+        self._field_update("previousTermId").setValue(value)
 
 
 class VocabularyUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
@@ -18433,26 +19297,26 @@ class VocabularyUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getDescription(self) -> FieldUpdateValue[str] | None:
         return self.description
 
-    def setDescription(self, value: FieldUpdateValue[str] | None) -> None:
-        self.description = value
-
     def getChosenFromList(self) -> FieldUpdateValue[bool] | None:
         return self.chosenFromList
-
-    def setChosenFromList(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.chosenFromList = value
 
     def getUrlTemplate(self) -> FieldUpdateValue[str] | None:
         return self.urlTemplate
 
-    def setUrlTemplate(self, value: FieldUpdateValue[str] | None) -> None:
-        self.urlTemplate = value
-
     def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
         return self.managedInternally
 
-    def setManagedInternally(self, value: FieldUpdateValue[bool] | None) -> None:
-        self.managedInternally = value
+    def setChosenFromList(self, value: Any) -> None:
+        self._field_update("chosenFromList").setValue(value)
+
+    def setDescription(self, value: Any) -> None:
+        self._field_update("description").setValue(value)
+
+    def setManagedInternally(self, value: Any) -> None:
+        self._field_update("managedInternally").setValue(value)
+
+    def setUrlTemplate(self, value: Any) -> None:
+        self._field_update("urlTemplate").setValue(value)
 
 
 class WebAppSetting(DtoBase):
@@ -18560,6 +19424,17 @@ class WebAppSettingsFetchOptions(FetchOptions[Any]):
 
     def setSort(self, value: WebAppSettingsSortOptions | None) -> None:
         self.sort = value
+
+    def withAllSettingsUsing(self, value: bool) -> bool:
+        setattr(self, "allSettings", value)
+        return value
+
+    def withSetting(self) -> None:
+        self._with_container("settings", set)
+
+    def withSettingsUsing(self, value: list[str]) -> list[str]:
+        setattr(self, "settings", value)
+        return value
 
 
 class WebAppSettingsSortOptions(SortOptions[Any]):
@@ -18829,9 +19704,6 @@ class FastDownloadSessionOptions(DtoBase):
     def setWishedNumberOfStreams(self, value: int | None) -> None:
         self.wishedNumberOfStreams = value
 
-    def withWishedNumberOfStreams(self, value: int) -> FastDownloadSessionOptions:
-        return self._with_criterion(FastDownloadSessionOptions, value)
-
 
 class DataSetFileFetchOptions(FetchOptions[Any]):
     """dss.dto.datasetfile.fetchoptions.DataSetFileFetchOptions"""
@@ -18893,17 +19765,6 @@ class DataSetFileSearchCriteria(AbstractCompositeSearchCriteria):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.operator = kwargs.get("operator", "AND")
-
-    def withAndOperator(self) -> "DataSetFileSearchCriteria":
-        setattr(self, "operator", "AND")
-        return self
-
-    def withDataSet(self) -> DataSetSearchCriteria:
-        return self._with_criterion(DataSetSearchCriteria)
-
-    def withOrOperator(self) -> "DataSetFileSearchCriteria":
-        setattr(self, "operator", "OR")
-        return self
 
 
 class CustomDSSService(ILabelHolder, DtoBase):
