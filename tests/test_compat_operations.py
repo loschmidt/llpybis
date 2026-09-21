@@ -95,7 +95,7 @@ def test_text_unwraps_nested_ids():
 def test_unsupported_methods_explain_themselves():
     """They exist and say why, rather than being an AttributeError."""
     client = Openbis.__new__(Openbis)
-    with pytest.raises(NotImplementedError, match="AFS client"):
+    with pytest.raises(NotImplementedError, match="o.afs"):
         client.mount()
     with pytest.raises(NotImplementedError, match="PAT"):
         client.save_token_on_behalf("/tmp")

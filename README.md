@@ -132,6 +132,28 @@ Two things make that work, and both are easy to break:
 `Things` is generic in its element type, so `get_samples()` is a `Things[Sample]` and indexing,
 slicing and iteration all keep that type.
 
+## Files: the AFS client
+
+`o.afs` is the file store, created on first use:
+
+```python
+o = Openbis(url, afs_url="https://host/afs-server")
+o.afs.write(sample.permId, "data.csv", content)
+o.afs.read(sample.permId, "data.csv")
+o.afs.list(sample.permId, "/")
+```
+
+Adapted from pybis (`pybis/afs/afs_client.py`, Apache-2.0), with the wire protocol unchanged —
+GET for metadata, POST with a binary chunk codec for read/write, DELETE for delete; the server
+rejects any other verb. Two differences:
+
+- **Transactions work.** pybis has `interactiveSessionKey` and `transactionManagerKey` commented
+  out in all thirteen of its request builders, so its AFS client cannot join a two-phase commit.
+  Here a call made inside a transaction carries both, which is how the AFS server joins the commit
+  the AS coordinates; outside one it goes straight to AFS.
+- An omitted `read` limit resolves from the file's listed size. The server rejects a limit longer
+  than what remains, so defaulting to the chunk maximum fails on every short file.
+
 ## Tests and type checking
 
 ```bash

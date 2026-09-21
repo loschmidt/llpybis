@@ -26,7 +26,7 @@ class Transport:
         self,
         base_url: str,
         verify_certificates: bool = True,
-        timeout: float | None = None,
+        timeout: float | None = 15,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.verify_certificates = verify_certificates

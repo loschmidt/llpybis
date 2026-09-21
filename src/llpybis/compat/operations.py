@@ -469,10 +469,10 @@ def _entity_kind(entity: str) -> Any:
 
 #: Methods pybis exposes but which need a mounted filesystem or a legacy DSS protocol.
 UNSUPPORTED: dict[str, str] = {
-    "mount": "mounting the data store over SSHFS is not supported; use the AFS client",
-    "unmount": "mounting the data store over SSHFS is not supported; use the AFS client",
-    "is_mounted": "mounting the data store over SSHFS is not supported; use the AFS client",
-    "get_mountpoint": "mounting the data store over SSHFS is not supported; use the AFS client",
+    "mount": "mounting the data store over SSHFS is not supported; use o.afs instead",
+    "unmount": "mounting the data store over SSHFS is not supported; use o.afs instead",
+    "is_mounted": "mounting the data store over SSHFS is not supported; use o.afs instead",
+    "get_mountpoint": "mounting the data store over SSHFS is not supported; use o.afs instead",
     "gen_token_path": "token files are not written; hold the token yourself or use a PAT",
     "save_token_on_behalf": "token files are not written; hold the token yourself or use a PAT",
     "decode_attribute": "an internal pybis helper with no V3 equivalent",

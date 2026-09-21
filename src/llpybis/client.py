@@ -6,7 +6,7 @@ import logging
 from typing import Any
 
 from ._generated.facade import GeneratedApplicationServerApi, GeneratedDataStoreServerApi
-from .errors import NotLoggedIn, TransactionError
+from .errors import LLPybisError, NotLoggedIn, TransactionError
 from .transaction import APPLICATION_SERVER_PARTICIPANT, AFS_SERVER_PARTICIPANT, Transaction
 from .transport import AS_PATH, DSS_PATH, Transport
 
@@ -16,20 +16,24 @@ logger = logging.getLogger(__name__)
 class _ApiBase:
     """Routes a generated facade call either straight out or through an open transaction."""
 
-    _PARTICIPANT = APPLICATION_SERVER_PARTICIPANT
+    #: transaction participant id, or ``None`` for a server that is not a participant
+    _PARTICIPANT: str | None = APPLICATION_SERVER_PARTICIPANT
 
-    def __init__(self, client: "Openbis", path: str) -> None:
+    def __init__(self, client: "Openbis", path: str, transport: Any = None) -> None:
         self._client = client
         self._path = path
+        # The DSS runs on its own host and port, so it cannot share the AS transport.
+        self._transport = transport
 
     def _session_token(self) -> str:
         return self._client.require_token()
 
     def _call(self, method: str, params: list[Any], return_type: str | None) -> Any:
         transaction = self._client.current_transaction
-        if transaction is not None:
+        if transaction is not None and self._PARTICIPANT is not None:
             return transaction.execute_operation(self._PARTICIPANT, method, params)
-        return self._client.transport.call(self._path, method, params)
+        transport = self._transport or self._client.transport
+        return transport.call(self._path, method, params)
 
 
 class ApplicationServerApi(_ApiBase, GeneratedApplicationServerApi):
@@ -39,9 +43,13 @@ class ApplicationServerApi(_ApiBase, GeneratedApplicationServerApi):
 
 
 class DataStoreServerApi(_ApiBase, GeneratedDataStoreServerApi):
-    """The generated DSS methods."""
+    """The generated DSS methods.
 
-    _PARTICIPANT = AFS_SERVER_PARTICIPANT
+    The DSS is not a transaction participant — the Java client gives it a plain stub while only
+    the AS and the AFS get a transactional proxy — so these calls always go straight to the DSS.
+    """
+
+    _PARTICIPANT = None
 
 
 class Openbis:
@@ -58,6 +66,7 @@ class Openbis:
         timeout: float | None = None,
         token: str | None = None,
         dss_url: str | None = None,
+        afs_url: str | None = None,
     ) -> None:
         self.transport = Transport(url, verify_certificates=verify_certificates, timeout=timeout)
         self.token: str | None = token
@@ -70,7 +79,9 @@ class Openbis:
             if dss_url
             else None
         )
-        self.dss = DataStoreServerApi(self, DSS_PATH)
+        self.dss = DataStoreServerApi(self, DSS_PATH, self._dss_transport)
+        self._afs_url = afs_url
+        self._afs: Any = None
 
     # -- session ---------------------------------------------------------------
 
@@ -115,6 +126,11 @@ class Openbis:
         self._interactive_session_key = key
 
     @property
+    def interactive_session_key(self) -> str | None:
+        """The configured key, which the AFS client also needs to join a transaction."""
+        return self._interactive_session_key
+
+    @property
     def current_transaction(self) -> Transaction | None:
         return self._transaction
 
@@ -142,6 +158,30 @@ class Openbis:
     def _clear_transaction(self, transaction: Transaction) -> None:
         if self._transaction is transaction:
             self._transaction = None
+
+    @property
+    def afs(self) -> Any:
+        """The AFS file-store client.
+
+        Created on first use so a connection that never touches files pays nothing. Its calls go
+        straight to the AFS server, except inside a transaction, where they are routed through the
+        coordinator against the ``afs-server`` participant.
+        """
+        if self._afs is None:
+            if self._afs_url is None:
+                raise LLPybisError(
+                    "No AFS URL configured; pass afs_url= to Openbis() "
+                    "(the server reports it as api.v3.transaction.participant.afs-server.url)"
+                )
+            from .afs import AfsClient
+
+            self._afs = AfsClient(
+                self._afs_url,
+                self,
+                verify_certificates=self.transport.verify_certificates,
+                timeout=self.transport.timeout,
+            )
+        return self._afs
 
     # -- misc ------------------------------------------------------------------
 
