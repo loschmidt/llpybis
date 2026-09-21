@@ -15,6 +15,13 @@ dev = ["pytest>=8", "mypy>=1.11"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# py.typed tells type checkers this package ships type information; without it they
+# ignore the annotations entirely. The .pyi declares the table-driven getters, which are
+# attached at import time and so are invisible to static analysis.
+[tool.setuptools.package-data]
+llpybis = ["py.typed", "_generated/unknown-bodies.txt"]
+"llpybis.compat" = ["*.pyi"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

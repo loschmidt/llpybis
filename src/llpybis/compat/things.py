@@ -8,19 +8,25 @@ lazily and raises a clear error if it is missing.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Iterator, Sequence
+from typing import Any, Callable, Generic, Iterator, Sequence, TypeVar, overload
 
 from ..errors import LLPybisError
 
+_E = TypeVar("_E")
 
-class Things:
-    """A search result: a sequence of entities plus paging information."""
+
+class Things(Generic[_E]):
+    """A search result: a sequence of entities plus paging information.
+
+    Generic in the element type, so ``things[0].`` offers the entity's own members rather than
+    ``Any``.
+    """
 
     def __init__(
         self,
         openbis_obj: Any,
         entity: str,
-        objects: Sequence[Any] | None = None,
+        objects: Sequence[_E] | None = None,
         identifier_name: str = "code",
         start_with: int | None = None,
         count: int | None = None,
@@ -36,7 +42,7 @@ class Things:
         self.count = count
         self.totalCount = totalCount if totalCount is not None else len(objects or [])
         self.single_item_method = single_item_method
-        self._objects: list[Any] = list(objects or [])
+        self._objects: list[_E] = list(objects or [])
         self._attrs = list(attrs or [])
         self._props = list(props or [])
         self._df: Any = None
@@ -44,7 +50,7 @@ class Things:
     # -- access ----------------------------------------------------------------
 
     @property
-    def objects(self) -> list[Any]:
+    def objects(self) -> list[_E]:
         return self._objects
 
     def is_objects_initialised(self) -> bool:
@@ -56,11 +62,23 @@ class Things:
     def __len__(self) -> int:
         return len(self._objects)
 
-    def __iter__(self) -> Iterator[Any]:
+    def __iter__(self) -> Iterator[_E]:
         return iter(self._objects)
 
     def __bool__(self) -> bool:
         return bool(self._objects)
+
+    @overload
+    def __getitem__(self, key: int) -> _E: ...
+
+    @overload
+    def __getitem__(self, key: slice) -> list[_E]: ...
+
+    @overload
+    def __getitem__(self, key: str) -> _E: ...
+
+    @overload
+    def __getitem__(self, key: list[str]) -> Any: ...
 
     def __getitem__(self, key: Any) -> Any:
         """Row by position, entity by identifier, or columns by list (as pybis does)."""

@@ -79,3 +79,26 @@ def test_unmatchable_identifier_raises_instead_of_searching_for_everything():
 
     with pytest.raises(LLPybisError, match="cannot be looked up"):
         _apply_identifier(Bare(), family, "X")
+
+
+def test_stub_is_up_to_date():
+    """``facade.pyi`` must match what ``_stubgen`` would write.
+
+    The table-driven getters are attached with setattr, so without the stub an IDE offers nothing
+    for ``openbis.get_`` and a checker rejects every one of them. Regenerate with
+    ``python -m llpybis.compat._stubgen``.
+    """
+    from llpybis.compat import _stubgen
+
+    current = _stubgen.stub_path().read_text(encoding="utf-8")
+    assert current == _stubgen.render(), (
+        "facade.pyi is stale - run `python -m llpybis.compat._stubgen`"
+    )
+
+
+def test_stub_declares_every_installed_getter():
+    from llpybis.compat import _stubgen
+
+    stub = _stubgen.stub_path().read_text(encoding="utf-8")
+    for name in family_names():
+        assert f"def {name}(" in stub or f"    {name} = " in stub, name

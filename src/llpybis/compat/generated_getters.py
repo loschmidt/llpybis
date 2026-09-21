@@ -23,7 +23,7 @@ def _search(
     start_with: int | None,
     count: int | None,
     **filters: Any,
-) -> Things:
+) -> Things[Any]:
     criteria = getattr(dto, family.criteria)()
     if code is not None:
         _apply_identifier(criteria, family, code)
@@ -100,14 +100,14 @@ def _apply_filter(criteria: Any, name: str, value: Any) -> None:
         target.withCode().thatEquals(str(value))
 
 
-def _make_plural(family: EntityFamily) -> Callable[..., Things]:
+def _make_plural(family: EntityFamily) -> Callable[..., Things[Any]]:
     def get_many(
         self: Any,
         code: Any = None,
         start_with: int | None = None,
         count: int | None = None,
         **filters: Any,
-    ) -> Things:
+    ) -> Things[Any]:
         return _search(self, family, code, start_with, count, **filters)
 
     get_many.__name__ = f"get_{family.plural}"
