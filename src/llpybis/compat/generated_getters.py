@@ -44,12 +44,24 @@ def _search(
     return Things(
         client,
         family.singular,
-        objects=list(result.getObjects() or []),
+        objects=[_wrap(client, family, o) for o in result.getObjects() or []],
         identifier_name=family.identifier,
         totalCount=result.getTotalCount(),
         start_with=start_with,
         count=count,
     )
+
+
+def _wrap(client: Any, family: EntityFamily, data: Any) -> Any:
+    """A DTO becomes the family's compat object, so it carries save()/delete()."""
+    from .simple_entities import CLASSES
+
+    cls = CLASSES.get(family.singular)
+    if cls is None:
+        return data
+    entity = cls(client)
+    entity._set_data(data)
+    return entity
 
 
 def _apply_identifier(criteria: Any, family: EntityFamily, value: Any) -> None:
@@ -128,6 +140,23 @@ def _make_singular(family: EntityFamily) -> Callable[..., Any]:
     return get_one
 
 
+def _make_constructor(family: EntityFamily) -> Callable[..., Any]:
+    def new_entity(self: Any, code: Any = None, **kwargs: Any) -> Any:
+        from .simple_entities import CLASSES
+
+        entity = CLASSES[family.singular](self)
+        if code is not None:
+            setattr(entity, family.identifier if family.identifier != "id" else "code", code)
+        for key, value in kwargs.items():
+            setattr(entity, key, value)
+        return entity
+
+    name = family.new_name or f"new_{family.singular}"
+    new_entity.__name__ = name
+    new_entity.__doc__ = f"An unsaved {family.singular}; call save() to create it."
+    return new_entity
+
+
 def install(cls: type) -> list[str]:
     """Attach the regular getters to ``cls``, leaving hand-written ones alone.
 
@@ -145,6 +174,14 @@ def install(cls: type) -> list[str]:
             setattr(cls, name, factory(family))
             installed.append(name)
 
+    for family in FAMILIES:
+        if family.creation is None:
+            continue
+        name = family.new_name or f"new_{family.singular}"
+        if name not in vars(cls):
+            setattr(cls, name, _make_constructor(family))
+            installed.append(name)
+
     for alias, target in ALIASES.items():
         if alias not in vars(cls) and hasattr(cls, target):
             setattr(cls, alias, getattr(cls, target))
@@ -158,5 +195,7 @@ def family_names() -> Sequence[str]:
     for family in FAMILIES:
         names.append(f"get_{family.singular}")
         names.append(f"get_{family.plural}")
+        if family.creation is not None:
+            names.append(family.new_name or f"new_{family.singular}")
     names.extend(ALIASES)
     return names

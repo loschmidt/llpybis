@@ -102,3 +102,45 @@ def test_stub_declares_every_installed_getter():
     stub = _stubgen.stub_path().read_text(encoding="utf-8")
     for name in family_names():
         assert f"def {name}(" in stub or f"    {name} = " in stub, name
+
+
+def test_write_side_names_real_generated_classes():
+    """A wrong creation/update/id name would only surface on a live save."""
+    for family in FAMILIES:
+        for attr in (family.creation, family.update, family.deletion_options,
+                     family.write_id_class):
+            if attr is not None:
+                assert hasattr(dto, attr), f"{family.singular}: {attr}"
+        for method in (family.create_method, family.update_method, family.delete_method):
+            if method is not None:
+                assert hasattr(GeneratedApplicationServerApi, method), method
+        if family.update and family.update_id_setter:
+            update = getattr(dto, family.update)()
+            assert hasattr(update, family.update_id_setter), (
+                f"{family.singular}: {family.update}.{family.update_id_setter}"
+            )
+
+
+def test_constructors_exist_for_every_creatable_family():
+    for family in FAMILIES:
+        if family.creation is None:
+            continue
+        assert hasattr(Openbis, family.new_name or f"new_{family.singular}")
+
+
+def test_getters_return_compat_objects_not_raw_dtos():
+    """A raw DTO has no save()/delete(), which is what pybis callers expect."""
+    from llpybis.compat.simple_entities import CLASSES
+
+    for family in FAMILIES:
+        cls = CLASSES[family.singular]
+        assert hasattr(cls, "save") and hasattr(cls, "delete"), family.singular
+
+
+def test_role_assignment_refuses_update_rather_than_guessing():
+    """openBIS has no update for a role assignment; it is created and deleted."""
+    from llpybis.compat.simple_entities import CLASSES
+
+    entity = CLASSES["role_assignment"](None, data={"permId": "1"})
+    with pytest.raises(LLPybisError, match="no update"):
+        entity.save()
