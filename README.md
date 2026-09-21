@@ -121,9 +121,11 @@ Two things make that work, and both are easy to break:
 - **`src/llpybis/py.typed`** — without this marker a type checker ignores the package's
   annotations entirely once it is installed.
 - **`compat/facade.pyi`** — the regular getters are attached with `setattr` at import time, which
-  no IDE or checker can see. The stub declares them. It is generated from the same registry that
-  installs them (`python -m llpybis.compat._stubgen`) and a test fails if it goes stale, so the
-  two cannot drift.
+  no IDE or checker can see. The stub declares the whole surface, **derived from the live class**
+  by introspection: signatures come from `inspect.signature`, aliases from function identity, and
+  the imports from the names the signatures actually use. Nothing is transcribed, so a
+  hand-written signature cannot drift from its declaration. Regenerate with
+  `python -m llpybis.compat._stubgen`; a test fails if the checked-in file is stale.
 
 `Things` is generic in its element type, so `get_samples()` is a `Things[Sample]` and indexing,
 slicing and iteration all keep that type.
