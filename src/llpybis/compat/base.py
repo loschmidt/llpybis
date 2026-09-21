@@ -97,9 +97,17 @@ class OpenBisObject:
         try:
             return getattr(self.__dict__["a"], name)
         except AttributeError:
-            raise AttributeError(
-                f"{type(self).__name__} has no attribute '{name}'"
-            ) from None
+            pass
+        # A wrapper stands in for the DTO it wraps, so the generated getters keep working:
+        # get_deletions()[0].getId() should not break just because the result is wrapped.
+        if name.startswith("get") and len(name) > 3:
+            field = name[3].lower() + name[4:]
+            attrs = self.__dict__["a"].all()
+            if field in attrs:
+                return lambda: attrs[field]
+        raise AttributeError(
+            f"{type(self).__name__} has no attribute '{name}'"
+        ) from None
 
     def __setattr__(self, name: str, value: Any) -> None:
         if name.startswith("_") or name in ("openbis", "a", "p"):

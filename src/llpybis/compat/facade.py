@@ -17,11 +17,12 @@ from .._generated import dto
 from ..client import Openbis as _TypedOpenbis
 from ..errors import LLPybisError
 from . import generated_getters, search
+from .operations import OperationsMixin, install_unsupported
 from .entities import DataSet, Experiment, Project, Sample, Space, _code_of
 from .things import Things
 
 
-class Openbis(_TypedOpenbis):
+class Openbis(OperationsMixin, _TypedOpenbis):
     """Connection to openBIS exposing both the pybis surface and :attr:`v3`."""
 
     def __init__(self, *args: Any, use_cache: bool = True, **kwargs: Any) -> None:
@@ -382,6 +383,9 @@ class Openbis(_TypedOpenbis):
 
 # The regular get_x/get_xs pairs come from the registry; a hand-written method above wins.
 _INSTALLED_GETTERS = generated_getters.install(Openbis)
+
+# pybis methods with no equivalent here raise with the reason, rather than being absent.
+_UNSUPPORTED = install_unsupported(Openbis)
 
 
 def _single(found: Things, only_data: bool, entity: str, wanted: Any) -> Any:
