@@ -86,7 +86,7 @@ def test_stub_is_up_to_date():
 
     The table-driven getters are attached with setattr, so without the stub an IDE offers nothing
     for ``openbis.get_`` and a checker rejects every one of them. Regenerate with
-    ``python -m llpybis.compat._stubgen``.
+    ``python -m llpybis.compat._stubgen`` (a wrapper around mypy's stubgen --inspect-mode).
     """
     from llpybis.compat import _stubgen
 

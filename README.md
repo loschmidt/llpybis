@@ -121,11 +121,13 @@ Two things make that work, and both are easy to break:
 - **`src/llpybis/py.typed`** — without this marker a type checker ignores the package's
   annotations entirely once it is installed.
 - **`compat/facade.pyi`** — the regular getters are attached with `setattr` at import time, which
-  no IDE or checker can see. The stub declares the whole surface, **derived from the live class**
-  by introspection: signatures come from `inspect.signature`, aliases from function identity, and
-  the imports from the names the signatures actually use. Nothing is transcribed, so a
-  hand-written signature cannot drift from its declaration. Regenerate with
+  no IDE or checker can see. The stub declares the whole surface and is produced by **mypy's own
+  `stubgen --inspect-mode`**, which imports the module and reads the live class, so it picks those
+  getters up like any other method. `_stubgen.py` is a thin wrapper around it. Regenerate with
   `python -m llpybis.compat._stubgen`; a test fails if the checked-in file is stale.
+
+  The element type of a returned `Things` comes from the annotation in `facade.py`
+  (`-> Things[Sample]`) and stubgen copies it through, so that stays declared in one place.
 
 `Things` is generic in its element type, so `get_samples()` is a `Things[Sample]` and indexing,
 slicing and iteration all keep that type.

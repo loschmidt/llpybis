@@ -74,7 +74,7 @@ class Openbis(_TypedOpenbis):
         props: Sequence[str] | None = None,
         where: dict[str, Any] | None = None,
         **properties: Any,
-    ) -> Things:
+    ) -> Things[Sample]:
         criteria = search.build_sample_criteria(
             code=code if code is not None else identifier,
             permId=permId,
@@ -132,7 +132,7 @@ class Openbis(_TypedOpenbis):
         props: Sequence[str] | None = None,
         where: dict[str, Any] | None = None,
         **properties: Any,
-    ) -> Things:
+    ) -> Things[Experiment]:
         criteria = search.build_experiment_criteria(
             code=code, permId=permId, type=type, space=space, project=project, tags=tags,
             properties={**(where or {}), **properties},
@@ -174,7 +174,7 @@ class Openbis(_TypedOpenbis):
         code: Any = None,
         start_with: int | None = None,
         count: int | None = None,
-    ) -> Things:
+    ) -> Things[Project]:
         criteria = search.build_project_criteria(code=code, space=space)
         fetch_options = dto.ProjectFetchOptions()
         fetch_options.withSpace()
@@ -199,7 +199,7 @@ class Openbis(_TypedOpenbis):
 
     def get_spaces(
         self, code: Any = None, start_with: int | None = None, count: int | None = None, **kwargs: Any
-    ) -> Things:
+    ) -> Things[Space]:
         criteria = dto.SpaceSearchCriteria()
         if code is not None:
             criteria.withCode().thatEquals(_code_of(code))
@@ -239,7 +239,7 @@ class Openbis(_TypedOpenbis):
         props: Sequence[str] | None = None,
         where: dict[str, Any] | None = None,
         **properties: Any,
-    ) -> Things:
+    ) -> Things[DataSet]:
         criteria = search.build_dataset_criteria(
             code=code, permId=permId, type=type, space=space, project=project,
             experiment=experiment if experiment is not None else collection,
@@ -263,7 +263,7 @@ class Openbis(_TypedOpenbis):
 
     def get_sample_types(
         self, type: Any = None, start_with: int | None = None, count: int | None = None
-    ) -> Things:
+    ) -> Things[Any]:
         criteria = dto.SampleTypeSearchCriteria()
         if type is not None:
             criteria.withCode().thatEquals(_code_of(type))
@@ -279,7 +279,7 @@ class Openbis(_TypedOpenbis):
 
     def get_experiment_types(
         self, type: Any = None, start_with: int | None = None, count: int | None = None
-    ) -> Things:
+    ) -> Things[Any]:
         criteria = dto.ExperimentTypeSearchCriteria()
         if type is not None:
             criteria.withCode().thatEquals(_code_of(type))
@@ -297,7 +297,7 @@ class Openbis(_TypedOpenbis):
 
     def get_dataset_types(
         self, type: Any = None, start_with: int | None = None, count: int | None = None
-    ) -> Things:
+    ) -> Things[Any]:
         criteria = dto.DataSetTypeSearchCriteria()
         if type is not None:
             criteria.withCode().thatEquals(_code_of(type))
@@ -358,7 +358,7 @@ class Openbis(_TypedOpenbis):
         start_with: int | None,
         count: int | None,
         wrapper: type | None,
-    ) -> Things:
+    ) -> Things[Any]:
         raw = result.getObjects() or []
         objects: list[Any] = list(raw)
         if wrapper is not None:
