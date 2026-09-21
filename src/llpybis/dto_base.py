@@ -58,6 +58,16 @@ class DtoBase:
             setattr(self, field, existing)
         return existing
 
+    def _field_update_list(self, field: str) -> Any:
+        """The ``ListUpdateValue`` for an update field, created on demand."""
+        from ._generated import dto
+
+        existing = getattr(self, field, None)
+        if existing is None:
+            existing = dto.ContentCopyListUpdateValue()
+            setattr(self, field, existing)
+        return existing
+
     def _with_field(self, field: str, factory: type[_D]) -> _D:
         """A fetch option: lazily create the sub-object and store it in its real field.
 

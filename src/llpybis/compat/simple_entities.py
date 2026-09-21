@@ -142,18 +142,35 @@ def _plain(value: Any) -> Any:
     return value
 
 
+def _make_navigation(getter: str, keyword: str) -> Any:
+    """``tag.get_samples()`` -> ``client.get_samples(tags=[code])``."""
+
+    def navigate(self: SimpleEntity, **kwargs: Any) -> Any:
+        client = self.__dict__["openbis"]
+        if client is None:
+            raise LLPybisError(f"{type(self).__name__} is not attached to an Openbis connection")
+        key = _plain(self._key())
+        # The plural keywords take a list; the singular ones take the value itself.
+        value = [key] if keyword in ("tags",) else key
+        return getattr(client, getter)(**{keyword: value}, **kwargs)
+
+    return navigate
+
+
 def build_class(family: EntityFamily) -> type[SimpleEntity]:
     """A wrapper class for one family, named as pybis names it."""
     name = "".join(part.title() for part in family.singular.split("_"))
-    return type(
-        name,
-        (SimpleEntity,),
-        {
-            "entity": family.singular,
-            "family": family,
-            "__doc__": f"pybis-compatible {family.singular}.",
-        },
-    )
+    members: dict[str, Any] = {
+        "entity": family.singular,
+        "family": family,
+        "__doc__": f"pybis-compatible {family.singular}.",
+    }
+    for method, getter, keyword in family.navigations:
+        navigate = _make_navigation(getter, keyword)
+        navigate.__name__ = method
+        navigate.__doc__ = f"The {getter.removeprefix('get_')} of this {family.singular}."
+        members[method] = navigate
+    return type(name, (SimpleEntity,), members)
 
 
 #: family singular -> wrapper class, built once at import.

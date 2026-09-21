@@ -17,12 +17,13 @@ from .._generated import dto
 from ..client import Openbis as _TypedOpenbis
 from ..errors import LLPybisError
 from . import generated_getters, search
+from .datasets import DataSetMixin, Transaction
 from .operations import OperationsMixin, install_unsupported
 from .entities import DataSet, Experiment, Project, Sample, Space, _code_of
 from .things import Things
 
 
-class Openbis(OperationsMixin, _TypedOpenbis):
+class Openbis(DataSetMixin, OperationsMixin, _TypedOpenbis):
     """Connection to openBIS exposing both the pybis surface and :attr:`v3`."""
 
     def __init__(self, *args: Any, use_cache: bool = True, **kwargs: Any) -> None:
@@ -341,6 +342,10 @@ class Openbis(OperationsMixin, _TypedOpenbis):
         return objects[0]
 
     # -- services --------------------------------------------------------------
+
+    def new_transaction(self, *entities: Any) -> Transaction:
+        """pybis's batching transaction, backed by the real two-phase commit."""
+        return Transaction(self, *entities)
 
     def execute_custom_as_service(self, code: Any, parameters: dict[str, Any] | None = None) -> Any:
         service_id = dto.CustomASServiceCode(permId=_code_of(code))

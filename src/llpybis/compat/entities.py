@@ -287,6 +287,8 @@ class Space(_Entity):
 
 
 class DataSet(_Entity):
+    """A data set. Content queued by ``new_dataset`` is uploaded once the data set exists."""
+
     entity = "dataSet"
     creation_cls = "DataSetCreation"
     update_cls = "DataSetUpdate"
@@ -305,6 +307,27 @@ class DataSet(_Entity):
 
     def _set_update_id(self, update: Any) -> None:
         update.setDataSetId(dto.DataSetPermId(permId=_code_of(self.permId)))
+
+    def save(self) -> "DataSet":
+        was_new = self.is_new
+        super().save()
+        if was_new:
+            self._upload_pending()
+        return self
+
+    def _upload_pending(self) -> None:
+        """Write the files ``new_dataset`` was given, now that there is an owner to attach to."""
+        pending = self.__dict__.pop("_pending_files", None)
+        if not pending:
+            return
+        owner = _code_of(self.permId)
+        afs = self.__dict__["openbis"].afs
+        for path in pending:
+            if path.is_dir():
+                for child in sorted(p for p in path.rglob("*") if p.is_file()):
+                    afs.write(owner, str(child.relative_to(path.parent)), child.read_bytes())
+            else:
+                afs.write(owner, path.name, path.read_bytes())
 
 
 def _code_of(value: Any) -> Any:

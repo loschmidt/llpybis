@@ -74,8 +74,11 @@ public class Main
         }
 
         // Behaviour comes from the Java bodies, not from method names: see BodyAnalyzer.
+        // Both trees: the DSS DTOs are a separate package and were being skipped, so classes
+        // like DataSetFileSearchCriteria lost every builder they declare.
         Path dtoRoot = apiSource.resolve("ch/ethz/sis/openbis/generic/asapi/v3/dto");
-        BodyAnalyzer analyzer = new BodyAnalyzer(dtoRoot);
+        Path dssDtoRoot = apiSource.resolve("ch/ethz/sis/openbis/generic/dssapi/v3/dto");
+        BodyAnalyzer analyzer = new BodyAnalyzer(dtoRoot, dssDtoRoot);
         // Overloads share a Class#method key, so the distinct count is what the baseline tracks.
         long distinctUnknown = analyzer.unknownMethods().stream()
                 .map(u -> u.split(" {2}")[0]).distinct().count();

@@ -20342,6 +20342,16 @@ class UploadedDataSetCreation(ICreation, DtoBase):
     def setUploadId(self, value: str | None) -> None:
         self.uploadId = value
 
+    def getProperty(self, propertyName: Any) -> Any:
+        raise NotImplementedError(
+            "UploadedDataSetCreation.getProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def setProperty(self, propertyName: Any, propertyValue: Any) -> Any:
+        raise NotImplementedError(
+            "UploadedDataSetCreation.setProperty is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class DataSetFile(DtoBase):
     """dss.dto.datasetfile.DataSetFile"""
@@ -20535,6 +20545,9 @@ class DataSetFileFetchOptions(FetchOptions[Any]):
     def setSort(self, value: DataSetFileSortOptions | None) -> None:
         self.sort = value
 
+    def getSortBy(self) -> Any:
+        return self.sort
+
 
 class DataSetFileSortOptions(SortOptions[Any]):
     """dss.dto.datasetfile.fetchoptions.DataSetFileSortOptions"""
@@ -20579,6 +20592,17 @@ class DataSetFileSearchCriteria(AbstractCompositeSearchCriteria):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.operator = kwargs.get("operator", "AND")
+
+    def withAndOperator(self) -> "DataSetFileSearchCriteria":
+        setattr(self, "operator", "AND")
+        return self
+
+    def withDataSet(self) -> DataSetSearchCriteria:
+        return self._with_criterion(DataSetSearchCriteria)
+
+    def withOrOperator(self) -> "DataSetFileSearchCriteria":
+        setattr(self, "operator", "OR")
+        return self
 
 
 class CustomDSSService(ILabelHolder, DtoBase):
@@ -20676,6 +20700,9 @@ class CustomDSSServiceFetchOptions(FetchOptions[Any]):
 
     def setSort(self, value: CustomDSSServiceSortOptions | None) -> None:
         self.sort = value
+
+    def getSortBy(self) -> Any:
+        return self.sort
 
 
 class CustomDSSServiceSortOptions(SortOptions[Any]):

@@ -71,6 +71,8 @@ AbstractSampleSearchCriteria#withoutExperiment
 AbstractSampleSearchCriteria#withoutProject
 AbstractSampleSearchCriteria#withoutSpace
 DataSetArchiveOptions#withOption
+DataSetFileDownloadReader#close
+DataSetFileDownloadReader#read
 DataStoreKindSearchCriteria#thatIn
 DateFieldSearchCriteria#formatValue
 DateFieldSearchCriteria#setFieldValue
@@ -81,6 +83,7 @@ EntityWithPropertiesSortOptions#stringMatchAnyPropertyScore
 EntityWithPropertiesSortOptions#stringMatchPropertyScore
 EntityWithPropertiesSortOptions#stringPrefixMatchAnyPropertyScore
 EntityWithPropertiesSortOptions#stringPrefixMatchPropertyScore
+FastDownloadSessionOptions#withWishedNumberOfStreams
 FetchOptions#cacheMode
 FetchOptions#count
 FetchOptions#from
@@ -156,6 +159,8 @@ SqlExecutionOptions#withParameters
 StringFieldSearchCriteria#withWildcards
 StringFieldSearchCriteria#withoutWildcards
 TextAttributeSearchCriteria#thatMatches
+UploadedDataSetCreation#getProperty
+UploadedDataSetCreation#setProperty
 Vocabulary#getPermId
 VocabularyTermDeletionOptions#replace
 WebAppSettings#getSetting

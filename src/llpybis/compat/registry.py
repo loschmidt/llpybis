@@ -74,6 +74,10 @@ class EntityFamily(NamedTuple):
     update_id_setter: str | None = None
     """Setter naming the target of an update (``setVocabularyTermId``, ``setAuthorizationGroupId``)."""
 
+    navigations: tuple[tuple[str, str, str], ...] = ()
+    """``(method, client getter, keyword)`` — ``tag.get_samples()`` is
+    ``client.get_samples(tags=[code])``. The keyword's value is this entity's identifier."""
+
 
 #: Every family with a regular getter pair. Order is the order they are defined in.
 FAMILIES: tuple[EntityFamily, ...] = (
@@ -85,6 +89,7 @@ FAMILIES: tuple[EntityFamily, ...] = (
         delete_method="deleteVocabularies", deletion_options="VocabularyDeletionOptions",
         write_id_class="VocabularyPermId",
         update_id_setter="setVocabularyId",
+        navigations=(("get_terms", "get_terms", "vocabulary"),),
     ),
     EntityFamily(
         "term", "terms",
@@ -123,6 +128,7 @@ FAMILIES: tuple[EntityFamily, ...] = (
         create_method="createPersons", update_method="updatePersons",
         write_id_class="PersonPermId",
         update_id_setter="setUserId",
+        navigations=(("get_roles", "get_role_assignments", "user"), ("get_groups", "get_groups", "user")),
     ),
     EntityFamily(
         "group", "groups",
@@ -134,6 +140,7 @@ FAMILIES: tuple[EntityFamily, ...] = (
         deletion_options="AuthorizationGroupDeletionOptions",
         write_id_class="AuthorizationGroupPermId",
         update_id_setter="setAuthorizationGroupId",
+        navigations=(("get_persons", "get_persons", "userId"), ("get_roles", "get_role_assignments", "authorizationGroup")),
     ),
     EntityFamily(
         "role_assignment", "role_assignments",
@@ -153,6 +160,7 @@ FAMILIES: tuple[EntityFamily, ...] = (
         delete_method="deleteTags", deletion_options="TagDeletionOptions",
         write_id_class="TagPermId",
         update_id_setter="setTagId",
+        navigations=(("get_samples", "get_samples", "tags"), ("get_experiments", "get_experiments", "tags"), ("get_owner", "get_person", "owner")),
     ),
     EntityFamily(
         "semantic_annotation", "semantic_annotations",

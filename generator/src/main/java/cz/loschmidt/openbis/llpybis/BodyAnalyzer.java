@@ -77,18 +77,27 @@ public class BodyAnalyzer
 
     private final List<String> unknown = new ArrayList<>();
 
-    public BodyAnalyzer(Path sourceRoot) throws IOException
+    public BodyAnalyzer(Path... sourceRoots) throws IOException
     {
-        if (!Files.isDirectory(sourceRoot))
+        boolean any = false;
+        for (Path sourceRoot : sourceRoots)
         {
-            throw new IOException("DTO sources not found: " + sourceRoot);
-        }
-        try (var paths = Files.walk(sourceRoot))
-        {
-            for (Path p : paths.filter(x -> x.toString().endsWith(".java")).sorted().toList())
+            if (!Files.isDirectory(sourceRoot))
             {
-                analyze(p);
+                continue;
             }
+            any = true;
+            try (var paths = Files.walk(sourceRoot))
+            {
+                for (Path p : paths.filter(x -> x.toString().endsWith(".java")).sorted().toList())
+                {
+                    analyze(p);
+                }
+            }
+        }
+        if (!any)
+        {
+            throw new IOException("DTO sources not found: " + java.util.Arrays.toString(sourceRoots));
         }
     }
 

@@ -476,6 +476,10 @@ UNSUPPORTED: dict[str, str] = {
     "gen_token_path": "token files are not written; hold the token yourself or use a PAT",
     "save_token_on_behalf": "token files are not written; hold the token yourself or use a PAT",
     "decode_attribute": "an internal pybis helper with no V3 equivalent",
+    "new_spreadsheet": (
+        "the ELN spreadsheet widget is out of scope; its value is an XML property you can "
+        "read and write directly"
+    ),
 }
 
 

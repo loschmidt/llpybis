@@ -132,6 +132,20 @@ Two things make that work, and both are easy to break:
 `Things` is generic in its element type, so `get_samples()` is a `Things[Sample]` and indexing,
 slicing and iteration all keep that type.
 
+## pybis compatibility
+
+All **129** methods of pybis's `Openbis` exist. The handful that are deliberately not provided —
+SSHFS mounting, token files, the ELN spreadsheet widget — raise `NotImplementedError` naming the
+reason and the alternative, rather than being absent.
+
+Two behaviours differ from pybis on purpose:
+
+- **`new_transaction()` is atomic.** pybis batches one request per entity type with no atomicity
+  across types; here the same `add()`/`commit()` API runs inside a real two-phase commit, so a
+  failure rolls the whole set back instead of leaving part of it applied.
+- **Property codes are case-insensitive.** pybis accepts `p["DISPLAY_NAME"] = x` and then returns
+  `None` for `p["DISPLAY_NAME"]`; both spellings work here.
+
 ## Files: the AFS client
 
 `o.afs` is the file store, created on first use:
