@@ -72,6 +72,27 @@ class EntityType(OpenBisObject):
     def property_assignments(self) -> list[Any]:
         return list(self.a.all().get("propertyAssignments") or [])
 
+    def get_property_assignments(self) -> Any:
+        """The type's property assignments, as pybis returns them.
+
+        Each entry's ``data`` carries the property code, data type and plugin name flattened up
+        from the nested ``propertyType`` — that is the shape callers read.
+        """
+        from .things import Things
+
+        objects = [PropertyAssignmentEntry(self.__dict__["openbis"], data=_flatten(assignment))
+                   for assignment in self.property_assignments]
+        return Things(
+            openbis_obj=self.__dict__["openbis"],
+            entity="propertyType",
+            objects=objects,
+            identifier_name="propertyType",
+            start_with=1,
+            count=len(objects),
+            totalCount=len(objects),
+            attrs=list(_ASSIGNMENT_ATTRS),
+        )
+
     def codes(self) -> list[str]:
         """Property codes assigned to this type, as pybis exposes them."""
         codes = []
@@ -175,3 +196,34 @@ def _assignment_id(code: Any) -> Any:
     if hasattr(code, "JSON_TYPE"):
         return code
     return dto.PropertyTypePermId(permId=str(code))
+
+
+#: columns pybis exposes for a property assignment, in its order
+_ASSIGNMENT_ATTRS = (
+    "code", "dataType", "section", "ordinal", "mandatory",
+    "initialValueForExistingEntities", "showInEditView", "showRawValueInForms",
+    "registrator", "registrationDate", "plugin", "unique", "pattern", "patternType",
+)
+
+
+class PropertyAssignmentEntry(OpenBisObject):
+    """One property assignment on an entity type, as ``get_property_assignments`` returns it.
+
+    Named apart from the generated ``PropertyAssignment`` DTO, which is the wire type.
+    """
+
+    entity = "propertyAssignment"
+
+
+def _flatten(assignment: Any) -> dict[str, Any]:
+    """Lift ``code`` and ``dataType`` out of the nested propertyType, as pybis does."""
+    data = {name: getattr(assignment, name, None) for name in _ASSIGNMENT_ATTRS}
+    property_type = getattr(assignment, "propertyType", None)
+    data["propertyType"] = property_type
+    if property_type is not None:
+        data["code"] = getattr(property_type, "code", None)
+        data["dataType"] = getattr(property_type, "dataType", None)
+    plugin = getattr(assignment, "plugin", None)
+    if plugin is not None:
+        data["plugin"] = getattr(plugin, "name", plugin)
+    return data

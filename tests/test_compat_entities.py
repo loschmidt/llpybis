@@ -241,3 +241,24 @@ def test_perm_id_is_a_string_not_an_id_dto():
     assert sample.identifier == "/A/B/C"
     # nesting it inside another id is what makes the server answer 500
     assert dto.SamplePermId(permId=sample.permId).getPermId() == "X-1"
+
+
+def test_property_assignments_flatten_the_property_type():
+    """pybis lifts code/dataType out of the nested propertyType; callers read `p.data['code']`."""
+    from llpybis.compat import SampleType
+
+    property_type = dto.PropertyType()
+    property_type.setCode("VOLUME")
+    property_type.setDataType(dto.DataType.REAL)
+    assignment = dto.PropertyAssignment()
+    assignment.setPropertyType(property_type)
+    assignment.setMandatory(True)
+    assignment.setSection("General")
+
+    sample_type = SampleType(None, data={"code": "T", "propertyAssignments": [assignment]})
+    assignments = sample_type.get_property_assignments()
+
+    assert len(assignments) == 1
+    assert {p.data["code"] for p in assignments} == {"VOLUME"}
+    assert assignments[0].data["dataType"] == dto.DataType.REAL
+    assert assignments[0].data["mandatory"] is True
