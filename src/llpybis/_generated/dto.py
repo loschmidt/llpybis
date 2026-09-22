@@ -2985,30 +2985,25 @@ class RelationshipUpdate(DtoBase):
     def setParentAnnotations(self, value: ListUpdateMapValues | None) -> None:
         self.parentAnnotations = value
 
-    def addChildAnnotation(self, key: Any, value: Any) -> Any:
-        raise NotImplementedError(
-            "RelationshipUpdate.addChildAnnotation is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def addChildAnnotation(self, key: Any, value: Any) -> RelationshipUpdate:
+        self._with_field("childAnnotations", ListUpdateMapValues).put(key, value)
+        return self
 
-    def addParentAnnotation(self, key: Any, value: Any) -> Any:
-        raise NotImplementedError(
-            "RelationshipUpdate.addParentAnnotation is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def addParentAnnotation(self, key: Any, value: Any) -> RelationshipUpdate:
+        self._with_field("parentAnnotations", ListUpdateMapValues).put(key, value)
+        return self
 
-    def removeChildAnnotations(self, keys: Any) -> Any:
-        raise NotImplementedError(
-            "RelationshipUpdate.removeChildAnnotations is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def removeChildAnnotations(self, keys: Any) -> RelationshipUpdate:
+        self._with_field("childAnnotations", ListUpdateMapValues).remove(keys)
+        return self
 
-    def removeParentAnnotations(self, keys: Any) -> Any:
-        raise NotImplementedError(
-            "RelationshipUpdate.removeParentAnnotations is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def removeParentAnnotations(self, keys: Any) -> RelationshipUpdate:
+        self._with_field("parentAnnotations", ListUpdateMapValues).remove(keys)
+        return self
 
-    def setRelationship(self, relationship: Any) -> Any:
-        raise NotImplementedError(
-            "RelationshipUpdate.setRelationship is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def setRelationship(self, relationship: Any) -> None:
+        self._with_field("childAnnotations", ListUpdateMapValues).set(relationship.getChildAnnotations())
+        self._with_field("parentAnnotations", ListUpdateMapValues).set(relationship.getParentAnnotations())
 
 
 class ArchivingStatus(str, Enum):
@@ -3392,6 +3387,11 @@ class DataSet(ICodeHolder, IEntityTypeHolder, IExperimentHolder, IModificationDa
     def getUnknownHistory(self) -> list[HistoryEntry] | None:
         self._require_fetched("hasUnknownHistory", "unknownHistory")
         return self.unknownHistory
+
+    def setFetchOptions(self, fetchOptions: Any) -> Any:
+        raise NotImplementedError(
+            "DataSet.setFetchOptions is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class DataSetKind(str, Enum):
@@ -5051,6 +5051,14 @@ class AbstractDataSetSearchCriteria(AbstractEntitySearchCriteria[Any], Generic[_
 
     def withType(self) -> DataSetTypeSearchCriteria:
         return self._with_criterion(DataSetTypeSearchCriteria)
+
+    def withoutExperiment(self) -> AbstractDataSetSearchCriteria[Any]:
+        self._with_criterion(NoExperimentSearchCriteria)
+        return self
+
+    def withoutSample(self) -> AbstractDataSetSearchCriteria[Any]:
+        self._with_criterion(NoSampleSearchCriteria)
+        return self
 
 
 class ArchivingRequestedSearchCriteria(BooleanFieldSearchCriteria):
@@ -7181,6 +7189,11 @@ class Experiment(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHo
 
     def isImmutableData(self) -> bool:
         return getattr(self, "immutableDataDate", None) is not None
+
+    def setFetchOptions(self, fetchOptions: Any) -> Any:
+        raise NotImplementedError(
+            "Experiment.setFetchOptions is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class ExperimentType(IEntityType, DtoBase):
@@ -14796,6 +14809,11 @@ class Sample(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHolder
     def isImmutableData(self) -> bool:
         return getattr(self, "immutableDataDate", None) is not None
 
+    def setFetchOptions(self, fetchOptions: Any) -> Any:
+        raise NotImplementedError(
+            "Sample.setFetchOptions is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class SampleType(IEntityType, ISemanticAnnotationsHolder, DtoBase):
     """as.dto.sample.SampleType"""
@@ -15848,6 +15866,22 @@ class AbstractSampleSearchCriteria(AbstractEntitySearchCriteria[Any], Generic[_T
 
     def withType(self) -> SampleTypeSearchCriteria:
         return self._with_criterion(SampleTypeSearchCriteria)
+
+    def withoutContainer(self) -> AbstractSampleSearchCriteria[Any]:
+        self._with_criterion(NoSampleContainerSearchCriteria)
+        return self
+
+    def withoutExperiment(self) -> AbstractSampleSearchCriteria[Any]:
+        self._with_criterion(NoExperimentSearchCriteria)
+        return self
+
+    def withoutProject(self) -> AbstractSampleSearchCriteria[Any]:
+        self._with_criterion(NoProjectSearchCriteria)
+        return self
+
+    def withoutSpace(self) -> AbstractSampleSearchCriteria[Any]:
+        self._with_criterion(NoSpaceSearchCriteria)
+        return self
 
 
 class ListableSampleTypeSearchCriteria(AbstractSearchCriteria):
@@ -17346,6 +17380,11 @@ class ProcessingServiceExecutionOptions(IDataSetCodesHolder, AbstractExecutionOp
     def setDataSetCodes(self, value: list[str] | None) -> None:
         self.dataSetCodes = value
 
+    def withDataSets(self, dataSetCodes: Any) -> Any:
+        raise NotImplementedError(
+            "ProcessingServiceExecutionOptions.withDataSets is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class ReportingServiceExecutionOptions(IDataSetCodesHolder, DtoBase):
     """as.dto.service.execute.ReportingServiceExecutionOptions"""
@@ -17361,6 +17400,11 @@ class ReportingServiceExecutionOptions(IDataSetCodesHolder, DtoBase):
 
     def setDataSetCodes(self, value: list[str] | None) -> None:
         self.dataSetCodes = value
+
+    def withDataSets(self, dataSetCodes: Any) -> Any:
+        raise NotImplementedError(
+            "ReportingServiceExecutionOptions.withDataSets is not ported: its Java body has a shape the generator does not recognise."
+        )
 
 
 class SearchDomainServiceExecutionOptions(AbstractExecutionOptionsWithParameters[Any, Any]):

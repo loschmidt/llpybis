@@ -67,13 +67,21 @@ __all__ = [
 
 
 def __getattr__(name: str) -> object:
-    """Entity classes built from the registry (Vocabulary, Tag, Person, …).
+    """Names resolved on demand.
 
-    They are generated at import time, so they are resolved on demand rather than listed.
+    Two groups: the entity classes built from the registry at import time (``Vocabulary``,
+    ``Tag``, ``Person``, …), and the generated DTOs, so a caller can annotate with
+    ``PropertyAssignment`` or any other wire type without reaching into ``_generated``.
     """
     from .compat.simple_entities import CLASSES
 
     for entity in CLASSES.values():
         if entity.__name__ == name:
             return entity
+
+    from ._generated import dto
+
+    generated = getattr(dto, name, None)
+    if generated is not None:
+        return generated
     raise AttributeError(f"module 'llpybis' has no attribute {name!r}")

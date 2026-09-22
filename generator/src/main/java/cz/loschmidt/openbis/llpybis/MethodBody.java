@@ -26,8 +26,13 @@ public class MethodBody
         GUARDED_GETTER,
         /** {@code if (f == null) { f = new T(); } return f;} — a fetch option. */
         LAZY_INIT,
-        /** {@code return with(new T());} — appends a search criterion. */
+        /** {@code return with(new T());} — appends a search criterion and returns it. */
         ADD_CRITERION,
+        /**
+         * {@code with(new T()); return this;} — appends a criterion but chains on the owner, as
+         * the {@code without*} search methods do.
+         */
+        ADD_CRITERION_FLUENT,
         /** {@code setFieldValue(new SomeValue(x));} — a terminal comparison. */
         SET_FIELD_VALUE,
         /** {@code this.operator = OR; return this;} */
@@ -36,6 +41,12 @@ public class MethodBody
         HAS_CHECK,
         /** {@code this.field.setValue(x);} — marks a FieldUpdateValue modified. */
         FIELD_UPDATE_SET,
+        /**
+         * One or more {@code field.method(args);} calls, optionally followed by
+         * {@code return this;} — e.g. {@code parentAnnotations.put(key, value); return this;}.
+         * The calls are held in {@link #target}, separated by {@code ;}.
+         */
+        FIELD_CALL,
         /** {@code return field = fetchOptions;} — assigns sub-options and returns them. */
         ASSIGN_AND_RETURN,
         /** A single call to another method of the same object, or to super. */

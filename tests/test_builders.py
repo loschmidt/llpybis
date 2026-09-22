@@ -76,3 +76,41 @@ def test_list_update_set_and_remove():
     values.remove(["b"])
     kinds = [a["@type"].rsplit(".", 1)[-1] for a in serialize(values)["actions"]]
     assert kinds == ["ListUpdateActionSet", "ListUpdateActionRemove"]
+
+
+# -- bodies that forward to a field, ported from Java ---------------------------
+
+
+def test_relationship_annotation_is_added_to_the_map():
+    """addParentAnnotation forwards to the field's ListUpdateMapValues, as the Java body does."""
+    update = dto.RelationshipUpdate()
+    assert update.addParentAnnotation("ll_rel:PARENT:CHILD", "1") is update
+
+    wire = serialize(update)
+    (action,) = wire["parentAnnotations"]["actions"]
+    assert action["@type"] == "as.dto.common.update.ListUpdateActionAdd"
+    assert action["items"] == [{"ll_rel:PARENT:CHILD": "1"}]
+
+
+def test_annotations_are_created_on_demand():
+    """Java initialises the field at construction; here it must not be left None."""
+    update = dto.RelationshipUpdate()
+    update.addChildAnnotation("k", "v")
+    assert update.getChildAnnotations() is not None
+
+
+def test_without_criterion_chains_on_the_owner():
+    """withoutContainer() adds a criterion but returns the criteria, not the new criterion."""
+    criteria = dto.SampleSearchCriteria()
+    assert criteria.withoutContainer() is criteria
+
+    (criterion,) = serialize(criteria)["criteria"]
+    assert criterion["@type"] == "as.dto.sample.search.NoSampleContainerSearchCriteria"
+
+
+def test_unportable_body_stays_an_honest_stub():
+    """A call forwarded to a Java *collection* cannot be ported: list has no addAll."""
+    import pytest
+
+    with pytest.raises(NotImplementedError, match="not ported"):
+        dto.ProcessingServiceExecutionOptions().withDataSets(["DS-1"])

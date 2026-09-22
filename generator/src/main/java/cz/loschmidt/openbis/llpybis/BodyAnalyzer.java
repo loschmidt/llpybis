@@ -37,6 +37,13 @@ public class BodyAnalyzer
     private static final Pattern ADD_CRITERION = Pattern.compile(
             "return\\s+with\\s*\\(\\s*new\\s+([\\w<>]+)\\s*\\(");
 
+    /**
+     * {@code with(new NoSampleContainerSearchCriteria()); return (T) this;} — the {@code without*}
+     * search methods add a criterion but chain on the owner rather than on the new criterion.
+     */
+    private static final Pattern ADD_CRITERION_FLUENT = Pattern.compile(
+            "^with\\s*\\(\\s*new\\s+([\\w<>]+)\\s*\\(\\s*\\)\\s*\\);$");
+
     private static final Pattern SET_FIELD_VALUE = Pattern.compile(
             "setFieldValue\\s*\\(\\s*new\\s+(\\w+)\\s*\\(");
 
@@ -68,6 +75,15 @@ public class BodyAnalyzer
     /** {@code this.value = value;} / {@code this.isModified = true;} */
     private static final Pattern MULTI_ASSIGN = Pattern.compile(
             "^(?:this\\.)?(\\w+)\\s*=\\s*([\\w\\.]+);$");
+
+    /**
+     * {@code parentAnnotations.put(key, value);} — a call forwarded to a field. Each argument is a
+     * plain name or a no-arg read through one ({@code relationship.getChildAnnotations()}); a body
+     * that constructs or computes an argument stays UNKNOWN rather than being half-translated.
+     */
+    private static final Pattern FIELD_CALL = Pattern.compile(
+            "^(?:this\\.)?(\\w+)\\.(\\w+)\\("
+                    + "((?:\\w+(?:\\.\\w+\\(\\))?(?:\\s*,\\s*\\w+(?:\\.\\w+\\(\\))?)*)?)\\);$");
 
     /** toString/debug machinery, deliberately not ported. */
     private static final Pattern TO_STRING_BUILDER = Pattern.compile(
@@ -237,6 +253,29 @@ public class BodyAnalyzer
                     String.join(",", assigns), lines);
         }
 
+        // A criterion added as a statement, chaining on the owner: SampleSearchCriteria's
+        // withoutContainer and friends. Must precede the generic call rules below.
+        if (lines.size() == 2 && lines.get(1).matches("return\\s+(?:\\(\\w+\\)\\s*)?this;"))
+        {
+            Matcher fluentCriterion = ADD_CRITERION_FLUENT.matcher(lines.get(0));
+            if (fluentCriterion.matches())
+            {
+                return new MethodBody(MethodBody.Kind.ADD_CRITERION_FLUENT, null,
+                        stripGenerics(fluentCriterion.group(1)), null, lines);
+            }
+        }
+
+        // Calls forwarded to a field, e.g. RelationshipUpdate.addParentAnnotation. A trailing
+        // "return this;" is the fluent convention and carries no extra behaviour.
+        List<String> calls = fieldCalls(lines);
+        if (calls != null)
+        {
+            Matcher first = FIELD_CALL.matcher(calls.get(0) + ";");
+            first.matches();
+            return new MethodBody(MethodBody.Kind.FIELD_CALL, first.group(1), null,
+                    String.join(";", calls), lines);
+        }
+
         if (lines.size() == 1)
         {
             Matcher fieldUpdate = FIELD_UPDATE_SET.matcher(lines.get(0));
@@ -280,6 +319,41 @@ public class BodyAnalyzer
         }
 
         return new MethodBody(MethodBody.Kind.UNKNOWN, null, null, null, lines);
+    }
+
+    /**
+     * The {@code field.method(args);} statements of a body, or null if it is not that shape.
+     *
+     * <p>A trailing {@code return this;} is allowed and dropped. A single {@code setValue} call is
+     * rejected, so {@link MethodBody.Kind#FIELD_UPDATE_SET} keeps its more specific handling.
+     */
+    private static List<String> fieldCalls(List<String> lines)
+    {
+        List<String> calls = new ArrayList<>();
+        for (int i = 0; i < lines.size(); i++)
+        {
+            String line = lines.get(i);
+            if (i == lines.size() - 1 && line.equals("return this;"))
+            {
+                break;
+            }
+            Matcher call = FIELD_CALL.matcher(line);
+            if (!call.matches())
+            {
+                return null;
+            }
+            // Stored without the statement terminator, which is what joins them in `target`.
+            calls.add(line.substring(0, line.length() - 1));
+        }
+        if (calls.isEmpty())
+        {
+            return null;
+        }
+        if (calls.size() == 1 && FIELD_UPDATE_SET.matcher(calls.get(0) + ";").matches())
+        {
+            return null;
+        }
+        return calls;
     }
 
     /** Parameter names from a Java signature, so a stub can keep the real arity. */

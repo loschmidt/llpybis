@@ -25,6 +25,18 @@ public class Emitter
     /** Python names actually emitted, so a hint never names a class that does not exist. */
     private final java.util.Set<String> emittedNames = new java.util.HashSet<>();
 
+    /**
+     * Methods emitted as a NotImplementedError stub — the baseline is written from these rather
+     * than from the analyser, because a body can be recognised yet still be unportable.
+     */
+    private final java.util.SortedSet<String> stubbed = new java.util.TreeSet<>();
+
+    /** {@code Class#method} for every method that raises NotImplementedError. */
+    public java.util.SortedSet<String> stubbedMethods()
+    {
+        return stubbed;
+    }
+
     public Emitter(Path out, Map<String, TypeModel> types, BodyAnalyzer analyzer)
     {
         this.out = out;
@@ -375,6 +387,7 @@ public class Emitter
             {
                 case LAZY_INIT -> emitLazyInit(sb, m, name, returnType, body);
                 case ADD_CRITERION -> emitAddCriterion(sb, name, returnType, body);
+                case ADD_CRITERION_FLUENT -> emitAddCriterionFluent(sb, m, name, body);
                 case SET_FIELD_VALUE -> emitSetFieldValue(sb, m, name, body);
                 case SET_OPERATOR -> emitSetOperator(sb, m, name, body);
                 case ASSIGN_AND_RETURN -> emitAssignAndReturn(sb, name, returnType, body);
@@ -382,6 +395,8 @@ public class Emitter
                 // every that*/with* under builders, so it must be handled here as well.
                 case SETTER -> emitNamedSetter(sb, m, name, body);
                 case GETTER -> emitNamedGetter(sb, m, name, body);
+                // withParameter/withOption forward to a map or list field.
+                case FIELD_CALL -> emitFieldCall(sb, m, name, body);
                 case UNKNOWN -> emitUnimplemented(sb, name, body);
                 default -> { }
             }
@@ -427,6 +442,18 @@ public class Emitter
                 }
                 case HAS_CHECK -> emitHasCheck(sb, name, body);
                 case FIELD_UPDATE_SET -> emitFieldUpdateSet(sb, name, body);
+                case FIELD_CALL -> {
+                    if (!m.builders.containsKey(name) && !isAccessorOf(m, name))
+                    {
+                        emitFieldCall(sb, m, name, body);
+                    }
+                }
+                case ADD_CRITERION_FLUENT -> {
+                    if (!m.builders.containsKey(name))
+                    {
+                        emitAddCriterionFluent(sb, m, name, body);
+                    }
+                }
                 case UNKNOWN -> {
                     if (!m.builders.containsKey(name) && !isAccessorOf(m, name))
                     {
@@ -480,6 +507,19 @@ public class Emitter
         }
         sb.append(") -> ").append(hint(returnType)).append(":\n");
         sb.append("        return self._with_criterion(").append(cls).append(arg).append(")\n");
+    }
+
+    /**
+     * A criterion added for its side effect, chaining on the owner: {@code withoutContainer()}
+     * restricts to samples that have none, and returns the criteria it was called on.
+     */
+    private void emitAddCriterionFluent(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    {
+        sb.append("\n    def ").append(name).append("(self) -> ").append(hint(m.javaName))
+          .append(":\n");
+        sb.append("        self._with_criterion(")
+          .append(Naming.pythonClassName(body.constructedType)).append(")\n");
+        sb.append("        return self\n");
     }
 
     /** {@code new CodeSearchCriteria()} takes nothing; {@code new StringPropertySearchCriteria(x)} does. */
@@ -645,6 +685,111 @@ public class Emitter
     }
 
     /**
+     * Whether a forwarded call can be ported: only if the receiving field is itself a generated
+     * DTO, which carries the same methods as the Java one. A Java collection field cannot —
+     * {@code addAll}/{@code put} are not Python list/dict methods, so the body stays a stub.
+     */
+    private boolean isPortableFieldCall(TypeModel m, MethodBody body)
+    {
+        for (TypeModel c = m; c != null;
+                c = c.superJavaName == null ? null : types.get(c.superJavaName))
+        {
+            String declared = c.fields.get(body.field);
+            if (declared != null)
+            {
+                return types.containsKey(stripGenerics(declared));
+            }
+        }
+        return false;
+    }
+
+    private static String stripGenerics(String type)
+    {
+        int angle = type.indexOf('<');
+        return angle < 0 ? type : type.substring(0, angle);
+    }
+
+    /** Declared Java type of a field, searched up the superclass chain. */
+    private String declaredFieldType(TypeModel m, String field)
+    {
+        for (TypeModel c = m; c != null;
+                c = c.superJavaName == null ? null : types.get(c.superJavaName))
+        {
+            String declared = c.fields.get(field);
+            if (declared != null)
+            {
+                return declared;
+            }
+        }
+        return "java.lang.Object";
+    }
+
+    /**
+     * Calls forwarded to a field: {@code addParentAnnotation(k, v)} is
+     * {@code parentAnnotations.put(k, v)}. Fluent when the Java body ends in {@code return this}.
+     */
+    private void emitFieldCall(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    {
+        if (!isPortableFieldCall(m, body))
+        {
+            emitUnimplemented(sb, name, body);
+            return;
+        }
+        boolean fluent = !body.lines.isEmpty()
+                && body.lines.get(body.lines.size() - 1).equals("return this;");
+        sb.append("\n    def ").append(name).append("(self");
+        for (String param : body.paramNames)
+        {
+            sb.append(", ").append(Naming.attr(param)).append(": Any");
+        }
+        sb.append(") -> ").append(fluent ? Naming.pythonClassName(m.javaName) : "None")
+          .append(":\n");
+        for (String call : body.target.split(";"))
+        {
+            java.util.regex.Matcher parsed = FIELD_CALL_EMIT.matcher(call);
+            if (!parsed.matches())
+            {
+                continue;
+            }
+            // Java initialises the field at construction; here it is created on demand, so a
+            // call on a fresh object does not hit None.
+            String field = parsed.group(1);
+            sb.append("        self._with_field(").append(q(inheritedAttr(m, field))).append(", ")
+              .append(Naming.pythonClassName(stripGenerics(declaredFieldType(m, field)))).append(")")
+              .append(".").append(parsed.group(2)).append("(");
+            String args = parsed.group(3).strip();
+            if (!args.isEmpty())
+            {
+                List<String> rendered = new ArrayList<>();
+                for (String arg : args.split(","))
+                {
+                    rendered.add(renderArgument(arg.strip()));
+                }
+                sb.append(String.join(", ", rendered));
+            }
+            sb.append(")\n");
+        }
+        if (fluent)
+        {
+            sb.append("        return self\n");
+        }
+    }
+
+    /**
+     * An argument of a forwarded call: a plain name is a parameter, a qualified one reads through
+     * it ({@code relationship.getChildAnnotations()} in {@code setRelationship}).
+     */
+    private String renderArgument(String arg)
+    {
+        int dot = arg.indexOf('.');
+        return dot < 0 ? Naming.attr(arg)
+                : Naming.attr(arg.substring(0, dot)) + "." + arg.substring(dot + 1);
+    }
+
+    private static final java.util.regex.Pattern FIELD_CALL_EMIT =
+            java.util.regex.Pattern.compile("^(?:this\\.)?(\\w+)\\.(\\w+)\\(([\\w\\s,.()]*)\\)$");
+
+    /**
      * The body implementing {@code method} for this class, searched up the superclass chain:
      * a method can be declared abstract on one base and implemented on another
      * (AbstractEntitySearchCriteria declares withOrOperator, AbstractSampleSearchCriteria
@@ -713,6 +858,7 @@ public class Emitter
         {
             return;
         }
+        stubbed.add(body.declaringClass + "#" + name);
         // A method can be named after a Python keyword (FetchOptions.from), same as a field.
         sb.append("\n    def ").append(Naming.attr(name)).append("(self");
         for (String param : body.paramNames)
