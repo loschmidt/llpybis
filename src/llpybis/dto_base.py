@@ -161,6 +161,23 @@ class DtoBase:
             inner += ", …"
         return f"{type(self).__name__}({inner})"
 
+    #: the value an id carries, in the order Java's toString() prefers
+    _STR_FIELDS = ("permId", "identifier", "techId", "code")
+
+    def __str__(self) -> str:
+        """An id renders as its value, matching ``ObjectPermId.toString()`` in Java.
+
+        ``str(sample.getPermId())`` is how a caller passes an id on, so it must not produce a
+        repr — the resulting string is routinely sent straight back to the server. Only the
+        ``*.id.*`` classes are ids; ``Sample.code`` is an attribute, not an identity.
+        """
+        if ".id." in getattr(self, "JSON_TYPE", ""):
+            for field in self._STR_FIELDS:
+                value = self.__dict__.get(field)
+                if value is not None and not isinstance(value, DtoBase):
+                    return str(value)
+        return repr(self)
+
     def __eq__(self, other: object) -> bool:
         if type(other) is not type(self):
             return NotImplemented

@@ -174,3 +174,21 @@ def test_hand_written_list_update_helpers_are_not_stubbed():
     values = dto.ListUpdateMapValues()
     values.put("k", "v")
     assert serialize(values)["actions"][0]["items"] == [{"k": "v"}]
+
+
+# -- ids render as their value ------------------------------------------------
+
+
+def test_an_id_stringifies_to_its_value():
+    """`str(sample.getPermId())` is passed straight back to the server, so it must not repr."""
+    assert str(dto.SamplePermId(permId="X-1")) == "X-1"
+    assert str(dto.SampleIdentifier(identifier="/A/B/C")) == "/A/B/C"
+    assert str(dto.TagCode(code="T")) == "T"
+    assert str(dto.RoleAssignmentTechId(techId=7)) == "7"
+
+
+def test_a_non_id_dto_keeps_its_repr():
+    """A code is an attribute, not an identity: Sample must not collapse to it."""
+    sample = dto.Sample()
+    sample.setCode("S1")
+    assert str(sample).startswith("Sample(")

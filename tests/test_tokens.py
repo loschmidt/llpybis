@@ -82,3 +82,17 @@ def test_save_token_on_behalf_explains_why_it_is_absent():
     client = Openbis.__new__(Openbis)
     with pytest.raises(NotImplementedError, match="JupyterHub"):
         client.save_token_on_behalf("/home/someone")
+
+
+def test_plain_http_is_refused_without_the_opt_in(home: Path):
+    """The session token would cross the network in the clear."""
+    with pytest.raises(ValueError, match="always use https"):
+        Openbis("http://localhost:6500")
+
+
+def test_plain_http_is_allowed_when_opted_into(home: Path):
+    client = Openbis(
+        "http://localhost:6500",
+        allow_http_but_do_not_use_this_in_production_and_only_within_safe_networks=True,
+    )
+    assert client.transport.base_url.startswith("http://")

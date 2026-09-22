@@ -27,8 +27,20 @@ from .things import Things
 class Openbis(DataSetMixin, OperationsMixin, TokenFileMixin, _TypedOpenbis):
     """Connection to openBIS exposing both the pybis surface and :attr:`v3`."""
 
-    def __init__(self, *args: Any, use_cache: bool = True, **kwargs: Any) -> None:
+    def __init__(
+        self,
+        *args: Any,
+        use_cache: bool = True,
+        allow_http_but_do_not_use_this_in_production_and_only_within_safe_networks: bool = False,
+        **kwargs: Any,
+    ) -> None:
         super().__init__(*args, **kwargs)
+        # Plain http is refused unless the caller opts in by name: the session token would
+        # otherwise cross the network in the clear.
+        if self.transport.base_url.startswith("http://") and not (
+            allow_http_but_do_not_use_this_in_production_and_only_within_safe_networks
+        ):
+            raise LLPybisError("always use https!")
         self.use_cache = use_cache
         self._type_cache: dict[tuple[str, str], Any] = {}
         # pybis adopts a cached token here, so a script can skip login() entirely.
