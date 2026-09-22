@@ -97,7 +97,7 @@ def test_unsupported_methods_explain_themselves():
     client = Openbis.__new__(Openbis)
     with pytest.raises(NotImplementedError, match="o.afs"):
         client.mount()
-    with pytest.raises(NotImplementedError, match="PAT"):
+    with pytest.raises(NotImplementedError, match="JupyterHub"):
         client.save_token_on_behalf("/tmp")
 
 

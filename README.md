@@ -138,6 +138,11 @@ All **129** methods of pybis's `Openbis` exist. The handful that are deliberatel
 SSHFS mounting, token files, the ELN spreadsheet widget — raise `NotImplementedError` naming the
 reason and the alternative, rather than being absent.
 
+The session token can be cached, as in pybis: `login(save_token=True)` writes
+`~/.pybis/<hostname>.token` at mode `0600`, `Openbis()` adopts it on construction, and `logout()`
+removes it. `save_token_on_behalf` is not ported — it parses a username out of the token, resolves
+it with `pwd.getpwnam` and `chown`s the file, which is JupyterHub-specific privileged behaviour.
+
 Two behaviours differ from pybis on purpose:
 
 - **`new_transaction()` is atomic.** pybis batches one request per entity type with no atomicity

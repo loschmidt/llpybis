@@ -473,8 +473,10 @@ UNSUPPORTED: dict[str, str] = {
     "unmount": "mounting the data store over SSHFS is not supported; use o.afs instead",
     "is_mounted": "mounting the data store over SSHFS is not supported; use o.afs instead",
     "get_mountpoint": "mounting the data store over SSHFS is not supported; use o.afs instead",
-    "gen_token_path": "token files are not written; hold the token yourself or use a PAT",
-    "save_token_on_behalf": "token files are not written; hold the token yourself or use a PAT",
+    "save_token_on_behalf": (
+        "chowning the token file to a user parsed out of the token is JupyterHub-specific "
+        "privileged behaviour; use login(save_token=True) and set ownership yourself"
+    ),
     "decode_attribute": "an internal pybis helper with no V3 equivalent",
     "new_spreadsheet": (
         "the ELN spreadsheet widget is out of scope; its value is an XML property you can "

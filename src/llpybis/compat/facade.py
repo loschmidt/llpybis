@@ -19,17 +19,21 @@ from ..errors import LLPybisError
 from . import generated_getters, search
 from .datasets import DataSetMixin, Transaction
 from .operations import OperationsMixin, install_unsupported
+from .tokens import TokenFileMixin
 from .entities import DataSet, Experiment, Project, Sample, Space, _code_of
 from .things import Things
 
 
-class Openbis(DataSetMixin, OperationsMixin, _TypedOpenbis):
+class Openbis(DataSetMixin, OperationsMixin, TokenFileMixin, _TypedOpenbis):
     """Connection to openBIS exposing both the pybis surface and :attr:`v3`."""
 
     def __init__(self, *args: Any, use_cache: bool = True, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.use_cache = use_cache
         self._type_cache: dict[tuple[str, str], Any] = {}
+        # pybis adopts a cached token here, so a script can skip login() entirely.
+        if self.token is None:
+            self._load_cached_token()
 
     # -- session ---------------------------------------------------------------
 
@@ -38,7 +42,10 @@ class Openbis(DataSetMixin, OperationsMixin, _TypedOpenbis):
     ) -> str:
         if username is None or password is None:
             raise LLPybisError("login() needs a username and a password")
-        return super().login(username, password)
+        token = super().login(username, password)
+        if save_token:
+            self._save_token_to_disk()
+        return token
 
     def is_token_valid(self, token: str | None = None) -> bool:
         if token is not None:
@@ -47,6 +54,13 @@ class Openbis(DataSetMixin, OperationsMixin, _TypedOpenbis):
 
     def set_token(self, token: str, save_token: bool = False) -> None:
         self.token = token
+        if save_token:
+            self._save_token_to_disk()
+
+    def logout(self) -> None:
+        """Log out and drop any cached token, so it is not reused after being invalidated."""
+        super().logout()
+        self._delete_saved_token()
 
     def clear_cache(self, entity: str | None = None) -> None:
         if entity is None:
