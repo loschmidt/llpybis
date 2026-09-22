@@ -57,7 +57,11 @@ class EntityType(OpenBisObject):
         )
 
     def _reload(self) -> None:
+        """Re-read this type after a change, dropping the now-stale cached copy."""
         client = self.__dict__["openbis"]
+        clear = getattr(client, "clear_cache", None)
+        if clear is not None:
+            clear(self.entity.removesuffix("Type"))
         try:
             fresh = getattr(client, self.getter)(self.code)
         except LLPybisError:
