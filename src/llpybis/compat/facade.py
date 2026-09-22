@@ -351,9 +351,16 @@ class Openbis(DataSetMixin, OperationsMixin, TokenFileMixin, _TypedOpenbis):
         objects = result.getObjects() or []
         if not objects:
             raise LLPybisError(f"No such {kind} type: {code}")
+
+        # Wrapped, so the type carries .code/.save()/.revoke_property() rather than being a
+        # bare DTO with only getters.
+        from .entity_types import CLASSES as TYPE_CLASSES
+
+        wrapper = TYPE_CLASSES[kind](self)
+        wrapper._set_data(objects[0])
         if self.use_cache:
-            self._type_cache[key] = objects[0]
-        return objects[0]
+            self._type_cache[key] = wrapper
+        return wrapper
 
     # -- services --------------------------------------------------------------
 

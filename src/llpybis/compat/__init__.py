@@ -9,6 +9,14 @@ from __future__ import annotations
 
 from .attributes import AttrHolder
 from .base import OpenBisObject
+from .entity_types import (
+    CollectionType,
+    DataSetType,
+    EntityType,
+    ExperimentType,
+    ObjectType,
+    SampleType,
+)
 from .entities import (
     Collection,
     DataSet,
@@ -25,6 +33,12 @@ from .things import Things
 __all__ = [
     "AttrHolder",
     "Collection",
+    "CollectionType",
+    "DataSetType",
+    "EntityType",
+    "ExperimentType",
+    "ObjectType",
+    "SampleType",
     "DataSet",
     "Experiment",
     "Object",

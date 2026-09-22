@@ -1,0 +1,79 @@
+"""llpybis — an openBIS V3 client generated from the Java DTOs.
+
+The pybis-compatible names are re-exported here, so ``from llpybis import Openbis`` works the way
+``from pybis import Openbis`` does.
+"""
+
+from __future__ import annotations
+
+from .afs import AfsClient, File
+from .compat import (
+    AttrHolder,
+    Collection,
+    CollectionType,
+    DataSet,
+    DataSetType,
+    EntityType,
+    Experiment,
+    ExperimentType,
+    Object,
+    ObjectType,
+    Openbis,
+    OpenBisObject,
+    Project,
+    PropertyHolder,
+    Sample,
+    SampleType,
+    Space,
+    Things,
+)
+from .errors import (
+    ConnectionFailed,
+    LLPybisError,
+    NotFetchedException,
+    NotLoggedIn,
+    ServerError,
+    TransactionError,
+)
+
+__all__ = [
+    "AfsClient",
+    "AttrHolder",
+    "Collection",
+    "CollectionType",
+    "ConnectionFailed",
+    "DataSet",
+    "DataSetType",
+    "EntityType",
+    "Experiment",
+    "ExperimentType",
+    "File",
+    "LLPybisError",
+    "NotFetchedException",
+    "NotLoggedIn",
+    "Object",
+    "ObjectType",
+    "Openbis",
+    "OpenBisObject",
+    "Project",
+    "PropertyHolder",
+    "Sample",
+    "SampleType",
+    "ServerError",
+    "Space",
+    "Things",
+    "TransactionError",
+]
+
+
+def __getattr__(name: str) -> object:
+    """Entity classes built from the registry (Vocabulary, Tag, Person, …).
+
+    They are generated at import time, so they are resolved on demand rather than listed.
+    """
+    from .compat.simple_entities import CLASSES
+
+    for entity in CLASSES.values():
+        if entity.__name__ == name:
+            return entity
+    raise AttributeError(f"module 'llpybis' has no attribute {name!r}")

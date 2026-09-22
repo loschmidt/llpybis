@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 
-class LLPybisError(Exception):
-    """Base class for every error raised by this client."""
+class LLPybisError(ValueError):
+    """Base class for every error raised by this client.
+
+    Derives from ``ValueError`` because pybis raises bare ``ValueError`` for every failure, and
+    existing code catches that. Inheriting keeps ``except ValueError`` working for a drop-in
+    caller while still allowing ``except LLPybisError`` for new code.
+    """
 
 
 class ConnectionFailed(LLPybisError):
