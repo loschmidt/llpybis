@@ -231,3 +231,13 @@ def test_property_holder_tracks_dirty_codes():
     assert p.changed() == {"A": "written"}
     p.mark_clean()
     assert p.changed() == {}
+
+
+def test_perm_id_is_a_string_not_an_id_dto():
+    """pybis exposes a plain string, and callers pass it straight into the next request."""
+    sample = Sample(None, data={"permId": dto.SamplePermId(permId="X-1"),
+                                "identifier": dto.SampleIdentifier(identifier="/A/B/C")})
+    assert sample.permId == "X-1"
+    assert sample.identifier == "/A/B/C"
+    # nesting it inside another id is what makes the server answer 500
+    assert dto.SamplePermId(permId=sample.permId).getPermId() == "X-1"

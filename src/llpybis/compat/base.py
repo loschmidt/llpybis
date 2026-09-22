@@ -9,9 +9,15 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
+from ..dto_base import DtoBase
 from ..errors import LLPybisError
 from .attributes import AttrHolder
 from .properties import PropertyHolder, PropertyTypeInfo
+
+
+def _as_text(value: Any) -> Any:
+    """An id DTO rendered as its bare value; anything else untouched."""
+    return str(value) if isinstance(value, DtoBase) else value
 
 
 class OpenBisObject:
@@ -75,11 +81,16 @@ class OpenBisObject:
 
     @property
     def permId(self) -> Any:
-        return self.__dict__["a"].all().get("permId")
+        """The permId as a string, as pybis exposes it.
+
+        A create returns an id DTO rather than a bare value, and callers pass this straight
+        into the next request — nesting it inside another id makes the server answer 500.
+        """
+        return _as_text(self.__dict__["a"].all().get("permId"))
 
     @property
     def identifier(self) -> Any:
-        return self.__dict__["a"].all().get("identifier")
+        return _as_text(self.__dict__["a"].all().get("identifier"))
 
     @property
     def code(self) -> Any:
