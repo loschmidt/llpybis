@@ -38,6 +38,32 @@ not from a parallel table — every field has a getter annotated with its real t
 the single source of truth. Derivation is cached per class and costs ~20 ms if every type is
 touched, usually far less.
 
+## The V3 namespace
+
+`llpybis.v3` is the typed API: every generated DTO, plus the facade types behind `o.v3`.
+
+```python
+from llpybis import Openbis, v3
+
+o = Openbis("https://openbis.example.org")
+o.login(user, password)
+
+criteria = v3.SampleSearchCriteria()
+criteria.withType().withCode().thatEquals("PROCESS")
+
+fetch = v3.SampleFetchOptions()
+fetch.withProperties()
+fetch.withParents()
+
+result = o.v3.searchSamples(criteria, fetch)
+```
+
+`v3.dto` is the same set under an explicit name (`from llpybis.v3 import dto`), and
+`v3.ApplicationServerApi` / `v3.DataStoreServerApi` are the types of `o.v3` and `o.dss`, for
+annotating a function that takes one.
+
+Import `_generated` directly only if you are working on the generator — `v3` is the stable path.
+
 ## Fluent builders
 
 Two different Java behaviours share the `with*` spelling, and conflating them produces requests
@@ -66,6 +92,7 @@ c = SampleSearchCriteria(); c.withCode().thatEquals("HIER_1")
 generator/src/main/java/…/llpybis/   Main, Reflector, BodyAnalyzer, Emitter, Naming
 src/llpybis/_generated/              dto.py, types.py, facade.py   (committed; do not edit)
 src/llpybis/_generated/              unknown-bodies.txt            (see below)
+src/llpybis/v3.py                    public V3 namespace: every DTO + the facade types
 src/llpybis/typeinfo.py              per-field wire info, derived from dto.py's annotations
 src/llpybis/                         dto_base.py, serialization.py
 tests/

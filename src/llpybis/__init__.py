@@ -2,6 +2,15 @@
 
 The pybis-compatible names are re-exported here, so ``from llpybis import Openbis`` works the way
 ``from pybis import Openbis`` does.
+
+The typed V3 API lives in :mod:`llpybis.v3` — every wire DTO plus the facade types::
+
+    from llpybis import Openbis, v3
+
+    o = Openbis(url); o.login(user, password)
+    criteria = v3.SampleSearchCriteria()
+    criteria.withType().withCode().thatEquals("PROCESS")
+    o.v3.searchSamples(criteria, v3.SampleFetchOptions())
 """
 
 from __future__ import annotations
@@ -71,7 +80,8 @@ def __getattr__(name: str) -> object:
 
     Two groups: the entity classes built from the registry at import time (``Vocabulary``,
     ``Tag``, ``Person``, …), and the generated DTOs, so a caller can annotate with
-    ``PropertyAssignment`` or any other wire type without reaching into ``_generated``.
+    ``PropertyAssignment`` or any other wire type without importing anything else.
+    :mod:`llpybis.v3` exposes the same DTOs as a namespace, which autocompletes.
     """
     from .compat.simple_entities import CLASSES
 

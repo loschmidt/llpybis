@@ -192,3 +192,33 @@ def test_a_non_id_dto_keeps_its_repr():
     sample = dto.Sample()
     sample.setCode("S1")
     assert str(sample).startswith("Sample(")
+
+
+# -- the public V3 namespace ---------------------------------------------------
+
+
+def test_v3_exports_every_dto_and_the_facade_types():
+    """`llpybis.v3` is the stable import path; `_generated` is an implementation detail."""
+    from llpybis import v3
+    from llpybis._generated import dto as generated
+
+    assert set(generated.__all__) <= set(v3.__all__)
+    # same objects, not copies
+    assert v3.SampleSearchCriteria is generated.SampleSearchCriteria
+    assert v3.ApplicationServerApi.__name__ == "ApplicationServerApi"
+    assert v3.DataStoreServerApi.__name__ == "DataStoreServerApi"
+
+
+def test_v3_dto_is_the_same_set_under_an_explicit_name():
+    from llpybis import v3
+
+    assert v3.dto.SampleCreation is v3.SampleCreation
+
+
+def test_v3_module_does_not_collide_with_the_client_attribute():
+    """`llpybis.v3` is a module; `o.v3` is the per-instance API object."""
+    import llpybis
+    from llpybis import v3
+
+    assert llpybis.v3 is v3
+    assert "v3" in llpybis.client.Openbis.__init__.__code__.co_names
