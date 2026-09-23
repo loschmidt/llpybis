@@ -66,6 +66,13 @@ class OperationsMixin:
     def delete_openbis_entity(
         self, entity: str, objectId: Any, reason: str = "No reason given"
     ) -> None:
+        """Delete one entity of any kind, by permId.
+
+        ``entity`` is the pybis name (``sample``, ``experiment``, …); the matching
+        ``delete<Kind>s`` call is resolved from it. The deletion is a *trash* operation
+        for entities that support it — confirm it with ``confirm_deletions()`` to make
+        it permanent.
+        """
         kind = entity[:1].upper() + entity[1:]
         method = getattr(self.v3, f"delete{kind}s", None)
         if method is None:
@@ -90,6 +97,11 @@ class OperationsMixin:
         remove_from_data_store: bool = True,
         options: dict[str, Any] | None = None,
     ) -> None:
+        """Archive data sets, moving their content out of the data store.
+
+        ``remove_from_data_store=False`` keeps a copy online. ``options`` passes extra
+        archiving options through to the server.
+        """
         archive_options = dto.DataSetArchiveOptions()
         archive_options.setRemoveFromDataStore(remove_from_data_store)
         if options:
@@ -99,21 +111,29 @@ class OperationsMixin:
         )
 
     def unarchive_datasets(self, permIds: Any) -> None:
+        """Bring archived data sets back into the data store."""
         self.v3.unarchiveDataSets(
             [dto.DataSetPermId(permId=_text(p)) for p in _as_list(permIds)],
             dto.DataSetUnarchiveOptions(),
         )
 
     def request_archiving(self, permIds: Any) -> None:
+        """Flag data sets as wanting archiving, for the archiver to pick up later.
+
+        This only sets the request; :meth:`archive_datasets` archives immediately.
+        """
         self._flag_archiving(permIds, "setArchivingRequested", True)
 
     def revoke_request_archiving(self, permIds: Any) -> None:
+        """Clear the archiving request set by :meth:`request_archiving`."""
         self._flag_archiving(permIds, "setArchivingRequested", False)
 
     def request_unarchiving(self, permIds: Any) -> None:
+        """Flag archived data sets as wanting to be brought back."""
         self._flag_archiving(permIds, "setUnarchivingRequested", True)
 
     def revoke_request_unarchiving(self, permIds: Any) -> None:
+        """Clear the unarchiving request."""
         self._flag_archiving(permIds, "setUnarchivingRequested", False)
 
     def _flag_archiving(self, permIds: Any, setter: str, value: bool) -> None:
@@ -131,17 +151,24 @@ class OperationsMixin:
     # -- code generation -------------------------------------------------------
 
     def gen_codes(self, entity: str, prefix: str = "", count: int = 1) -> list[str]:
+        """Ask the server for ``count`` unique codes for ``entity``, each prefixed ``prefix``.
+
+        ``entity`` is a pybis entity name such as ``sample`` or ``experiment``.
+        """
         kind = _entity_kind(entity)
         codes = self.v3.createCodes(prefix, kind, count)
         return list(codes or [])
 
     def gen_code(self, entity: str, prefix: str = "") -> str:
+        """A single server-generated code; see :meth:`gen_codes`."""
         return self.gen_codes(entity, prefix, 1)[0]
 
     def gen_permId(self, count: int = 1) -> list[str]:
+        """``count`` freshly minted permIds, as strings."""
         return list(self.v3.createPermIdStrings(count) or [])
 
     def create_permId(self) -> str:
+        """A single freshly minted permId."""
         return self.gen_permId(1)[0]
 
     # -- session ---------------------------------------------------------------
@@ -204,22 +231,36 @@ class OperationsMixin:
     # -- id coercion -----------------------------------------------------------
 
     def sample_to_sample_id(self, sample: Any) -> Any:
+        """Coerce a sample, code, identifier or id DTO into a sample id object.
+
+        A value starting with ``/`` becomes a ``SampleIdentifier``, anything else a
+        ``SamplePermId``; an id DTO passes through. ``object_to_object_id`` is the ELN
+        spelling.
+        """
         return _entity_id(sample, dto.SampleIdentifier, dto.SamplePermId)
 
     object_to_object_id = sample_to_sample_id
 
     def experiment_to_experiment_id(self, experiment: Any) -> Any:
+        """As :meth:`sample_to_sample_id`, for experiments."""
         return _entity_id(experiment, dto.ExperimentIdentifier, dto.ExperimentPermId)
 
     def data_set_to_data_set_id(self, data_set: Any) -> Any:
+        """Coerce a data set or permId into a ``DataSetPermId``."""
         return dto.DataSetPermId(permId=_text(data_set))
 
     def external_data_managment_system_to_dms_id(self, dms: Any) -> Any:
+        """Coerce an external DMS or permId into an ``ExternalDmsPermId``."""
         return dto.ExternalDmsPermId(permId=_text(dms))
 
     # -- services --------------------------------------------------------------
 
     def execute_custom_dss_service(self, code: Any, parameters: dict[str, Any] | None = None) -> Any:
+        """Call a custom DSS service by code.
+
+        ``parameters`` is the service's own argument map. DSS calls never take part in a
+        transaction — only the AS and the AFS are participants.
+        """
         service_id = dto.CustomDssServiceCode(permId=_text(code))
         options = dto.CustomDSSServiceExecutionOptions()
         options.setParameters(parameters or {})
@@ -228,6 +269,11 @@ class OperationsMixin:
     def create_external_data_management_system(
         self, code: str, label: str, address: str, address_type: str = "FILE_SYSTEM"
     ) -> Any:
+        """Register an external data management system (e.g. a git host or file store).
+
+        ``address_type`` is one of openBIS's ``ExternalDmsAddressType`` values;
+        ``FILE_SYSTEM`` is the default.
+        """
         creation = dto.ExternalDmsCreation()
         creation.setCode(code)
         creation.setLabel(label)
@@ -251,6 +297,23 @@ class OperationsMixin:
         validationPlugin: Any = None,
         description: str | None = None,
     ) -> Any:
+        """An unsaved sample type; add property assignments, then ``save()``.
+
+        :param code: the type code, e.g. ``"PROCESS"``.
+        :param generatedCodePrefix: prefix for auto-generated sample codes (``"PROC_"``).
+        :param subcodeUnique: make a contained sample's code unique per container rather
+            than per space.
+        :param autoGeneratedCode: let the server assign codes, using
+            ``generatedCodePrefix``.
+        :param listable: show the type in the UI's listings.
+        :param showContainer: show the container field on the form.
+        :param showParents: show the parents field on the form.
+        :param showParentMetadata: show parents' properties on the form.
+        :param validationPlugin: name of an entity-validation plugin, or a plugin object.
+        :param description: free-text description.
+
+        ``new_object_type`` is the ELN spelling.
+        """
         creation = dto.SampleTypeCreation()
         creation.setCode(code)
         creation.setGeneratedCodePrefix(generatedCodePrefix or code[:4])
@@ -271,6 +334,14 @@ class OperationsMixin:
     def new_experiment_type(
         self, code: str, description: str | None = None, validationPlugin: Any = None
     ) -> Any:
+        """An unsaved experiment type; ``save()`` creates it.
+
+        :param code: the type code.
+        :param description: free-text description.
+        :param validationPlugin: name of an entity-validation plugin, or a plugin object.
+
+        ``new_collection_type`` is the ELN spelling.
+        """
         creation = dto.ExperimentTypeCreation()
         creation.setCode(code)
         if description is not None:
@@ -292,6 +363,15 @@ class OperationsMixin:
         disallowDeletion: bool = False,
         validationPlugin: Any = None,
     ) -> Any:
+        """An unsaved data-set type; ``save()`` creates it.
+
+        :param code: the type code.
+        :param description: free-text description.
+        :param mainDataSetPattern: regex picking the main file out of the data set.
+        :param mainDataSetPath: path the pattern is applied within.
+        :param disallowDeletion: refuse deletion of data sets of this type.
+        :param validationPlugin: name of an entity-validation plugin, or a plugin object.
+        """
         creation = dto.DataSetTypeCreation()
         creation.setCode(code)
         if description is not None:
@@ -329,11 +409,17 @@ class OperationsMixin:
         with_vocabulary: bool = False,
         use_cache: bool = True,
     ) -> Any:
+        """One entity type of any kind, by identifier.
+
+        ``entity`` selects the kind (``sampleType``, ``experimentType``, …). Prefer the
+        specific getters — :meth:`get_sample_type` and friends — which are typed.
+        """
         return getattr(self, f"get_{_type_family(entity)}_type")(identifier, only_data=only_data)
 
     # -- type groups -----------------------------------------------------------
 
     def new_type_group_assignment(self, type_group_name: Any, sample_type_code: Any) -> Any:
+        """Assign a sample type to a type group, and return the new assignment."""
         creation = dto.TypeGroupAssignmentCreation()
         creation.setTypeGroupId(dto.TypeGroupId(permId=_text(type_group_name)))
         creation.setSampleTypeId(dto.EntityTypePermId(permId=_text(sample_type_code)))
@@ -341,6 +427,7 @@ class OperationsMixin:
         return self.get_type_group_assignment(type_group_name, sample_type_code)
 
     def get_type_group_assignment(self, type_group: Any, sample_type: Any) -> Any:
+        """The single assignment binding ``type_group`` to ``sample_type``."""
         found = [
             a
             for a in self.search_type_group_assignments(
@@ -356,6 +443,10 @@ class OperationsMixin:
     def search_type_group_assignments(
         self, type_group: str = "*", sample_type: str = "*"
     ) -> Any:
+        """Type-group-to-sample-type assignments.
+
+        ``type_group`` and ``sample_type`` each default to ``"*"``, meaning unfiltered.
+        """
         criteria = dto.TypeGroupAssignmentSearchCriteria()
         if type_group != "*":
             criteria.withTypeGroup().withCode().thatEquals(type_group)
@@ -369,14 +460,21 @@ class OperationsMixin:
         )
 
     def search_type_groups(self, name: str = "*") -> Any:
+        """Type groups, all of them or the one named ``name``.
+
+        A type group collects sample types that share guaranteed properties and
+        relationships.
+        """
         return self.get_type_groups(code=None if name == "*" else name)
 
     def delete_type_group(self, id: Any) -> None:
+        """Delete a type group by name. Permanent."""
         options = dto.TypeGroupDeletionOptions()
         options.setReason("deleted via llpybis")
         self.v3.deleteTypeGroups([dto.TypeGroupId(permId=_text(id))], options)
 
     def delete_type_group_assignment(self, type_group: Any, sample_type: Any) -> None:
+        """Remove a sample type from a type group, leaving both in place."""
         assignment = self.get_type_group_assignment(type_group, sample_type)
         self.v3.deleteTypeGroupAssignments(
             [assignment.getId()], dto.TypeGroupAssignmentDeletionOptions()
@@ -389,6 +487,10 @@ class OperationsMixin:
         propertyType: Any = None,
         only_data: bool = False,
     ) -> Any:
+        """Semantic annotations, optionally narrowed to a permId, entity type or property type.
+
+        ``only_data=True`` returns raw DTOs rather than wrappers.
+        """
         return self.get_semantic_annotations(code=permId)
 
     # -- convenience properties ------------------------------------------------

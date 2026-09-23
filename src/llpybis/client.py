@@ -93,6 +93,10 @@ class Openbis:
         return self.token
 
     def login_as(self, username: str, password: str, as_user: str) -> str:
+        """Log in as ``as_user`` using an administrator's credentials.
+
+        Returns the session token for the impersonated user.
+        """
         token = self.transport.call(
             AS_PATH, "loginAs", [username, password, as_user], as_objects=False
         )
@@ -108,6 +112,7 @@ class Openbis:
         self.token = None
 
     def is_session_active(self) -> bool:
+        """Whether the current token is still valid on the server."""
         if self.token is None:
             return False
         return bool(
@@ -115,6 +120,11 @@ class Openbis:
         )
 
     def require_token(self) -> str:
+        """The session token, raising :class:`NotLoggedIn` if there is none.
+
+        Used by every API call, so a missing login fails with a clear message rather
+        than an authorization error from the server.
+        """
         if not self.token:
             raise NotLoggedIn("Not logged in - call login() first.")
         return self.token
@@ -186,6 +196,10 @@ class Openbis:
     # -- misc ------------------------------------------------------------------
 
     def get_server_information(self) -> Any:
+        """The server's own description: version, capabilities and configured limits.
+
+        Returned as a plain dict, not a DTO.
+        """
         return self.transport.call(
             AS_PATH, "getServerInformation", [self.require_token()], as_objects=False
         )

@@ -52,6 +52,9 @@ def render() -> str:
             [
                 _stubgen_command(),
                 "--inspect-mode",
+                # Carries the docstrings into the stub. The .pyi shadows the .py for type
+                # checkers, so without this an IDE shows the signature and no prose.
+                "--include-docstrings",
                 "--module", MODULE,
                 "--output", out,
                 "--quiet",

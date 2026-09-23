@@ -190,6 +190,15 @@ class _Entity(OpenBisObject):
 
 
 class Sample(_Entity):
+    """A sample (ELN: object).
+
+    Properties are accessed through ``p`` (or ``props``): ``sample.p["VOLUME"] = 10``, matched
+    case-insensitively and sent uppercase. Attributes and relationships live on ``a`` (``attrs``)
+    and are also reachable directly — ``sample.space``, ``sample.add_parent(other)``.
+
+    Changes are held locally until ``save()``.
+    """
+
     entity = "sample"
     creation_cls = "SampleCreation"
     update_cls = "SampleUpdate"
@@ -207,6 +216,7 @@ class Sample(_Entity):
     }
 
     def set_properties(self, properties: dict[str, Any]) -> None:
+        """Set several properties at once; equivalent to assigning each ``p[code]``."""
         for key, value in properties.items():
             self.p[key] = value
 
@@ -214,6 +224,7 @@ class Sample(_Entity):
         return self.__dict__["openbis"].get_datasets(sample=self.permId, **kwargs)
 
     def get_eln_url(self) -> str:
+        """This object's page in the legacy ELN-LIMS web UI."""
         base = self.__dict__["openbis"].transport.base_url
         return (
             f"{base}/webapp/eln-lims/?menuUniqueId=null"
@@ -226,6 +237,8 @@ Object = Sample
 
 
 class Experiment(_Entity):
+    """An experiment (ELN: collection). Same property and attribute access as :class:`Sample`."""
+
     entity = "experiment"
     creation_cls = "ExperimentCreation"
     update_cls = "ExperimentUpdate"
@@ -247,6 +260,8 @@ Collection = Experiment
 
 
 class Project(_Entity):
+    """A project: the container for experiments, inside a space."""
+
     entity = "project"
     creation_cls = "ProjectCreation"
     update_cls = "ProjectUpdate"
@@ -268,6 +283,8 @@ class Project(_Entity):
 
 
 class Space(_Entity):
+    """A space: the top-level container, and the unit authorization is granted on."""
+
     entity = "space"
     creation_cls = "SpaceCreation"
     update_cls = "SpaceUpdate"

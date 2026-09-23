@@ -55,8 +55,19 @@ class DataSetMixin:
     ) -> "DataSet":
         """An unsaved data set; ``save()`` creates it and uploads any files.
 
-        Content goes to AFS by default. Pass ``afs=False`` for a data store upload, which needs a
-        DSS and is the legacy path.
+        :param type: data-set-type code or a type object.
+        :param kind: ``"PHYSICAL"`` (default), ``"CONTAINER"`` or ``"LINK"``. A
+            ``CONTAINER`` holds no files of its own.
+        :param file: one path to upload.
+        :param files: several paths to upload.
+        :param folder: a directory whose contents are uploaded.
+        :param props: ``{code: value}`` set before saving.
+        :param afs: upload to the AFS file store (default). ``False`` uses the legacy
+            DSS, which needs a data store server.
+        :raises LLPybisError: if ``kind="CONTAINER"`` is given files.
+
+        Owner and other attributes go as keyword arguments: ``sample``, ``experiment``,
+        ``parents``, ``code``.
         """
         from .entities import DataSet
 

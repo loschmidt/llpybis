@@ -66,6 +66,11 @@ class TokenFileMixin:
         return hostname_of(self.transport.base_url)
 
     def gen_token_path(self, os_home: str | None = None) -> str:
+        """Where the session token is cached: ``~/.pybis/<hostname>.token``.
+
+        ``os_home`` overrides the home directory. Raises if the connection has no
+        resolvable hostname.
+        """
         host = self.hostname
         if host is None:
             raise ValueError("hostname needs to be set before retrieving the token path.")

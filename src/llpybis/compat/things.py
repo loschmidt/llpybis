@@ -54,9 +54,11 @@ class Things(Generic[_E]):
         return self._objects
 
     def is_objects_initialised(self) -> bool:
+        """Always true: the objects are built when the result is constructed."""
         return True
 
     def is_df_initialised(self) -> bool:
+        """Whether the pandas DataFrame has been built yet (it is built on first use)."""
         return self._df is not None
 
     def __len__(self) -> int:

@@ -48,6 +48,10 @@ class Transaction:
         )
 
     def begin(self) -> "Transaction":
+        """Open the transaction on the coordinator.
+
+        Called by the context manager; use ``with client.transaction():`` instead.
+        """
         try:
             self._coordinate("beginTransaction")
         except Exception as exc:
@@ -70,6 +74,7 @@ class Transaction:
         )
 
     def commit(self) -> None:
+        """Commit both phases: prepare every participant, then commit them."""
         if self._finished:
             return
         self._coordinate("commitTransaction")
@@ -77,6 +82,7 @@ class Transaction:
         logger.debug("transaction %s committed", self.transaction_id)
 
     def rollback(self) -> None:
+        """Abandon the transaction; nothing it did is persisted."""
         if self._finished:
             return
         self._coordinate("rollbackTransaction")

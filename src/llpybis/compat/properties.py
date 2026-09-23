@@ -81,6 +81,10 @@ class PropertyHolder:
         return {code: values.get(code) for code in sorted(self.__dict__["_dirty"])}
 
     def mark_clean(self) -> None:
+        """Forget which properties changed, so the next save sends none of them.
+
+        Called after a successful save; you rarely need it directly.
+        """
         self.__dict__["_dirty"] = set()
 
     def mandatory_missing(self) -> list[str]:
@@ -105,9 +109,14 @@ class PropertyHolder:
         return out
 
     def all_nonempty(self) -> dict[str, Any]:
+        """Every property that has a value, skipping the unset ones."""
         return {k: v for k, v in self.all().items() if v is not None}
 
     def get(self, *args: Any) -> Any:
+        """One property value, or every property as a dict when called with no argument.
+
+        ``get(code, default)`` returns ``default`` when the property is unset.
+        """
         if not args:
             return self.all()
         if len(args) == 1 and not isinstance(args[0], list):
@@ -116,6 +125,7 @@ class PropertyHolder:
         return {name: self.__dict__["_values"].get(str(name).upper()) for name in names}
 
     def set(self, *args: Any) -> None:
+        """Set several properties from a dict."""
         if len(args) == 2:
             self[args[0]] = args[1]
         elif len(args) == 1 and isinstance(args[0], dict):

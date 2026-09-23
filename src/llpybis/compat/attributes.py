@@ -262,6 +262,21 @@ def _install_relationship_methods() -> None:
         setter.__name__ = f"set_{plural}"
         adder.__name__ = f"add_{plural}"
         deleter.__name__ = f"del_{plural}"
+        # One docstring per shape: these are the same four methods for every relationship,
+        # so describing them here is what `help()` and an IDE hover show for all of them.
+        getter.__doc__ = f"The entity's {plural}. Returns the current list."
+        setter.__doc__ = (
+            f"Replace the {plural} outright. Takes codes, identifiers, permIds, "
+            f"entities or id DTOs."
+        )
+        adder.__doc__ = (
+            f"Add to the {plural}, leaving existing entries alone. Accepts one item or "
+            f"a list. Takes effect on save()."
+        )
+        deleter.__doc__ = (
+            f"Remove from the {plural}. Accepts one item or a list; removing something "
+            f"that is not there is not an error. Takes effect on save()."
+        )
         setattr(AttrHolder, f"get_{plural}", getter)
         setattr(AttrHolder, f"set_{plural}", setter)
         setattr(AttrHolder, f"add_{plural}", adder)

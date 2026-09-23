@@ -13,90 +13,770 @@ from llpybis.errors import LLPybisError as LLPybisError
 from typing import Any, Sequence
 
 class Openbis(llpybis.compat.datasets.DataSetMixin, llpybis.compat.operations.OperationsMixin, llpybis.compat.tokens.TokenFileMixin, llpybis.client.Openbis):
+    """Connection to openBIS exposing both the pybis surface and :attr:`v3`."""
     def __init__(self, *args: Any, use_cache: bool = ..., allow_http_but_do_not_use_this_in_production_and_only_within_safe_networks: bool = ..., **kwargs: Any) -> None: ...
-    def login(self, username: str | None = ..., password: str | None = ..., save_token: bool = ...) -> str: ...
-    def is_token_valid(self, token: str | None = ...) -> bool: ...
-    def set_token(self, token: str, save_token: bool = ...) -> None: ...
-    def logout(self) -> None: ...
-    def clear_cache(self, entity: str | None = ...) -> None: ...
-    def get_samples(self, identifier: Any = ..., code: Any = ..., permId: Any = ..., space: Any = ..., project: Any = ..., experiment: Any = ..., collection: Any = ..., type: Any = ..., start_with: int | None = ..., count: int | None = ..., withParents: Any = ..., withChildren: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Sample]: ...
-    def get_objects(self, identifier: Any = ..., code: Any = ..., permId: Any = ..., space: Any = ..., project: Any = ..., experiment: Any = ..., collection: Any = ..., type: Any = ..., start_with: int | None = ..., count: int | None = ..., withParents: Any = ..., withChildren: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Sample]: ...
-    def get_sample(self, sample_ident: Any, only_data: bool = ..., withAttachments: bool = ..., props: Sequence[str] | None = ..., **kwargs: Any) -> Any: ...
-    def get_object(self, sample_ident: Any, only_data: bool = ..., withAttachments: bool = ..., props: Sequence[str] | None = ..., **kwargs: Any) -> Any: ...
-    def new_sample(self, type: Any, project: Any = ..., props: dict[str, Any] | None = ..., **kwargs: Any) -> Sample: ...
-    def new_object(self, type: Any, project: Any = ..., props: dict[str, Any] | None = ..., **kwargs: Any) -> Sample: ...
-    def get_experiments(self, code: Any = ..., permId: Any = ..., type: Any = ..., space: Any = ..., project: Any = ..., start_with: int | None = ..., count: int | None = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Experiment]: ...
-    def get_collections(self, code: Any = ..., permId: Any = ..., type: Any = ..., space: Any = ..., project: Any = ..., start_with: int | None = ..., count: int | None = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Experiment]: ...
-    def get_experiment(self, code: Any, withAttachments: bool = ..., only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_collection(self, code: Any, withAttachments: bool = ..., only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def new_experiment(self, type: Any, code: Any, project: Any, props: dict[str, Any] | None = ..., **kwargs: Any) -> Experiment: ...
-    def new_collection(self, type: Any, code: Any, project: Any, props: dict[str, Any] | None = ..., **kwargs: Any) -> Experiment: ...
-    def get_projects(self, space: Any = ..., code: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Project]: ...
-    def get_project(self, projectId: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def new_project(self, space: Any, code: Any, description: str | None = ..., **kwargs: Any) -> Project: ...
-    def get_spaces(self, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **kwargs: Any) -> Things[Space]: ...
-    def get_space(self, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def new_space(self, **kwargs: Any) -> Space: ...
-    def get_datasets(self, permId: Any = ..., code: Any = ..., type: Any = ..., withParents: Any = ..., withChildren: Any = ..., start_with: int | None = ..., count: int | None = ..., kind: Any = ..., status: Any = ..., sample: Any = ..., experiment: Any = ..., collection: Any = ..., project: Any = ..., space: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[DataSet]: ...
-    def get_dataset(self, permIds: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_sample_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]: ...
-    def get_object_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]: ...
-    def get_sample_type(self, type: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_object_type(self, type: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_experiment_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]: ...
-    def get_collection_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]: ...
-    def get_experiment_type(self, type: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_collection_type(self, type: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_dataset_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]: ...
-    def get_dataset_type(self, type: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def new_transaction(self, *entities: Any) -> Transaction: ...
-    def execute_custom_as_service(self, code: Any, parameters: dict[str, Any] | None = ...) -> Any: ...
-    def get_vocabularies(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_vocabulary(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_terms(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_term(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_property_types(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_property_type(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_plugins(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_plugin(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_persons(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_person(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_groups(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_group(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_role_assignments(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_role_assignment(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_tags(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_tag(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_semantic_annotations(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_semantic_annotation(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_datastores(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_datastore(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_deletions(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_deletion(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_external_data_management_systems(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_external_data_management_system(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_personal_access_tokens(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_personal_access_token(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_type_groups(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_type_group(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def new_vocabulary(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def new_term(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def new_property_type(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def new_plugin(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def new_person(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def new_group(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def new_role_assignment(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def new_tag(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def new_semantic_annotation(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def new_external_data_management_system(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def new_type_group(self: Any, code: Any = ..., **kwargs: Any) -> Any: ...
-    def get_user(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def get_users(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]: ...
-    def get_externalDms(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any: ...
-    def mount(self: Any, *args: Any, **kwargs: Any) -> Any: ...
-    def unmount(self: Any, *args: Any, **kwargs: Any) -> Any: ...
-    def is_mounted(self: Any, *args: Any, **kwargs: Any) -> Any: ...
-    def get_mountpoint(self: Any, *args: Any, **kwargs: Any) -> Any: ...
-    def save_token_on_behalf(self: Any, *args: Any, **kwargs: Any) -> Any: ...
-    def decode_attribute(self: Any, *args: Any, **kwargs: Any) -> Any: ...
-    def new_spreadsheet(self: Any, *args: Any, **kwargs: Any) -> Any: ...
+    def login(self, username: str | None = ..., password: str | None = ..., save_token: bool = ...) -> str:
+        """Authenticate and return the session token.
+
+        ``save_token`` caches it in ``~/.pybis/<hostname>.token``, which a later
+        ``Openbis(...)`` picks up so a script need not log in again.
+        """
+    def is_token_valid(self, token: str | None = ...) -> bool:
+        '''Whether the session is still live on the server.
+
+        Passing ``token`` adopts it first, so this doubles as "adopt and check".
+        '''
+    def set_token(self, token: str, save_token: bool = ...) -> None:
+        """Use an existing session token instead of logging in.
+
+        ``save_token`` also writes it to the token file.
+        """
+    def logout(self) -> None:
+        """Log out and drop any cached token, so it is not reused after being invalidated."""
+    def clear_cache(self, entity: str | None = ...) -> None:
+        """Drop cached entity types, all of them or one kind.
+
+        ``entity`` is the kind as the cache keys it: ``sample``, ``experiment`` or
+        ``dataSet``. Needed after a type's property assignments change; the entity-type
+        wrappers already do this for changes they make.
+        """
+    def get_samples(self, identifier: Any = ..., code: Any = ..., permId: Any = ..., space: Any = ..., project: Any = ..., experiment: Any = ..., collection: Any = ..., type: Any = ..., start_with: int | None = ..., count: int | None = ..., withParents: Any = ..., withChildren: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Sample]:
+        '''Search samples (ELN: objects), returning ``Things[Sample]``.
+
+        Every argument narrows the search; with none, everything matches. Iterate the
+        result, index it, or read ``.df`` for a DataFrame.
+
+        :param identifier: code, ``/SPACE/PROJ/CODE`` identifier, or permId — whichever
+            it looks like. A bare code also matches a *contained* sample, whose
+            identifier is ``/SPACE/PROJECT/CONTAINER:CODE``.
+        :param code: same as ``identifier``; pybis accepts either name.
+        :param permId: match the permanent id exactly.
+        :param space: space code, or a ``Space``.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param experiment: experiment identifier, code, or an ``Experiment``.
+        :param collection: ELN spelling of ``experiment``.
+        :param type: sample-type code (``"PROCESS"``) or a type object.
+        :param withParents: match samples having this parent (code, identifier or entity).
+        :param withChildren: match samples having this child.
+        :param tags: one tag code or a list; matches samples carrying any of them.
+        :param where: ``{property_code: value}`` filter. Surplus keyword arguments mean
+            the same, so ``get_samples(volume=10)`` equals
+            ``get_samples(where={"volume": 10})``.
+        :param attrs: extra attribute columns for ``.df``. Naming ``parents``,
+            ``children``, ``components`` or ``container`` *also* fetches that relation,
+            which is otherwise left unfetched.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_objects`` is the same method under the ELN spelling.
+        '''
+    def get_objects(self, identifier: Any = ..., code: Any = ..., permId: Any = ..., space: Any = ..., project: Any = ..., experiment: Any = ..., collection: Any = ..., type: Any = ..., start_with: int | None = ..., count: int | None = ..., withParents: Any = ..., withChildren: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Sample]:
+        '''Search samples (ELN: objects), returning ``Things[Sample]``.
+
+        Every argument narrows the search; with none, everything matches. Iterate the
+        result, index it, or read ``.df`` for a DataFrame.
+
+        :param identifier: code, ``/SPACE/PROJ/CODE`` identifier, or permId — whichever
+            it looks like. A bare code also matches a *contained* sample, whose
+            identifier is ``/SPACE/PROJECT/CONTAINER:CODE``.
+        :param code: same as ``identifier``; pybis accepts either name.
+        :param permId: match the permanent id exactly.
+        :param space: space code, or a ``Space``.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param experiment: experiment identifier, code, or an ``Experiment``.
+        :param collection: ELN spelling of ``experiment``.
+        :param type: sample-type code (``"PROCESS"``) or a type object.
+        :param withParents: match samples having this parent (code, identifier or entity).
+        :param withChildren: match samples having this child.
+        :param tags: one tag code or a list; matches samples carrying any of them.
+        :param where: ``{property_code: value}`` filter. Surplus keyword arguments mean
+            the same, so ``get_samples(volume=10)`` equals
+            ``get_samples(where={"volume": 10})``.
+        :param attrs: extra attribute columns for ``.df``. Naming ``parents``,
+            ``children``, ``components`` or ``container`` *also* fetches that relation,
+            which is otherwise left unfetched.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_objects`` is the same method under the ELN spelling.
+        '''
+    def get_sample(self, sample_ident: Any, only_data: bool = ..., withAttachments: bool = ..., props: Sequence[str] | None = ..., **kwargs: Any) -> Any:
+        """One sample, by code, identifier or permId.
+
+        :param sample_ident: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
+        :param only_data: return the raw DTO instead of the ``Sample`` wrapper.
+        :param withAttachments: also fetch the sample's attachments.
+        :param props: property codes to expose as ``.df`` columns.
+        :raises LLPybisError: if no sample matches.
+
+        ``get_object`` is the ELN spelling.
+        """
+    def get_object(self, sample_ident: Any, only_data: bool = ..., withAttachments: bool = ..., props: Sequence[str] | None = ..., **kwargs: Any) -> Any:
+        """One sample, by code, identifier or permId.
+
+        :param sample_ident: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
+        :param only_data: return the raw DTO instead of the ``Sample`` wrapper.
+        :param withAttachments: also fetch the sample's attachments.
+        :param props: property codes to expose as ``.df`` columns.
+        :raises LLPybisError: if no sample matches.
+
+        ``get_object`` is the ELN spelling.
+        """
+    def new_sample(self, type: Any, project: Any = ..., props: dict[str, Any] | None = ..., **kwargs: Any) -> Sample:
+        '''An unsaved sample of ``type``; ``save()`` creates it on the server.
+
+        :param type: sample-type code (``"PROCESS"``) or a type object. Required,
+            because the type determines which properties are allowed.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param props: ``{code: value}`` set before saving; codes are matched
+            case-insensitively.
+
+        Further attributes go as keyword arguments: ``code``, ``space``, ``experiment``
+        (or ``collection``), ``parents``, ``children``, ``container``, ``tags``. Omit
+        ``code`` when the type generates one.
+
+        ``new_object`` is the ELN spelling.
+        '''
+    def new_object(self, type: Any, project: Any = ..., props: dict[str, Any] | None = ..., **kwargs: Any) -> Sample:
+        '''An unsaved sample of ``type``; ``save()`` creates it on the server.
+
+        :param type: sample-type code (``"PROCESS"``) or a type object. Required,
+            because the type determines which properties are allowed.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param props: ``{code: value}`` set before saving; codes are matched
+            case-insensitively.
+
+        Further attributes go as keyword arguments: ``code``, ``space``, ``experiment``
+        (or ``collection``), ``parents``, ``children``, ``container``, ``tags``. Omit
+        ``code`` when the type generates one.
+
+        ``new_object`` is the ELN spelling.
+        '''
+    def get_experiments(self, code: Any = ..., permId: Any = ..., type: Any = ..., space: Any = ..., project: Any = ..., start_with: int | None = ..., count: int | None = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Experiment]:
+        """Search experiments (ELN: collections), returning ``Things[Experiment]``.
+
+        :param code: experiment code or identifier.
+        :param permId: match the permanent id exactly.
+        :param type: experiment-type code or a type object.
+        :param space: space code, or a ``Space``.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param tags: one tag code or a list.
+        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
+            the same.
+
+        :param attrs: extra attribute columns for ``.df``.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_collections`` is the ELN spelling.
+        """
+    def get_collections(self, code: Any = ..., permId: Any = ..., type: Any = ..., space: Any = ..., project: Any = ..., start_with: int | None = ..., count: int | None = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Experiment]:
+        """Search experiments (ELN: collections), returning ``Things[Experiment]``.
+
+        :param code: experiment code or identifier.
+        :param permId: match the permanent id exactly.
+        :param type: experiment-type code or a type object.
+        :param space: space code, or a ``Space``.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param tags: one tag code or a list.
+        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
+            the same.
+
+        :param attrs: extra attribute columns for ``.df``.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_collections`` is the ELN spelling.
+        """
+    def get_experiment(self, code: Any, withAttachments: bool = ..., only_data: bool = ..., **kwargs: Any) -> Any:
+        """One experiment by code, identifier or permId.
+
+        :param code: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
+        :param withAttachments: also fetch its attachments.
+        :param only_data: return the raw DTO rather than the wrapper.
+        :raises LLPybisError: if nothing matches.
+
+        ``get_collection`` is the ELN spelling.
+        """
+    def get_collection(self, code: Any, withAttachments: bool = ..., only_data: bool = ..., **kwargs: Any) -> Any:
+        """One experiment by code, identifier or permId.
+
+        :param code: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
+        :param withAttachments: also fetch its attachments.
+        :param only_data: return the raw DTO rather than the wrapper.
+        :raises LLPybisError: if nothing matches.
+
+        ``get_collection`` is the ELN spelling.
+        """
+    def new_experiment(self, type: Any, code: Any, project: Any, props: dict[str, Any] | None = ..., **kwargs: Any) -> Experiment:
+        """An unsaved experiment of ``type`` in ``project``; ``save()`` creates it.
+
+        :param type: experiment-type code or a type object.
+        :param code: the experiment's code.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param props: ``{code: value}`` set before saving.
+
+        ``new_collection`` is the ELN spelling.
+        """
+    def new_collection(self, type: Any, code: Any, project: Any, props: dict[str, Any] | None = ..., **kwargs: Any) -> Experiment:
+        """An unsaved experiment of ``type`` in ``project``; ``save()`` creates it.
+
+        :param type: experiment-type code or a type object.
+        :param code: the experiment's code.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param props: ``{code: value}`` set before saving.
+
+        ``new_collection`` is the ELN spelling.
+        """
+    def get_projects(self, space: Any = ..., code: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Project]:
+        """Search projects, returning ``Things[Project]``.
+
+        :param space: space code, or a ``Space``; omit to search everywhere.
+        :param code: project code.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        """
+    def get_project(self, projectId: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One project.
+
+        :param projectId: ``/SPACE/CODE`` identifier, or a bare code.
+        :param only_data: return the raw DTO rather than the wrapper.
+        :raises LLPybisError: if nothing matches.
+        """
+    def new_project(self, space: Any, code: Any, description: str | None = ..., **kwargs: Any) -> Project:
+        """An unsaved project; ``save()`` creates it.
+
+        :param space: space code, or a ``Space``.
+        :param code: the project's code.
+        :param description: free-text description.
+        """
+    def get_spaces(self, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **kwargs: Any) -> Things[Space]:
+        """Search spaces, returning ``Things[Space]``.
+
+        :param code: space code; omit for all spaces.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        """
+    def get_space(self, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One space by code.
+
+        :param code: the space code.
+        :param only_data: return the raw DTO rather than the wrapper.
+        :raises LLPybisError: if the space does not exist.
+        """
+    def new_space(self, **kwargs: Any) -> Space:
+        """An unsaved space; ``save()`` creates it.
+
+        Takes ``code`` and optionally ``description`` as keyword arguments.
+        """
+    def get_datasets(self, permId: Any = ..., code: Any = ..., type: Any = ..., withParents: Any = ..., withChildren: Any = ..., start_with: int | None = ..., count: int | None = ..., kind: Any = ..., status: Any = ..., sample: Any = ..., experiment: Any = ..., collection: Any = ..., project: Any = ..., space: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[DataSet]:
+        '''Search data sets, returning ``Things[DataSet]``.
+
+        :param code: data-set code or permId.
+        :param type: data-set-type code or a type object.
+        :param sample: owning sample — code, identifier, permId or a ``Sample``.
+        :param experiment: owning experiment.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param space: space code, or a ``Space``.
+        :param tags: one tag code or a list.
+        :param status: archiving status, e.g. ``"AVAILABLE"`` or ``"ARCHIVED"``.
+        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
+            the same.
+
+        :param attrs: extra attribute columns for ``.df``.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        '''
+    def get_dataset(self, permIds: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One data set by permId.
+
+        :param permIds: the data set's permanent id.
+        :param only_data: return the raw DTO rather than the wrapper.
+        :raises LLPybisError: if nothing matches.
+        """
+    def get_sample_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]:
+        """All sample types, as ``Things``.
+
+        :param type: restrict to this type code; omit for all.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_object_types`` is the ELN spelling.
+        """
+    def get_object_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]:
+        """All sample types, as ``Things``.
+
+        :param type: restrict to this type code; omit for all.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_object_types`` is the ELN spelling.
+        """
+    def get_sample_type(self, type: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        '''One sample type, with its property assignments resolved.
+
+        :param type: the type code, e.g. ``"PROCESS"``.
+        :param only_data: return the raw DTO rather than the wrapper.
+        :raises LLPybisError: if no such type exists.
+
+        Cached unless ``use_cache`` is off; see :meth:`clear_cache`.
+        ``get_object_type`` is the ELN spelling.
+        '''
+    def get_object_type(self, type: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        '''One sample type, with its property assignments resolved.
+
+        :param type: the type code, e.g. ``"PROCESS"``.
+        :param only_data: return the raw DTO rather than the wrapper.
+        :raises LLPybisError: if no such type exists.
+
+        Cached unless ``use_cache`` is off; see :meth:`clear_cache`.
+        ``get_object_type`` is the ELN spelling.
+        '''
+    def get_experiment_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]:
+        """All experiment types, as ``Things``.
+
+        :param type: restrict to this type code; omit for all.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_collection_types`` is the ELN spelling.
+        """
+    def get_collection_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]:
+        """All experiment types, as ``Things``.
+
+        :param type: restrict to this type code; omit for all.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_collection_types`` is the ELN spelling.
+        """
+    def get_experiment_type(self, type: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One experiment type, with its property assignments.
+
+        :param type: the type code.
+        :param only_data: return the raw DTO rather than the wrapper.
+
+        ``get_collection_type`` is the ELN spelling.
+        """
+    def get_collection_type(self, type: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One experiment type, with its property assignments.
+
+        :param type: the type code.
+        :param only_data: return the raw DTO rather than the wrapper.
+
+        ``get_collection_type`` is the ELN spelling.
+        """
+    def get_dataset_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]:
+        """All data-set types, as ``Things``.
+
+        :param type: restrict to this type code; omit for all.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        """
+    def get_dataset_type(self, type: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One data-set type, with its property assignments.
+
+        :param type: the type code.
+        :param only_data: return the raw DTO rather than the wrapper.
+        """
+    def new_transaction(self, *entities: Any) -> Transaction:
+        """pybis's batching transaction, backed by the real two-phase commit."""
+    def execute_custom_as_service(self, code: Any, parameters: dict[str, Any] | None = ...) -> Any:
+        """Call a custom AS service (a core plugin under ``services/<code>/``).
+
+        :param code: the service code, which is its plugin directory name.
+        :param parameters: the service's own argument map.
+        :returns: whatever the service returns.
+
+        Inside a transaction the call is routed through the transaction coordinator like
+        any other AS operation.
+        """
+    def get_vocabularies(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All vocabularies matching the given filters, as ``Things``.
+
+        :param code: match this code; omit for all vocabularies.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``VocabularySearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_vocabulary(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One vocabulary, by code.
+
+        :param code: the vocabulary's code.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no vocabulary matches.
+        """
+    def get_terms(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All terms matching the given filters, as ``Things``.
+
+        :param code: match this code; omit for all terms.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``VocabularyTermSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_term(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One term, by code.
+
+        :param code: the term's code.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no term matches.
+        """
+    def get_property_types(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All property_types matching the given filters, as ``Things``.
+
+        :param code: match this code; omit for all property_types.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``PropertyTypeSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_property_type(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One property_type, by code.
+
+        :param code: the property_type's code.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no property_type matches.
+        """
+    def get_plugins(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All plugins matching the given filters, as ``Things``.
+
+        :param code: match this name; omit for all plugins.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``PluginSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_plugin(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One plugin, by name.
+
+        :param code: the plugin's name.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no plugin matches.
+        """
+    def get_persons(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All persons matching the given filters, as ``Things``.
+
+        :param code: match this userId; omit for all persons.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``PersonSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_person(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One person, by userId.
+
+        :param code: the person's userId.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no person matches.
+        """
+    def get_groups(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All groups matching the given filters, as ``Things``.
+
+        :param code: match this code; omit for all groups.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``AuthorizationGroupSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_group(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One group, by code.
+
+        :param code: the group's code.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no group matches.
+        """
+    def get_role_assignments(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All role_assignments matching the given filters, as ``Things``.
+
+        :param code: match this id; omit for all role_assignments.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``RoleAssignmentSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_role_assignment(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One role_assignment, by id.
+
+        :param code: the role_assignment's id.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no role_assignment matches.
+        """
+    def get_tags(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All tags matching the given filters, as ``Things``.
+
+        :param code: match this code; omit for all tags.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``TagSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_tag(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One tag, by code.
+
+        :param code: the tag's code.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no tag matches.
+        """
+    def get_semantic_annotations(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All semantic_annotations matching the given filters, as ``Things``.
+
+        :param code: match this permId; omit for all semantic_annotations.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``SemanticAnnotationSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_semantic_annotation(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One semantic_annotation, by permId.
+
+        :param code: the semantic_annotation's permId.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no semantic_annotation matches.
+        """
+    def get_datastores(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All datastores matching the given filters, as ``Things``.
+
+        :param code: match this code; omit for all datastores.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``DataStoreSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_datastore(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One datastore, by code.
+
+        :param code: the datastore's code.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no datastore matches.
+        """
+    def get_deletions(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All deletions matching the given filters, as ``Things``.
+
+        :param code: match this id; omit for all deletions.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``DeletionSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_deletion(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One deletion, by id.
+
+        :param code: the deletion's id.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no deletion matches.
+        """
+    def get_external_data_management_systems(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All external_data_management_systems matching the given filters, as ``Things``.
+
+        :param code: match this code; omit for all external_data_management_systems.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``ExternaldmsExternalDmsSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_external_data_management_system(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One external_data_management_system, by code.
+
+        :param code: the external_data_management_system's code.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no external_data_management_system matches.
+        """
+    def get_personal_access_tokens(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All personal_access_tokens matching the given filters, as ``Things``.
+
+        :param code: match this permId; omit for all personal_access_tokens.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``PersonalAccessTokenSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_personal_access_token(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One personal_access_token, by permId.
+
+        :param code: the personal_access_token's permId.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no personal_access_token matches.
+        """
+    def get_type_groups(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All type_groups matching the given filters, as ``Things``.
+
+        :param code: match this code; omit for all type_groups.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``TypeGroupSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_type_group(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One type_group, by code.
+
+        :param code: the type_group's code.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no type_group matches.
+        """
+    def new_vocabulary(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved vocabulary; call ``save()`` to create it.
+
+        :param code: its code.
+        :param kwargs: any other attribute of the vocabulary, set before
+            saving — the fields of ``VocabularyCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def new_term(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved term; call ``save()`` to create it.
+
+        :param code: its code.
+        :param kwargs: any other attribute of the term, set before
+            saving — the fields of ``VocabularyTermCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def new_property_type(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved property_type; call ``save()`` to create it.
+
+        :param code: its code.
+        :param kwargs: any other attribute of the property_type, set before
+            saving — the fields of ``PropertyTypeCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def new_plugin(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved plugin; call ``save()`` to create it.
+
+        :param code: its name.
+        :param kwargs: any other attribute of the plugin, set before
+            saving — the fields of ``PluginCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def new_person(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved person; call ``save()`` to create it.
+
+        :param code: its userId.
+        :param kwargs: any other attribute of the person, set before
+            saving — the fields of ``PersonCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def new_group(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved group; call ``save()`` to create it.
+
+        :param code: its code.
+        :param kwargs: any other attribute of the group, set before
+            saving — the fields of ``AuthorizationGroupCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def new_role_assignment(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved role_assignment; call ``save()`` to create it.
+
+        :param code: its id.
+        :param kwargs: any other attribute of the role_assignment, set before
+            saving — the fields of ``RoleAssignmentCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def new_tag(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved tag; call ``save()`` to create it.
+
+        :param code: its code.
+        :param kwargs: any other attribute of the tag, set before
+            saving — the fields of ``TagCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def new_semantic_annotation(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved semantic_annotation; call ``save()`` to create it.
+
+        :param code: its permId.
+        :param kwargs: any other attribute of the semantic_annotation, set before
+            saving — the fields of ``SemanticAnnotationCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def new_external_data_management_system(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved external_data_management_system; call ``save()`` to create it.
+
+        :param code: its code.
+        :param kwargs: any other attribute of the external_data_management_system, set before
+            saving — the fields of ``ExternalDmsCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def new_type_group(self: Any, code: Any = ..., **kwargs: Any) -> Any:
+        """An unsaved type_group; call ``save()`` to create it.
+
+        :param code: its code.
+        :param kwargs: any other attribute of the type_group, set before
+            saving — the fields of ``TypeGroupCreation``, minus the ``set``
+            prefix and lowercased: ``setDescription`` is ``description=...``.
+        """
+    def get_user(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One person, by userId.
+
+        :param code: the person's userId.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no person matches.
+        """
+    def get_users(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All persons matching the given filters, as ``Things``.
+
+        :param code: match this userId; omit for all persons.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on
+            ``PersonSearchCriteria`` — ``registrator="admin"`` uses
+            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
+            naming the criteria class, so the valid set is discoverable.
+        '''
+    def get_externalDms(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One external_data_management_system, by code.
+
+        :param code: the external_data_management_system's code.
+        :param only_data: return the raw DTO instead of the wrapper.
+        :raises LLPybisError: if no external_data_management_system matches.
+        """
+    def mount(self: Any, *args: Any, **kwargs: Any) -> Any:
+        """Not supported: mounting the data store over SSHFS is not supported; use o.afs instead"""
+    def unmount(self: Any, *args: Any, **kwargs: Any) -> Any:
+        """Not supported: mounting the data store over SSHFS is not supported; use o.afs instead"""
+    def is_mounted(self: Any, *args: Any, **kwargs: Any) -> Any:
+        """Not supported: mounting the data store over SSHFS is not supported; use o.afs instead"""
+    def get_mountpoint(self: Any, *args: Any, **kwargs: Any) -> Any:
+        """Not supported: mounting the data store over SSHFS is not supported; use o.afs instead"""
+    def save_token_on_behalf(self: Any, *args: Any, **kwargs: Any) -> Any:
+        """Not supported: chowning the token file to a user parsed out of the token is JupyterHub-specific privileged behaviour; use login(save_token=True) and set ownership yourself"""
+    def decode_attribute(self: Any, *args: Any, **kwargs: Any) -> Any:
+        """Not supported: an internal pybis helper with no V3 equivalent"""
+    def new_spreadsheet(self: Any, *args: Any, **kwargs: Any) -> Any:
+        """Not supported: the ELN spreadsheet widget is out of scope; its value is an XML property you can read and write directly"""

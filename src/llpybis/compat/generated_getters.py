@@ -123,7 +123,16 @@ def _make_plural(family: EntityFamily) -> Callable[..., Things[Any]]:
         return _search(self, family, code, start_with, count, **filters)
 
     get_many.__name__ = f"get_{family.plural}"
-    get_many.__doc__ = f"All {family.plural} matching the given filters."
+    get_many.__doc__ = (
+        f"All {family.plural} matching the given filters, as ``Things``.\n\n"
+        f":param code: match this {family.identifier}; omit for all {family.plural}.\n"
+        f":param start_with: index of the first result, for paging.\n"
+        f":param count: maximum number of results.\n"
+        f":param filters: further criteria, named after the search builders on\n"
+        f"    ``{family.criteria}`` — ``registrator=\"admin\"`` uses\n"
+        f"    ``withRegistrator()``. An unsupported name raises ``LLPybisError``\n"
+        f"    naming the criteria class, so the valid set is discoverable.\n"
+    )
     return get_many
 
 
@@ -136,7 +145,12 @@ def _make_singular(family: EntityFamily) -> Callable[..., Any]:
         return item.data if only_data and hasattr(item, "data") else item
 
     get_one.__name__ = f"get_{family.singular}"
-    get_one.__doc__ = f"One {family.singular}, by {family.identifier}."
+    get_one.__doc__ = (
+        f"One {family.singular}, by {family.identifier}.\n\n"
+        f":param code: the {family.singular}'s {family.identifier}.\n"
+        f":param only_data: return the raw DTO instead of the wrapper.\n"
+        f":raises LLPybisError: if no {family.singular} matches.\n"
+    )
     return get_one
 
 
@@ -153,7 +167,13 @@ def _make_constructor(family: EntityFamily) -> Callable[..., Any]:
 
     name = family.new_name or f"new_{family.singular}"
     new_entity.__name__ = name
-    new_entity.__doc__ = f"An unsaved {family.singular}; call save() to create it."
+    new_entity.__doc__ = (
+        f"An unsaved {family.singular}; call ``save()`` to create it.\n\n"
+        f":param code: its {family.identifier}.\n"
+        f":param kwargs: any other attribute of the {family.singular}, set before\n"
+        f"    saving — the fields of ``{family.creation}``, minus the ``set``\n"
+        f"    prefix and lowercased: ``setDescription`` is ``description=...``.\n"
+    )
     return new_entity
 
 

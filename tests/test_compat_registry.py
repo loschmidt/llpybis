@@ -144,3 +144,52 @@ def test_role_assignment_refuses_update_rather_than_guessing():
     entity = CLASSES["role_assignment"](None, data={"permId": "1"})
     with pytest.raises(LLPybisError, match="no update"):
         entity.save()
+
+
+# -- documentation ------------------------------------------------------------
+
+
+def test_every_public_method_is_documented():
+    """A method with no docstring is undiscoverable: IDE hover and help() show nothing."""
+    from llpybis.compat import Openbis
+
+    undocumented = sorted(
+        name
+        for name in dir(Openbis)
+        if not name.startswith("_")
+        and callable(getattr(Openbis, name, None))
+        and not (getattr(Openbis, name).__doc__ or "").strip()
+    )
+    assert undocumented == []
+
+
+def test_documented_parameters_exist():
+    """A `:param x:` naming an argument the method does not take is worse than no docs."""
+    import inspect
+    import re
+
+    from llpybis.compat import Openbis
+
+    wrong = {}
+    for name in dir(Openbis):
+        if name.startswith("_"):
+            continue
+        method = getattr(Openbis, name, None)
+        if not callable(method):
+            continue
+        documented = set(re.findall(r":param (\w+):", getattr(method, "__doc__", "") or ""))
+        if not documented:
+            continue
+        try:
+            actual = set(inspect.signature(method).parameters) - {"self"}
+        except (ValueError, TypeError):
+            continue
+        # A documented name may be absorbed by **kwargs, which is legitimate.
+        if any(
+            p.kind is inspect.Parameter.VAR_KEYWORD
+            for p in inspect.signature(method).parameters.values()
+        ):
+            continue
+        if documented - actual:
+            wrong[name] = sorted(documented - actual)
+    assert wrong == {}
