@@ -31,6 +31,9 @@ class FieldInfo(typing.NamedTuple):
     is_date: bool
     """Whether an integer here is an epoch-millis timestamp."""
 
+    is_text: bool = False
+    """Whether the field is declared ``str`` — where an id DTO must go out as its string."""
+
 
 def _unwrap_optional(hint: Any) -> list[Any]:
     """``X | None`` -> ``[X]``; anything else -> ``[hint]``."""
@@ -73,6 +76,10 @@ def _is_dto(hint: Any) -> bool:
     return False
 
 
+def _is_text(hint: Any) -> bool:
+    return _unwrap_optional(hint) == [str]
+
+
 def _is_date(hint: Any) -> bool:
     return any(
         isinstance(c, type) and issubclass(c, datetime) for c in _unwrap_optional(hint)
@@ -91,6 +98,11 @@ def fields_for(cls: type[DtoBase]) -> dict[str, FieldInfo]:
     cached = _FIELDS.get(cls)
     if cached is not None:
         return cached
+    generated = generated_base(cls)
+    if generated is not cls:
+        # A subclass (the compat layer) adds snake_case `get_*` methods that are not fields.
+        _FIELDS[cls] = fields_for(generated)
+        return _FIELDS[cls]
 
     from ._generated.types import ATTR_TO_WIRE
 
@@ -113,9 +125,21 @@ def fields_for(cls: type[DtoBase]) -> dict[str, FieldInfo]:
             attr=attr,
             is_reference=_is_dto(hint) if hint is not None else False,
             is_date=_is_date(hint) if hint is not None else False,
+            is_text=_is_text(hint) if hint is not None else False,
         )
     _FIELDS[cls] = out
     return out
+
+
+_GENERATED_MODULE = "llpybis._generated.dto"
+
+
+def generated_base(cls: type[DtoBase]) -> type[DtoBase]:
+    """The nearest generated class in ``cls``'s MRO; ``cls`` itself for a generated class."""
+    for klass in cls.__mro__:
+        if klass.__module__ == _GENERATED_MODULE and issubclass(klass, DtoBase):
+            return klass
+    return cls
 
 
 @lru_cache(maxsize=None)

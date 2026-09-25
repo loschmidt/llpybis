@@ -7,10 +7,14 @@ fits the entity-family table — each maps onto a specific V3 call or is pure cl
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from .._generated import dto
+from ..dto_base import is_id, text_of
 from ..errors import LLPybisError
+from .entity_types import DataSetType, EntityType, ExperimentType, SampleType
+
+_T = TypeVar("_T", bound=EntityType)
 
 
 def _as_list(value: Any) -> list[Any]:
@@ -18,14 +22,6 @@ def _as_list(value: Any) -> list[Any]:
         raise LLPybisError("You must provide at least one permId")
     return list(value) if isinstance(value, (list, tuple, set)) else [value]
 
-
-def _text(value: Any) -> str:
-    """Unwrap an id DTO or entity down to its string form."""
-    for attr in ("permId", "identifier", "techId", "code"):
-        inner = getattr(value, attr, None)
-        if inner is not None:
-            return _text(inner) if not isinstance(inner, (str, int)) else str(inner)
-    return str(value)
 
 
 class OperationsMixin:
@@ -37,8 +33,10 @@ class OperationsMixin:
 
     v3: Any
     dss: Any
+    transport: Any
 
     if TYPE_CHECKING:
+        def require_token(self) -> str: ...
         def get_personal_access_tokens(self, *args: Any, **kwargs: Any) -> Any: ...
         def get_personal_access_token(self, *args: Any, **kwargs: Any) -> Any: ...
         def get_external_data_management_system(self, *args: Any, **kwargs: Any) -> Any: ...
@@ -81,7 +79,7 @@ class OperationsMixin:
         id_cls = getattr(dto, f"{kind}PermId", None)
         if id_cls is None:
             raise LLPybisError(f"no id class for {entity}")
-        identifier = objectId if hasattr(objectId, "JSON_TYPE") else id_cls(permId=_text(objectId))
+        identifier = objectId if is_id(objectId) else id_cls(permId=text_of(objectId))
         if options_cls is None:
             method([identifier])
             return
@@ -107,13 +105,13 @@ class OperationsMixin:
         if options:
             archive_options.setOptions(dict(options))
         self.v3.archiveDataSets(
-            [dto.DataSetPermId(permId=_text(p)) for p in _as_list(permIds)], archive_options
+            [dto.DataSetPermId(permId=text_of(p)) for p in _as_list(permIds)], archive_options
         )
 
     def unarchive_datasets(self, permIds: Any) -> None:
         """Bring archived data sets back into the data store."""
         self.v3.unarchiveDataSets(
-            [dto.DataSetPermId(permId=_text(p)) for p in _as_list(permIds)],
+            [dto.DataSetPermId(permId=text_of(p)) for p in _as_list(permIds)],
             dto.DataSetUnarchiveOptions(),
         )
 
@@ -143,7 +141,7 @@ class OperationsMixin:
             physical = dto.PhysicalDataUpdate()
             getattr(physical, setter)(value)
             update = dto.DataSetUpdate()
-            update.setDataSetId(dto.DataSetPermId(permId=_text(perm_id)))
+            update.setDataSetId(dto.DataSetPermId(permId=text_of(perm_id)))
             update._field_update("physicalData").setValue(physical)
             updates.append(update)
         self.v3.updateDataSets(updates)
@@ -202,7 +200,7 @@ class OperationsMixin:
         creation.setValidFromDate(validFrom or datetime.now())
         creation.setValidToDate(validTo or datetime.now() + timedelta(days=365))
         perm_id = self.v3.createPersonalAccessTokens([creation])[0]
-        return self.get_personal_access_token(_text(perm_id))
+        return self.get_personal_access_token(text_of(perm_id))
 
     # -- roles -----------------------------------------------------------------
 
@@ -215,17 +213,17 @@ class OperationsMixin:
         space = kwargs.get("space")
         project = kwargs.get("project")
         if person is not None:
-            creation.setUserId(dto.PersonPermId(permId=_text(person)))
+            creation.setUserId(dto.PersonPermId(permId=text_of(person)))
         elif group is not None:
             creation.setAuthorizationGroupId(
-                dto.AuthorizationGroupPermId(permId=_text(group))
+                dto.AuthorizationGroupPermId(permId=text_of(group))
             )
         else:
             raise LLPybisError("assign_role needs a person or a group")
         if space is not None:
-            creation.setSpaceId(dto.SpacePermId(permId=_text(space)))
+            creation.setSpaceId(dto.SpacePermId(permId=text_of(space)))
         if project is not None:
-            creation.setProjectId(dto.ProjectIdentifier(identifier=_text(project)))
+            creation.setProjectId(dto.ProjectIdentifier(identifier=text_of(project)))
         self.v3.createRoleAssignments([creation])
 
     # -- id coercion -----------------------------------------------------------
@@ -247,11 +245,11 @@ class OperationsMixin:
 
     def data_set_to_data_set_id(self, data_set: Any) -> Any:
         """Coerce a data set or permId into a ``DataSetPermId``."""
-        return dto.DataSetPermId(permId=_text(data_set))
+        return dto.DataSetPermId(permId=text_of(data_set))
 
     def external_data_managment_system_to_dms_id(self, dms: Any) -> Any:
         """Coerce an external DMS or permId into an ``ExternalDmsPermId``."""
-        return dto.ExternalDmsPermId(permId=_text(dms))
+        return dto.ExternalDmsPermId(permId=text_of(dms))
 
     # -- services --------------------------------------------------------------
 
@@ -261,7 +259,7 @@ class OperationsMixin:
         ``parameters`` is the service's own argument map. DSS calls never take part in a
         transaction — only the AS and the AFS are participants.
         """
-        service_id = dto.CustomDssServiceCode(permId=_text(code))
+        service_id = dto.CustomDssServiceCode(permId=text_of(code))
         options = dto.CustomDSSServiceExecutionOptions()
         options.setParameters(parameters or {})
         return self.dss.executeCustomDSSService(service_id, options)
@@ -296,7 +294,7 @@ class OperationsMixin:
         showParentMetadata: bool = False,
         validationPlugin: Any = None,
         description: str | None = None,
-    ) -> Any:
+    ) -> "SampleType":
         """An unsaved sample type; add property assignments, then ``save()``.
 
         :param code: the type code, e.g. ``"PROCESS"``.
@@ -314,26 +312,20 @@ class OperationsMixin:
 
         ``new_object_type`` is the ELN spelling.
         """
-        creation = dto.SampleTypeCreation()
-        creation.setCode(code)
-        creation.setGeneratedCodePrefix(generatedCodePrefix or code[:4])
-        creation.setSubcodeUnique(subcodeUnique)
-        creation.setAutoGeneratedCode(autoGeneratedCode)
-        creation.setListable(listable)
-        creation.setShowContainer(showContainer)
-        creation.setShowParents(showParents)
-        creation.setShowParentMetadata(showParentMetadata)
-        if description is not None:
-            creation.setDescription(description)
-        if validationPlugin is not None:
-            creation.setValidationPluginId(dto.PluginPermId(permId=_text(validationPlugin)))
-        return _EntityTypeBuilder(self, creation, "createSampleTypes", "get_sample_type", code)
+        return _new_type(
+            self, SampleType, code=code,
+            generatedCodePrefix=generatedCodePrefix or code[:4],
+            subcodeUnique=subcodeUnique, autoGeneratedCode=autoGeneratedCode, listable=listable,
+            showContainer=showContainer, showParents=showParents,
+            showParentMetadata=showParentMetadata, validationPlugin=validationPlugin,
+            description=description,
+        )
 
     new_object_type = new_sample_type
 
     def new_experiment_type(
         self, code: str, description: str | None = None, validationPlugin: Any = None
-    ) -> Any:
+    ) -> "ExperimentType":
         """An unsaved experiment type; ``save()`` creates it.
 
         :param code: the type code.
@@ -342,14 +334,9 @@ class OperationsMixin:
 
         ``new_collection_type`` is the ELN spelling.
         """
-        creation = dto.ExperimentTypeCreation()
-        creation.setCode(code)
-        if description is not None:
-            creation.setDescription(description)
-        if validationPlugin is not None:
-            creation.setValidationPluginId(dto.PluginPermId(permId=_text(validationPlugin)))
-        return _EntityTypeBuilder(
-            self, creation, "createExperimentTypes", "get_experiment_type", code
+        return _new_type(
+            self, ExperimentType, code=code, description=description,
+            validationPlugin=validationPlugin,
         )
 
     new_collection_type = new_experiment_type
@@ -362,7 +349,7 @@ class OperationsMixin:
         mainDataSetPath: str | None = None,
         disallowDeletion: bool = False,
         validationPlugin: Any = None,
-    ) -> Any:
+    ) -> "DataSetType":
         """An unsaved data-set type; ``save()`` creates it.
 
         :param code: the type code.
@@ -372,18 +359,11 @@ class OperationsMixin:
         :param disallowDeletion: refuse deletion of data sets of this type.
         :param validationPlugin: name of an entity-validation plugin, or a plugin object.
         """
-        creation = dto.DataSetTypeCreation()
-        creation.setCode(code)
-        if description is not None:
-            creation.setDescription(description)
-        if mainDataSetPattern is not None:
-            creation.setMainDataSetPattern(mainDataSetPattern)
-        if mainDataSetPath is not None:
-            creation.setMainDataSetPath(mainDataSetPath)
-        creation.setDisallowDeletion(disallowDeletion)
-        if validationPlugin is not None:
-            creation.setValidationPluginId(dto.PluginPermId(permId=_text(validationPlugin)))
-        return _EntityTypeBuilder(self, creation, "createDataSetTypes", "get_dataset_type", code)
+        return _new_type(
+            self, DataSetType, code=code, description=description,
+            mainDataSetPattern=mainDataSetPattern, mainDataSetPath=mainDataSetPath,
+            disallowDeletion=disallowDeletion, validationPlugin=validationPlugin,
+        )
 
     def get_entity_types(
         self,
@@ -418,47 +398,6 @@ class OperationsMixin:
 
     # -- type groups -----------------------------------------------------------
 
-    def new_type_group_assignment(self, type_group_name: Any, sample_type_code: Any) -> Any:
-        """Assign a sample type to a type group, and return the new assignment."""
-        creation = dto.TypeGroupAssignmentCreation()
-        creation.setTypeGroupId(dto.TypeGroupId(permId=_text(type_group_name)))
-        creation.setSampleTypeId(dto.EntityTypePermId(permId=_text(sample_type_code)))
-        self.v3.createTypeGroupAssignments([creation])
-        return self.get_type_group_assignment(type_group_name, sample_type_code)
-
-    def get_type_group_assignment(self, type_group: Any, sample_type: Any) -> Any:
-        """The single assignment binding ``type_group`` to ``sample_type``."""
-        found = [
-            a
-            for a in self.search_type_group_assignments(
-                type_group=_text(type_group), sample_type=_text(sample_type)
-            )
-        ]
-        if not found:
-            raise LLPybisError(
-                f"No such type group assignment: {_text(type_group)}/{_text(sample_type)}"
-            )
-        return found[0]
-
-    def search_type_group_assignments(
-        self, type_group: str = "*", sample_type: str = "*"
-    ) -> Any:
-        """Type-group-to-sample-type assignments.
-
-        ``type_group`` and ``sample_type`` each default to ``"*"``, meaning unfiltered.
-        """
-        criteria = dto.TypeGroupAssignmentSearchCriteria()
-        if type_group != "*":
-            criteria.withTypeGroup().withCode().thatEquals(type_group)
-        if sample_type != "*":
-            criteria.withSampleType().withCode().thatEquals(sample_type)
-        fetch_options = dto.TypeGroupAssignmentFetchOptions()
-        fetch_options.withTypeGroup()
-        fetch_options.withSampleType()
-        return list(
-            self.v3.searchTypeGroupAssignments(criteria, fetch_options).getObjects() or []
-        )
-
     def search_type_groups(self, name: str = "*") -> Any:
         """Type groups, all of them or the one named ``name``.
 
@@ -471,14 +410,7 @@ class OperationsMixin:
         """Delete a type group by name. Permanent."""
         options = dto.TypeGroupDeletionOptions()
         options.setReason("deleted via llpybis")
-        self.v3.deleteTypeGroups([dto.TypeGroupId(permId=_text(id))], options)
-
-    def delete_type_group_assignment(self, type_group: Any, sample_type: Any) -> None:
-        """Remove a sample type from a type group, leaving both in place."""
-        assignment = self.get_type_group_assignment(type_group, sample_type)
-        self.v3.deleteTypeGroupAssignments(
-            [assignment.getId()], dto.TypeGroupAssignmentDeletionOptions()
-        )
+        self.v3.deleteTypeGroups([dto.TypeGroupId(permId=text_of(id))], options)
 
     def search_semantic_annotations(
         self,
@@ -505,56 +437,19 @@ class OperationsMixin:
 
 
 def _deletion_id(value: Any) -> Any:
-    if hasattr(value, "JSON_TYPE"):
+    if is_id(value):
         return value
     if hasattr(value, "getId"):
         return value.getId()
-    return dto.DeletionTechId(techId=int(_text(value)))
+    return dto.DeletionTechId(techId=int(text_of(value)))
 
 
 def _entity_id(value: Any, identifier_cls: type, perm_id_cls: type) -> Any:
     """An identifier if it looks like a path, a permId otherwise."""
-    if hasattr(value, "JSON_TYPE"):
+    if is_id(value):
         return value
-    text = _text(value)
+    text = text_of(value)
     return identifier_cls(identifier=text) if text.startswith("/") else perm_id_cls(permId=text)
-
-
-class _EntityTypeBuilder:
-    """An unsaved entity type.
-
-    pybis returns an object you configure and then ``save()``; property assignments are added
-    separately, so the creation is held until then.
-    """
-
-    def __init__(self, client: Any, creation: Any, method: str, getter: str, code: str) -> None:
-        self._client = client
-        self._creation = creation
-        self._method = method
-        self._getter = getter
-        self._code = code
-
-    def __getattr__(self, name: str) -> Any:
-        setter = getattr(self._creation, f"set{name[:1].upper()}{name[1:]}", None)
-        if setter is None:
-            raise AttributeError(name)
-        return getattr(self._creation, f"get{name[:1].upper()}{name[1:]}", lambda: None)()
-
-    def __setattr__(self, name: str, value: Any) -> None:
-        if name.startswith("_"):
-            super().__setattr__(name, value)
-            return
-        setter = getattr(self._creation, f"set{name[:1].upper()}{name[1:]}", None)
-        if setter is None:
-            raise AttributeError(name)
-        setter(value)
-
-    def save(self) -> Any:
-        getattr(self._client.v3, self._method)([self._creation])
-        return getattr(self._client, self._getter)(self._code)
-
-    def __repr__(self) -> str:
-        return f"<unsaved {type(self._creation).__name__} {self._code}>"
 
 
 def _type_family(entity: str) -> str:
@@ -595,7 +490,7 @@ def install_unsupported(cls: type) -> list[str]:
     """
     installed = []
     for name, reason in UNSUPPORTED.items():
-        if name in vars(cls):
+        if hasattr(cls, name):
             continue
 
         def make(reason: str = reason, name: str = name) -> Any:
@@ -609,3 +504,12 @@ def install_unsupported(cls: type) -> list[str]:
         setattr(cls, name, make())
         installed.append(name)
     return installed
+
+
+def _new_type(client: Any, cls: type[_T], **attributes: Any) -> _T:
+    """An unsaved entity-type wrapper, carrying pybis's ``.openbis``, ``save()`` and ``metaData``."""
+    entity = cls(client)
+    entity.a.metaData = {}
+    for name, value in attributes.items():
+        setattr(entity.a, name, value)
+    return entity

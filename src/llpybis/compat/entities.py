@@ -1,6 +1,6 @@
 """Entity classes: ``Sample``, ``Experiment``, ``Project``, ``Space``, ``DataSet``.
 
-Each maps its pybis surface onto the generated V3 creation/update DTOs. Two pybis behaviours are
+Each subclasses its generated DTO and maps the pybis surface onto the V3 creation/update DTOs. Two pybis behaviours are
 deliberately not reproduced:
 
 * an update sends only the properties that actually changed — pybis re-submits every property via
@@ -10,12 +10,27 @@ deliberately not reproduced:
 
 from __future__ import annotations
 
-from typing import Any, ClassVar
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, ClassVar, Sequence
 
 from .._generated import dto
+from ..dto_base import DtoBase, text_of
 from ..errors import LLPybisError
-from .base import OpenBisObject
+from . import search
+from .base import OpenBisObject, _as_id, assign
+from .registration import install, unbind
 from .relationships import build_relationship_updates
+from .things import Things
+from .uploads import dss_data_store, upload_to_session_workspace
+
+if TYPE_CHECKING:
+    from .facade import Openbis
+
+
+#: a sample's relations, fetched when named in ``attrs`` and always by ``get_sample``
+RELATIONS = ("parents", "children", "components", "container")
+#: the same for a data set, which can sit in several containers
+DATASET_RELATIONS = ("parents", "children", "components", "containers")
 
 
 class _Entity(OpenBisObject):
@@ -33,11 +48,13 @@ class _Entity(OpenBisObject):
     #: relationship name -> the update field it maps to
     relationship_fields: ClassVar[dict[str, str]] = {}
 
-    def _v3(self) -> Any:
-        client = self.__dict__["openbis"]
-        if client is None:
-            raise LLPybisError(f"{type(self).__name__} is not attached to an Openbis connection")
-        return getattr(client, "v3", client)
+    #: pybis aliases pointing at one of this class's installed methods (``get_object`` ->
+    #: ``get_samples``); installed by ``register()`` alongside the real names.
+    aliases: ClassVar[dict[str, str]] = {}
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        cls.relationship_attrs = frozenset(cls.relationship_fields)
 
     # -- create ----------------------------------------------------------------
 
@@ -52,7 +69,10 @@ class _Entity(OpenBisObject):
                 f"{', '.join(missing)} must not be empty"
             )
 
-        self._apply_attributes(creation, attrs)
+        type_code = text_of(attrs.get("type"))
+        if type_code and hasattr(creation, "setTypeId"):
+            creation.setTypeId(dto.EntityTypePermId(permId=type_code))
+        assign(creation, self._written_attrs())
         properties = self.p.all_nonempty()
         if properties:
             creation.setProperties(properties)
@@ -61,21 +81,14 @@ class _Entity(OpenBisObject):
         self._apply_creation_relationships(creation)
         return creation
 
-    def _apply_attributes(self, target: Any, attrs: dict[str, Any]) -> None:
-        """Map plain attributes onto the DTO, resolving identifiers to id objects."""
-        if attrs.get("code") is not None and hasattr(target, "setCode"):
-            target.setCode(attrs["code"])
-        type_code = _code_of(self.__dict__.get("_type") or attrs.get("type"))
-        if type_code and hasattr(target, "setTypeId"):
-            target.setTypeId(dto.EntityTypePermId(permId=type_code))
-        if attrs.get("space") is not None and hasattr(target, "setSpaceId"):
-            target.setSpaceId(dto.SpacePermId(permId=_code_of(attrs["space"])))
-        if attrs.get("project") is not None and hasattr(target, "setProjectId"):
-            target.setProjectId(dto.ProjectIdentifier(identifier=_code_of(attrs["project"])))
-        if attrs.get("experiment") is not None and hasattr(target, "setExperimentId"):
-            target.setExperimentId(
-                dto.ExperimentIdentifier(identifier=_code_of(attrs["experiment"]))
-            )
+    def _written_attrs(self) -> dict[str, Any]:
+        """Attributes the caller set, minus those sent their own way (``metaData``, ``type``)."""
+        fields = self.__dict__
+        return {
+            name: fields.get(name)
+            for name in sorted(self._changed_attrs())
+            if name not in ("metaData", "type")
+        }
 
     def _apply_creation_relationships(self, creation: Any) -> None:
         for field, edits in self.a.pending_edits().items():
@@ -88,7 +101,8 @@ class _Entity(OpenBisObject):
             ids = [self._to_id(item) for item in wanted]
             method = getattr(creation, f"set{setter[0].upper()}{setter[1:]}", None)
             if method is not None:
-                method(ids)
+                # `containerId` takes one id; the plural fields take a list.
+                method(ids if setter.endswith("Ids") else ids[-1])
 
     # -- update ----------------------------------------------------------------
 
@@ -99,6 +113,7 @@ class _Entity(OpenBisObject):
         changed = self.p.changed()
         if changed:
             update.setProperties(changed)
+        assign(update, self._written_attrs(), skip_none=False)
 
         attrs = self.a.all()
         if attrs.get("metaData"):
@@ -120,7 +135,7 @@ class _Entity(OpenBisObject):
         perm_id = self.permId
         if perm_id is None:
             raise LLPybisError(f"Cannot update a {self.entity} without a permId")
-        id_obj = getattr(dto, self.perm_id_cls)(permId=_code_of(perm_id))
+        id_obj = getattr(dto, self.perm_id_cls)(permId=text_of(perm_id))
         setter = f"set{self.entity[0].upper()}{self.entity[1:]}Id"
         getattr(update, setter)(id_obj)
 
@@ -135,6 +150,13 @@ class _Entity(OpenBisObject):
             holder = getter()
             if holder is None:
                 continue
+            if not name.endswith("Ids"):
+                # A single-valued field (`containerId`) is a FieldUpdateValue, not a list update.
+                if edits["set"] or edits["add"]:
+                    holder.setValue(self._to_id((edits["set"] or edits["add"])[-1]))
+                elif edits["remove"]:
+                    holder.setValue(None)
+                continue
             if edits["set"]:
                 holder.set([self._to_id(i) for i in edits["set"]])
             if edits["add"]:
@@ -144,10 +166,10 @@ class _Entity(OpenBisObject):
 
     def _to_id(self, item: Any) -> Any:
         """Accept a permId, an identifier, an id DTO or another entity."""
-        if hasattr(item, "JSON_TYPE"):
-            return item
-        if isinstance(item, OpenBisObject):
-            return getattr(dto, self.perm_id_cls)(permId=_code_of(item.permId))
+        if isinstance(item, DtoBase):
+            if item._is_id():
+                return item
+            return getattr(dto, self.perm_id_cls)(permId=text_of(item.__dict__.get("permId")))
         text = str(item)
         if text.startswith("/"):
             return _identifier_dto(self.entity, text)
@@ -156,7 +178,7 @@ class _Entity(OpenBisObject):
     # -- persistence -----------------------------------------------------------
 
     def save(self) -> "_Entity":
-        api = self._v3()
+        api = self._api()
         if self.is_new:
             perm_ids = getattr(api, self.create_method)([self._build_creation()])
             perm_id = perm_ids[0]
@@ -165,31 +187,75 @@ class _Entity(OpenBisObject):
             perm_id = self.permId
         self.a.clear_edits()
         self.p.mark_clean()
+        self.__dict__["_dirty"] = set()
         self._reload(perm_id)
         return self
 
+    #: relation -> the search keyword finding it from the other side (parents are the samples
+    #: having this one as a child); relations without one are re-read from this entity.
+    relation_searches: ClassVar[dict[str, str]] = {}
+
+    def _relation(self, field: str) -> Any:
+        """A relation, as fetched — or, when it was not, read from the server, as pybis does."""
+        fetched = self.__dict__.get(field)
+        client = self.openbis
+        if fetched is not None or self.is_new or client is None:
+            return Things(client, self.entity, objects=_objects(fetched))
+        plural = "datasets" if self.entity == "dataSet" else f"{self.entity}s"
+        keyword = self.relation_searches.get(field)
+        if keyword is not None:
+            found: Things[Any] = getattr(client, f"get_{plural}")(**{keyword: self})
+            return found
+        fresh = getattr(client, f"get_{'dataset' if self.entity == 'dataSet' else self.entity}")(
+            text_of(self.permId)
+        )
+        value = fresh.__dict__.get(field) if fresh is not None else None
+        return Things(client, self.entity, objects=_objects(value))
+
     def _reload(self, perm_id: Any) -> None:
-        client = self.__dict__["openbis"]
-        getter = getattr(client, f"get_{self.entity}", None)
+        getter = getattr(self._client(), f"get_{self.entity}", None)
         if getter is None:
             return
-        fresh = getter(_code_of(perm_id))
-        if fresh is not None and fresh.data is not None:
-            self._set_data(fresh.data)
+        fresh = getter(text_of(perm_id))
+        if fresh is not None:
+            self._set_data(fresh)
 
     def delete(self, reason: str, permanently: bool = False) -> None:
-        api = self._v3()
+        api = self._api()
         options = getattr(dto, self.deletion_options_cls)()
         options.setReason(reason)
         deletion_ids = getattr(api, self.delete_method)(
-            [getattr(dto, self.perm_id_cls)(permId=_code_of(self.permId))], options
+            [getattr(dto, self.perm_id_cls)(permId=text_of(self.permId))], options
         )
         if permanently and deletion_ids is not None:
             ids = deletion_ids if isinstance(deletion_ids, list) else [deletion_ids]
             api.confirmDeletions(ids)
 
+    # -- registration ------------------------------------------------------------
 
-class Sample(_Entity):
+    @classmethod
+    def facade_methods(cls) -> dict[str, Any]:
+        """pybis method name -> ``staticmethod``, installed onto ``Openbis`` by ``register()``.
+
+        Unlike :class:`llpybis.compat.simple_entities.Entity`, there is no generic shape here to
+        default to: each class's search criteria, fetch options and constructor are different
+        enough that every one of ``get_x``/``get_xs``/``new_x`` is declared by hand as a
+        ``staticmethod`` on the class itself, taking the ``Openbis`` client as its first
+        argument — none of them need ``cls``.
+        """
+        raise NotImplementedError(f"{cls.__name__} must declare its own facade_methods()")
+
+    @classmethod
+    def register(cls, openbis_cls: type) -> list[str]:
+        """Install this class's facade methods onto ``Openbis``.
+
+        A hand-written method on ``Openbis`` (or a mixin it inherits) always wins.
+        """
+        methods = {name: unbind(method) for name, method in cls.facade_methods().items()}
+        return install(openbis_cls, methods, cls.aliases)
+
+
+class Sample(_Entity, dto.Sample):
     """A sample (ELN: object).
 
     Properties are accessed through ``p`` (or ``props``): ``sample.p["VOLUME"] = 10``, matched
@@ -199,6 +265,7 @@ class Sample(_Entity):
     Changes are held locally until ``save()``.
     """
 
+    type_getter = "get_sample_type"
     entity = "sample"
     creation_cls = "SampleCreation"
     update_cls = "SampleUpdate"
@@ -215,30 +282,155 @@ class Sample(_Entity):
         "tags": "tagIds",
     }
 
+    relation_searches = {"parents": "withChildren", "children": "withParents"}
+
+    aliases = {"get_objects": "get_samples", "get_object": "get_sample", "new_object": "new_sample"}
+
     def set_properties(self, properties: dict[str, Any]) -> None:
         """Set several properties at once; equivalent to assigning each ``p[code]``."""
         for key, value in properties.items():
             self.p[key] = value
 
     def get_datasets(self, **kwargs: Any) -> Any:
-        return self.__dict__["openbis"].get_datasets(sample=self.permId, **kwargs)
+        return self._client().get_datasets(sample=self.permId, **kwargs)
 
     def get_eln_url(self) -> str:
         """This object's page in the legacy ELN-LIMS web UI."""
-        base = self.__dict__["openbis"].transport.base_url
+        base = self._client().transport.base_url
         return (
             f"{base}/webapp/eln-lims/?menuUniqueId=null"
             f"&viewName=showViewSamplePageFromPermId&viewData={self.permId}"
         )
+
+    @staticmethod
+    def search(  # noqa: PLR0913 - each is one pybis search dimension
+        client: Openbis,
+        identifier: Any = None,
+        code: Any = None,
+        permId: Any = None,
+        space: Any = None,
+        project: Any = None,
+        experiment: Any = None,
+        collection: Any = None,
+        type: Any = None,
+        start_with: int | None = None,
+        count: int | None = None,
+        withParents: Any = None,
+        withChildren: Any = None,
+        tags: Any = None,
+        attrs: Sequence[str] | None = None,
+        props: Sequence[str] | None = None,
+        where: dict[str, Any] | None = None,
+        **properties: Any,
+    ) -> Things[Sample]:
+        """Search samples (ELN: objects), returning ``Things[Sample]``.
+
+        Every argument narrows the search; with none, everything matches. Iterate the
+        result, index it, or read ``.df`` for a DataFrame.
+
+        :param identifier: code, ``/SPACE/PROJ/CODE`` identifier, or permId — whichever
+            it looks like. A bare code also matches a *contained* sample, whose
+            identifier is ``/SPACE/PROJECT/CONTAINER:CODE``.
+        :param code: same as ``identifier``; pybis accepts either name.
+        :param permId: match the permanent id exactly.
+        :param space: space code, or a ``Space``.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param experiment: experiment identifier, code, or an ``Experiment``.
+        :param collection: ELN spelling of ``experiment``.
+        :param type: sample-type code (``"PROCESS"``) or a type object.
+        :param withParents: match samples having this parent (code, identifier or entity).
+        :param withChildren: match samples having this child.
+        :param tags: one tag code or a list; matches samples carrying any of them.
+        :param where: ``{property_code: value}`` filter. Surplus keyword arguments mean
+            the same, so ``get_samples(volume=10)`` equals
+            ``get_samples(where={"volume": 10})``.
+        :param attrs: extra attribute columns for ``.df``. Naming ``parents``,
+            ``children``, ``components`` or ``container`` *also* fetches that relation,
+            which is otherwise left unfetched.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_objects`` is the same method under the ELN spelling.
+        """
+        criteria = search.build_sample_criteria(
+            code=code if code is not None else identifier,
+            permId=permId,
+            type=type,
+            space=space,
+            project=project,
+            experiment=experiment if experiment is not None else collection,
+            tags=tags,
+            withParents=withParents,
+            withChildren=withChildren,
+            properties={**(where or {}), **properties},
+        )
+        fetch_options = _sample_fetch_options(attrs, props, start_with, count)
+        result = client.v3.searchSamples(criteria, fetch_options)
+        return client.things("sample", result, attrs, props, start_with, count)
+
+    @staticmethod
+    def get_one(
+        client: Openbis,
+        sample_ident: Any,
+        only_data: bool = False,
+        withAttachments: bool = False,
+        props: Sequence[str] | None = None,
+        **kwargs: Any,
+    ) -> Any:
+        """One sample, by code, identifier or permId.
+
+        :param sample_ident: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
+        :param only_data: accepted for pybis; the ``Sample`` is already the DTO.
+        :param withAttachments: also fetch the sample's attachments.
+        :param props: property codes to expose as ``.df`` columns.
+        :raises LLPybisError: if no sample matches.
+
+        ``get_object`` is the ELN spelling.
+        """
+        # As pybis: a single sample always comes with its relations.
+        found = client.get_samples(
+            **_single_lookup(sample_ident, by_identifier=True), props=props, count=1,
+            attrs=list(RELATIONS),
+        )
+        return _single(found, only_data, "sample", sample_ident)
+
+    @staticmethod
+    def new(
+        client: Openbis, type: Any, project: Any = None, props: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> Sample:
+        """An unsaved sample of ``type``; ``save()`` creates it on the server.
+
+        :param type: sample-type code (``"PROCESS"``) or a type object. Required,
+            because the type determines which properties are allowed.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param props: ``{code: value}`` set before saving; codes are matched
+            case-insensitively.
+
+        Further attributes go as keyword arguments: ``code``, ``space``, ``experiment``
+        (or ``collection``), ``parents``, ``children``, ``container``, ``tags``. Omit
+        ``code`` when the type generates one.
+
+        ``new_object`` is the ELN spelling.
+        """
+        return Sample(client, type_=client.get_sample_type(text_of(type)), props=props,
+                      project=project, **kwargs)
+
+    @classmethod
+    def facade_methods(cls) -> dict[str, Any]:
+        return {"get_samples": cls.search, "get_sample": cls.get_one, "new_sample": cls.new}
 
 
 #: pybis calls a sample an "object" in ELN terminology
 Object = Sample
 
 
-class Experiment(_Entity):
+class Experiment(_Entity, dto.Experiment):
     """An experiment (ELN: collection). Same property and attribute access as :class:`Sample`."""
 
+    type_getter = "get_experiment_type"
     entity = "experiment"
     creation_cls = "ExperimentCreation"
     update_cls = "ExperimentUpdate"
@@ -249,17 +441,113 @@ class Experiment(_Entity):
     deletion_options_cls = "ExperimentDeletionOptions"
     relationship_fields = {"tags": "tagIds"}
 
+    aliases = {
+        "get_collections": "get_experiments", "get_collection": "get_experiment",
+        "new_collection": "new_experiment",
+    }
+
     def get_samples(self, **kwargs: Any) -> Any:
-        return self.__dict__["openbis"].get_samples(experiment=self.identifier, **kwargs)
+        return self._client().get_samples(experiment=self.identifier, **kwargs)
 
     get_objects = get_samples
+
+    @staticmethod
+    def search(
+        client: Openbis,
+        code: Any = None,
+        permId: Any = None,
+        type: Any = None,
+        space: Any = None,
+        project: Any = None,
+        start_with: int | None = None,
+        count: int | None = None,
+        tags: Any = None,
+        attrs: Sequence[str] | None = None,
+        props: Sequence[str] | None = None,
+        where: dict[str, Any] | None = None,
+        **properties: Any,
+    ) -> Things[Experiment]:
+        """Search experiments (ELN: collections), returning ``Things[Experiment]``.
+
+        :param code: experiment code or identifier.
+        :param permId: match the permanent id exactly.
+        :param type: experiment-type code or a type object.
+        :param space: space code, or a ``Space``.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param tags: one tag code or a list.
+        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
+            the same.
+
+        :param attrs: extra attribute columns for ``.df``.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_collections`` is the ELN spelling.
+        """
+        criteria = search.build_experiment_criteria(
+            code=code, permId=permId, type=type, space=space, project=project, tags=tags,
+            properties={**(where or {}), **properties},
+        )
+        fetch_options = dto.ExperimentFetchOptions()
+        fetch_options.withType()
+        fetch_options.withProject().withSpace()
+        fetch_options.withProperties()
+        fetch_options.withRegistrator()
+        _paginate(fetch_options, start_with, count)
+        result = client.v3.searchExperiments(criteria, fetch_options)
+        return client.things("experiment", result, attrs, props, start_with, count)
+
+    @staticmethod
+    def get_one(
+        client: Openbis, code: Any, withAttachments: bool = False, only_data: bool = False,
+        **kwargs: Any,
+    ) -> Any:
+        """One experiment by code, identifier or permId.
+
+        :param code: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
+        :param withAttachments: also fetch its attachments.
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises LLPybisError: if nothing matches.
+
+        ``get_collection`` is the ELN spelling.
+        """
+        found = client.get_experiments(**_single_lookup(code), count=1)
+        return _single(found, only_data, "experiment", code)
+
+    @staticmethod
+    def new(
+        client: Openbis, type: Any, code: Any, project: Any, props: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> Experiment:
+        """An unsaved experiment of ``type`` in ``project``; ``save()`` creates it.
+
+        :param type: experiment-type code or a type object.
+        :param code: the experiment's code.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param props: ``{code: value}`` set before saving.
+
+        ``new_collection`` is the ELN spelling.
+        """
+        return Experiment(
+            client, type_=client.get_experiment_type(text_of(type)), props=props,
+            code=code, project=project, **kwargs,
+        )
+
+    @classmethod
+    def facade_methods(cls) -> dict[str, Any]:
+        return {
+            "get_experiments": cls.search, "get_experiment": cls.get_one,
+            "new_experiment": cls.new,
+        }
 
 
 #: ELN terminology
 Collection = Experiment
 
 
-class Project(_Entity):
+class Project(_Entity, dto.Project):
     """A project: the container for experiments, inside a space."""
 
     entity = "project"
@@ -272,17 +560,72 @@ class Project(_Entity):
     deletion_options_cls = "ProjectDeletionOptions"
 
     def get_experiments(self, **kwargs: Any) -> Any:
-        return self.__dict__["openbis"].get_experiments(project=self.identifier, **kwargs)
+        return self._client().get_experiments(project=self.identifier, **kwargs)
 
     get_collections = get_experiments
 
     def get_samples(self, **kwargs: Any) -> Any:
-        return self.__dict__["openbis"].get_samples(project=self.identifier, **kwargs)
+        return self._client().get_samples(project=self.identifier, **kwargs)
 
     get_objects = get_samples
 
+    @staticmethod
+    def search(
+        client: Openbis,
+        space: Any = None,
+        code: Any = None,
+        start_with: int | None = None,
+        count: int | None = None,
+    ) -> Things[Project]:
+        """Search projects, returning ``Things[Project]``.
 
-class Space(_Entity):
+        :param space: space code, or a ``Space``; omit to search everywhere.
+        :param code: project code.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        """
+        criteria = search.build_project_criteria(code=code, space=space)
+        fetch_options = dto.ProjectFetchOptions()
+        fetch_options.withSpace()
+        fetch_options.withRegistrator()
+        _paginate(fetch_options, start_with, count)
+        result = client.v3.searchProjects(criteria, fetch_options)
+        return client.things("project", result, None, None, start_with, count)
+
+    @staticmethod
+    def get_one(client: Openbis, projectId: Any, only_data: bool = False, **kwargs: Any) -> Any:
+        """One project.
+
+        :param projectId: ``/SPACE/CODE`` identifier, or a bare code.
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises LLPybisError: if nothing matches.
+        """
+        text = text_of(projectId)
+        if isinstance(text, str) and text.startswith("/"):
+            parts = [p for p in text.split("/") if p]
+            found = client.get_projects(space=parts[0], code=parts[-1])
+        else:
+            found = client.get_projects(code=text)
+        return _single(found, only_data, "project", projectId)
+
+    @staticmethod
+    def new(
+        client: Openbis, space: Any, code: Any, description: str | None = None, **kwargs: Any
+    ) -> Project:
+        """An unsaved project; ``save()`` creates it.
+
+        :param space: space code, or a ``Space``.
+        :param code: the project's code.
+        :param description: free-text description.
+        """
+        return Project(client, code=code, space=space, description=description, **kwargs)
+
+    @classmethod
+    def facade_methods(cls) -> dict[str, Any]:
+        return {"get_projects": cls.search, "get_project": cls.get_one, "new_project": cls.new}
+
+
+class Space(_Entity, dto.Space):
     """A space: the top-level container, and the unit authorization is granted on."""
 
     entity = "space"
@@ -295,17 +638,61 @@ class Space(_Entity):
     deletion_options_cls = "SpaceDeletionOptions"
 
     def get_projects(self, **kwargs: Any) -> Any:
-        return self.__dict__["openbis"].get_projects(space=self.code, **kwargs)
+        return self._client().get_projects(space=self.code, **kwargs)
 
     def get_samples(self, **kwargs: Any) -> Any:
-        return self.__dict__["openbis"].get_samples(space=self.code, **kwargs)
+        return self._client().get_samples(space=self.code, **kwargs)
 
     get_objects = get_samples
 
+    @staticmethod
+    def search(
+        client: Openbis, code: Any = None, start_with: int | None = None,
+        count: int | None = None, **kwargs: Any,
+    ) -> Things[Space]:
+        """Search spaces, returning ``Things[Space]``.
 
-class DataSet(_Entity):
+        :param code: space code; omit for all spaces.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        """
+        criteria = dto.SpaceSearchCriteria()
+        if code is not None:
+            criteria.withCode().thatEquals(text_of(code))
+        fetch_options = dto.SpaceFetchOptions()
+        fetch_options.withRegistrator()
+        _paginate(fetch_options, start_with, count)
+        result = client.v3.searchSpaces(criteria, fetch_options)
+        return client.things("space", result, None, None, start_with, count)
+
+    @staticmethod
+    def get_one(client: Openbis, code: Any, only_data: bool = False, **kwargs: Any) -> Any:
+        """One space by code.
+
+        :param code: the space code.
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises LLPybisError: if the space does not exist.
+        """
+        found = client.get_spaces(code=text_of(code))
+        return _single(found, only_data, "space", code)
+
+    @staticmethod
+    def new(client: Openbis, **kwargs: Any) -> Space:
+        """An unsaved space; ``save()`` creates it.
+
+        Takes ``code`` and optionally ``description`` as keyword arguments.
+        """
+        return Space(client, **kwargs)
+
+    @classmethod
+    def facade_methods(cls) -> dict[str, Any]:
+        return {"get_spaces": cls.search, "get_space": cls.get_one, "new_space": cls.new}
+
+
+class DataSet(_Entity, dto.DataSet):
     """A data set. Content queued by ``new_dataset`` is uploaded once the data set exists."""
 
+    type_getter = "get_dataset_type"
     entity = "dataSet"
     creation_cls = "DataSetCreation"
     update_cls = "DataSetUpdate"
@@ -318,18 +705,75 @@ class DataSet(_Entity):
         "parents": "parentIds",
         "children": "childIds",
         "components": "componentIds",
-        "container": "containerId",
+        "container": "containerIds",
         "tags": "tagIds",
     }
 
+    relation_searches = {"parents": "withChildren", "children": "withParents"}
+
+    def _relation(self, field: str) -> Any:
+        return super()._relation("containers" if field == "container" else field)
+
     def _set_update_id(self, update: Any) -> None:
-        update.setDataSetId(dto.DataSetPermId(permId=_code_of(self.permId)))
+        update.setDataSetId(dto.DataSetPermId(permId=text_of(self.permId)))
 
     def save(self) -> "DataSet":
-        was_new = self.is_new
+        """Create or update, as pybis does.
+
+        A new ``PHYSICAL`` data set uploads its files to the DSS session workspace and registers
+        them with ``createUploadedDataSet``, unless ``afs=True`` put it in the AFS file store.
+        A ``CONTAINER`` or ``LINK`` one holds no files and is created on the AS.
+        """
+        if not self.is_new:
+            super().save()
+            return self
+        fields = self.__dict__
+        if fields.get("sample") is None and fields.get("experiment") is None:
+            raise LLPybisError("A DataSet must be either connected to a Sample or an Experiment")
+        kind = text_of(fields.get("dataSetKind")) or "PHYSICAL"
+        files = fields.get("_pending_files") or []
+        if kind == "PHYSICAL" and not fields.get("afsData"):
+            return self._create_uploaded(files)
+        if kind != "PHYSICAL":
+            if files:
+                raise LLPybisError("DataSets of kind CONTAINER or LINK cannot contain data")
+            if fields.get("code") is None:
+                self.autoGeneratedCode = True
+            self.dataStore = dss_data_store(self._client())
         super().save()
-        if was_new:
-            self._upload_pending()
+        self._upload_pending()
+        return self
+
+    def _create_uploaded(self, files: list[Path]) -> "DataSet":
+        missing = self.p.mandatory_missing()
+        if missing:
+            raise LLPybisError(
+                f"Mandatory propert{'y' if len(missing) == 1 else 'ies'} "
+                f"{', '.join(missing)} must not be empty"
+            )
+        client = self._client()
+        upload_id = upload_to_session_workspace(client, files)
+        type_code = str(text_of(self.__dict__.get("type")))
+        if type_code.startswith("$"):
+            type_code = type_code[1:]
+        parents = self.a.pending_edits().get("parents") or {"set": [], "add": []}
+        creation = dto.UploadedDataSetCreation(
+            typeId=dto.EntityTypePermId(permId=type_code, entityKind=dto.EntityKind.DATA_SET),
+            properties=self.p.all_nonempty(),
+            parentIds=[self._to_id(p) for p in parents["set"] + parents["add"]],
+            uploadId=upload_id,
+        )
+        fields = self.__dict__
+        if fields.get("experiment") is not None:
+            creation.setExperimentId(_as_id("experiment", fields["experiment"]))
+        if fields.get("sample") is not None:
+            creation.setSampleId(_as_id("sample", fields["sample"]))
+        perm_id = client.dss.createUploadedDataSet(creation)
+        self.a.clear_edits()
+        self.p.mark_clean()
+        fields["_dirty"] = set()
+        fields.pop("_pending_files", None)
+        self._reload(perm_id)
         return self
 
     def _upload_pending(self) -> None:
@@ -337,8 +781,8 @@ class DataSet(_Entity):
         pending = self.__dict__.pop("_pending_files", None)
         if not pending:
             return
-        owner = _code_of(self.permId)
-        afs = self.__dict__["openbis"].afs
+        owner = text_of(self.permId)
+        afs = self._client().afs
         for path in pending:
             if path.is_dir():
                 for child in sorted(p for p in path.rglob("*") if p.is_file()):
@@ -346,21 +790,130 @@ class DataSet(_Entity):
             else:
                 afs.write(owner, path.name, path.read_bytes())
 
+    @staticmethod
+    def search(  # noqa: PLR0913 - each is one pybis search dimension
+        client: Openbis,
+        permId: Any = None,
+        code: Any = None,
+        type: Any = None,
+        withParents: Any = None,
+        withChildren: Any = None,
+        start_with: int | None = None,
+        count: int | None = None,
+        kind: Any = None,
+        status: Any = None,
+        sample: Any = None,
+        experiment: Any = None,
+        collection: Any = None,
+        project: Any = None,
+        space: Any = None,
+        tags: Any = None,
+        attrs: Sequence[str] | None = None,
+        props: Sequence[str] | None = None,
+        where: dict[str, Any] | None = None,
+        **properties: Any,
+    ) -> Things[DataSet]:
+        """Search data sets, returning ``Things[DataSet]``.
 
-def _code_of(value: Any) -> Any:
-    """Unwrap an id DTO, entity or plain value down to its string form."""
-    if value is None or isinstance(value, str):
-        return value
-    for attr in ("permId", "identifier", "code"):
-        inner = getattr(value, attr, None)
-        if inner is None:
-            continue
-        return _code_of(inner) if not isinstance(inner, str) else inner
-    if isinstance(value, dict):
-        for attr in ("permId", "identifier", "code"):
-            if value.get(attr):
-                return value[attr]
-    return value
+        :param code: data-set code or permId.
+        :param type: data-set-type code or a type object.
+        :param sample: owning sample — code, identifier, permId or a ``Sample``.
+        :param experiment: owning experiment.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param space: space code, or a ``Space``.
+        :param tags: one tag code or a list.
+        :param status: archiving status, e.g. ``"AVAILABLE"`` or ``"ARCHIVED"``.
+        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
+            the same.
+
+        :param attrs: extra attribute columns for ``.df``.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        """
+        if kind is not None:
+            # DataSetSearchCriteria has no kind criterion; ignoring it would widen the search.
+            raise LLPybisError("get_datasets(kind=...) is not supported: openBIS cannot search by it")
+        criteria = search.build_dataset_criteria(
+            code=code, permId=permId, type=type, space=space, project=project,
+            experiment=experiment if experiment is not None else collection,
+            sample=sample, tags=tags, status=status,
+            withParents=withParents, withChildren=withChildren,
+            properties={**(where or {}), **properties},
+        )
+        fetch_options = dto.DataSetFetchOptions()
+        fetch_options.withType()
+        fetch_options.withProperties()
+        fetch_options.withSample()
+        fetch_options.withExperiment()
+        _fetch_relations(fetch_options, DATASET_RELATIONS, attrs)
+        _paginate(fetch_options, start_with, count)
+        result = client.v3.searchDataSets(criteria, fetch_options)
+        return client.things("dataSet", result, attrs, props, start_with, count)
+
+    @staticmethod
+    def get_one(client: Openbis, permIds: Any, only_data: bool = False, **kwargs: Any) -> Any:
+        """One data set by permId.
+
+        :param permIds: the data set's permanent id.
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises LLPybisError: if nothing matches.
+        """
+        found = client.get_datasets(
+            permId=text_of(permIds), count=1, attrs=list(DATASET_RELATIONS)
+        )
+        return _single(found, only_data, "dataSet", permIds)
+
+    @staticmethod
+    def new(
+        client: Openbis,
+        type: Any = None,
+        kind: str = "PHYSICAL",
+        files: Any = None,
+        file: Any = None,
+        props: dict[str, Any] | None = None,
+        folder: Any = None,
+        afs: bool = False,
+        **kwargs: Any,
+    ) -> DataSet:
+        """An unsaved data set; ``save()`` creates it and uploads any files.
+
+        :param type: data-set-type code or a type object.
+        :param kind: ``"PHYSICAL"`` (default), ``"CONTAINER"`` or ``"LINK"``. A
+            ``CONTAINER`` holds no files of its own.
+        :param file: one path to upload.
+        :param files: several paths to upload.
+        :param folder: a directory whose contents are uploaded.
+        :param props: ``{code: value}`` set before saving.
+        :param afs: store the files in the AFS file store instead of uploading them to the
+            DSS, as pybis does.
+        :raises LLPybisError: without a ``type``, or if ``kind="CONTAINER"`` is given files.
+
+        Owner and other attributes go as keyword arguments: ``sample``, ``experiment``,
+        ``parents``, ``code``.
+        """
+        if type is None:
+            raise LLPybisError("Please provide a dataSet type")
+        if kind == "CONTAINER" and (files or file):
+            raise LLPybisError("A CONTAINER data set holds no files")
+
+        paths = [Path(p) for p in (files or ([file] if file else []))]
+        if folder is not None:
+            paths.append(Path(folder))
+
+        entity = DataSet(client, type_=client.get_dataset_type(text_of(type)), props=props,
+                         **kwargs)
+        entity.a.dataSetKind = kind
+        entity.a.afsData = afs
+        entity.__dict__["_pending_files"] = paths
+        return entity
+
+    @classmethod
+    def facade_methods(cls) -> dict[str, Any]:
+        return {
+            "get_datasets": cls.search, "get_dataset": cls.get_one, "new_dataset": cls.new,
+        }
 
 
 def _identifier_dto(entity: str, text: str) -> Any:
@@ -371,3 +924,67 @@ def _identifier_dto(entity: str, text: str) -> Any:
     }
     cls = mapping.get(entity)
     return getattr(dto, cls)(identifier=text) if cls else text
+
+
+def _single(found: Things[Any], only_data: bool, entity: str, wanted: Any) -> Any:
+    """The one match; ``only_data`` is accepted for pybis, the entity *is* the data."""
+    if len(found) == 0:
+        raise LLPybisError(f"No such {entity}: {wanted}")
+    return found[0]
+
+
+def _single_lookup(value: Any, by_identifier: bool = False) -> dict[str, Any]:
+    """pybis accepts a code, an identifier or a permId in the same argument.
+
+    ``by_identifier`` keeps a ``/SPACE/PROJECT/CODE`` whole, for searches that can match it;
+    otherwise only its code is matched.
+    """
+    text = text_of(value)
+    if not isinstance(text, str):
+        return {"code": text}
+    if text.startswith("/"):
+        return {"code": text if by_identifier else text.rsplit("/", 1)[-1].split(":")[-1]}
+    if "-" in text and text[0].isdigit():
+        return {"permId": text}
+    return {"code": text}
+
+
+def _paginate(fetch_options: Any, start_with: int | None, count: int | None) -> None:
+    if start_with is not None:
+        fetch_options.setFrom(start_with)
+    if count is not None:
+        fetch_options.setCount(count)
+
+
+def _sample_fetch_options(
+    attrs: Sequence[str] | None, props: Sequence[str] | None,
+    start_with: int | None, count: int | None,
+) -> Any:
+    fetch_options = dto.SampleFetchOptions()
+    fetch_options.withType()
+    fetch_options.withSpace()
+    fetch_options.withProject()
+    fetch_options.withExperiment()
+    fetch_options.withProperties()
+    fetch_options.withRegistrator()
+    fetch_options.withModifier()
+    fetch_options.withTags()
+    _fetch_relations(fetch_options, RELATIONS, attrs)
+    _paginate(fetch_options, start_with, count)
+    return fetch_options
+
+
+def _fetch_relations(
+    fetch_options: Any, relations: Sequence[str], attrs: Sequence[str] | None
+) -> None:
+    """Fetch the relations named in ``attrs``; the rest are read on demand."""
+    for relation in relations:
+        if relation in (attrs or ()):
+            getattr(fetch_options, f"with{relation[0].upper()}{relation[1:]}")()
+
+
+def _objects(value: Any) -> list[Any]:
+    """A relation field as a list: a container is one entity, the others lists."""
+    if value is None:
+        return []
+    return [value] if isinstance(value, DtoBase) else list(value)

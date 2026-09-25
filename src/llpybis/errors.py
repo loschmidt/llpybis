@@ -11,6 +11,8 @@ class LLPybisError(ValueError):
     caller while still allowing ``except LLPybisError`` for new code.
     """
 
+class EntityNotFoundError(LLPybisError):
+    """An error raised when a resource is not found."""
 
 class ConnectionFailed(LLPybisError):
     """The openBIS server could not be reached."""

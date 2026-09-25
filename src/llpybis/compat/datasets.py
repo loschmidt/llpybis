@@ -11,79 +11,22 @@ storage backends, and the distinction matters:
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from .._generated import dto
+from ..dto_base import is_id, text_of
 from ..errors import LLPybisError
-
-if TYPE_CHECKING:
-    from .entities import DataSet
-
-
-def _text(value: Any) -> str:
-    for attr in ("permId", "identifier", "techId", "code"):
-        inner = getattr(value, attr, None)
-        if inner is not None:
-            return _text(inner) if not isinstance(inner, (str, int)) else str(inner)
-    return str(value)
 
 
 class DataSetMixin:
-    """``new_dataset``, file search, attachments and content copies."""
+    """File search, attachments and content copies."""
 
     v3: Any
     dss: Any
     afs: Any
 
     if TYPE_CHECKING:
-        def get_dataset_type(self, *args: Any, **kwargs: Any) -> Any: ...
         def get_dataset(self, *args: Any, **kwargs: Any) -> Any: ...
-
-    # -- data sets -------------------------------------------------------------
-
-    def new_dataset(
-        self,
-        type: Any = None,
-        kind: str = "PHYSICAL",
-        files: Any = None,
-        file: Any = None,
-        props: dict[str, Any] | None = None,
-        folder: Any = None,
-        afs: bool = True,
-        **kwargs: Any,
-    ) -> "DataSet":
-        """An unsaved data set; ``save()`` creates it and uploads any files.
-
-        :param type: data-set-type code or a type object.
-        :param kind: ``"PHYSICAL"`` (default), ``"CONTAINER"`` or ``"LINK"``. A
-            ``CONTAINER`` holds no files of its own.
-        :param file: one path to upload.
-        :param files: several paths to upload.
-        :param folder: a directory whose contents are uploaded.
-        :param props: ``{code: value}`` set before saving.
-        :param afs: upload to the AFS file store (default). ``False`` uses the legacy
-            DSS, which needs a data store server.
-        :raises LLPybisError: if ``kind="CONTAINER"`` is given files.
-
-        Owner and other attributes go as keyword arguments: ``sample``, ``experiment``,
-        ``parents``, ``code``.
-        """
-        from .entities import DataSet
-
-        if kind == "CONTAINER" and (files or file):
-            raise LLPybisError("A CONTAINER data set holds no files")
-
-        paths = [Path(p) for p in (files or ([file] if file else []))]
-        if folder is not None:
-            paths.append(Path(folder))
-
-        entity = DataSet(self, type_=self.get_dataset_type(_text(type)) if type else None,
-                         props=props, **kwargs)
-        entity.a.dataSetKind = kind
-        entity.a.afsData = afs
-        entity.__dict__["_pending_files"] = paths
-        return entity
 
     def search_files(self, data_set_id: Any, dss_code: str | None = None) -> Any:
         """Files of a **DSS-backed** data set.
@@ -93,7 +36,7 @@ class DataSetMixin:
         other's files returns nothing rather than failing.
         """
         criteria = dto.DataSetFileSearchCriteria()
-        criteria.withDataSet().withPermId().thatEquals(_text(data_set_id))
+        criteria.withDataSet().withPermId().thatEquals(text_of(data_set_id))
         return self.dss.searchFiles(criteria, dto.DataSetFileFetchOptions())
 
     # -- attachments -----------------------------------------------------------
@@ -127,23 +70,23 @@ class DataSetMixin:
         copy.setPath(path)
         copy.setGitCommitHash(commit_id)
         copy.setGitRepositoryId(repository_id)
-        copy.setExternalDmsId(dto.ExternalDmsPermId(permId=_text(edms_id)))
+        copy.setExternalDmsId(dto.ExternalDmsPermId(permId=text_of(edms_id)))
 
         update = dto.DataSetUpdate()
-        update.setDataSetId(dto.DataSetPermId(permId=_text(data_set_id)))
+        update.setDataSetId(dto.DataSetPermId(permId=text_of(data_set_id)))
         linked = dto.LinkedDataUpdate()
         linked._field_update_list("contentCopies").add([copy])
         update._field_update("linkedData").setValue(linked)
         self.v3.updateDataSets([update])
-        return self.get_dataset(_text(data_set_id))
+        return self.get_dataset(text_of(data_set_id))
 
     def delete_content_copy(self, data_set_id: Any, content_copy: Any) -> None:
         """Remove one content copy from a link data set."""
-        copy_id = content_copy if hasattr(content_copy, "JSON_TYPE") else dto.ContentCopyPermId(
-            permId=_text(content_copy)
+        copy_id = content_copy if is_id(content_copy) else dto.ContentCopyPermId(
+            permId=text_of(content_copy)
         )
         update = dto.DataSetUpdate()
-        update.setDataSetId(dto.DataSetPermId(permId=_text(data_set_id)))
+        update.setDataSetId(dto.DataSetPermId(permId=text_of(data_set_id)))
         linked = dto.LinkedDataUpdate()
         linked._field_update_list("contentCopies").remove([copy_id])
         update._field_update("linkedData").setValue(linked)
@@ -169,34 +112,34 @@ class DataSetMixin:
             raise LLPybisError("A git data set needs a sample or an experiment")
 
         creation = dto.DataSetCreation()
-        creation.setTypeId(dto.EntityTypePermId(permId=_text(data_set_type)))
+        creation.setTypeId(dto.EntityTypePermId(permId=text_of(data_set_type)))
         creation.setDataSetKind(dto.DataSetKind.LINK)
         creation.setAutoGeneratedCode(data_set_code is None)
         if data_set_code is not None:
             creation.setCode(data_set_code)
         if sample is not None:
-            creation.setSampleId(dto.SamplePermId(permId=_text(sample)))
+            creation.setSampleId(dto.SamplePermId(permId=text_of(sample)))
         if experiment is not None:
-            creation.setExperimentId(dto.ExperimentPermId(permId=_text(experiment)))
+            creation.setExperimentId(dto.ExperimentPermId(permId=text_of(experiment)))
         if properties:
             creation.setProperties(properties)
         if parents:
             creation.setParentIds(
-                [dto.DataSetPermId(permId=_text(p)) for p in parents]
+                [dto.DataSetPermId(permId=text_of(p)) for p in parents]
             )
 
         copy = dto.ContentCopyCreation()
         copy.setPath(path)
         copy.setGitCommitHash(commit_id)
         copy.setGitRepositoryId(repository_id)
-        copy.setExternalDmsId(dto.ExternalDmsPermId(permId=_text(dms)))
+        copy.setExternalDmsId(dto.ExternalDmsPermId(permId=text_of(dms)))
 
         linked = dto.LinkedDataCreation()
         linked.setContentCopies([copy])
         creation.setLinkedData(linked)
 
         perm_id = self.v3.createDataSets([creation])[0]
-        return self.get_dataset(_text(perm_id))
+        return self.get_dataset(text_of(perm_id))
 
 
 class Transaction:

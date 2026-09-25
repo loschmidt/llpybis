@@ -12,16 +12,29 @@ that stubgen already does.
 The element type of a returned ``Things`` comes from the annotation in ``facade.py``
 (``-> Things[Sample]``); stubgen copies it through, so there is nothing to configure here.
 
+The table-driven plural getters (``get_tags``, ``get_persons``, ...) set their element type by
+mutating ``__annotations__`` at runtime rather than writing it in source (see
+``generated_getters._make_plural``) — ``stubgen --inspect-mode`` reads the live annotation but
+drops a parameterized generic's type argument when rendering it, emitting bare ``Things``.
+``_unbare_things`` restores ``Things[Any]`` so the stub still satisfies ``disallow_any_generics``;
+the element type itself is correct at runtime and visible to ``get_x``/``new_x``, which return the
+concrete wrapper class directly rather than through a generic.
+
 Run with ``python -m llpybis.compat._stubgen``; ``test_compat_registry`` fails if the checked-in
 file is out of date.
 """
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+#: A runtime-mutated annotation is rendered by its fully-qualified name, unlike a source-written
+#: one (``Things[Sample]``), which keeps the module's short import alias.
+_BARE_THINGS_RETURN = re.compile(r"-> (?:[\w.]*\.)?Things:")
 
 MODULE = "llpybis.compat.facade"
 
@@ -63,7 +76,8 @@ def render() -> str:
             capture_output=True,
         )
         produced = Path(out).joinpath(*MODULE.split(".")).with_suffix(".pyi")
-        return BANNER + produced.read_text(encoding="utf-8")
+        text = produced.read_text(encoding="utf-8")
+        return BANNER + _BARE_THINGS_RETURN.sub("-> Things[Any]:", text)
 
 
 def stub_path() -> Path:

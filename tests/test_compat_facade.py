@@ -112,7 +112,7 @@ def test_aliases_point_at_the_same_functions():
 
 
 def test_single_lookup_routes_permid_and_code():
-    from llpybis.compat.facade import _single_lookup
+    from llpybis.compat.entities import _single_lookup
 
     assert _single_lookup("HIER_1") == {"code": "HIER_1"}
     assert _single_lookup("20260101123456789-1") == {"permId": "20260101123456789-1"}

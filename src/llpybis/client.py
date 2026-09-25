@@ -6,9 +6,11 @@ import logging
 from typing import Any
 
 from ._generated.facade import GeneratedApplicationServerApi, GeneratedDataStoreServerApi
+from .dto_base import DtoBase
 from .errors import LLPybisError, NotLoggedIn, TransactionError
-from .transaction import APPLICATION_SERVER_PARTICIPANT, AFS_SERVER_PARTICIPANT, Transaction
+from .transaction import APPLICATION_SERVER_PARTICIPANT, Transaction
 from .transport import AS_PATH, DSS_PATH, Transport
+from .typeinfo import class_for
 
 logger = logging.getLogger(__name__)
 
@@ -68,14 +70,18 @@ class Openbis:
         dss_url: str | None = None,
         afs_url: str | None = None,
     ) -> None:
-        self.transport = Transport(url, verify_certificates=verify_certificates, timeout=timeout)
+        self.transport = Transport(
+            url, verify_certificates=verify_certificates, timeout=timeout, client=self
+        )
         self.token: str | None = token
         self._interactive_session_key: str | None = None
         self._transaction: Transaction | None = None
 
         self.v3 = ApplicationServerApi(self, AS_PATH)
         self._dss_transport = (
-            Transport(dss_url, verify_certificates=verify_certificates, timeout=timeout)
+            Transport(
+                dss_url, verify_certificates=verify_certificates, timeout=timeout, client=self
+            )
             if dss_url
             else None
         )
@@ -194,6 +200,10 @@ class Openbis:
         return self._afs
 
     # -- misc ------------------------------------------------------------------
+
+    def dto_class_for(self, json_type: str) -> type[DtoBase] | None:
+        """The class a response object of this wire ``@type`` is rebuilt as."""
+        return class_for(json_type)
 
     def get_server_information(self) -> Any:
         """The server's own description: version, capabilities and configured limits.

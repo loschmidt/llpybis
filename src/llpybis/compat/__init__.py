@@ -15,6 +15,7 @@ from .entity_types import (
     EntityType,
     ExperimentType,
     ObjectType,
+    PropertyAssignment,
     SampleType,
 )
 from .entities import (
@@ -45,6 +46,7 @@ __all__ = [
     "OpenBisObject",
     "Openbis",
     "Project",
+    "PropertyAssignment",
     "PropertyHolder",
     "PropertyTypeInfo",
     "Sample",

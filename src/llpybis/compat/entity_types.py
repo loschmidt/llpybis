@@ -1,9 +1,8 @@
-"""Wrappers for entity types — ``SampleType``, ``ExperimentType``, ``DataSetType``.
+"""Entity types — ``SampleType``, ``ExperimentType``, ``DataSetType`` — and their
+``PropertyAssignment``.
 
-A type getter used to hand back a raw generated DTO, which carries ``getCode()`` but none of the
-pybis surface: ``.code``, ``.save()``, ``.delete()`` or the property-assignment editing that
-schema definitions rely on. These wrappers supply that, reusing the same attribute and property
-holders as the other entities.
+Each subclasses its generated DTO and adds the pybis surface: ``.save()``, ``.delete()`` and the
+property-assignment editing that schema definitions rely on.
 """
 
 from __future__ import annotations
@@ -11,6 +10,7 @@ from __future__ import annotations
 from typing import Any, ClassVar
 
 from .._generated import dto
+from ..dto_base import is_id
 from ..errors import LLPybisError
 from .base import OpenBisObject
 
@@ -26,28 +26,66 @@ class EntityType(OpenBisObject):
     delete_method: ClassVar[str] = ""
     deletion_options_cls: ClassVar[str] = ""
     getter: ClassVar[str] = ""
-
-    def _api(self) -> Any:
-        client = self.__dict__["openbis"]
-        if client is None:
-            raise LLPybisError(f"{type(self).__name__} is not attached to an Openbis connection")
-        return getattr(client, "v3", client)
+    #: pybis attribute names this kind of type lets you create and change
+    editable: ClassVar[tuple[str, ...]] = ("description", "validationPlugin", "metaData")
 
     # -- persistence -----------------------------------------------------------
 
     def save(self) -> "EntityType":
+        """Create the type, or send the attributes changed since it was loaded.
+
+        Only changes are sent: a loaded type also carries read-only fields (registrator,
+        modification date, property assignments), and ``metaData`` is updated key by key, so
+        another client's keys are left alone.
+        """
+        rejected = self._changed_attrs() - set(self.editable) - ({"code"} if self.is_new else set())
+        if rejected:
+            raise LLPybisError(
+                f"{', '.join(sorted(rejected))} cannot be changed on a {self.entity}; "
+                f"editable: {', '.join(self.editable)}"
+            )
         attrs = self.a.all()
         if self.is_new:
             creation = getattr(dto, self.creation_cls)()
-            _assign(creation, attrs)
+            creation.setCode(attrs.get("code"))
+            for name in self.editable:
+                value = attrs.get(name)
+                if value is not None:
+                    _set_attribute(creation, name, value)
             getattr(self._api(), self.create_method)([creation])
         else:
             update = getattr(dto, self.update_cls)()
             update.setTypeId(dto.EntityTypePermId(permId=str(attrs.get("code"))))
-            _assign(update, {k: v for k, v in attrs.items() if k not in ("code", "permId")})
-            getattr(self._api(), self.update_method)([update])
+            changed = False
+            loaded = self.__dict__.get("_loaded", {})
+            for name in self.editable:
+                value, before = attrs.get(name), loaded.get(name)
+                if name == "metaData":
+                    changed |= _update_metadata(update, before or {}, value or {})
+                elif _comparable(value) != _comparable(before):
+                    _set_attribute(update, name, value)
+                    changed = True
+            if changed:
+                getattr(self._api(), self.update_method)([update])
+        self.__dict__["_dirty"] = set()
         self._reload()
         return self
+
+    def _set_data(self, data: Any) -> None:
+        super()._set_data(data)
+        self._on_load()
+
+    def _on_load(self) -> None:
+        """Snapshot the editable attributes, so ``save()`` sends only what changed since."""
+        state = self.__dict__
+        if state.get("metaData") is None:
+            # pybis callers assign into it — ``ot.metaData[key] = value`` — so it must exist.
+            state["metaData"] = {}
+        state["_loaded"] = {
+            name: dict(value) if isinstance(value, dict) else value
+            for name, value in state.items()
+            if name in self.editable
+        }
 
     def delete(self, reason: str, permanently: bool = False) -> None:
         options = getattr(dto, self.deletion_options_cls)()
@@ -58,36 +96,34 @@ class EntityType(OpenBisObject):
 
     def _reload(self) -> None:
         """Re-read this type after a change, dropping the now-stale cached copy."""
-        client = self.__dict__["openbis"]
+        client = self._client()
         clear = getattr(client, "clear_cache", None)
         if clear is not None:
             clear(self.entity.removesuffix("Type"))
         try:
-            fresh = getattr(client, self.getter)(self.code)
+            fresh = getattr(client, self.getter)(self.__dict__.get("code"))
         except LLPybisError:
             return
-        data = getattr(fresh, "data", fresh)
-        if data is not None:
-            self._set_data(data)
+        if fresh is not None and fresh is not self:
+            self._set_data(fresh)
 
     # -- property assignments --------------------------------------------------
 
     @property
     def property_assignments(self) -> list[Any]:
-        return list(self.a.all().get("propertyAssignments") or [])
+        return list(self.__dict__.get("propertyAssignments") or [])
 
     def get_property_assignments(self) -> Any:
-        """The type's property assignments, as pybis returns them.
-
-        Each entry's ``data`` carries the property code, data type and plugin name flattened up
-        from the nested ``propertyType`` — that is the shape callers read.
-        """
+        """The type's property assignments, as ``Things[PropertyAssignment]``."""
         from .things import Things
 
-        objects = [PropertyAssignmentEntry(self.__dict__["openbis"], data=_flatten(assignment))
-                   for assignment in self.property_assignments]
+        client = self.openbis
+        objects = [
+            a if isinstance(a, PropertyAssignment) else PropertyAssignment(client, data=a)
+            for a in self.property_assignments
+        ]
         return Things(
-            openbis_obj=self.__dict__["openbis"],
+            openbis_obj=client,
             entity="propertyType",
             objects=objects,
             identifier_name="propertyType",
@@ -138,7 +174,7 @@ class EntityType(OpenBisObject):
         self._reload()
 
 
-class SampleType(EntityType):
+class SampleType(EntityType, dto.SampleType):
     entity = "sampleType"
     creation_cls = "SampleTypeCreation"
     update_cls = "SampleTypeUpdate"
@@ -147,13 +183,16 @@ class SampleType(EntityType):
     delete_method = "deleteSampleTypes"
     deletion_options_cls = "SampleTypeDeletionOptions"
     getter = "get_sample_type"
+    editable = ("description", "validationPlugin", "metaData", "generatedCodePrefix",
+                "autoGeneratedCode", "subcodeUnique", "listable", "showContainer", "showParents",
+                "showParentMetadata")
 
 
 #: ELN terminology
 ObjectType = SampleType
 
 
-class ExperimentType(EntityType):
+class ExperimentType(EntityType, dto.ExperimentType):
     entity = "experimentType"
     creation_cls = "ExperimentTypeCreation"
     update_cls = "ExperimentTypeUpdate"
@@ -167,7 +206,7 @@ class ExperimentType(EntityType):
 CollectionType = ExperimentType
 
 
-class DataSetType(EntityType):
+class DataSetType(EntityType, dto.DataSetType):
     entity = "dataSetType"
     creation_cls = "DataSetTypeCreation"
     update_cls = "DataSetTypeUpdate"
@@ -176,28 +215,58 @@ class DataSetType(EntityType):
     delete_method = "deleteDataSetTypes"
     deletion_options_cls = "DataSetTypeDeletionOptions"
     getter = "get_dataset_type"
+    editable = ("description", "validationPlugin", "metaData", "mainDataSetPattern",
+                "mainDataSetPath", "disallowDeletion")
 
 
-#: kind -> wrapper, for the facade's type getters
-CLASSES: dict[str, type[EntityType]] = {
-    "sample": SampleType,
-    "experiment": ExperimentType,
-    "dataSet": DataSetType,
-}
+def _set_attribute(target: Any, name: str, value: Any) -> None:
+    """Set one pybis-named attribute on a creation or update DTO."""
+    if name == "validationPlugin":
+        target.setValidationPluginId(
+            dto.PluginPermId(permId=_plugin_name(value)) if value is not None else None
+        )
+    elif name == "metaData":
+        target.setMetaData(dict(value))
+    else:
+        getattr(target, f"set{name[:1].upper()}{name[1:]}")(value)
 
 
-def _assign(target: Any, attrs: dict[str, Any]) -> None:
-    for name, value in attrs.items():
-        if value is None or name.startswith("_"):
-            continue
-        setter = getattr(target, f"set{name[:1].upper()}{name[1:]}", None)
-        if setter is not None:
-            setter(value)
+def _update_metadata(update: Any, before: dict[str, Any], after: dict[str, Any]) -> bool:
+    """Put changed and new keys, remove dropped ones. Whether anything changed."""
+    metadata = update.getMetaData()
+    changed = False
+    for key, value in after.items():
+        if before.get(key) != value:
+            metadata.put(key, value)
+            changed = True
+    removed = [key for key in before if key not in after]
+    if removed:
+        metadata.remove(removed)
+        changed = True
+    return changed
+
+
+def _plugin_name(value: Any) -> str:
+    """A plugin given as its name, a Plugin wrapper or DTO, or a plugin id."""
+    if isinstance(value, str):
+        return value
+    for attr in ("name", "permId"):
+        inner = getattr(value, attr, None)
+        if inner is not None:
+            return str(inner)
+    return str(value)
+
+
+def _comparable(value: Any) -> Any:
+    """What a changed-check compares: a loaded plugin arrives as an object, a new one as a name."""
+    if value is None or isinstance(value, (str, bool, int, float)):
+        return value
+    return _plugin_name(value)
 
 
 def _assignment_id(code: Any) -> Any:
     """A property assignment is removed by its property-type id."""
-    if hasattr(code, "JSON_TYPE"):
+    if is_id(code):
         return code
     return dto.PropertyTypePermId(permId=str(code))
 
@@ -210,24 +279,25 @@ _ASSIGNMENT_ATTRS = (
 )
 
 
-class PropertyAssignmentEntry(OpenBisObject):
-    """One property assignment on an entity type, as ``get_property_assignments`` returns it.
+class PropertyAssignment(OpenBisObject, dto.PropertyAssignment):
+    """One property assignment on an entity type.
 
-    Named apart from the generated ``PropertyAssignment`` DTO, which is the wire type.
+    pybis lifts ``code`` and ``dataType`` out of the nested ``propertyType``; they are read-only
+    views of it here.
     """
 
     entity = "propertyAssignment"
 
+    @property
+    def code(self) -> Any:
+        return getattr(self.__dict__.get("propertyType"), "code", None)
 
-def _flatten(assignment: Any) -> dict[str, Any]:
-    """Lift ``code`` and ``dataType`` out of the nested propertyType, as pybis does."""
-    data = {name: getattr(assignment, name, None) for name in _ASSIGNMENT_ATTRS}
-    property_type = getattr(assignment, "propertyType", None)
-    data["propertyType"] = property_type
-    if property_type is not None:
-        data["code"] = getattr(property_type, "code", None)
-        data["dataType"] = getattr(property_type, "dataType", None)
-    plugin = getattr(assignment, "plugin", None)
-    if plugin is not None:
-        data["plugin"] = getattr(plugin, "name", plugin)
-    return data
+    @property
+    def dataType(self) -> Any:
+        return getattr(self.__dict__.get("propertyType"), "dataType", None)
+
+
+#: every entity-type class that is also a generated DTO, for the facade's class map
+ENTITY_TYPE_CLASSES: tuple[type[OpenBisObject], ...] = (
+    SampleType, ExperimentType, DataSetType, PropertyAssignment,
+)

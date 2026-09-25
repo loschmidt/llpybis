@@ -64,13 +64,18 @@ class Transaction:
         return self
 
     def execute_operation(
-        self, participant_id: str, method: str, params: list[Any]
+        self, participant_id: str, method: str, params: list[Any], as_objects: bool = True
     ) -> Any:
-        """Run one V3 call inside this transaction instead of sending it directly."""
+        """Run one call inside this transaction instead of sending it directly.
+
+        ``as_objects=False`` returns the decoded JSON as-is — AFS results are strings, booleans
+        and plain maps, not DTOs.
+        """
         return self._client.transport.call(
             TRANSACTION_COORDINATOR_PATH,
             "executeOperation",
             [self.transaction_id, self._client.token, self._key, participant_id, method, params],
+            as_objects=as_objects,
         )
 
     def commit(self) -> None:

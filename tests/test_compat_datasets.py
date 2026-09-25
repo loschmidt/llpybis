@@ -7,7 +7,6 @@ import pytest
 from llpybis._generated import dto
 from llpybis.compat import Openbis
 from llpybis.compat.datasets import Transaction
-from llpybis.compat.registry import FAMILIES
 from llpybis.compat.simple_entities import CLASSES
 from llpybis.errors import LLPybisError
 from llpybis.serialization import serialize
@@ -35,7 +34,7 @@ def test_search_files_targets_the_dss_not_afs():
 def test_container_dataset_rejects_files():
     client = Openbis.__new__(Openbis)
     with pytest.raises(LLPybisError, match="CONTAINER"):
-        client.new_dataset(kind="CONTAINER", file="/tmp/x")
+        client.new_dataset(type="RAW_DATA", kind="CONTAINER", file="/tmp/x")
 
 
 def test_git_data_set_needs_an_owner():
@@ -84,10 +83,20 @@ def test_navigation_delegates_to_the_client_getter():
     assert calls == [("get_samples", {"tags": ["/o/T1"]})]
 
 
-def test_every_declared_navigation_names_a_real_getter():
-    for family in FAMILIES:
-        for method, getter, _keyword in family.navigations:
-            assert hasattr(Openbis, getter), f"{family.singular}.{method} -> {getter}"
+def test_every_navigation_names_a_real_getter():
+    """A navigation delegates to a client getter, so it must exist on the installed facade."""
+    expected = {
+        "tag": {"get_samples": "get_samples", "get_experiments": "get_experiments",
+                "get_owner": "get_person"},
+        "person": {"get_roles": "get_role_assignments", "get_groups": "get_groups"},
+        "group": {"get_persons": "get_persons", "get_roles": "get_role_assignments"},
+        "vocabulary": {"get_terms": "get_terms"},
+    }
+    for singular, methods in expected.items():
+        cls = CLASSES[singular]
+        for method, getter in methods.items():
+            assert hasattr(cls, method), f"{singular}.{method}"
+            assert hasattr(Openbis, getter), f"{singular}.{method} -> {getter}"
 
 
 # -- the transaction shim -----------------------------------------------------

@@ -13,6 +13,7 @@ import re
 from typing import Any, Sequence
 
 from .._generated import dto
+from ..dto_base import text_of
 
 _OPERATOR = re.compile(r"^(?P<op>>=|>|<=|<|==|=)\s*(?P<value>.*)$", re.S)
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -141,15 +142,15 @@ def build_sample_criteria(
     if permId is not None:
         criteria.withPermId().thatEquals(str(permId))
     if type is not None:
-        criteria.withType().withCode().thatEquals(_code_of(type))
+        criteria.withType().withCode().thatEquals(text_of(type))
     if space is not None:
-        criteria.withSpace().withCode().thatEquals(_code_of(space))
+        criteria.withSpace().withCode().thatEquals(text_of(space))
     if project is not None:
         _apply_project(criteria.withProject(), project)
     if experiment is not None:
         _apply_identifier_or_code(criteria.withExperiment(), experiment)
     for tag in _as_list(tags):
-        criteria.withTag().withCode().thatEquals(_code_of(tag))
+        criteria.withTag().withCode().thatEquals(text_of(tag))
     if withParents is not None:
         _apply_identifier_or_code(criteria.withParents(), withParents)
     if withChildren is not None:
@@ -176,13 +177,13 @@ def build_experiment_criteria(
     if permId is not None:
         criteria.withPermId().thatEquals(str(permId))
     if type is not None:
-        criteria.withType().withCode().thatEquals(_code_of(type))
+        criteria.withType().withCode().thatEquals(text_of(type))
     if space is not None:
-        criteria.withProject().withSpace().withCode().thatEquals(_code_of(space))
+        criteria.withProject().withSpace().withCode().thatEquals(text_of(space))
     if project is not None:
         _apply_project(criteria.withProject(), project)
     for tag in _as_list(tags):
-        criteria.withTag().withCode().thatEquals(_code_of(tag))
+        criteria.withTag().withCode().thatEquals(text_of(tag))
     for name, value in (properties or {}).items():
         apply_property_criterion(criteria, name, value, entity="sample")
     return criteria
@@ -199,6 +200,8 @@ def build_dataset_criteria(
     sample: Any = None,
     tags: Any = None,
     status: Any = None,
+    withParents: Any = None,
+    withChildren: Any = None,
     properties: dict[str, Any] | None = None,
 ) -> Any:
     criteria = dto.DataSetSearchCriteria()
@@ -207,22 +210,26 @@ def build_dataset_criteria(
     if permId is not None:
         criteria.withPermId().thatEquals(str(permId))
     if type is not None:
-        criteria.withType().withCode().thatEquals(_code_of(type))
+        criteria.withType().withCode().thatEquals(text_of(type))
     if sample is not None:
         _apply_identifier_or_code(criteria.withSample(), sample)
     if experiment is not None:
         _apply_identifier_or_code(criteria.withExperiment(), experiment)
     if space is not None:
         criteria.withExperiment().withProject().withSpace().withCode().thatEquals(
-            _code_of(space)
+            text_of(space)
         )
     if project is not None:
         _apply_project(criteria.withExperiment().withProject(), project)
     for tag in _as_list(tags):
-        criteria.withTag().withCode().thatEquals(_code_of(tag))
+        criteria.withTag().withCode().thatEquals(text_of(tag))
     if status is not None:
         # Status is an enum field, so it is set directly rather than compared as a string.
         criteria.withPhysicalData().withStatus().setFieldValue(str(status))
+    if withParents is not None:
+        _apply_identifier_or_code(criteria.withParents(), withParents)
+    if withChildren is not None:
+        _apply_identifier_or_code(criteria.withChildren(), withChildren)
     for name, value in (properties or {}).items():
         apply_property_criterion(criteria, name, value, entity="dataset")
     return criteria
@@ -237,12 +244,12 @@ def build_project_criteria(
     if permId is not None:
         criteria.withPermId().thatEquals(str(permId))
     if space is not None:
-        criteria.withSpace().withCode().thatEquals(_code_of(space))
+        criteria.withSpace().withCode().thatEquals(text_of(space))
     return criteria
 
 
 def _apply_project(criterion: Any, project: Any) -> None:
-    text = _code_of(project)
+    text = text_of(project)
     if isinstance(text, str) and text.startswith("/"):
         # /SPACE/PROJECT - the project criterion matches on code, so split the space off.
         parts = [p for p in text.split("/") if p]
@@ -253,10 +260,17 @@ def _apply_project(criterion: Any, project: Any) -> None:
     criterion.withCode().thatEquals(text)
 
 
+#: an openBIS permId: registration timestamp, dash, sequence number
+_PERM_ID = re.compile(r"^\d{17}-\d+$")
+
+
 def _apply_identifier_or_code(criterion: Any, value: Any) -> None:
-    text = _code_of(value)
-    if isinstance(text, str) and text.startswith("/"):
+    """Match an entity, id, identifier, permId or code — whichever ``value`` is."""
+    text = text_of(value)
+    if isinstance(text, str) and text.startswith("/") and hasattr(criterion, "withIdentifier"):
         criterion.withIdentifier().thatEquals(text)
+    elif isinstance(text, str) and _PERM_ID.match(text) and hasattr(criterion, "withPermId"):
+        criterion.withPermId().thatEquals(text)
     else:
         criterion.withCode().thatEquals(text)
 
@@ -267,13 +281,3 @@ def _as_list(value: Any) -> Sequence[Any]:
     if isinstance(value, (list, tuple, set)):
         return list(value)
     return (value,)
-
-
-def _code_of(value: Any) -> Any:
-    if value is None or isinstance(value, str):
-        return value
-    for attr in ("identifier", "permId", "code"):
-        inner = getattr(value, attr, None)
-        if inner is not None:
-            return _code_of(inner) if not isinstance(inner, str) else inner
-    return str(value)

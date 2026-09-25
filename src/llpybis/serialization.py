@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Callable
 
 from ._generated.types import ATTR_TO_WIRE
 from .typeinfo import FieldInfo, class_for, fields_for, fields_for_type
@@ -95,14 +95,21 @@ def _resolve(node: Any, index: dict[int, dict[str, Any]], seen: set[int]) -> Non
             _resolve(value, index, seen)
 
 
-def to_objects(payload: Any) -> Any:
-    """Rebuild generated DTO instances from a resolved payload."""
-    return _instantiate(payload, {})
+def to_objects(payload: Any, client: Any = None) -> Any:
+    """Rebuild DTO instances from a resolved payload.
+
+    With a ``client``, every object carries it as ``_openbis``, and ``client.dto_class_for`` picks
+    the class for each ``@type`` — which is how the compat layer gets its own subclasses back.
+    """
+    resolve = getattr(client, "dto_class_for", None) or class_for
+    return _instantiate(payload, {}, client, resolve)
 
 
-def _instantiate(node: Any, built: dict[int, Any]) -> Any:
+def _instantiate(
+    node: Any, built: dict[int, Any], client: Any, resolve: Callable[[str], Any]
+) -> Any:
     if isinstance(node, list):
-        return [_instantiate(i, built) for i in node]
+        return [_instantiate(i, built, client, resolve) for i in node]
     if not isinstance(node, dict):
         return node
 
@@ -111,14 +118,22 @@ def _instantiate(node: Any, built: dict[int, Any]) -> Any:
         return built[key]
 
     json_type = node.get("@type")
-    cls = class_for(str(json_type)) if json_type else None
+    cls = resolve(str(json_type)) if json_type else None
     if cls is None:
-        return {k: _instantiate(v, built) for k, v in node.items() if k not in ("@id", "@type")}
+        return {
+            k: _instantiate(v, built, client, resolve)
+            for k, v in node.items()
+            if k not in ("@id", "@type")
+        }
 
     instance = cls.__new__(cls)
     # Register before recursing: openBIS graphs are cyclic (a parent lists its children,
     # each of which points back at the parent).
     built[key] = instance
+    # Written through __dict__: a subclass may give __setattr__ meaning (recording an edit).
+    state = instance.__dict__
+    if client is not None:
+        state["_openbis"] = client
 
     fields = fields_for(cls)
     for k, v in node.items():
@@ -126,28 +141,35 @@ def _instantiate(node: Any, built: dict[int, Any]) -> Any:
             continue
         name = str(k)
         info = fields.get(name)
-        setattr(instance, info.attr if info else name, _convert(v, info, built))
-    for wire, info in fields.items():
-        if not hasattr(instance, info.attr):
-            setattr(instance, info.attr, None)
+        state[info.attr if info else name] = _convert(v, info, built, client, resolve)
+    for info in fields.values():
+        state.setdefault(info.attr, None)
+    instance._on_load()
     return instance
 
 
-def _convert(value: Any, info: FieldInfo | None, built: dict[int, Any]) -> Any:
+def _convert(
+    value: Any, info: FieldInfo | None, built: dict[int, Any], client: Any,
+    resolve: Callable[[str], Any],
+) -> Any:
     if info is not None and info.is_date and isinstance(value, int):
         return datetime.fromtimestamp(value / 1000, tz=timezone.utc)
-    return _instantiate(value, built)
+    return _instantiate(value, built, client, resolve)
 
 
 def serialize(value: Any) -> Any:
     """Encode DTOs for the wire, assigning ``@id`` so a repeated object is written once."""
-    return _encode(value, {}, [0])
+    return _encode(value, {}, [0], False)
 
 
-def _encode(value: Any, seen: dict[int, int], counter: list[int]) -> Any:
-    from .dto_base import DtoBase
+def _encode(value: Any, seen: dict[int, int], counter: list[int], as_text: bool) -> Any:
+    """``as_text``: inside a map the server declares untyped (``Map<String, Object>`` — service
+    parameters, properties, metaData), where an id or entity must go out as its string."""
+    from .dto_base import DtoBase, is_id, text_of
 
     if isinstance(value, DtoBase):
+        if as_text and (value._is_id() or value._is_entity()):
+            return text_of(value)
         key = id(value)
         if key in seen:
             return seen[key]
@@ -155,15 +177,23 @@ def _encode(value: Any, seen: dict[int, int], counter: list[int]) -> Any:
         ident = counter[0]
         seen[key] = ident
         out: dict[str, Any] = {"@type": value.JSON_TYPE, "@id": ident}
+        fields = fields_for(type(value))
         for k, v in value.__dict__.items():
             if k.startswith("_") or v is None:
                 continue
-            out[ATTR_TO_WIRE.get(k, k)] = _encode(v, seen, counter)
+            wire = ATTR_TO_WIRE.get(k, k)
+            info = fields.get(wire)
+            if info is not None and info.is_text and is_id(v):
+                # `SamplePermId(permId=sample.permId)`: an id nested in an id is a server 500.
+                out[wire] = str(v)
+                continue
+            untyped_map = info is not None and not info.is_reference and isinstance(v, dict)
+            out[wire] = _encode(v, seen, counter, untyped_map)
         return out
     if isinstance(value, dict):
-        return {k: _encode(v, seen, counter) for k, v in value.items()}
+        return {k: _encode(v, seen, counter, as_text) for k, v in value.items()}
     if isinstance(value, (list, tuple, set)):
-        return [_encode(v, seen, counter) for v in value]
+        return [_encode(v, seen, counter, as_text) for v in value]
     if isinstance(value, datetime):
         return int(value.replace(tzinfo=value.tzinfo or timezone.utc).timestamp() * 1000)
     return value

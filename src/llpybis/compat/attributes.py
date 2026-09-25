@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable
 
+from ..dto_base import text_of
 from ..errors import LLPybisError
 
 #: relationship name -> the identifier kind its members are resolved to
@@ -47,40 +48,15 @@ def _as_list(value: Any) -> list[Any]:
     return [value]
 
 
-def _relation_key(related: Any) -> str:
-    """Stable key for a related entity, however it was referred to.
-
-    A relationship map is keyed by the related sample, which may arrive as a permId string, an
-    identifier, a generated id DTO or an entity object; all of these must address the same edge.
-    """
-    if isinstance(related, str):
-        return related
-    for attr in ("permId", "identifier", "code"):
-        value = getattr(related, attr, None)
-        if value is None:
-            continue
-        # A permId DTO nests the string one level down.
-        inner = getattr(value, "permId", None) or getattr(value, "identifier", None)
-        return str(inner if inner is not None else value)
-    if isinstance(related, dict):
-        for attr in ("permId", "identifier", "code"):
-            if related.get(attr):
-                return str(related[attr])
-    return str(related)
-
-
 class AttrHolder:
     """``entity.a`` — attributes and relationships of one entity.
 
-    Holds a plain dict of attribute values plus pending relationship edits, which the owning
-    entity turns into a V3 creation or update when it is saved.
+    A view over the owning object's own fields, plus the relationship and annotation edits that
+    the owner turns into a V3 creation or update when it is saved.
     """
 
-    def __init__(self, openbis_obj: Any, entity: str, type_: Any = None) -> None:
-        self.__dict__["_openbis"] = openbis_obj
-        self.__dict__["_entity"] = entity
-        self.__dict__["_type"] = type_
-        self.__dict__["_data"] = {}
+    def __init__(self, owner: Any) -> None:
+        self.__dict__["_owner"] = owner
         # Relationship edits are recorded rather than applied, so a save can express them as the
         # set/add/remove actions the V3 API expects.
         self.__dict__["_edits"] = {}
@@ -89,44 +65,39 @@ class AttrHolder:
 
     # -- raw access ------------------------------------------------------------
 
-    def __call__(self, data: dict[str, Any]) -> None:
-        """Load server data into the holder."""
-        self.__dict__["_data"] = dict(data or {})
-
-    @property
-    def _data_dict(self) -> dict[str, Any]:
-        d: dict[str, Any] = self.__dict__["_data"]
-        return d
+    def _fields(self) -> dict[str, Any]:
+        fields: dict[str, Any] = self.__dict__["_owner"].__dict__
+        return fields
 
     def all(self) -> dict[str, Any]:
-        return dict(self.__dict__["_data"])
+        return {k: v for k, v in self._fields().items() if not k.startswith("_")}
 
     def get_type(self) -> Any:
-        return self.__dict__["_type"] or self.__dict__["_data"].get("type")
+        return self._fields().get("type")
 
     def __getattr__(self, name: str) -> Any:
         if name.startswith("_"):
             raise AttributeError(name)
-        data = self.__dict__["_data"]
-        if name in data:
-            return data[name]
+        fields = self._fields()
+        if name in fields:
+            return fields[name]
         raise AttributeError(
-            f"{self.__dict__['_entity']} has no attribute '{name}'"
+            f"{self.__dict__['_owner'].entity} has no attribute '{name}'"
         )
 
     def __setattr__(self, name: str, value: Any) -> None:
         if name.startswith("_"):
             self.__dict__[name] = value
             return
-        self.__dict__["_data"][name] = value
+        setattr(self.__dict__["_owner"], name, value)
 
     def __dir__(self) -> list[str]:
-        return sorted(set(self.__dict__["_data"]) | set(RELATIONSHIPS))
+        return sorted(set(self.all()) | set(RELATIONSHIPS) | set(dir(type(self))))
 
     def __repr__(self) -> str:
-        rows = {k: v for k, v in self.__dict__["_data"].items() if v is not None}
+        rows = {k: v for k, v in self.all().items() if v is not None}
         if not rows:
-            return f"<{self.__dict__['_entity']}: no attributes>"
+            return f"<{self.__dict__['_owner'].entity}: no attributes>"
         width = max(len(k) for k in rows)
         return "\n".join(f"{k.ljust(width)}  {v!r}" for k, v in sorted(rows.items()))
 
@@ -152,7 +123,7 @@ class AttrHolder:
     # which sample is the parent, so these are addressed per edge rather than per direction.
 
     def _annotation_edit(self, related: Any, side: str) -> dict[str, Any]:
-        key = _relation_key(related)
+        key = text_of(related)
         edges: dict[Any, dict[str, dict[str, Any]]] = self.__dict__["_annotations"]
         edge = edges.setdefault(key, {})
         return edge.setdefault(side, {"add": {}, "remove": [], "set": None})
@@ -188,10 +159,10 @@ class AttrHolder:
         return self._stored_annotations("childrenRelationships", child, "childAnnotations")
 
     def _stored_annotations(self, field: str, related: Any, side: str) -> dict[str, str]:
-        relationships = self.__dict__["_data"].get(field) or {}
-        wanted = _relation_key(related)
+        relationships = self._fields().get(field) or {}
+        wanted = text_of(related)
         for key, relationship in relationships.items():
-            if _relation_key(key) != wanted:
+            if text_of(key) != wanted:
                 continue
             rel = relationship if isinstance(relationship, dict) else vars(relationship)
             return dict(rel.get(side) or {})
@@ -213,10 +184,14 @@ class AttrHolder:
     def clear_annotations(self) -> None:
         self.__dict__["_annotations"] = {}
 
-    def get_relationship(self, field: str) -> list[Any]:
+    def get_relationship(self, field: str) -> Any:
+        """The related entities; an entity that can look up an unfetched relation does."""
         if field not in RELATIONSHIPS:
             raise LLPybisError(f"Unknown relationship '{field}'")
-        return _as_list(self.__dict__["_data"].get(field))
+        lookup = getattr(self.__dict__["_owner"], "_relation", None)
+        if lookup is not None:
+            return lookup(field)
+        return _as_list(self._fields().get(field))
 
     def set_relationship(self, field: str, items: Any) -> None:
         edit = self._edit(field)
@@ -234,7 +209,7 @@ class AttrHolder:
 def _bind(field: str) -> tuple[Callable[..., Any], ...]:
     """Build the get/set/add/del quadruple for one relationship."""
 
-    def getter(self: AttrHolder, **kwargs: Any) -> list[Any]:
+    def getter(self: AttrHolder, **kwargs: Any) -> Any:
         return self.get_relationship(field)
 
     def setter(self: AttrHolder, items: Any) -> None:
@@ -264,7 +239,10 @@ def _install_relationship_methods() -> None:
         deleter.__name__ = f"del_{plural}"
         # One docstring per shape: these are the same four methods for every relationship,
         # so describing them here is what `help()` and an IDE hover show for all of them.
-        getter.__doc__ = f"The entity's {plural}. Returns the current list."
+        getter.__doc__ = (
+            f"The entity's {plural}: as fetched, or read from the server when they were not "
+            f"(name them in ``attrs`` to fetch them up front)."
+        )
         setter.__doc__ = (
             f"Replace the {plural} outright. Takes codes, identifiers, permIds, "
             f"entities or id DTOs."

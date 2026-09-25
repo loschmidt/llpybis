@@ -224,8 +224,7 @@ def test_things_df_includes_requested_properties():
 
 
 def test_property_holder_tracks_dirty_codes():
-    p = PropertyHolder(None, {"A": PropertyTypeInfo(code="A", data_type="VARCHAR")})
-    p._set_raw("A", "from server")
+    p = PropertyHolder({"A": "from server"}, {"A": PropertyTypeInfo(code="A", data_type="VARCHAR")})
     assert p.changed() == {}
     p["a"] = "written"
     assert p.changed() == {"A": "written"}
@@ -262,3 +261,86 @@ def test_property_assignments_flatten_the_property_type():
     assert {p.data["code"] for p in assignments} == {"VOLUME"}
     assert assignments[0].data["dataType"] == dto.DataType.REAL
     assert assignments[0].data["mandatory"] is True
+
+
+# -- entity types -------------------------------------------------------------
+
+
+class _RecordingV3:
+    def __init__(self):
+        self.calls = []
+
+    def __getattr__(self, name):
+        return lambda *args: self.calls.append((name, args))
+
+
+class _TypeClient:
+    """Enough of Openbis for an entity type to save and reload itself."""
+
+    def __init__(self, loaded=None):
+        self.v3 = _RecordingV3()
+        self._loaded = loaded
+
+    def clear_cache(self, entity=None):
+        pass
+
+    def get_sample_type(self, code):
+        from llpybis.compat import SampleType
+
+        return SampleType(self, data=self._loaded) if self._loaded else None
+
+
+def test_new_object_type_is_a_sample_type_with_its_connection():
+    """schema/utils.s() dispatches on the class and reads `.openbis` when a type already exists."""
+    from llpybis.compat import Openbis, SampleType
+
+    client = Openbis.__new__(Openbis)
+    ot = client.new_object_type(code="PROC", generatedCodePrefix="PROC_")
+    assert type(ot) is SampleType
+    assert ot.openbis is client
+    assert ot.is_new and ot.metaData == {}
+
+
+def test_saving_a_loaded_type_sends_only_what_changed():
+    """A loaded type also carries registrator, property assignments…; none of that is an update."""
+    from llpybis.compat import SampleType
+
+    loaded = {"code": "PROC", "description": "old", "generatedCodePrefix": "PROC_",
+              "metaData": {"keep": "1", "drop": "2"}, "propertyAssignments": ["not an update"],
+              "registrator": "admin"}
+    client = _TypeClient(loaded=loaded)
+    ot = SampleType(client, data=dict(loaded, metaData=dict(loaded["metaData"])))
+    ot.description = "new"
+    ot.metaData["added"] = "3"
+    del ot.metaData["drop"]
+    ot.save()
+
+    ((method, (updates,)),) = client.v3.calls
+    wire = serialize(updates[0])
+    assert method == "updateSampleTypes"
+    assert wire["description"]["value"] == "new" and wire["description"]["isModified"]
+    assert wire["generatedCodePrefix"]["isModified"] is False
+    actions = {a["@type"].rsplit(".", 1)[-1]: a["items"] for a in wire["metaData"]["actions"]}
+    assert actions == {"ListUpdateActionAdd": [{"added": "3"}], "ListUpdateActionRemove": ["drop"]}
+    assert "not an update" not in str(wire)
+
+
+def test_an_unchanged_type_sends_no_update():
+    from llpybis.compat import SampleType
+
+    loaded = {"code": "PROC", "description": "same", "metaData": {}}
+    client = _TypeClient(loaded=loaded)
+    SampleType(client, data=dict(loaded)).save()
+    assert client.v3.calls == []
+
+
+def test_validation_plugin_is_sent_as_an_id():
+    from llpybis.compat import SampleType
+
+    loaded = {"code": "PROC", "metaData": {}}
+    client = _TypeClient(loaded=loaded)
+    ot = SampleType(client, data=dict(loaded))
+    ot.validationPlugin = "CHECK"
+    ot.save()
+    wire = serialize(client.v3.calls[0][1][0][0])
+    assert wire["validationPluginId"]["value"]["permId"] == "CHECK"

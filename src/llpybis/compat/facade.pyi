@@ -3,13 +3,17 @@
 import llpybis.client
 import llpybis.compat.datasets
 import llpybis.compat.operations
+import llpybis.compat.simple_entities
+import llpybis.compat.things
 import llpybis.compat.tokens
 from llpybis.compat.datasets import DataSetMixin as DataSetMixin, Transaction as Transaction
 from llpybis.compat.entities import DataSet as DataSet, Experiment as Experiment, Project as Project, Sample as Sample, Space as Space
 from llpybis.compat.operations import OperationsMixin as OperationsMixin, install_unsupported as install_unsupported
 from llpybis.compat.things import Things as Things
 from llpybis.compat.tokens import TokenFileMixin as TokenFileMixin
+from llpybis.dto_base import DtoBase as DtoBase, text_of as text_of
 from llpybis.errors import LLPybisError as LLPybisError
+from llpybis.typeinfo import generated_base as generated_base
 from typing import Any, Sequence
 
 class Openbis(llpybis.compat.datasets.DataSetMixin, llpybis.compat.operations.OperationsMixin, llpybis.compat.tokens.TokenFileMixin, llpybis.client.Openbis):
@@ -40,270 +44,6 @@ class Openbis(llpybis.compat.datasets.DataSetMixin, llpybis.compat.operations.Op
         ``dataSet``. Needed after a type's property assignments change; the entity-type
         wrappers already do this for changes they make.
         """
-    def get_samples(self, identifier: Any = ..., code: Any = ..., permId: Any = ..., space: Any = ..., project: Any = ..., experiment: Any = ..., collection: Any = ..., type: Any = ..., start_with: int | None = ..., count: int | None = ..., withParents: Any = ..., withChildren: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Sample]:
-        '''Search samples (ELN: objects), returning ``Things[Sample]``.
-
-        Every argument narrows the search; with none, everything matches. Iterate the
-        result, index it, or read ``.df`` for a DataFrame.
-
-        :param identifier: code, ``/SPACE/PROJ/CODE`` identifier, or permId — whichever
-            it looks like. A bare code also matches a *contained* sample, whose
-            identifier is ``/SPACE/PROJECT/CONTAINER:CODE``.
-        :param code: same as ``identifier``; pybis accepts either name.
-        :param permId: match the permanent id exactly.
-        :param space: space code, or a ``Space``.
-        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
-        :param experiment: experiment identifier, code, or an ``Experiment``.
-        :param collection: ELN spelling of ``experiment``.
-        :param type: sample-type code (``"PROCESS"``) or a type object.
-        :param withParents: match samples having this parent (code, identifier or entity).
-        :param withChildren: match samples having this child.
-        :param tags: one tag code or a list; matches samples carrying any of them.
-        :param where: ``{property_code: value}`` filter. Surplus keyword arguments mean
-            the same, so ``get_samples(volume=10)`` equals
-            ``get_samples(where={"volume": 10})``.
-        :param attrs: extra attribute columns for ``.df``. Naming ``parents``,
-            ``children``, ``components`` or ``container`` *also* fetches that relation,
-            which is otherwise left unfetched.
-        :param props: property codes to add as ``.df`` columns. Properties are always
-            fetched; this only selects columns.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-
-        ``get_objects`` is the same method under the ELN spelling.
-        '''
-    def get_objects(self, identifier: Any = ..., code: Any = ..., permId: Any = ..., space: Any = ..., project: Any = ..., experiment: Any = ..., collection: Any = ..., type: Any = ..., start_with: int | None = ..., count: int | None = ..., withParents: Any = ..., withChildren: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Sample]:
-        '''Search samples (ELN: objects), returning ``Things[Sample]``.
-
-        Every argument narrows the search; with none, everything matches. Iterate the
-        result, index it, or read ``.df`` for a DataFrame.
-
-        :param identifier: code, ``/SPACE/PROJ/CODE`` identifier, or permId — whichever
-            it looks like. A bare code also matches a *contained* sample, whose
-            identifier is ``/SPACE/PROJECT/CONTAINER:CODE``.
-        :param code: same as ``identifier``; pybis accepts either name.
-        :param permId: match the permanent id exactly.
-        :param space: space code, or a ``Space``.
-        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
-        :param experiment: experiment identifier, code, or an ``Experiment``.
-        :param collection: ELN spelling of ``experiment``.
-        :param type: sample-type code (``"PROCESS"``) or a type object.
-        :param withParents: match samples having this parent (code, identifier or entity).
-        :param withChildren: match samples having this child.
-        :param tags: one tag code or a list; matches samples carrying any of them.
-        :param where: ``{property_code: value}`` filter. Surplus keyword arguments mean
-            the same, so ``get_samples(volume=10)`` equals
-            ``get_samples(where={"volume": 10})``.
-        :param attrs: extra attribute columns for ``.df``. Naming ``parents``,
-            ``children``, ``components`` or ``container`` *also* fetches that relation,
-            which is otherwise left unfetched.
-        :param props: property codes to add as ``.df`` columns. Properties are always
-            fetched; this only selects columns.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-
-        ``get_objects`` is the same method under the ELN spelling.
-        '''
-    def get_sample(self, sample_ident: Any, only_data: bool = ..., withAttachments: bool = ..., props: Sequence[str] | None = ..., **kwargs: Any) -> Any:
-        """One sample, by code, identifier or permId.
-
-        :param sample_ident: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
-        :param only_data: return the raw DTO instead of the ``Sample`` wrapper.
-        :param withAttachments: also fetch the sample's attachments.
-        :param props: property codes to expose as ``.df`` columns.
-        :raises LLPybisError: if no sample matches.
-
-        ``get_object`` is the ELN spelling.
-        """
-    def get_object(self, sample_ident: Any, only_data: bool = ..., withAttachments: bool = ..., props: Sequence[str] | None = ..., **kwargs: Any) -> Any:
-        """One sample, by code, identifier or permId.
-
-        :param sample_ident: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
-        :param only_data: return the raw DTO instead of the ``Sample`` wrapper.
-        :param withAttachments: also fetch the sample's attachments.
-        :param props: property codes to expose as ``.df`` columns.
-        :raises LLPybisError: if no sample matches.
-
-        ``get_object`` is the ELN spelling.
-        """
-    def new_sample(self, type: Any, project: Any = ..., props: dict[str, Any] | None = ..., **kwargs: Any) -> Sample:
-        '''An unsaved sample of ``type``; ``save()`` creates it on the server.
-
-        :param type: sample-type code (``"PROCESS"``) or a type object. Required,
-            because the type determines which properties are allowed.
-        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
-        :param props: ``{code: value}`` set before saving; codes are matched
-            case-insensitively.
-
-        Further attributes go as keyword arguments: ``code``, ``space``, ``experiment``
-        (or ``collection``), ``parents``, ``children``, ``container``, ``tags``. Omit
-        ``code`` when the type generates one.
-
-        ``new_object`` is the ELN spelling.
-        '''
-    def new_object(self, type: Any, project: Any = ..., props: dict[str, Any] | None = ..., **kwargs: Any) -> Sample:
-        '''An unsaved sample of ``type``; ``save()`` creates it on the server.
-
-        :param type: sample-type code (``"PROCESS"``) or a type object. Required,
-            because the type determines which properties are allowed.
-        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
-        :param props: ``{code: value}`` set before saving; codes are matched
-            case-insensitively.
-
-        Further attributes go as keyword arguments: ``code``, ``space``, ``experiment``
-        (or ``collection``), ``parents``, ``children``, ``container``, ``tags``. Omit
-        ``code`` when the type generates one.
-
-        ``new_object`` is the ELN spelling.
-        '''
-    def get_experiments(self, code: Any = ..., permId: Any = ..., type: Any = ..., space: Any = ..., project: Any = ..., start_with: int | None = ..., count: int | None = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Experiment]:
-        """Search experiments (ELN: collections), returning ``Things[Experiment]``.
-
-        :param code: experiment code or identifier.
-        :param permId: match the permanent id exactly.
-        :param type: experiment-type code or a type object.
-        :param space: space code, or a ``Space``.
-        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
-        :param tags: one tag code or a list.
-        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
-            the same.
-
-        :param attrs: extra attribute columns for ``.df``.
-        :param props: property codes to add as ``.df`` columns. Properties are always
-            fetched; this only selects columns.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-
-        ``get_collections`` is the ELN spelling.
-        """
-    def get_collections(self, code: Any = ..., permId: Any = ..., type: Any = ..., space: Any = ..., project: Any = ..., start_with: int | None = ..., count: int | None = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Experiment]:
-        """Search experiments (ELN: collections), returning ``Things[Experiment]``.
-
-        :param code: experiment code or identifier.
-        :param permId: match the permanent id exactly.
-        :param type: experiment-type code or a type object.
-        :param space: space code, or a ``Space``.
-        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
-        :param tags: one tag code or a list.
-        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
-            the same.
-
-        :param attrs: extra attribute columns for ``.df``.
-        :param props: property codes to add as ``.df`` columns. Properties are always
-            fetched; this only selects columns.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-
-        ``get_collections`` is the ELN spelling.
-        """
-    def get_experiment(self, code: Any, withAttachments: bool = ..., only_data: bool = ..., **kwargs: Any) -> Any:
-        """One experiment by code, identifier or permId.
-
-        :param code: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
-        :param withAttachments: also fetch its attachments.
-        :param only_data: return the raw DTO rather than the wrapper.
-        :raises LLPybisError: if nothing matches.
-
-        ``get_collection`` is the ELN spelling.
-        """
-    def get_collection(self, code: Any, withAttachments: bool = ..., only_data: bool = ..., **kwargs: Any) -> Any:
-        """One experiment by code, identifier or permId.
-
-        :param code: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
-        :param withAttachments: also fetch its attachments.
-        :param only_data: return the raw DTO rather than the wrapper.
-        :raises LLPybisError: if nothing matches.
-
-        ``get_collection`` is the ELN spelling.
-        """
-    def new_experiment(self, type: Any, code: Any, project: Any, props: dict[str, Any] | None = ..., **kwargs: Any) -> Experiment:
-        """An unsaved experiment of ``type`` in ``project``; ``save()`` creates it.
-
-        :param type: experiment-type code or a type object.
-        :param code: the experiment's code.
-        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
-        :param props: ``{code: value}`` set before saving.
-
-        ``new_collection`` is the ELN spelling.
-        """
-    def new_collection(self, type: Any, code: Any, project: Any, props: dict[str, Any] | None = ..., **kwargs: Any) -> Experiment:
-        """An unsaved experiment of ``type`` in ``project``; ``save()`` creates it.
-
-        :param type: experiment-type code or a type object.
-        :param code: the experiment's code.
-        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
-        :param props: ``{code: value}`` set before saving.
-
-        ``new_collection`` is the ELN spelling.
-        """
-    def get_projects(self, space: Any = ..., code: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Project]:
-        """Search projects, returning ``Things[Project]``.
-
-        :param space: space code, or a ``Space``; omit to search everywhere.
-        :param code: project code.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        """
-    def get_project(self, projectId: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One project.
-
-        :param projectId: ``/SPACE/CODE`` identifier, or a bare code.
-        :param only_data: return the raw DTO rather than the wrapper.
-        :raises LLPybisError: if nothing matches.
-        """
-    def new_project(self, space: Any, code: Any, description: str | None = ..., **kwargs: Any) -> Project:
-        """An unsaved project; ``save()`` creates it.
-
-        :param space: space code, or a ``Space``.
-        :param code: the project's code.
-        :param description: free-text description.
-        """
-    def get_spaces(self, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **kwargs: Any) -> Things[Space]:
-        """Search spaces, returning ``Things[Space]``.
-
-        :param code: space code; omit for all spaces.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        """
-    def get_space(self, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One space by code.
-
-        :param code: the space code.
-        :param only_data: return the raw DTO rather than the wrapper.
-        :raises LLPybisError: if the space does not exist.
-        """
-    def new_space(self, **kwargs: Any) -> Space:
-        """An unsaved space; ``save()`` creates it.
-
-        Takes ``code`` and optionally ``description`` as keyword arguments.
-        """
-    def get_datasets(self, permId: Any = ..., code: Any = ..., type: Any = ..., withParents: Any = ..., withChildren: Any = ..., start_with: int | None = ..., count: int | None = ..., kind: Any = ..., status: Any = ..., sample: Any = ..., experiment: Any = ..., collection: Any = ..., project: Any = ..., space: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[DataSet]:
-        '''Search data sets, returning ``Things[DataSet]``.
-
-        :param code: data-set code or permId.
-        :param type: data-set-type code or a type object.
-        :param sample: owning sample — code, identifier, permId or a ``Sample``.
-        :param experiment: owning experiment.
-        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
-        :param space: space code, or a ``Space``.
-        :param tags: one tag code or a list.
-        :param status: archiving status, e.g. ``"AVAILABLE"`` or ``"ARCHIVED"``.
-        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
-            the same.
-
-        :param attrs: extra attribute columns for ``.df``.
-        :param props: property codes to add as ``.df`` columns. Properties are always
-            fetched; this only selects columns.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        '''
-    def get_dataset(self, permIds: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One data set by permId.
-
-        :param permIds: the data set's permanent id.
-        :param only_data: return the raw DTO rather than the wrapper.
-        :raises LLPybisError: if nothing matches.
-        """
     def get_sample_types(self, type: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Any]:
         """All sample types, as ``Things``.
 
@@ -326,7 +66,7 @@ class Openbis(llpybis.compat.datasets.DataSetMixin, llpybis.compat.operations.Op
         '''One sample type, with its property assignments resolved.
 
         :param type: the type code, e.g. ``"PROCESS"``.
-        :param only_data: return the raw DTO rather than the wrapper.
+        :param only_data: accepted for pybis; the type is already the DTO.
         :raises LLPybisError: if no such type exists.
 
         Cached unless ``use_cache`` is off; see :meth:`clear_cache`.
@@ -336,7 +76,7 @@ class Openbis(llpybis.compat.datasets.DataSetMixin, llpybis.compat.operations.Op
         '''One sample type, with its property assignments resolved.
 
         :param type: the type code, e.g. ``"PROCESS"``.
-        :param only_data: return the raw DTO rather than the wrapper.
+        :param only_data: accepted for pybis; the type is already the DTO.
         :raises LLPybisError: if no such type exists.
 
         Cached unless ``use_cache`` is off; see :meth:`clear_cache`.
@@ -364,7 +104,7 @@ class Openbis(llpybis.compat.datasets.DataSetMixin, llpybis.compat.operations.Op
         """One experiment type, with its property assignments.
 
         :param type: the type code.
-        :param only_data: return the raw DTO rather than the wrapper.
+        :param only_data: accepted for pybis; the type is already the DTO.
 
         ``get_collection_type`` is the ELN spelling.
         """
@@ -372,7 +112,7 @@ class Openbis(llpybis.compat.datasets.DataSetMixin, llpybis.compat.operations.Op
         """One experiment type, with its property assignments.
 
         :param type: the type code.
-        :param only_data: return the raw DTO rather than the wrapper.
+        :param only_data: accepted for pybis; the type is already the DTO.
 
         ``get_collection_type`` is the ELN spelling.
         """
@@ -387,7 +127,7 @@ class Openbis(llpybis.compat.datasets.DataSetMixin, llpybis.compat.operations.Op
         """One data-set type, with its property assignments.
 
         :param type: the type code.
-        :param only_data: return the raw DTO rather than the wrapper.
+        :param only_data: accepted for pybis; the type is already the DTO.
         """
     def new_transaction(self, *entities: Any) -> Transaction:
         """pybis's batching transaction, backed by the real two-phase commit."""
@@ -401,371 +141,710 @@ class Openbis(llpybis.compat.datasets.DataSetMixin, llpybis.compat.operations.Op
         Inside a transaction the call is routed through the transaction coordinator like
         any other AS operation.
         """
-    def get_vocabularies(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All vocabularies matching the given filters, as ``Things``.
+    def dto_class_for(self, json_type: str) -> type[DtoBase] | None:
+        """Responses are rebuilt as the compat subclasses, so they carry the pybis surface."""
+    def things(self, entity: str, result: Any, attrs: Sequence[str] | None, props: Sequence[str] | None, start_with: int | None, count: int | None) -> Things[Any]:
+        """A V3 search ``result`` as ``Things``."""
+    def get_vocabulary(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Vocabulary:
+        """One entity of this kind, by its identifier.
 
-        :param code: match this code; omit for all vocabularies.
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
+        """
+    def get_vocabularies(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All entities of this kind matching the given filters, as ``Things``.
+
+        :param code: match this entity\'s identifier; omit for all of them.
         :param start_with: index of the first result, for paging.
         :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``VocabularySearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
         '''
-    def get_vocabulary(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One vocabulary, by code.
+    def new_vocabulary(self: Any, code: str, terms: list[dict[str, Any]], managedInternally: bool = ..., chosenFromList: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Vocabulary:
+        '''An unsaved vocabulary, with its terms created alongside it; ``save()`` creates it.
 
-        :param code: the vocabulary's code.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no vocabulary matches.
+        :param code: the vocabulary code.
+        :param terms: term dicts (``{"code": ..., "label": ..., "description": ...}``),
+            created together with the vocabulary.
+        :param managedInternally: mark the vocabulary as managed by the system.
+        :param chosenFromList: show a dropdown rather than free entry in the UI.
+        :param kwargs: any other attribute of the vocabulary (e.g. ``description``).
+        '''
+    def get_term(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.VocabularyTerm:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
         """
     def get_terms(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All terms matching the given filters, as ``Things``.
+        '''All entities of this kind matching the given filters, as ``Things``.
 
-        :param code: match this code; omit for all terms.
+        :param code: match this entity\'s identifier; omit for all of them.
         :param start_with: index of the first result, for paging.
         :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``VocabularyTermSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
         '''
-    def get_term(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One term, by code.
+    def new_term(self: Any, code: str, vocabularyCode: str, label: str | None = ..., description: str | None = ...) -> llpybis.compat.simple_entities.VocabularyTerm:
+        """An unsaved vocabulary term; ``save()`` creates it.
 
-        :param code: the term's code.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no term matches.
+        :param code: the term code.
+        :param vocabularyCode: code of the vocabulary it belongs to.
+        :param label: displayed label.
+        :param description: free-text description.
+        """
+    def get_property_type(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.PropertyType:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
         """
     def get_property_types(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All property_types matching the given filters, as ``Things``.
+        '''All entities of this kind matching the given filters, as ``Things``.
 
-        :param code: match this code; omit for all property_types.
+        :param code: match this entity\'s identifier; omit for all of them.
         :param start_with: index of the first result, for paging.
         :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``PropertyTypeSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
         '''
-    def get_property_type(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One property_type, by code.
+    def new_property_type(self: Any, code: str, label: str, description: str, dataType: str, managedInternally: bool = ..., vocabulary: Any = ..., sampleType: Any = ..., schema: str | None = ..., transformation: str | None = ..., metaData: dict[str, Any] | None = ..., multiValue: bool = ...) -> llpybis.compat.simple_entities.PropertyType:
+        '''An unsaved property type; ``save()`` creates it.
 
-        :param code: the property_type's code.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no property_type matches.
+        :param code: the property code.
+        :param label: displayed label.
+        :param description: free-text description.
+        :param dataType: e.g. ``VARCHAR``, ``INTEGER``, ``CONTROLLEDVOCABULARY``, ``SAMPLE``.
+        :param managedInternally: must be ``True`` if ``code`` starts with ``$``.
+        :param vocabulary: vocabulary code, required when ``dataType`` is
+            ``CONTROLLEDVOCABULARY``.
+        :param sampleType: sample type code, required when ``dataType`` is ``SAMPLE``.
+        :param schema: XML schema, for ``dataType="XML"``.
+        :param transformation: XSLT transformation, for ``dataType="XML"``.
+        :param metaData: e.g. ``{"custom_widget": "Word Processor"}`` for rich text.
+        :param multiValue: allow more than one value per entity.
+        '''
+    def get_plugin(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Plugin:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
         """
     def get_plugins(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All plugins matching the given filters, as ``Things``.
+        '''All entities of this kind matching the given filters, as ``Things``.
 
-        :param code: match this name; omit for all plugins.
+        :param code: match this entity\'s identifier; omit for all of them.
         :param start_with: index of the first result, for paging.
         :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``PluginSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
         '''
-    def get_plugin(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One plugin, by name.
+    def new_plugin(self: Any, name: str, pluginType: str, **kwargs: Any) -> llpybis.compat.simple_entities.Plugin:
+        """An unsaved plugin; ``save()`` creates it.
 
-        :param code: the plugin's name.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no plugin matches.
+        :param name: the plugin's name.
+        :param pluginType: ``DYNAMIC_PROPERTY``, ``MANAGED_PROPERTY`` or ``ENTITY_VALIDATION``.
+        :param kwargs: further attributes — ``entityKind`` (``EXPERIMENT``/``SAMPLE``/
+            ``DATA_SET``), ``script``, ``description``, ``available``.
+        """
+    def get_person(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Person:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
         """
     def get_persons(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All persons matching the given filters, as ``Things``.
+        '''All entities of this kind matching the given filters, as ``Things``.
 
-        :param code: match this userId; omit for all persons.
+        :param code: match this entity\'s identifier; omit for all of them.
         :param start_with: index of the first result, for paging.
         :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``PersonSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
         '''
-    def get_person(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One person, by userId.
+    def new_person(self: Any, code: Any = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Person:
+        """An unsaved entity; call ``save()`` to create it.
 
-        :param code: the person's userId.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no person matches.
+        The generic shape: ``code`` plus any other attribute as a keyword, set before saving —
+        the fields of the creation DTO, minus the ``set`` prefix and lowercased
+        (``setDescription`` is ``description=...``). Overridden where pybis's own constructor
+        takes more than ``code`` positionally (``Vocabulary.new``, ``VocabularyTerm.new``, ...).
+
+        :param code: this entity's identifier.
+        :param kwargs: any other attribute, set before saving.
         """
-    def get_groups(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All groups matching the given filters, as ``Things``.
+    def get_user(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Person:
+        """One entity of this kind, by its identifier.
 
-        :param code: match this code; omit for all groups.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``AuthorizationGroupSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
-        '''
-    def get_group(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One group, by code.
-
-        :param code: the group's code.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no group matches.
-        """
-    def get_role_assignments(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All role_assignments matching the given filters, as ``Things``.
-
-        :param code: match this id; omit for all role_assignments.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``RoleAssignmentSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
-        '''
-    def get_role_assignment(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One role_assignment, by id.
-
-        :param code: the role_assignment's id.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no role_assignment matches.
-        """
-    def get_tags(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All tags matching the given filters, as ``Things``.
-
-        :param code: match this code; omit for all tags.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``TagSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
-        '''
-    def get_tag(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One tag, by code.
-
-        :param code: the tag's code.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no tag matches.
-        """
-    def get_semantic_annotations(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All semantic_annotations matching the given filters, as ``Things``.
-
-        :param code: match this permId; omit for all semantic_annotations.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``SemanticAnnotationSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
-        '''
-    def get_semantic_annotation(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One semantic_annotation, by permId.
-
-        :param code: the semantic_annotation's permId.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no semantic_annotation matches.
-        """
-    def get_datastores(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All datastores matching the given filters, as ``Things``.
-
-        :param code: match this code; omit for all datastores.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``DataStoreSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
-        '''
-    def get_datastore(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One datastore, by code.
-
-        :param code: the datastore's code.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no datastore matches.
-        """
-    def get_deletions(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All deletions matching the given filters, as ``Things``.
-
-        :param code: match this id; omit for all deletions.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``DeletionSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
-        '''
-    def get_deletion(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One deletion, by id.
-
-        :param code: the deletion's id.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no deletion matches.
-        """
-    def get_external_data_management_systems(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All external_data_management_systems matching the given filters, as ``Things``.
-
-        :param code: match this code; omit for all external_data_management_systems.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``ExternaldmsExternalDmsSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
-        '''
-    def get_external_data_management_system(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One external_data_management_system, by code.
-
-        :param code: the external_data_management_system's code.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no external_data_management_system matches.
-        """
-    def get_personal_access_tokens(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All personal_access_tokens matching the given filters, as ``Things``.
-
-        :param code: match this permId; omit for all personal_access_tokens.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``PersonalAccessTokenSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
-        '''
-    def get_personal_access_token(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One personal_access_token, by permId.
-
-        :param code: the personal_access_token's permId.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no personal_access_token matches.
-        """
-    def get_type_groups(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All type_groups matching the given filters, as ``Things``.
-
-        :param code: match this code; omit for all type_groups.
-        :param start_with: index of the first result, for paging.
-        :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``TypeGroupSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
-        '''
-    def get_type_group(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One type_group, by code.
-
-        :param code: the type_group's code.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no type_group matches.
-        """
-    def new_vocabulary(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved vocabulary; call ``save()`` to create it.
-
-        :param code: its code.
-        :param kwargs: any other attribute of the vocabulary, set before
-            saving — the fields of ``VocabularyCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def new_term(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved term; call ``save()`` to create it.
-
-        :param code: its code.
-        :param kwargs: any other attribute of the term, set before
-            saving — the fields of ``VocabularyTermCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def new_property_type(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved property_type; call ``save()`` to create it.
-
-        :param code: its code.
-        :param kwargs: any other attribute of the property_type, set before
-            saving — the fields of ``PropertyTypeCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def new_plugin(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved plugin; call ``save()`` to create it.
-
-        :param code: its name.
-        :param kwargs: any other attribute of the plugin, set before
-            saving — the fields of ``PluginCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def new_person(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved person; call ``save()`` to create it.
-
-        :param code: its userId.
-        :param kwargs: any other attribute of the person, set before
-            saving — the fields of ``PersonCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def new_group(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved group; call ``save()`` to create it.
-
-        :param code: its code.
-        :param kwargs: any other attribute of the group, set before
-            saving — the fields of ``AuthorizationGroupCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def new_role_assignment(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved role_assignment; call ``save()`` to create it.
-
-        :param code: its id.
-        :param kwargs: any other attribute of the role_assignment, set before
-            saving — the fields of ``RoleAssignmentCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def new_tag(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved tag; call ``save()`` to create it.
-
-        :param code: its code.
-        :param kwargs: any other attribute of the tag, set before
-            saving — the fields of ``TagCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def new_semantic_annotation(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved semantic_annotation; call ``save()`` to create it.
-
-        :param code: its permId.
-        :param kwargs: any other attribute of the semantic_annotation, set before
-            saving — the fields of ``SemanticAnnotationCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def new_external_data_management_system(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved external_data_management_system; call ``save()`` to create it.
-
-        :param code: its code.
-        :param kwargs: any other attribute of the external_data_management_system, set before
-            saving — the fields of ``ExternalDmsCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def new_type_group(self: Any, code: Any = ..., **kwargs: Any) -> Any:
-        """An unsaved type_group; call ``save()`` to create it.
-
-        :param code: its code.
-        :param kwargs: any other attribute of the type_group, set before
-            saving — the fields of ``TypeGroupCreation``, minus the ``set``
-            prefix and lowercased: ``setDescription`` is ``description=...``.
-        """
-    def get_user(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One person, by userId.
-
-        :param code: the person's userId.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no person matches.
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
         """
     def get_users(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
-        '''All persons matching the given filters, as ``Things``.
+        '''All entities of this kind matching the given filters, as ``Things``.
 
-        :param code: match this userId; omit for all persons.
+        :param code: match this entity\'s identifier; omit for all of them.
         :param start_with: index of the first result, for paging.
         :param count: maximum number of results.
-        :param filters: further criteria, named after the search builders on
-            ``PersonSearchCriteria`` — ``registrator="admin"`` uses
-            ``withRegistrator()``. An unsupported name raises ``LLPybisError``
-            naming the criteria class, so the valid set is discoverable.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
         '''
-    def get_externalDms(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
-        """One external_data_management_system, by code.
+    def get_group(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Group:
+        """One entity of this kind, by its identifier.
 
-        :param code: the external_data_management_system's code.
-        :param only_data: return the raw DTO instead of the wrapper.
-        :raises LLPybisError: if no external_data_management_system matches.
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
         """
+    def get_groups(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All entities of this kind matching the given filters, as ``Things``.
+
+        :param code: match this entity\'s identifier; omit for all of them.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
+        '''
+    def new_group(self: Any, code: Any = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Group:
+        """An unsaved entity; call ``save()`` to create it.
+
+        The generic shape: ``code`` plus any other attribute as a keyword, set before saving —
+        the fields of the creation DTO, minus the ``set`` prefix and lowercased
+        (``setDescription`` is ``description=...``). Overridden where pybis's own constructor
+        takes more than ``code`` positionally (``Vocabulary.new``, ``VocabularyTerm.new``, ...).
+
+        :param code: this entity's identifier.
+        :param kwargs: any other attribute, set before saving.
+        """
+    def get_role_assignment(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.RoleAssignment:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
+        """
+    def get_role_assignments(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All entities of this kind matching the given filters, as ``Things``.
+
+        :param code: match this entity\'s identifier; omit for all of them.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
+        '''
+    def new_role_assignment(self: Any, code: Any = ..., **kwargs: Any) -> llpybis.compat.simple_entities.RoleAssignment:
+        """An unsaved entity; call ``save()`` to create it.
+
+        The generic shape: ``code`` plus any other attribute as a keyword, set before saving —
+        the fields of the creation DTO, minus the ``set`` prefix and lowercased
+        (``setDescription`` is ``description=...``). Overridden where pybis's own constructor
+        takes more than ``code`` positionally (``Vocabulary.new``, ``VocabularyTerm.new``, ...).
+
+        :param code: this entity's identifier.
+        :param kwargs: any other attribute, set before saving.
+        """
+    def get_tag(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Tag:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
+        """
+    def get_tags(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All entities of this kind matching the given filters, as ``Things``.
+
+        :param code: match this entity\'s identifier; omit for all of them.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
+        '''
+    def new_tag(self: Any, code: Any = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Tag:
+        """An unsaved entity; call ``save()`` to create it.
+
+        The generic shape: ``code`` plus any other attribute as a keyword, set before saving —
+        the fields of the creation DTO, minus the ``set`` prefix and lowercased
+        (``setDescription`` is ``description=...``). Overridden where pybis's own constructor
+        takes more than ``code`` positionally (``Vocabulary.new``, ``VocabularyTerm.new``, ...).
+
+        :param code: this entity's identifier.
+        :param kwargs: any other attribute, set before saving.
+        """
+    def get_semantic_annotation(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.SemanticAnnotation:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
+        """
+    def get_semantic_annotations(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All entities of this kind matching the given filters, as ``Things``.
+
+        :param code: match this entity\'s identifier; omit for all of them.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
+        '''
+    def new_semantic_annotation(self: Any, code: Any = ..., **kwargs: Any) -> llpybis.compat.simple_entities.SemanticAnnotation:
+        """An unsaved entity; call ``save()`` to create it.
+
+        The generic shape: ``code`` plus any other attribute as a keyword, set before saving —
+        the fields of the creation DTO, minus the ``set`` prefix and lowercased
+        (``setDescription`` is ``description=...``). Overridden where pybis's own constructor
+        takes more than ``code`` positionally (``Vocabulary.new``, ``VocabularyTerm.new``, ...).
+
+        :param code: this entity's identifier.
+        :param kwargs: any other attribute, set before saving.
+        """
+    def get_datastore(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Datastore:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
+        """
+    def get_datastores(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All entities of this kind matching the given filters, as ``Things``.
+
+        :param code: match this entity\'s identifier; omit for all of them.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
+        '''
+    def get_deletion(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.Deletion:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
+        """
+    def get_deletions(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All entities of this kind matching the given filters, as ``Things``.
+
+        :param code: match this entity\'s identifier; omit for all of them.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
+        '''
+    def get_external_data_management_system(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.ExternalDataManagementSystem:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
+        """
+    def get_external_data_management_systems(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All entities of this kind matching the given filters, as ``Things``.
+
+        :param code: match this entity\'s identifier; omit for all of them.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
+        '''
+    def new_external_data_management_system(self: Any, code: Any = ..., **kwargs: Any) -> llpybis.compat.simple_entities.ExternalDataManagementSystem:
+        """An unsaved entity; call ``save()`` to create it.
+
+        The generic shape: ``code`` plus any other attribute as a keyword, set before saving —
+        the fields of the creation DTO, minus the ``set`` prefix and lowercased
+        (``setDescription`` is ``description=...``). Overridden where pybis's own constructor
+        takes more than ``code`` positionally (``Vocabulary.new``, ``VocabularyTerm.new``, ...).
+
+        :param code: this entity's identifier.
+        :param kwargs: any other attribute, set before saving.
+        """
+    def get_externalDms(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.ExternalDataManagementSystem:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
+        """
+    def get_personal_access_token(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.PersonalAccessToken:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
+        """
+    def get_personal_access_tokens(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All entities of this kind matching the given filters, as ``Things``.
+
+        :param code: match this entity\'s identifier; omit for all of them.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
+        '''
+    def get_type_group(self: Any, code: Any, only_data: bool = ..., **kwargs: Any) -> llpybis.compat.simple_entities.TypeGroup:
+        """One entity of this kind, by its identifier.
+
+        :param code: the entity's identifier (usually its code).
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises EntityNotFoundError: if no entity matches.
+        """
+    def get_type_groups(self: Any, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **filters: Any) -> Things[Any]:
+        '''All entities of this kind matching the given filters, as ``Things``.
+
+        :param code: match this entity\'s identifier; omit for all of them.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        :param filters: further criteria, named after the search builders on the generated
+            criteria class — ``registrator="admin"`` uses ``withRegistrator()``. An unsupported
+            name raises ``LLPybisError`` naming the criteria class, so the valid set is
+            discoverable.
+        '''
+    def new_type_group(self: Any, code: Any = ..., **kwargs: Any) -> llpybis.compat.simple_entities.TypeGroup:
+        """An unsaved entity; call ``save()`` to create it.
+
+        The generic shape: ``code`` plus any other attribute as a keyword, set before saving —
+        the fields of the creation DTO, minus the ``set`` prefix and lowercased
+        (``setDescription`` is ``description=...``). Overridden where pybis's own constructor
+        takes more than ``code`` positionally (``Vocabulary.new``, ``VocabularyTerm.new``, ...).
+
+        :param code: this entity's identifier.
+        :param kwargs: any other attribute, set before saving.
+        """
+    def new_type_group_assignment(self: Any, type_group_name: Any, sample_type_code: Any) -> Any:
+        """Assign a sample type to a type group.
+
+        :param type_group_name: code of the type group.
+        :param sample_type_code: code of the sample type.
+        :returns: the ids of the created assignments.
+        """
+    def get_type_group_assignment(self: Any, type_group: Any, sample_type: Any) -> Any:
+        """The assignment binding ``type_group`` to ``sample_type``.
+
+        :returns: a map from assignment id to assignment; empty if the sample type is not in
+            the group.
+        """
+    def search_type_group_assignments(self: Any, type_group: str = ..., sample_type: str = ...) -> Any:
+        '''Type-group-to-sample-type assignments.
+
+        :param type_group: type-group code; ``"*"`` (the default) for any.
+        :param sample_type: sample-type code; ``"*"`` for any.
+        :returns: ``Things[GroupAssignment]``, each carrying ``typeGroup``, ``sampleType`` and
+            ``registrator``.
+        '''
+    def delete_type_group_assignment(self: Any, type_group: Any, sample_type: Any) -> None:
+        """Remove a sample type from a type group, leaving both in place."""
+    def get_samples(self: Openbis, identifier: Any = ..., code: Any = ..., permId: Any = ..., space: Any = ..., project: Any = ..., experiment: Any = ..., collection: Any = ..., type: Any = ..., start_with: int | None = ..., count: int | None = ..., withParents: Any = ..., withChildren: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Sample]:
+        '''Search samples (ELN: objects), returning ``Things[Sample]``.
+
+        Every argument narrows the search; with none, everything matches. Iterate the
+        result, index it, or read ``.df`` for a DataFrame.
+
+        :param identifier: code, ``/SPACE/PROJ/CODE`` identifier, or permId — whichever
+            it looks like. A bare code also matches a *contained* sample, whose
+            identifier is ``/SPACE/PROJECT/CONTAINER:CODE``.
+        :param code: same as ``identifier``; pybis accepts either name.
+        :param permId: match the permanent id exactly.
+        :param space: space code, or a ``Space``.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param experiment: experiment identifier, code, or an ``Experiment``.
+        :param collection: ELN spelling of ``experiment``.
+        :param type: sample-type code (``"PROCESS"``) or a type object.
+        :param withParents: match samples having this parent (code, identifier or entity).
+        :param withChildren: match samples having this child.
+        :param tags: one tag code or a list; matches samples carrying any of them.
+        :param where: ``{property_code: value}`` filter. Surplus keyword arguments mean
+            the same, so ``get_samples(volume=10)`` equals
+            ``get_samples(where={"volume": 10})``.
+        :param attrs: extra attribute columns for ``.df``. Naming ``parents``,
+            ``children``, ``components`` or ``container`` *also* fetches that relation,
+            which is otherwise left unfetched.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_objects`` is the same method under the ELN spelling.
+        '''
+    def get_sample(self: Openbis, sample_ident: Any, only_data: bool = ..., withAttachments: bool = ..., props: Sequence[str] | None = ..., **kwargs: Any) -> Any:
+        """One sample, by code, identifier or permId.
+
+        :param sample_ident: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
+        :param only_data: accepted for pybis; the ``Sample`` is already the DTO.
+        :param withAttachments: also fetch the sample's attachments.
+        :param props: property codes to expose as ``.df`` columns.
+        :raises LLPybisError: if no sample matches.
+
+        ``get_object`` is the ELN spelling.
+        """
+    def new_sample(self: Openbis, type: Any, project: Any = ..., props: dict[str, Any] | None = ..., **kwargs: Any) -> Sample:
+        '''An unsaved sample of ``type``; ``save()`` creates it on the server.
+
+        :param type: sample-type code (``"PROCESS"``) or a type object. Required,
+            because the type determines which properties are allowed.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param props: ``{code: value}`` set before saving; codes are matched
+            case-insensitively.
+
+        Further attributes go as keyword arguments: ``code``, ``space``, ``experiment``
+        (or ``collection``), ``parents``, ``children``, ``container``, ``tags``. Omit
+        ``code`` when the type generates one.
+
+        ``new_object`` is the ELN spelling.
+        '''
+    def get_objects(self: Openbis, identifier: Any = ..., code: Any = ..., permId: Any = ..., space: Any = ..., project: Any = ..., experiment: Any = ..., collection: Any = ..., type: Any = ..., start_with: int | None = ..., count: int | None = ..., withParents: Any = ..., withChildren: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Sample]:
+        '''Search samples (ELN: objects), returning ``Things[Sample]``.
+
+        Every argument narrows the search; with none, everything matches. Iterate the
+        result, index it, or read ``.df`` for a DataFrame.
+
+        :param identifier: code, ``/SPACE/PROJ/CODE`` identifier, or permId — whichever
+            it looks like. A bare code also matches a *contained* sample, whose
+            identifier is ``/SPACE/PROJECT/CONTAINER:CODE``.
+        :param code: same as ``identifier``; pybis accepts either name.
+        :param permId: match the permanent id exactly.
+        :param space: space code, or a ``Space``.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param experiment: experiment identifier, code, or an ``Experiment``.
+        :param collection: ELN spelling of ``experiment``.
+        :param type: sample-type code (``"PROCESS"``) or a type object.
+        :param withParents: match samples having this parent (code, identifier or entity).
+        :param withChildren: match samples having this child.
+        :param tags: one tag code or a list; matches samples carrying any of them.
+        :param where: ``{property_code: value}`` filter. Surplus keyword arguments mean
+            the same, so ``get_samples(volume=10)`` equals
+            ``get_samples(where={"volume": 10})``.
+        :param attrs: extra attribute columns for ``.df``. Naming ``parents``,
+            ``children``, ``components`` or ``container`` *also* fetches that relation,
+            which is otherwise left unfetched.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_objects`` is the same method under the ELN spelling.
+        '''
+    def get_object(self: Openbis, sample_ident: Any, only_data: bool = ..., withAttachments: bool = ..., props: Sequence[str] | None = ..., **kwargs: Any) -> Any:
+        """One sample, by code, identifier or permId.
+
+        :param sample_ident: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
+        :param only_data: accepted for pybis; the ``Sample`` is already the DTO.
+        :param withAttachments: also fetch the sample's attachments.
+        :param props: property codes to expose as ``.df`` columns.
+        :raises LLPybisError: if no sample matches.
+
+        ``get_object`` is the ELN spelling.
+        """
+    def new_object(self: Openbis, type: Any, project: Any = ..., props: dict[str, Any] | None = ..., **kwargs: Any) -> Sample:
+        '''An unsaved sample of ``type``; ``save()`` creates it on the server.
+
+        :param type: sample-type code (``"PROCESS"``) or a type object. Required,
+            because the type determines which properties are allowed.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param props: ``{code: value}`` set before saving; codes are matched
+            case-insensitively.
+
+        Further attributes go as keyword arguments: ``code``, ``space``, ``experiment``
+        (or ``collection``), ``parents``, ``children``, ``container``, ``tags``. Omit
+        ``code`` when the type generates one.
+
+        ``new_object`` is the ELN spelling.
+        '''
+    def get_experiments(self: Openbis, code: Any = ..., permId: Any = ..., type: Any = ..., space: Any = ..., project: Any = ..., start_with: int | None = ..., count: int | None = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Experiment]:
+        """Search experiments (ELN: collections), returning ``Things[Experiment]``.
+
+        :param code: experiment code or identifier.
+        :param permId: match the permanent id exactly.
+        :param type: experiment-type code or a type object.
+        :param space: space code, or a ``Space``.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param tags: one tag code or a list.
+        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
+            the same.
+
+        :param attrs: extra attribute columns for ``.df``.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_collections`` is the ELN spelling.
+        """
+    def get_experiment(self: Openbis, code: Any, withAttachments: bool = ..., only_data: bool = ..., **kwargs: Any) -> Any:
+        """One experiment by code, identifier or permId.
+
+        :param code: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
+        :param withAttachments: also fetch its attachments.
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises LLPybisError: if nothing matches.
+
+        ``get_collection`` is the ELN spelling.
+        """
+    def new_experiment(self: Openbis, type: Any, code: Any, project: Any, props: dict[str, Any] | None = ..., **kwargs: Any) -> Experiment:
+        """An unsaved experiment of ``type`` in ``project``; ``save()`` creates it.
+
+        :param type: experiment-type code or a type object.
+        :param code: the experiment's code.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param props: ``{code: value}`` set before saving.
+
+        ``new_collection`` is the ELN spelling.
+        """
+    def get_collections(self: Openbis, code: Any = ..., permId: Any = ..., type: Any = ..., space: Any = ..., project: Any = ..., start_with: int | None = ..., count: int | None = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[Experiment]:
+        """Search experiments (ELN: collections), returning ``Things[Experiment]``.
+
+        :param code: experiment code or identifier.
+        :param permId: match the permanent id exactly.
+        :param type: experiment-type code or a type object.
+        :param space: space code, or a ``Space``.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param tags: one tag code or a list.
+        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
+            the same.
+
+        :param attrs: extra attribute columns for ``.df``.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+
+        ``get_collections`` is the ELN spelling.
+        """
+    def get_collection(self: Openbis, code: Any, withAttachments: bool = ..., only_data: bool = ..., **kwargs: Any) -> Any:
+        """One experiment by code, identifier or permId.
+
+        :param code: code, ``/SPACE/PROJ/CODE`` identifier, or permId.
+        :param withAttachments: also fetch its attachments.
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises LLPybisError: if nothing matches.
+
+        ``get_collection`` is the ELN spelling.
+        """
+    def new_collection(self: Openbis, type: Any, code: Any, project: Any, props: dict[str, Any] | None = ..., **kwargs: Any) -> Experiment:
+        """An unsaved experiment of ``type`` in ``project``; ``save()`` creates it.
+
+        :param type: experiment-type code or a type object.
+        :param code: the experiment's code.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param props: ``{code: value}`` set before saving.
+
+        ``new_collection`` is the ELN spelling.
+        """
+    def get_projects(self: Openbis, space: Any = ..., code: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Project]:
+        """Search projects, returning ``Things[Project]``.
+
+        :param space: space code, or a ``Space``; omit to search everywhere.
+        :param code: project code.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        """
+    def get_project(self: Openbis, projectId: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One project.
+
+        :param projectId: ``/SPACE/CODE`` identifier, or a bare code.
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises LLPybisError: if nothing matches.
+        """
+    def new_project(self: Openbis, space: Any, code: Any, description: str | None = ..., **kwargs: Any) -> Project:
+        """An unsaved project; ``save()`` creates it.
+
+        :param space: space code, or a ``Space``.
+        :param code: the project's code.
+        :param description: free-text description.
+        """
+    def get_spaces(self: Openbis, code: Any = ..., start_with: int | None = ..., count: int | None = ..., **kwargs: Any) -> Things[Space]:
+        """Search spaces, returning ``Things[Space]``.
+
+        :param code: space code; omit for all spaces.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        """
+    def get_space(self: Openbis, code: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One space by code.
+
+        :param code: the space code.
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises LLPybisError: if the space does not exist.
+        """
+    def new_space(self: Openbis, **kwargs: Any) -> Space:
+        """An unsaved space; ``save()`` creates it.
+
+        Takes ``code`` and optionally ``description`` as keyword arguments.
+        """
+    def get_datasets(self: Openbis, permId: Any = ..., code: Any = ..., type: Any = ..., withParents: Any = ..., withChildren: Any = ..., start_with: int | None = ..., count: int | None = ..., kind: Any = ..., status: Any = ..., sample: Any = ..., experiment: Any = ..., collection: Any = ..., project: Any = ..., space: Any = ..., tags: Any = ..., attrs: Sequence[str] | None = ..., props: Sequence[str] | None = ..., where: dict[str, Any] | None = ..., **properties: Any) -> Things[DataSet]:
+        '''Search data sets, returning ``Things[DataSet]``.
+
+        :param code: data-set code or permId.
+        :param type: data-set-type code or a type object.
+        :param sample: owning sample — code, identifier, permId or a ``Sample``.
+        :param experiment: owning experiment.
+        :param project: ``/SPACE/PROJECT`` identifier, code, or a ``Project``.
+        :param space: space code, or a ``Space``.
+        :param tags: one tag code or a list.
+        :param status: archiving status, e.g. ``"AVAILABLE"`` or ``"ARCHIVED"``.
+        :param where: ``{property_code: value}`` filter; surplus keyword arguments mean
+            the same.
+
+        :param attrs: extra attribute columns for ``.df``.
+        :param props: property codes to add as ``.df`` columns. Properties are always
+            fetched; this only selects columns.
+        :param start_with: index of the first result, for paging.
+        :param count: maximum number of results.
+        '''
+    def get_dataset(self: Openbis, permIds: Any, only_data: bool = ..., **kwargs: Any) -> Any:
+        """One data set by permId.
+
+        :param permIds: the data set's permanent id.
+        :param only_data: accepted for pybis; the entity is already the DTO.
+        :raises LLPybisError: if nothing matches.
+        """
+    def new_dataset(self: Openbis, type: Any = ..., kind: str = ..., files: Any = ..., file: Any = ..., props: dict[str, Any] | None = ..., folder: Any = ..., afs: bool = ..., **kwargs: Any) -> DataSet:
+        '''An unsaved data set; ``save()`` creates it and uploads any files.
+
+        :param type: data-set-type code or a type object.
+        :param kind: ``"PHYSICAL"`` (default), ``"CONTAINER"`` or ``"LINK"``. A
+            ``CONTAINER`` holds no files of its own.
+        :param file: one path to upload.
+        :param files: several paths to upload.
+        :param folder: a directory whose contents are uploaded.
+        :param props: ``{code: value}`` set before saving.
+        :param afs: store the files in the AFS file store instead of uploading them to the
+            DSS, as pybis does.
+        :raises LLPybisError: without a ``type``, or if ``kind="CONTAINER"`` is given files.
+
+        Owner and other attributes go as keyword arguments: ``sample``, ``experiment``,
+        ``parents``, ``code``.
+        '''
     def mount(self: Any, *args: Any, **kwargs: Any) -> Any:
         """Not supported: mounting the data store over SSHFS is not supported; use o.afs instead"""
     def unmount(self: Any, *args: Any, **kwargs: Any) -> Any:

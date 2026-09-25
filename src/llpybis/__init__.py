@@ -15,6 +15,8 @@ The typed V3 API lives in :mod:`llpybis.v3` — every wire DTO plus the facade t
 
 from __future__ import annotations
 
+import logging
+
 from .afs import AfsClient, File
 from .compat import (
     AttrHolder,
@@ -30,6 +32,7 @@ from .compat import (
     Openbis,
     OpenBisObject,
     Project,
+    PropertyAssignment,
     PropertyHolder,
     Sample,
     SampleType,
@@ -44,6 +47,14 @@ from .errors import (
     ServerError,
     TransactionError,
 )
+
+# requests (llpybis's HTTP layer) delegates connection/pool logging to urllib3, which emits a
+# DEBUG line per request ("Starting new HTTPS connection", the request line, the response
+# status) plus its own WARNING-level retry/certificate messages. That is noise for anyone using
+# llpybis, not a diagnostic they asked for, so it is raised to ERROR here rather than left for
+# every application to silence itself. Anyone who does want it back can lower the level again
+# after importing llpybis.
+logging.getLogger("urllib3").setLevel(logging.ERROR)
 
 __all__ = [
     "AfsClient",
@@ -65,6 +76,7 @@ __all__ = [
     "Openbis",
     "OpenBisObject",
     "Project",
+    "PropertyAssignment",
     "PropertyHolder",
     "Sample",
     "SampleType",

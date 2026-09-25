@@ -7,6 +7,7 @@ import logging
 from typing import Any
 
 import requests
+import urllib3
 
 from .errors import ConnectionFailed, ServerError
 from .serialization import parse_response, serialize, to_objects
@@ -27,12 +28,19 @@ class Transport:
         base_url: str,
         verify_certificates: bool = True,
         timeout: float | None = 15,
+        client: Any = None,
     ) -> None:
+        #: the owning client, attached to every object a response is rebuilt into
+        self.client = client
         self.base_url = base_url.rstrip("/")
         self.verify_certificates = verify_certificates
         self.timeout = timeout
         self._session = requests.Session()
         self._request_id = 0
+        if not verify_certificates:
+            # Caller has explicitly opted out of certificate checking (self-signed dev server);
+            # urllib3's InsecureRequestWarning would otherwise fire on every request.
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
     def url_for(self, path: str) -> str:
         return f"{self.base_url}{path}"
@@ -90,4 +98,4 @@ class Transport:
             raise ServerError(f"{method} returned neither result nor error", data=payload)
 
         result = parse_response(payload["result"])
-        return to_objects(result) if as_objects else result
+        return to_objects(result, self.client) if as_objects else result

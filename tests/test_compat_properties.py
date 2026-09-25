@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from llpybis.compat import AttrHolder, OpenBisObject, PropertyHolder, PropertyTypeInfo
+from llpybis.compat import OpenBisObject, PropertyHolder, PropertyTypeInfo, Sample
 from llpybis.errors import LLPybisError
 
 
@@ -114,7 +114,7 @@ def test_trailing_underscore_returns_the_type():
 
 
 def test_attr_holder_records_relationship_edits():
-    a = AttrHolder(None, "sample")
+    a = Sample().a
     a.set_parents(["/S/A"])
     a.add_children(["/S/B"])
     a.del_children(["/S/C"])
@@ -126,21 +126,20 @@ def test_attr_holder_records_relationship_edits():
 
 
 def test_setting_a_relationship_clears_pending_add_and_remove():
-    a = AttrHolder(None, "sample")
+    a = Sample().a
     a.add_parents(["/S/A"])
     a.set_parents(["/S/B"])
     assert a.pending_edits()["parents"] == {"set": ["/S/B"], "add": [], "remove": []}
 
 
 def test_singular_relationship_aliases_exist():
-    a = AttrHolder(None, "sample")
+    a = Sample().a
     a.add_parent("/S/A")
     assert a.pending_edits()["parents"]["add"] == ["/S/A"]
 
 
 def test_attr_holder_exposes_loaded_data():
-    a = AttrHolder(None, "sample")
-    a({"code": "S1", "permId": "X"})
+    a = Sample(data={"code": "S1", "permId": "X"}).a
     assert a.code == "S1"
     assert a.all()["permId"] == "X"
     with pytest.raises(AttributeError):

@@ -46,15 +46,17 @@ class PropertyHolder:
 
     Values are kept under the canonical (uppercase) code; every lookup folds case, so
     ``p["DISPLAY_NAME"]``, ``p["display_name"]`` and ``p.display_name`` are the same property.
+    ``values`` is the owning entity's ``properties`` dict, read and written in place.
     """
 
     def __init__(
-        self, openbis_obj: Any = None, property_types: dict[str, PropertyTypeInfo] | None = None
+        self,
+        values: dict[str, Any] | None = None,
+        property_types: dict[str, PropertyTypeInfo] | None = None,
     ) -> None:
         # Bypass __setattr__, which is reserved for property assignment.
-        self.__dict__["_openbis"] = openbis_obj
         self.__dict__["_types"] = {}
-        self.__dict__["_values"] = {}
+        self.__dict__["_values"] = values if values is not None else {}
         # Codes written since the last save. An update sends only these: pybis re-submits every
         # property via _all_props(), which duplicates multi-valued ones.
         self.__dict__["_dirty"] = set()
@@ -63,17 +65,9 @@ class PropertyHolder:
 
     # -- internals -------------------------------------------------------------
 
-    def _is_known(self, name: str) -> bool:
-        return name.upper() in self.__dict__["_types"]
-
     def _type_of(self, name: str) -> PropertyTypeInfo | None:
         info: PropertyTypeInfo | None = self.__dict__["_types"].get(name.upper())
         return info
-
-    def _set_raw(self, code: str, value: Any) -> None:
-        """Load a value from the server without validation, leaving it clean."""
-        self.__dict__["_values"][code.upper()] = value
-        self.__dict__["_dirty"].discard(code.upper())
 
     def changed(self) -> dict[str, Any]:
         """Properties written since the last save."""

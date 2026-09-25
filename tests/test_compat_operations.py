@@ -6,7 +6,8 @@ import pytest
 
 from llpybis._generated import dto
 from llpybis.compat.facade import Openbis
-from llpybis.compat.operations import OperationsMixin, _entity_kind, _text
+from llpybis.dto_base import text_of
+from llpybis.compat.operations import OperationsMixin, _entity_kind
 from llpybis.serialization import serialize
 
 
@@ -87,9 +88,9 @@ def test_id_coercion_picks_identifier_or_permid():
 
 
 def test_text_unwraps_nested_ids():
-    assert _text(dto.SamplePermId(permId="P")) == "P"
-    assert _text(dto.SampleIdentifier(identifier="/A/B")) == "/A/B"
-    assert _text("plain") == "plain"
+    assert text_of(dto.SamplePermId(permId="P")) == "P"
+    assert text_of(dto.SampleIdentifier(identifier="/A/B")) == "/A/B"
+    assert text_of("plain") == "plain"
 
 
 def test_unsupported_methods_explain_themselves():
@@ -126,3 +127,126 @@ def test_wrapper_exposes_dto_getters():
     deletion = CLASSES["deletion"](None, data={"id": "42", "reason": "why"})
     assert deletion.getId() == "42"
     assert deletion.getReason() == "why"
+
+
+class _FakeV3:
+    """Records createX calls; searches always come back empty (so _reload no-ops)."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, tuple]] = []
+
+    def __getattr__(self, name: str):
+        if name.startswith("search"):
+            def search(criteria, fetch_options):
+                class _Result:
+                    def getObjects(self) -> list:
+                        return []
+
+                    def getTotalCount(self) -> int:
+                        return 0
+
+                return _Result()
+
+            return search
+
+        def record(*args):
+            self.calls.append((name, args))
+            return [dto.VocabularyPermId(permId="X")]
+
+        return record
+
+
+def _client() -> Openbis:
+    client = Openbis.__new__(Openbis)
+    client.v3 = _FakeV3()
+    return client
+
+
+def test_new_vocabulary_matches_pybis_positional_signature():
+    """pybis: new_vocabulary(code, terms, managedInternally=False, chosenFromList=True)."""
+    client = _client()
+    voc = client.new_vocabulary("MY_VOC", [{"code": "A", "label": "Alpha"}])
+    assert voc.code == "MY_VOC"
+    assert voc.chosenFromList is True
+
+    voc.save()
+    ((method, args),) = client.v3.calls
+    assert method == "createVocabularies"
+    creation = args[0][0]
+    assert creation.getCode() == "MY_VOC"
+    (term,) = creation.getTerms()
+    assert term.getCode() == "A" and term.getLabel() == "Alpha"
+
+
+def test_new_vocabulary_with_no_terms_omits_the_terms_field():
+    client = _client()
+    voc = client.new_vocabulary("MY_VOC", [])
+    voc.save()
+    creation = client.v3.calls[0][1][0][0]
+    assert creation.getTerms() is None
+
+
+def test_new_vocabulary_rejects_wrong_argument_count():
+    client = _client()
+    with pytest.raises(TypeError):
+        client.new_vocabulary("MY_VOC")
+    with pytest.raises(TypeError):
+        client.new_vocabulary("MY_VOC", [], 1, 2, 3)
+
+
+def test_new_term_matches_pybis_positional_signature():
+    """pybis: new_term(code, vocabularyCode, label=None, description=None); code uppercased."""
+    client = _client()
+    term = client.new_term("t1", "my_voc", label="L")
+    assert term.code == "t1"
+    assert term.vocabularyCode == "MY_VOC"
+
+    term.save()
+    ((method, args),) = client.v3.calls
+    assert method == "createVocabularyTerms"
+    creation = args[0][0]
+    assert isinstance(creation.getVocabularyId(), dto.VocabularyPermId)
+    assert creation.getVocabularyId().permId == "MY_VOC"
+
+
+def test_new_term_requires_vocabulary_code():
+    client = _client()
+    with pytest.raises(TypeError):
+        client.new_term("t1")
+
+
+def test_new_plugin_matches_pybis_positional_signature():
+    """pybis: new_plugin(name, pluginType, **kwargs)."""
+    client = _client()
+    plugin = client.new_plugin("p1", "DYNAMIC_PROPERTY", entityKind="SAMPLE")
+    assert plugin.name == "p1"
+    assert plugin.pluginType == "DYNAMIC_PROPERTY"
+    assert plugin.entityKind == "SAMPLE"
+
+
+def test_new_plugin_requires_plugin_type():
+    client = _client()
+    with pytest.raises(TypeError):
+        client.new_plugin("p1")
+
+
+def test_new_property_type_matches_pybis_positional_signature():
+    """pybis: new_property_type(code, label, description, dataType, ..., vocabulary=None, ...)."""
+    client = _client()
+    pt = client.new_property_type("MY_PROP", "Label", "desc", "CONTROLLEDVOCABULARY", vocabulary="my_voc")
+    assert pt.code == "MY_PROP" and pt.dataType == "CONTROLLEDVOCABULARY"
+
+    pt.save()
+    ((method, args),) = client.v3.calls
+    assert method == "createPropertyTypes"
+    creation = args[0][0]
+    assert isinstance(creation.getVocabularyId(), dto.VocabularyPermId)
+    assert creation.getVocabularyId().permId == "my_voc"
+
+
+def test_new_property_type_requires_label_description_data_type():
+    client = _client()
+    with pytest.raises(TypeError):
+        client.new_property_type("MY_PROP")
+    with pytest.raises(TypeError):
+        client.new_property_type("MY_PROP", "Label")
