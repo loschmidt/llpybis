@@ -977,9 +977,9 @@ class AuthorizationGroupUpdate(IMetaDataUpdateHolder, IObjectUpdate[Any], DtoBas
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.groupId: IAuthorizationGroupId | None = kwargs.get("groupId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.userIds: IdListUpdateValue[IPersonId] | None = kwargs.get("userIds", IdListUpdateValue())
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.userIds: IdListUpdateValue[IPersonId] = kwargs.get("userIds") or IdListUpdateValue()
+        self.metaData: ListUpdateMapValues = kwargs.get("metaData") or ListUpdateMapValues()
 
     def getGroupId(self) -> IAuthorizationGroupId | None:
         return self.groupId
@@ -987,19 +987,19 @@ class AuthorizationGroupUpdate(IMetaDataUpdateHolder, IObjectUpdate[Any], DtoBas
     def setGroupId(self, value: IAuthorizationGroupId | None) -> None:
         self.groupId = value
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getUserIds(self) -> IdListUpdateValue[IPersonId] | None:
+    def getUserIds(self) -> IdListUpdateValue[IPersonId]:
         return self.userIds
 
-    def setUserIds(self, value: IdListUpdateValue[IPersonId] | None) -> None:
+    def setUserIds(self, value: IdListUpdateValue[IPersonId]) -> None:
         self.userIds = value
 
-    def getMetaData(self) -> ListUpdateMapValues | None:
+    def getMetaData(self) -> ListUpdateMapValues:
         return self.metaData
 
-    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues) -> None:
         self.metaData = value
 
     def getAuthorizationGroupId(self) -> Any:
@@ -1009,7 +1009,7 @@ class AuthorizationGroupUpdate(IMetaDataUpdateHolder, IObjectUpdate[Any], DtoBas
         self.groupId = value
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
 
 class UpdateObjectsOperation(IOperation, DtoBase, Generic[_T0]):
@@ -1108,12 +1108,12 @@ class TableDoubleCell(ITableCell, DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.value: float | None = kwargs.get("value")
+        self.value: float = kwargs.get("value", 0.0)
 
-    def getValue(self) -> float | None:
+    def getValue(self) -> float:
         return self.value
 
-    def setValue(self, value: float | None) -> None:
+    def setValue(self, value: float) -> None:
         self.value = value
 
 
@@ -1124,12 +1124,12 @@ class TableLongCell(ITableCell, DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.value: int | None = kwargs.get("value")
+        self.value: int = kwargs.get("value", 0)
 
-    def getValue(self) -> int | None:
+    def getValue(self) -> int:
         return self.value
 
-    def setValue(self, value: int | None) -> None:
+    def setValue(self, value: int) -> None:
         self.value = value
 
 
@@ -1561,12 +1561,12 @@ class SortOrder(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.asc_: bool | None = kwargs.get("asc", True)
+        self.asc_: bool = kwargs.get("asc", True)
 
-    def getAsc(self) -> bool | None:
+    def getAsc(self) -> bool:
         return self.asc_
 
-    def setAsc(self, value: bool | None) -> None:
+    def setAsc(self, value: bool) -> None:
         self.asc_ = value
 
     def asc(self) -> Any:
@@ -2061,12 +2061,12 @@ class AbstractEntitySearchCriteria(AbstractObjectSearchCriteria[Any], Generic[_T
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.negated: bool | None = kwargs.get("negated")
+        self.negated: bool = kwargs.get("negated", False)
 
-    def getNegated(self) -> bool | None:
+    def getNegated(self) -> bool:
         return self.negated
 
-    def setNegated(self, value: bool | None) -> None:
+    def setNegated(self, value: bool) -> None:
         self.negated = value
 
     def withAnyBooleanProperty(self) -> AnyBooleanPropertySearchCriteria:
@@ -2147,7 +2147,7 @@ class AbstractFieldSearchCriteria(AbstractSearchCriteria, Generic[_T0]):
         super().__init__(**kwargs)
         self.fieldName: str | None = kwargs.get("fieldName")
         self.fieldType: SearchFieldType | None = kwargs.get("fieldType")
-        self.fieldValue: Any | None = kwargs.get("fieldValue")
+        self.fieldValue: Any = kwargs.get("fieldValue") or AnyStringValue()
 
     def getFieldName(self) -> str | None:
         return self.fieldName
@@ -2161,10 +2161,10 @@ class AbstractFieldSearchCriteria(AbstractSearchCriteria, Generic[_T0]):
     def setFieldType(self, value: SearchFieldType | None) -> None:
         self.fieldType = value
 
-    def getFieldValue(self) -> Any | None:
+    def getFieldValue(self) -> Any:
         return self.fieldValue
 
-    def setFieldValue(self, value: Any | None) -> None:
+    def setFieldValue(self, value: Any) -> None:
         self.fieldValue = value
 
 
@@ -2187,12 +2187,12 @@ class DateFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.timeZone: ITimeZone | None = kwargs.get("timeZone")
+        self.timeZone: ITimeZone = kwargs.get("timeZone") or ServerTimeZone()
 
-    def getTimeZone(self) -> ITimeZone | None:
+    def getTimeZone(self) -> ITimeZone:
         return self.timeZone
 
-    def setTimeZone(self, value: ITimeZone | None) -> None:
+    def setTimeZone(self, value: ITimeZone) -> None:
         self.timeZone = value
 
     def thatEquals(self, value: Any) -> None:
@@ -2267,12 +2267,12 @@ class StringFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.useWildcards: bool | None = kwargs.get("useWildcards")
+        self.useWildcards: bool = kwargs.get("useWildcards", True)
 
-    def getUseWildcards(self) -> bool | None:
+    def getUseWildcards(self) -> bool:
         return self.useWildcards
 
-    def setUseWildcards(self, value: bool | None) -> None:
+    def setUseWildcards(self, value: bool) -> None:
         self.useWildcards = value
 
     def thatContains(self, value: Any) -> None:
@@ -2727,7 +2727,7 @@ class SearchResult(DtoBase, Generic[_T0]):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.objects: list[Any] | None = kwargs.get("objects")
-        self.totalCount: int | None = kwargs.get("totalCount")
+        self.totalCount: int = kwargs.get("totalCount", 0)
 
     def getObjects(self) -> list[Any] | None:
         return self.objects
@@ -2735,10 +2735,10 @@ class SearchResult(DtoBase, Generic[_T0]):
     def setObjects(self, value: list[Any] | None) -> None:
         self.objects = value
 
-    def getTotalCount(self) -> int | None:
+    def getTotalCount(self) -> int:
         return self.totalCount
 
-    def setTotalCount(self, value: int | None) -> None:
+    def setTotalCount(self, value: int) -> None:
         self.totalCount = value
 
 
@@ -2881,12 +2881,12 @@ class TimeZone(ITimeZone, DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.hourOffset: int | None = kwargs.get("hourOffset")
+        self.hourOffset: int = kwargs.get("hourOffset", 0)
 
-    def getHourOffset(self) -> int | None:
+    def getHourOffset(self) -> int:
         return self.hourOffset
 
-    def setHourOffset(self, value: int | None) -> None:
+    def setHourOffset(self, value: int) -> None:
         self.hourOffset = value
 
 
@@ -2897,13 +2897,13 @@ class FieldUpdateValue(DtoBase, Generic[_T0]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.isModified_: bool | None = kwargs.get("isModified", False)
+        self.isModified_: bool = kwargs.get("isModified", False)
         self.value: Any | None = kwargs.get("value")
 
-    def getIsModified(self) -> bool | None:
+    def getIsModified(self) -> bool:
         return self.isModified_
 
-    def setIsModified(self, value: bool | None) -> None:
+    def setIsModified(self, value: bool) -> None:
         self.isModified_ = value
 
     def getValue(self) -> Any | None:
@@ -2970,19 +2970,19 @@ class RelationshipUpdate(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.childAnnotations: ListUpdateMapValues | None = kwargs.get("childAnnotations", ListUpdateMapValues())
-        self.parentAnnotations: ListUpdateMapValues | None = kwargs.get("parentAnnotations", ListUpdateMapValues())
+        self.childAnnotations: ListUpdateMapValues = kwargs.get("childAnnotations") or ListUpdateMapValues()
+        self.parentAnnotations: ListUpdateMapValues = kwargs.get("parentAnnotations") or ListUpdateMapValues()
 
-    def getChildAnnotations(self) -> ListUpdateMapValues | None:
+    def getChildAnnotations(self) -> ListUpdateMapValues:
         return self.childAnnotations
 
-    def setChildAnnotations(self, value: ListUpdateMapValues | None) -> None:
+    def setChildAnnotations(self, value: ListUpdateMapValues) -> None:
         self.childAnnotations = value
 
-    def getParentAnnotations(self) -> ListUpdateMapValues | None:
+    def getParentAnnotations(self) -> ListUpdateMapValues:
         return self.parentAnnotations
 
-    def setParentAnnotations(self, value: ListUpdateMapValues | None) -> None:
+    def setParentAnnotations(self, value: ListUpdateMapValues) -> None:
         self.parentAnnotations = value
 
     def addChildAnnotation(self, key: Any, value: Any) -> RelationshipUpdate:
@@ -3085,11 +3085,11 @@ class DataSet(ICodeHolder, IEntityTypeHolder, IExperimentHolder, IModificationDa
         super().__init__(**kwargs)
         self.permId: DataSetPermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
-        self.frozen: bool | None = kwargs.get("frozen", False)
-        self.frozenForChildren: bool | None = kwargs.get("frozenForChildren", False)
-        self.frozenForParents: bool | None = kwargs.get("frozenForParents", False)
-        self.frozenForComponents: bool | None = kwargs.get("frozenForComponents", False)
-        self.frozenForContainers: bool | None = kwargs.get("frozenForContainers", False)
+        self.frozen: bool = kwargs.get("frozen", False)
+        self.frozenForChildren: bool = kwargs.get("frozenForChildren", False)
+        self.frozenForParents: bool = kwargs.get("frozenForParents", False)
+        self.frozenForComponents: bool = kwargs.get("frozenForComponents", False)
+        self.frozenForContainers: bool = kwargs.get("frozenForContainers", False)
         self.type: DataSetType | None = kwargs.get("type")
         self.kind: DataSetKind | None = kwargs.get("kind")
         self.dataStore: DataStore | None = kwargs.get("dataStore")
@@ -3136,34 +3136,34 @@ class DataSet(ICodeHolder, IEntityTypeHolder, IExperimentHolder, IModificationDa
     def setCode(self, value: str | None) -> None:
         self.code = value
 
-    def getFrozen(self) -> bool | None:
+    def getFrozen(self) -> bool:
         return self.frozen
 
-    def setFrozen(self, value: bool | None) -> None:
+    def setFrozen(self, value: bool) -> None:
         self.frozen = value
 
-    def getFrozenForChildren(self) -> bool | None:
+    def getFrozenForChildren(self) -> bool:
         return self.frozenForChildren
 
-    def setFrozenForChildren(self, value: bool | None) -> None:
+    def setFrozenForChildren(self, value: bool) -> None:
         self.frozenForChildren = value
 
-    def getFrozenForParents(self) -> bool | None:
+    def getFrozenForParents(self) -> bool:
         return self.frozenForParents
 
-    def setFrozenForParents(self, value: bool | None) -> None:
+    def setFrozenForParents(self, value: bool) -> None:
         self.frozenForParents = value
 
-    def getFrozenForComponents(self) -> bool | None:
+    def getFrozenForComponents(self) -> bool:
         return self.frozenForComponents
 
-    def setFrozenForComponents(self, value: bool | None) -> None:
+    def setFrozenForComponents(self, value: bool) -> None:
         self.frozenForComponents = value
 
-    def getFrozenForContainers(self) -> bool | None:
+    def getFrozenForContainers(self) -> bool:
         return self.frozenForContainers
 
-    def setFrozenForContainers(self, value: bool | None) -> None:
+    def setFrozenForContainers(self, value: bool) -> None:
         self.frozenForContainers = value
 
     def setType(self, value: DataSetType | None) -> None:
@@ -3746,13 +3746,13 @@ class DataSetArchiveOptions(DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.removeFromDataStore: bool | None = kwargs.get("removeFromDataStore", True)
+        self.removeFromDataStore: bool = kwargs.get("removeFromDataStore", True)
         self.options: dict[str, str] | None = kwargs.get("options")
 
-    def getRemoveFromDataStore(self) -> bool | None:
+    def getRemoveFromDataStore(self) -> bool:
         return self.removeFromDataStore
 
-    def setRemoveFromDataStore(self, value: bool | None) -> None:
+    def setRemoveFromDataStore(self, value: bool) -> None:
         self.removeFromDataStore = value
 
     def getOptions(self) -> dict[str, str] | None:
@@ -3848,7 +3848,7 @@ class DataSetCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnt
         self.dataStoreId: IDataStoreId | None = kwargs.get("dataStoreId")
         self.code: str | None = kwargs.get("code")
         self.dataSetKind: DataSetKind | None = kwargs.get("dataSetKind")
-        self.measured: bool | None = kwargs.get("measured", False)
+        self.measured: bool = kwargs.get("measured", False)
         self.dataProducer: str | None = kwargs.get("dataProducer")
         self.dataProductionDate: datetime | None = kwargs.get("dataProductionDate")
         self.physicalData: PhysicalDataCreation | None = kwargs.get("physicalData")
@@ -3859,9 +3859,9 @@ class DataSetCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnt
         self.parentIds: list[Any] | None = kwargs.get("parentIds")
         self.childIds: list[Any] | None = kwargs.get("childIds")
         self.creationId: CreationId | None = kwargs.get("creationId")
-        self.autoGeneratedCode: bool | None = kwargs.get("autoGeneratedCode", False)
+        self.autoGeneratedCode: bool = kwargs.get("autoGeneratedCode", False)
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
-        self.afsData: bool | None = kwargs.get("afsData", False)
+        self.afsData: bool = kwargs.get("afsData", False)
 
     def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
@@ -3899,10 +3899,10 @@ class DataSetCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnt
     def setDataSetKind(self, value: DataSetKind | None) -> None:
         self.dataSetKind = value
 
-    def getMeasured(self) -> bool | None:
+    def getMeasured(self) -> bool:
         return self.measured
 
-    def setMeasured(self, value: bool | None) -> None:
+    def setMeasured(self, value: bool) -> None:
         self.measured = value
 
     def getDataProducer(self) -> str | None:
@@ -3965,10 +3965,10 @@ class DataSetCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnt
     def setCreationId(self, value: CreationId | None) -> None:
         self.creationId = value
 
-    def getAutoGeneratedCode(self) -> bool | None:
+    def getAutoGeneratedCode(self) -> bool:
         return self.autoGeneratedCode
 
-    def setAutoGeneratedCode(self, value: bool | None) -> None:
+    def setAutoGeneratedCode(self, value: bool) -> None:
         self.autoGeneratedCode = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -3977,10 +3977,10 @@ class DataSetCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnt
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
 
-    def getAfsData(self) -> bool | None:
+    def getAfsData(self) -> bool:
         return self.afsData
 
-    def setAfsData(self, value: bool | None) -> None:
+    def setAfsData(self, value: bool) -> None:
         self.afsData = value
 
 
@@ -4001,11 +4001,11 @@ class DataSetTypeCreation(IEntityTypeCreation, DtoBase):
         self.description: str | None = kwargs.get("description")
         self.mainDataSetPattern: str | None = kwargs.get("mainDataSetPattern")
         self.mainDataSetPath: str | None = kwargs.get("mainDataSetPath")
-        self.disallowDeletion: bool | None = kwargs.get("disallowDeletion", False)
+        self.disallowDeletion: bool = kwargs.get("disallowDeletion", False)
         self.validationPluginId: IPluginId | None = kwargs.get("validationPluginId")
         self.propertyAssignments: list[PropertyAssignmentCreation] | None = kwargs.get("propertyAssignments")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
 
     def getCode(self) -> str | None:
         return self.code
@@ -4031,10 +4031,10 @@ class DataSetTypeCreation(IEntityTypeCreation, DtoBase):
     def setMainDataSetPath(self, value: str | None) -> None:
         self.mainDataSetPath = value
 
-    def getDisallowDeletion(self) -> bool | None:
+    def getDisallowDeletion(self) -> bool:
         return self.disallowDeletion
 
-    def setDisallowDeletion(self, value: bool | None) -> None:
+    def setDisallowDeletion(self, value: bool) -> None:
         self.disallowDeletion = value
 
     def getValidationPluginId(self) -> IPluginId | None:
@@ -4055,10 +4055,10 @@ class DataSetTypeCreation(IEntityTypeCreation, DtoBase):
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
 
@@ -4106,10 +4106,10 @@ class PhysicalDataCreation(ICreation, DtoBase):
         self.locatorTypeId: ILocatorTypeId | None = kwargs.get("locatorTypeId")
         self.complete: Complete | None = kwargs.get("complete")
         self.speedHint: int | None = kwargs.get("speedHint")
-        self.h5Folders: bool | None = kwargs.get("h5Folders", False)
-        self.h5arFolders: bool | None = kwargs.get("h5arFolders", True)
-        self.archivingRequested: bool | None = kwargs.get("archivingRequested", False)
-        self.unarchivingRequested: bool | None = kwargs.get("unarchivingRequested", False)
+        self.h5Folders: bool = kwargs.get("h5Folders", False)
+        self.h5arFolders: bool = kwargs.get("h5arFolders", True)
+        self.archivingRequested: bool = kwargs.get("archivingRequested", False)
+        self.unarchivingRequested: bool = kwargs.get("unarchivingRequested", False)
 
     def getShareId(self) -> str | None:
         return self.shareId
@@ -4153,28 +4153,28 @@ class PhysicalDataCreation(ICreation, DtoBase):
     def setSpeedHint(self, value: int | None) -> None:
         self.speedHint = value
 
-    def getH5Folders(self) -> bool | None:
+    def getH5Folders(self) -> bool:
         return self.h5Folders
 
-    def setH5Folders(self, value: bool | None) -> None:
+    def setH5Folders(self, value: bool) -> None:
         self.h5Folders = value
 
-    def getH5arFolders(self) -> bool | None:
+    def getH5arFolders(self) -> bool:
         return self.h5arFolders
 
-    def setH5arFolders(self, value: bool | None) -> None:
+    def setH5arFolders(self, value: bool) -> None:
         self.h5arFolders = value
 
-    def getArchivingRequested(self) -> bool | None:
+    def getArchivingRequested(self) -> bool:
         return self.archivingRequested
 
-    def setArchivingRequested(self, value: bool | None) -> None:
+    def setArchivingRequested(self, value: bool) -> None:
         self.archivingRequested = value
 
-    def getUnarchivingRequested(self) -> bool | None:
+    def getUnarchivingRequested(self) -> bool:
         return self.unarchivingRequested
 
-    def setUnarchivingRequested(self, value: bool | None) -> None:
+    def setUnarchivingRequested(self, value: bool) -> None:
         self.unarchivingRequested = value
 
 
@@ -5576,14 +5576,14 @@ class DataSetTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.typeId: IEntityTypeId | None = kwargs.get("typeId")
-        self.mainDataSetPattern: FieldUpdateValue[str] | None = kwargs.get("mainDataSetPattern", FieldUpdateValue())
-        self.mainDataSetPath: FieldUpdateValue[str] | None = kwargs.get("mainDataSetPath", FieldUpdateValue())
-        self.disallowDeletion: FieldUpdateValue[bool] | None = kwargs.get("disallowDeletion", FieldUpdateValue())
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId", FieldUpdateValue())
-        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments", PropertyAssignmentListUpdateValue())
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
+        self.mainDataSetPattern: FieldUpdateValue[str] = kwargs.get("mainDataSetPattern") or FieldUpdateValue()
+        self.mainDataSetPath: FieldUpdateValue[str] = kwargs.get("mainDataSetPath") or FieldUpdateValue()
+        self.disallowDeletion: FieldUpdateValue[bool] = kwargs.get("disallowDeletion") or FieldUpdateValue()
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.validationPluginId: FieldUpdateValue[IPluginId] = kwargs.get("validationPluginId") or FieldUpdateValue()
+        self.propertyAssignments: PropertyAssignmentListUpdateValue = kwargs.get("propertyAssignments") or PropertyAssignmentListUpdateValue()
+        self.metaData: ListUpdateMapValues = kwargs.get("metaData") or ListUpdateMapValues()
+        self.managedInternally: FieldUpdateValue[bool] = kwargs.get("managedInternally") or FieldUpdateValue()
 
     def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
@@ -5591,53 +5591,53 @@ class DataSetTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def setTypeId(self, value: IEntityTypeId | None) -> None:
         self.typeId = value
 
-    def getMainDataSetPattern(self) -> FieldUpdateValue[str] | None:
+    def getMainDataSetPattern(self) -> FieldUpdateValue[str]:
         return self.mainDataSetPattern
 
-    def getMainDataSetPath(self) -> FieldUpdateValue[str] | None:
+    def getMainDataSetPath(self) -> FieldUpdateValue[str]:
         return self.mainDataSetPath
 
-    def getDisallowDeletion(self) -> FieldUpdateValue[bool] | None:
+    def getDisallowDeletion(self) -> FieldUpdateValue[bool]:
         return self.disallowDeletion
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getValidationPluginId(self) -> FieldUpdateValue[IPluginId] | None:
+    def getValidationPluginId(self) -> FieldUpdateValue[IPluginId]:
         return self.validationPluginId
 
-    def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue | None:
+    def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: PropertyAssignmentListUpdateValue | None) -> None:
+    def setPropertyAssignments(self, value: PropertyAssignmentListUpdateValue) -> None:
         self.propertyAssignments = value
 
-    def getMetaData(self) -> ListUpdateMapValues | None:
+    def getMetaData(self) -> ListUpdateMapValues:
         return self.metaData
 
-    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
     def setDisallowDeletion(self, value: Any) -> None:
-        self._field_update("disallowDeletion").setValue(value)
+        self.disallowDeletion.setValue(value)
 
     def setMainDataSetPath(self, value: Any) -> None:
-        self._field_update("mainDataSetPath").setValue(value)
+        self.mainDataSetPath.setValue(value)
 
     def setMainDataSetPattern(self, value: Any) -> None:
-        self._field_update("mainDataSetPattern").setValue(value)
+        self.mainDataSetPattern.setValue(value)
 
     def setManagedInternally(self, value: Any) -> None:
-        self._field_update("managedInternally").setValue(value)
+        self.managedInternally.setValue(value)
 
     def setValidationPluginId(self, value: Any) -> None:
-        self._field_update("validationPluginId").setValue(value)
+        self.validationPluginId.setValue(value)
 
 
 class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpdate):
@@ -5648,22 +5648,22 @@ class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpd
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.dataSetId: IDataSetId | None = kwargs.get("dataSetId")
-        self.freeze_: bool | None = kwargs.get("freeze", False)
-        self.freezeForChildren_: bool | None = kwargs.get("freezeForChildren", False)
-        self.freezeForParents_: bool | None = kwargs.get("freezeForParents", False)
-        self.freezeForComponents_: bool | None = kwargs.get("freezeForComponents", False)
-        self.freezeForContainers_: bool | None = kwargs.get("freezeForContainers", False)
-        self.experimentId: FieldUpdateValue[IExperimentId] | None = kwargs.get("experimentId", FieldUpdateValue())
-        self.sampleId: FieldUpdateValue[ISampleId] | None = kwargs.get("sampleId", FieldUpdateValue())
-        self.physicalData: FieldUpdateValue[PhysicalDataUpdate] | None = kwargs.get("physicalData", FieldUpdateValue())
-        self.linkedData: FieldUpdateValue[LinkedDataUpdate] | None = kwargs.get("linkedData", FieldUpdateValue())
-        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds", IdListUpdateValue())
-        self.containerIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("containerIds", IdListUpdateValue())
-        self.componentIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("componentIds", IdListUpdateValue())
-        self.parentIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("parentIds", IdListUpdateValue())
-        self.childIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("childIds", IdListUpdateValue())
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
-        self.accessDate: FieldUpdateValue[datetime] | None = kwargs.get("accessDate", FieldUpdateValue())
+        self.freeze_: bool = kwargs.get("freeze", False)
+        self.freezeForChildren_: bool = kwargs.get("freezeForChildren", False)
+        self.freezeForParents_: bool = kwargs.get("freezeForParents", False)
+        self.freezeForComponents_: bool = kwargs.get("freezeForComponents", False)
+        self.freezeForContainers_: bool = kwargs.get("freezeForContainers", False)
+        self.experimentId: FieldUpdateValue[IExperimentId] = kwargs.get("experimentId") or FieldUpdateValue()
+        self.sampleId: FieldUpdateValue[ISampleId] = kwargs.get("sampleId") or FieldUpdateValue()
+        self.physicalData: FieldUpdateValue[PhysicalDataUpdate] = kwargs.get("physicalData") or FieldUpdateValue()
+        self.linkedData: FieldUpdateValue[LinkedDataUpdate] = kwargs.get("linkedData") or FieldUpdateValue()
+        self.tagIds: IdListUpdateValue[ITagId] = kwargs.get("tagIds") or IdListUpdateValue()
+        self.containerIds: IdListUpdateValue[IDataSetId] = kwargs.get("containerIds") or IdListUpdateValue()
+        self.componentIds: IdListUpdateValue[IDataSetId] = kwargs.get("componentIds") or IdListUpdateValue()
+        self.parentIds: IdListUpdateValue[IDataSetId] = kwargs.get("parentIds") or IdListUpdateValue()
+        self.childIds: IdListUpdateValue[IDataSetId] = kwargs.get("childIds") or IdListUpdateValue()
+        self.metaData: ListUpdateMapValues = kwargs.get("metaData") or ListUpdateMapValues()
+        self.accessDate: FieldUpdateValue[datetime] = kwargs.get("accessDate") or FieldUpdateValue()
 
     def getDataSetId(self) -> IDataSetId | None:
         return self.dataSetId
@@ -5671,85 +5671,85 @@ class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpd
     def setDataSetId(self, value: IDataSetId | None) -> None:
         self.dataSetId = value
 
-    def getFreeze(self) -> bool | None:
+    def getFreeze(self) -> bool:
         return self.freeze_
 
-    def setFreeze(self, value: bool | None) -> None:
+    def setFreeze(self, value: bool) -> None:
         self.freeze_ = value
 
-    def getFreezeForChildren(self) -> bool | None:
+    def getFreezeForChildren(self) -> bool:
         return self.freezeForChildren_
 
-    def setFreezeForChildren(self, value: bool | None) -> None:
+    def setFreezeForChildren(self, value: bool) -> None:
         self.freezeForChildren_ = value
 
-    def getFreezeForParents(self) -> bool | None:
+    def getFreezeForParents(self) -> bool:
         return self.freezeForParents_
 
-    def setFreezeForParents(self, value: bool | None) -> None:
+    def setFreezeForParents(self, value: bool) -> None:
         self.freezeForParents_ = value
 
-    def getFreezeForComponents(self) -> bool | None:
+    def getFreezeForComponents(self) -> bool:
         return self.freezeForComponents_
 
-    def setFreezeForComponents(self, value: bool | None) -> None:
+    def setFreezeForComponents(self, value: bool) -> None:
         self.freezeForComponents_ = value
 
-    def getFreezeForContainers(self) -> bool | None:
+    def getFreezeForContainers(self) -> bool:
         return self.freezeForContainers_
 
-    def setFreezeForContainers(self, value: bool | None) -> None:
+    def setFreezeForContainers(self, value: bool) -> None:
         self.freezeForContainers_ = value
 
-    def getExperimentId(self) -> FieldUpdateValue[IExperimentId] | None:
+    def getExperimentId(self) -> FieldUpdateValue[IExperimentId]:
         return self.experimentId
 
-    def getSampleId(self) -> FieldUpdateValue[ISampleId] | None:
+    def getSampleId(self) -> FieldUpdateValue[ISampleId]:
         return self.sampleId
 
-    def getPhysicalData(self) -> FieldUpdateValue[PhysicalDataUpdate] | None:
+    def getPhysicalData(self) -> FieldUpdateValue[PhysicalDataUpdate]:
         return self.physicalData
 
-    def getLinkedData(self) -> FieldUpdateValue[LinkedDataUpdate] | None:
+    def getLinkedData(self) -> FieldUpdateValue[LinkedDataUpdate]:
         return self.linkedData
 
-    def getTagIds(self) -> IdListUpdateValue[ITagId] | None:
+    def getTagIds(self) -> IdListUpdateValue[ITagId]:
         return self.tagIds
 
-    def setTagIds(self, value: IdListUpdateValue[ITagId] | None) -> None:
+    def setTagIds(self, value: IdListUpdateValue[ITagId]) -> None:
         self.tagIds = value
 
-    def getContainerIds(self) -> IdListUpdateValue[IDataSetId] | None:
+    def getContainerIds(self) -> IdListUpdateValue[IDataSetId]:
         return self.containerIds
 
-    def setContainerIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
+    def setContainerIds(self, value: IdListUpdateValue[IDataSetId]) -> None:
         self.containerIds = value
 
-    def getComponentIds(self) -> IdListUpdateValue[IDataSetId] | None:
+    def getComponentIds(self) -> IdListUpdateValue[IDataSetId]:
         return self.componentIds
 
-    def setComponentIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
+    def setComponentIds(self, value: IdListUpdateValue[IDataSetId]) -> None:
         self.componentIds = value
 
-    def getParentIds(self) -> IdListUpdateValue[IDataSetId] | None:
+    def getParentIds(self) -> IdListUpdateValue[IDataSetId]:
         return self.parentIds
 
-    def setParentIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
+    def setParentIds(self, value: IdListUpdateValue[IDataSetId]) -> None:
         self.parentIds = value
 
-    def getChildIds(self) -> IdListUpdateValue[IDataSetId] | None:
+    def getChildIds(self) -> IdListUpdateValue[IDataSetId]:
         return self.childIds
 
-    def setChildIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
+    def setChildIds(self, value: IdListUpdateValue[IDataSetId]) -> None:
         self.childIds = value
 
-    def getMetaData(self) -> ListUpdateMapValues | None:
+    def getMetaData(self) -> ListUpdateMapValues:
         return self.metaData
 
-    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues) -> None:
         self.metaData = value
 
-    def getAccessDate(self) -> FieldUpdateValue[datetime] | None:
+    def getAccessDate(self) -> FieldUpdateValue[datetime]:
         return self.accessDate
 
     def freeze(self, value: Any) -> None:
@@ -5772,19 +5772,19 @@ class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpd
         self.freezeForParents_ = True
 
     def setAccessDate(self, value: Any) -> None:
-        self._field_update("accessDate").setValue(value)
+        self.accessDate.setValue(value)
 
     def setExperimentId(self, value: Any) -> None:
-        self._field_update("experimentId").setValue(value)
+        self.experimentId.setValue(value)
 
     def setLinkedData(self, value: Any) -> None:
-        self._field_update("linkedData").setValue(value)
+        self.linkedData.setValue(value)
 
     def setPhysicalData(self, value: Any) -> None:
-        self._field_update("physicalData").setValue(value)
+        self.physicalData.setValue(value)
 
     def setSampleId(self, value: Any) -> None:
-        self._field_update("sampleId").setValue(value)
+        self.sampleId.setValue(value)
 
     def shouldBeFrozen(self) -> Any:
         return self.freeze_
@@ -5809,27 +5809,27 @@ class LinkedDataUpdate(IUpdate, DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.externalCode: FieldUpdateValue[str] | None = kwargs.get("externalCode", FieldUpdateValue())
-        self.externalDmsId: FieldUpdateValue[IExternalDmsId] | None = kwargs.get("externalDmsId", FieldUpdateValue())
-        self.contentCopies: ContentCopyListUpdateValue | None = kwargs.get("contentCopies", ContentCopyListUpdateValue())
+        self.externalCode: FieldUpdateValue[str] = kwargs.get("externalCode") or FieldUpdateValue()
+        self.externalDmsId: FieldUpdateValue[IExternalDmsId] = kwargs.get("externalDmsId") or FieldUpdateValue()
+        self.contentCopies: ContentCopyListUpdateValue = kwargs.get("contentCopies") or ContentCopyListUpdateValue()
 
-    def getExternalCode(self) -> FieldUpdateValue[str] | None:
+    def getExternalCode(self) -> FieldUpdateValue[str]:
         return self.externalCode
 
-    def getExternalDmsId(self) -> FieldUpdateValue[IExternalDmsId] | None:
+    def getExternalDmsId(self) -> FieldUpdateValue[IExternalDmsId]:
         return self.externalDmsId
 
-    def getContentCopies(self) -> ContentCopyListUpdateValue | None:
+    def getContentCopies(self) -> ContentCopyListUpdateValue:
         return self.contentCopies
 
-    def setContentCopies(self, value: ContentCopyListUpdateValue | None) -> None:
+    def setContentCopies(self, value: ContentCopyListUpdateValue) -> None:
         self.contentCopies = value
 
     def setExternalCode(self, value: Any) -> None:
-        self._field_update("externalCode").setValue(value)
+        self.externalCode.setValue(value)
 
     def setExternalDmsId(self, value: Any) -> None:
-        self._field_update("externalDmsId").setValue(value)
+        self.externalDmsId.setValue(value)
 
 
 class PhysicalDataUpdate(IUpdate, DtoBase):
@@ -5839,48 +5839,48 @@ class PhysicalDataUpdate(IUpdate, DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.archivingRequested: FieldUpdateValue[bool] | None = kwargs.get("archivingRequested", FieldUpdateValue())
-        self.unarchivingRequested: FieldUpdateValue[bool] | None = kwargs.get("unarchivingRequested", FieldUpdateValue())
-        self.presentInArchive: FieldUpdateValue[bool] | None = kwargs.get("presentInArchive", FieldUpdateValue())
-        self.status: FieldUpdateValue[ArchivingStatus] | None = kwargs.get("status", FieldUpdateValue())
-        self.shareId: FieldUpdateValue[str] | None = kwargs.get("shareId", FieldUpdateValue())
-        self.size: FieldUpdateValue[int] | None = kwargs.get("size", FieldUpdateValue())
+        self.archivingRequested: FieldUpdateValue[bool] = kwargs.get("archivingRequested") or FieldUpdateValue()
+        self.unarchivingRequested: FieldUpdateValue[bool] = kwargs.get("unarchivingRequested") or FieldUpdateValue()
+        self.presentInArchive: FieldUpdateValue[bool] = kwargs.get("presentInArchive") or FieldUpdateValue()
+        self.status: FieldUpdateValue[ArchivingStatus] = kwargs.get("status") or FieldUpdateValue()
+        self.shareId: FieldUpdateValue[str] = kwargs.get("shareId") or FieldUpdateValue()
+        self.size: FieldUpdateValue[int] = kwargs.get("size") or FieldUpdateValue()
 
-    def getArchivingRequested(self) -> FieldUpdateValue[bool] | None:
+    def getArchivingRequested(self) -> FieldUpdateValue[bool]:
         return self.archivingRequested
 
-    def getUnarchivingRequested(self) -> FieldUpdateValue[bool] | None:
+    def getUnarchivingRequested(self) -> FieldUpdateValue[bool]:
         return self.unarchivingRequested
 
-    def getPresentInArchive(self) -> FieldUpdateValue[bool] | None:
+    def getPresentInArchive(self) -> FieldUpdateValue[bool]:
         return self.presentInArchive
 
-    def getStatus(self) -> FieldUpdateValue[ArchivingStatus] | None:
+    def getStatus(self) -> FieldUpdateValue[ArchivingStatus]:
         return self.status
 
-    def getShareId(self) -> FieldUpdateValue[str] | None:
+    def getShareId(self) -> FieldUpdateValue[str]:
         return self.shareId
 
-    def getSize(self) -> FieldUpdateValue[int] | None:
+    def getSize(self) -> FieldUpdateValue[int]:
         return self.size
 
     def setArchivingRequested(self, value: Any) -> None:
-        self._field_update("archivingRequested").setValue(value)
+        self.archivingRequested.setValue(value)
 
     def setPresentInArchive(self, value: Any) -> None:
-        self._field_update("presentInArchive").setValue(value)
+        self.presentInArchive.setValue(value)
 
     def setShareId(self, value: Any) -> None:
-        self._field_update("shareId").setValue(value)
+        self.shareId.setValue(value)
 
     def setSize(self, value: Any) -> None:
-        self._field_update("size").setValue(value)
+        self.size.setValue(value)
 
     def setStatus(self, value: Any) -> None:
-        self._field_update("status").setValue(value)
+        self.status.setValue(value)
 
     def setUnarchivingRequested(self, value: Any) -> None:
-        self._field_update("unarchivingRequested").setValue(value)
+        self.unarchivingRequested.setValue(value)
 
 
 class UpdateDataSetTypesOperation(UpdateObjectsOperation[Any]):
@@ -6166,9 +6166,9 @@ class Deletion(DtoBase):
         self.reason: str | None = kwargs.get("reason")
         self.deletedObjects: list[DeletedObject] | None = kwargs.get("deletedObjects")
         self.deletionDate: datetime | None = kwargs.get("deletionDate")
-        self.totalSamplesCount: int | None = kwargs.get("totalSamplesCount")
-        self.totalDataSetsCount: int | None = kwargs.get("totalDataSetsCount")
-        self.totalExperimentsCount: int | None = kwargs.get("totalExperimentsCount")
+        self.totalSamplesCount: int = kwargs.get("totalSamplesCount", 0)
+        self.totalDataSetsCount: int = kwargs.get("totalDataSetsCount", 0)
+        self.totalExperimentsCount: int = kwargs.get("totalExperimentsCount", 0)
 
     def getFetchOptions(self) -> DeletionFetchOptions | None:
         return self.fetchOptions
@@ -6200,22 +6200,22 @@ class Deletion(DtoBase):
     def setDeletionDate(self, value: datetime | None) -> None:
         self.deletionDate = value
 
-    def getTotalSamplesCount(self) -> int | None:
+    def getTotalSamplesCount(self) -> int:
         return self.totalSamplesCount
 
-    def setTotalSamplesCount(self, value: int | None) -> None:
+    def setTotalSamplesCount(self, value: int) -> None:
         self.totalSamplesCount = value
 
-    def getTotalDataSetsCount(self) -> int | None:
+    def getTotalDataSetsCount(self) -> int:
         return self.totalDataSetsCount
 
-    def setTotalDataSetsCount(self, value: int | None) -> None:
+    def setTotalDataSetsCount(self, value: int) -> None:
         self.totalDataSetsCount = value
 
-    def getTotalExperimentsCount(self) -> int | None:
+    def getTotalExperimentsCount(self) -> int:
         return self.totalExperimentsCount
 
-    def setTotalExperimentsCount(self, value: int | None) -> None:
+    def setTotalExperimentsCount(self, value: int) -> None:
         self.totalExperimentsCount = value
 
 
@@ -6227,8 +6227,8 @@ class ConfirmDeletionsOperation(IOperation, DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.deletionIds: list[Any] | None = kwargs.get("deletionIds")
-        self.forceDeletion: bool | None = kwargs.get("forceDeletion", False)
-        self.forceDeletionOfDependentDeletions: bool | None = kwargs.get("forceDeletionOfDependentDeletions", False)
+        self.forceDeletion: bool = kwargs.get("forceDeletion", False)
+        self.forceDeletionOfDependentDeletions: bool = kwargs.get("forceDeletionOfDependentDeletions", False)
 
     def getDeletionIds(self) -> list[Any] | None:
         return self.deletionIds
@@ -6236,16 +6236,16 @@ class ConfirmDeletionsOperation(IOperation, DtoBase):
     def setDeletionIds(self, value: list[Any] | None) -> None:
         self.deletionIds = value
 
-    def getForceDeletion(self) -> bool | None:
+    def getForceDeletion(self) -> bool:
         return self.forceDeletion
 
-    def setForceDeletion(self, value: bool | None) -> None:
+    def setForceDeletion(self, value: bool) -> None:
         self.forceDeletion = value
 
-    def getForceDeletionOfDependentDeletions(self) -> bool | None:
+    def getForceDeletionOfDependentDeletions(self) -> bool:
         return self.forceDeletionOfDependentDeletions
 
-    def setForceDeletionOfDependentDeletions(self, value: bool | None) -> None:
+    def setForceDeletionOfDependentDeletions(self, value: bool) -> None:
         self.forceDeletionOfDependentDeletions = value
 
 
@@ -6381,7 +6381,7 @@ class CreateCodesOperation(IOperation, DtoBase):
         super().__init__(**kwargs)
         self.prefix: str | None = kwargs.get("prefix")
         self.entityKind: EntityKind | None = kwargs.get("entityKind")
-        self.count: int | None = kwargs.get("count")
+        self.count: int = kwargs.get("count", 0)
 
     def getPrefix(self) -> str | None:
         return self.prefix
@@ -6395,10 +6395,10 @@ class CreateCodesOperation(IOperation, DtoBase):
     def setEntityKind(self, value: EntityKind | None) -> None:
         self.entityKind = value
 
-    def getCount(self) -> int | None:
+    def getCount(self) -> int:
         return self.count
 
-    def setCount(self, value: int | None) -> None:
+    def setCount(self, value: int) -> None:
         self.count = value
 
 
@@ -6425,12 +6425,12 @@ class CreatePermIdsOperation(IOperation, DtoBase):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.count: int | None = kwargs.get("count")
+        self.count: int = kwargs.get("count", 0)
 
-    def getCount(self) -> int | None:
+    def getCount(self) -> int:
         return self.count
 
-    def setCount(self, value: int | None) -> None:
+    def setCount(self, value: int) -> None:
         self.count = value
 
 
@@ -6568,12 +6568,12 @@ class PropertyAssignmentListUpdateValue(ListUpdateValue[Any, Any, Any, Any]):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.forceRemovingAssignments: bool | None = kwargs.get("forceRemovingAssignments", False)
+        self.forceRemovingAssignments: bool = kwargs.get("forceRemovingAssignments", False)
 
-    def getForceRemovingAssignments(self) -> bool | None:
+    def getForceRemovingAssignments(self) -> bool:
         return self.forceRemovingAssignments
 
-    def setForceRemovingAssignments(self, value: bool | None) -> None:
+    def setForceRemovingAssignments(self, value: bool) -> None:
         self.forceRemovingAssignments = value
 
 
@@ -6999,9 +6999,9 @@ class Experiment(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHo
         self.permId: ExperimentPermId | None = kwargs.get("permId")
         self.identifier: ExperimentIdentifier | None = kwargs.get("identifier")
         self.code: str | None = kwargs.get("code")
-        self.frozen: bool | None = kwargs.get("frozen", False)
-        self.frozenForDataSets: bool | None = kwargs.get("frozenForDataSets", False)
-        self.frozenForSamples: bool | None = kwargs.get("frozenForSamples", False)
+        self.frozen: bool = kwargs.get("frozen", False)
+        self.frozenForDataSets: bool = kwargs.get("frozenForDataSets", False)
+        self.frozenForSamples: bool = kwargs.get("frozenForSamples", False)
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
         self.type: ExperimentType | None = kwargs.get("type")
@@ -7040,22 +7040,22 @@ class Experiment(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHo
     def setCode(self, value: str | None) -> None:
         self.code = value
 
-    def getFrozen(self) -> bool | None:
+    def getFrozen(self) -> bool:
         return self.frozen
 
-    def setFrozen(self, value: bool | None) -> None:
+    def setFrozen(self, value: bool) -> None:
         self.frozen = value
 
-    def getFrozenForDataSets(self) -> bool | None:
+    def getFrozenForDataSets(self) -> bool:
         return self.frozenForDataSets
 
-    def setFrozenForDataSets(self, value: bool | None) -> None:
+    def setFrozenForDataSets(self, value: bool) -> None:
         self.frozenForDataSets = value
 
-    def getFrozenForSamples(self) -> bool | None:
+    def getFrozenForSamples(self) -> bool:
         return self.frozenForSamples
 
-    def setFrozenForSamples(self, value: bool | None) -> None:
+    def setFrozenForSamples(self, value: bool) -> None:
         self.frozenForSamples = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -7308,7 +7308,7 @@ class ExperimentCreation(ICreation, IObjectCreation, ICreationIdHolder, Abstract
         self.attachments: list[AttachmentCreation] | None = kwargs.get("attachments")
         self.creationId: CreationId | None = kwargs.get("creationId")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
-        self.immutableData: bool | None = kwargs.get("immutableData", False)
+        self.immutableData: bool = kwargs.get("immutableData", False)
 
     def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
@@ -7352,10 +7352,10 @@ class ExperimentCreation(ICreation, IObjectCreation, ICreationIdHolder, Abstract
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
 
-    def getImmutableData(self) -> bool | None:
+    def getImmutableData(self) -> bool:
         return self.immutableData
 
-    def setImmutableData(self, value: bool | None) -> None:
+    def setImmutableData(self, value: bool) -> None:
         self.immutableData = value
 
 
@@ -7371,7 +7371,7 @@ class ExperimentTypeCreation(IEntityTypeCreation, DtoBase):
         self.validationPluginId: IPluginId | None = kwargs.get("validationPluginId")
         self.propertyAssignments: list[PropertyAssignmentCreation] | None = kwargs.get("propertyAssignments")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
 
     def getCode(self) -> str | None:
         return self.code
@@ -7403,10 +7403,10 @@ class ExperimentTypeCreation(IEntityTypeCreation, DtoBase):
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
 
@@ -7927,11 +7927,11 @@ class ExperimentTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.typeId: IEntityTypeId | None = kwargs.get("typeId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId", FieldUpdateValue())
-        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments", PropertyAssignmentListUpdateValue())
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.validationPluginId: FieldUpdateValue[IPluginId] = kwargs.get("validationPluginId") or FieldUpdateValue()
+        self.propertyAssignments: PropertyAssignmentListUpdateValue = kwargs.get("propertyAssignments") or PropertyAssignmentListUpdateValue()
+        self.metaData: ListUpdateMapValues = kwargs.get("metaData") or ListUpdateMapValues()
+        self.managedInternally: FieldUpdateValue[bool] = kwargs.get("managedInternally") or FieldUpdateValue()
 
     def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
@@ -7939,35 +7939,35 @@ class ExperimentTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def setTypeId(self, value: IEntityTypeId | None) -> None:
         self.typeId = value
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getValidationPluginId(self) -> FieldUpdateValue[IPluginId] | None:
+    def getValidationPluginId(self) -> FieldUpdateValue[IPluginId]:
         return self.validationPluginId
 
-    def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue | None:
+    def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: PropertyAssignmentListUpdateValue | None) -> None:
+    def setPropertyAssignments(self, value: PropertyAssignmentListUpdateValue) -> None:
         self.propertyAssignments = value
 
-    def getMetaData(self) -> ListUpdateMapValues | None:
+    def getMetaData(self) -> ListUpdateMapValues:
         return self.metaData
 
-    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
     def setManagedInternally(self, value: Any) -> None:
-        self._field_update("managedInternally").setValue(value)
+        self.managedInternally.setValue(value)
 
     def setValidationPluginId(self, value: Any) -> None:
-        self._field_update("validationPluginId").setValue(value)
+        self.validationPluginId.setValue(value)
 
 
 class ExperimentUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpdate):
@@ -7978,14 +7978,14 @@ class ExperimentUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntity
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.experimentId: IExperimentId | None = kwargs.get("experimentId")
-        self.freeze_: bool | None = kwargs.get("freeze", False)
-        self.freezeForDataSets_: bool | None = kwargs.get("freezeForDataSets", False)
-        self.freezeForSamples_: bool | None = kwargs.get("freezeForSamples", False)
-        self.projectId: FieldUpdateValue[IProjectId] | None = kwargs.get("projectId", FieldUpdateValue())
-        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds", IdListUpdateValue())
-        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments", AttachmentListUpdateValue())
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
-        self.immutableData: bool | None = kwargs.get("immutableData", False)
+        self.freeze_: bool = kwargs.get("freeze", False)
+        self.freezeForDataSets_: bool = kwargs.get("freezeForDataSets", False)
+        self.freezeForSamples_: bool = kwargs.get("freezeForSamples", False)
+        self.projectId: FieldUpdateValue[IProjectId] = kwargs.get("projectId") or FieldUpdateValue()
+        self.tagIds: IdListUpdateValue[ITagId] = kwargs.get("tagIds") or IdListUpdateValue()
+        self.attachments: AttachmentListUpdateValue = kwargs.get("attachments") or AttachmentListUpdateValue()
+        self.metaData: ListUpdateMapValues = kwargs.get("metaData") or ListUpdateMapValues()
+        self.immutableData: bool = kwargs.get("immutableData", False)
 
     def getExperimentId(self) -> IExperimentId | None:
         return self.experimentId
@@ -7993,49 +7993,49 @@ class ExperimentUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntity
     def setExperimentId(self, value: IExperimentId | None) -> None:
         self.experimentId = value
 
-    def getFreeze(self) -> bool | None:
+    def getFreeze(self) -> bool:
         return self.freeze_
 
-    def setFreeze(self, value: bool | None) -> None:
+    def setFreeze(self, value: bool) -> None:
         self.freeze_ = value
 
-    def getFreezeForDataSets(self) -> bool | None:
+    def getFreezeForDataSets(self) -> bool:
         return self.freezeForDataSets_
 
-    def setFreezeForDataSets(self, value: bool | None) -> None:
+    def setFreezeForDataSets(self, value: bool) -> None:
         self.freezeForDataSets_ = value
 
-    def getFreezeForSamples(self) -> bool | None:
+    def getFreezeForSamples(self) -> bool:
         return self.freezeForSamples_
 
-    def setFreezeForSamples(self, value: bool | None) -> None:
+    def setFreezeForSamples(self, value: bool) -> None:
         self.freezeForSamples_ = value
 
-    def getProjectId(self) -> FieldUpdateValue[IProjectId] | None:
+    def getProjectId(self) -> FieldUpdateValue[IProjectId]:
         return self.projectId
 
-    def getTagIds(self) -> IdListUpdateValue[ITagId] | None:
+    def getTagIds(self) -> IdListUpdateValue[ITagId]:
         return self.tagIds
 
-    def setTagIds(self, value: IdListUpdateValue[ITagId] | None) -> None:
+    def setTagIds(self, value: IdListUpdateValue[ITagId]) -> None:
         self.tagIds = value
 
-    def getAttachments(self) -> AttachmentListUpdateValue | None:
+    def getAttachments(self) -> AttachmentListUpdateValue:
         return self.attachments
 
-    def setAttachments(self, value: AttachmentListUpdateValue | None) -> None:
+    def setAttachments(self, value: AttachmentListUpdateValue) -> None:
         self.attachments = value
 
-    def getMetaData(self) -> ListUpdateMapValues | None:
+    def getMetaData(self) -> ListUpdateMapValues:
         return self.metaData
 
-    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues) -> None:
         self.metaData = value
 
-    def getImmutableData(self) -> bool | None:
+    def getImmutableData(self) -> bool:
         return self.immutableData
 
-    def setImmutableData(self, value: bool | None) -> None:
+    def setImmutableData(self, value: bool) -> None:
         self.immutableData = value
 
     def freeze(self) -> None:
@@ -8056,7 +8056,7 @@ class ExperimentUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntity
         self.immutableData = value
 
     def setProjectId(self, value: Any) -> None:
-        self._field_update("projectId").setValue(value)
+        self.projectId.setValue(value)
 
     def shouldBeFrozen(self) -> Any:
         return self.freeze_
@@ -8653,8 +8653,8 @@ class ExternalDmsUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.externalDmsId: IExternalDmsId | None = kwargs.get("externalDmsId")
-        self.label: FieldUpdateValue[str] | None = kwargs.get("label", FieldUpdateValue())
-        self.address: FieldUpdateValue[str] | None = kwargs.get("address", FieldUpdateValue())
+        self.label: FieldUpdateValue[str] = kwargs.get("label") or FieldUpdateValue()
+        self.address: FieldUpdateValue[str] = kwargs.get("address") or FieldUpdateValue()
 
     def getExternalDmsId(self) -> IExternalDmsId | None:
         return self.externalDmsId
@@ -8662,17 +8662,17 @@ class ExternalDmsUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setExternalDmsId(self, value: IExternalDmsId | None) -> None:
         self.externalDmsId = value
 
-    def getLabel(self) -> FieldUpdateValue[str] | None:
+    def getLabel(self) -> FieldUpdateValue[str]:
         return self.label
 
-    def getAddress(self) -> FieldUpdateValue[str] | None:
+    def getAddress(self) -> FieldUpdateValue[str]:
         return self.address
 
     def setAddress(self, value: Any) -> None:
-        self._field_update("address").setValue(value)
+        self.address.setValue(value)
 
     def setLabel(self, value: Any) -> None:
-        self._field_update("label").setValue(value)
+        self.label.setValue(value)
 
 
 class UpdateExternalDmsOperation(UpdateObjectsOperation[Any]):
@@ -8699,7 +8699,7 @@ class GlobalSearchObject(DtoBase):
         self.objectPermId: IObjectId | None = kwargs.get("objectPermId")
         self.objectIdentifier: IObjectId | None = kwargs.get("objectIdentifier")
         self.match: str | None = kwargs.get("match")
-        self.score: float | None = kwargs.get("score")
+        self.score: float = kwargs.get("score", 0.0)
         self.experiment: Experiment | None = kwargs.get("experiment")
         self.sample: Sample | None = kwargs.get("sample")
         self.dataSet: DataSet | None = kwargs.get("dataSet")
@@ -8734,10 +8734,10 @@ class GlobalSearchObject(DtoBase):
     def setMatch(self, value: str | None) -> None:
         self.match = value
 
-    def getScore(self) -> float | None:
+    def getScore(self) -> float:
         return self.score
 
-    def setScore(self, value: float | None) -> None:
+    def setScore(self, value: float) -> None:
         self.score = value
 
     def setExperiment(self, value: Experiment | None) -> None:
@@ -9480,7 +9480,7 @@ class AbstractOperationExecutionOptions(IOperationExecutionOptions, DtoBase):
         self.availabilityTime: int | None = kwargs.get("availabilityTime")
         self.summaryAvailabilityTime: int | None = kwargs.get("summaryAvailabilityTime")
         self.detailsAvailabilityTime: int | None = kwargs.get("detailsAvailabilityTime")
-        self.executeInOrder: bool | None = kwargs.get("executeInOrder", False)
+        self.executeInOrder: bool = kwargs.get("executeInOrder", False)
 
     def getDescription(self) -> str | None:
         return self.description
@@ -9512,10 +9512,10 @@ class AbstractOperationExecutionOptions(IOperationExecutionOptions, DtoBase):
     def setDetailsAvailabilityTime(self, value: int | None) -> None:
         self.detailsAvailabilityTime = value
 
-    def getExecuteInOrder(self) -> bool | None:
+    def getExecuteInOrder(self) -> bool:
         return self.executeInOrder
 
-    def setExecuteInOrder(self, value: bool | None) -> None:
+    def setExecuteInOrder(self, value: bool) -> None:
         self.executeInOrder = value
 
 
@@ -10287,9 +10287,9 @@ class OperationExecutionUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.executionId: IOperationExecutionId | None = kwargs.get("executionId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.deleteSummaryRequested: bool | None = kwargs.get("deleteSummaryRequested", False)
-        self.deleteDetailsRequested: bool | None = kwargs.get("deleteDetailsRequested", False)
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.deleteSummaryRequested: bool = kwargs.get("deleteSummaryRequested", False)
+        self.deleteDetailsRequested: bool = kwargs.get("deleteDetailsRequested", False)
 
     def getExecutionId(self) -> IOperationExecutionId | None:
         return self.executionId
@@ -10297,19 +10297,19 @@ class OperationExecutionUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setExecutionId(self, value: IOperationExecutionId | None) -> None:
         self.executionId = value
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getDeleteSummaryRequested(self) -> bool | None:
+    def getDeleteSummaryRequested(self) -> bool:
         return self.deleteSummaryRequested
 
-    def setDeleteSummaryRequested(self, value: bool | None) -> None:
+    def setDeleteSummaryRequested(self, value: bool) -> None:
         self.deleteSummaryRequested = value
 
-    def getDeleteDetailsRequested(self) -> bool | None:
+    def getDeleteDetailsRequested(self) -> bool:
         return self.deleteDetailsRequested
 
-    def setDeleteDetailsRequested(self, value: bool | None) -> None:
+    def setDeleteDetailsRequested(self, value: bool) -> None:
         self.deleteDetailsRequested = value
 
     def deleteDetails(self, value: Any) -> None:
@@ -10325,7 +10325,7 @@ class OperationExecutionUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
         return self.deleteSummaryRequested
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
 
 class UpdateOperationExecutionsOperation(UpdateObjectsOperation[Any]):
@@ -10703,7 +10703,7 @@ class PersonalAccessTokenUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.personalAccessTokenId: IPersonalAccessTokenId | None = kwargs.get("personalAccessTokenId")
-        self.accessDate: FieldUpdateValue[datetime] | None = kwargs.get("accessDate", FieldUpdateValue())
+        self.accessDate: FieldUpdateValue[datetime] = kwargs.get("accessDate") or FieldUpdateValue()
 
     def getPersonalAccessTokenId(self) -> IPersonalAccessTokenId | None:
         return self.personalAccessTokenId
@@ -10711,11 +10711,11 @@ class PersonalAccessTokenUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setPersonalAccessTokenId(self, value: IPersonalAccessTokenId | None) -> None:
         self.personalAccessTokenId = value
 
-    def getAccessDate(self) -> FieldUpdateValue[datetime] | None:
+    def getAccessDate(self) -> FieldUpdateValue[datetime]:
         return self.accessDate
 
     def setAccessDate(self, value: Any) -> None:
-        self._field_update("accessDate").setValue(value)
+        self.accessDate.setValue(value)
 
 
 class UpdatePersonalAccessTokensOperation(UpdateObjectsOperation[Any]):
@@ -10919,7 +10919,7 @@ class PersonFetchOptions(FetchOptions[Any]):
         self.registrator: PersonFetchOptions | None = kwargs.get("registrator")
         self.roleAssignments: RoleAssignmentFetchOptions | None = kwargs.get("roleAssignments")
         self.webAppSettings: dict[str, WebAppSettingsFetchOptions] | None = kwargs.get("webAppSettings")
-        self.allWebAppSettings: bool | None = kwargs.get("allWebAppSettings", False)
+        self.allWebAppSettings: bool = kwargs.get("allWebAppSettings", False)
         self.sort: PersonSortOptions | None = kwargs.get("sort")
 
     def getSpace(self) -> SpaceFetchOptions | None:
@@ -10946,10 +10946,10 @@ class PersonFetchOptions(FetchOptions[Any]):
     def setWebAppSettings(self, value: dict[str, WebAppSettingsFetchOptions] | None) -> None:
         self.webAppSettings = value
 
-    def getAllWebAppSettings(self) -> bool | None:
+    def getAllWebAppSettings(self) -> bool:
         return self.allWebAppSettings
 
-    def setAllWebAppSettings(self, value: bool | None) -> None:
+    def setAllWebAppSettings(self, value: bool) -> None:
         self.allWebAppSettings = value
 
     def getSort(self) -> PersonSortOptions | None:
@@ -11146,11 +11146,11 @@ class PersonUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.userId: IPersonId | None = kwargs.get("userId")
-        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId", FieldUpdateValue())
-        self.active: FieldUpdateValue[bool] | None = kwargs.get("active", FieldUpdateValue())
+        self.spaceId: FieldUpdateValue[ISpaceId] = kwargs.get("spaceId") or FieldUpdateValue()
+        self.active: FieldUpdateValue[bool] = kwargs.get("active") or FieldUpdateValue()
         self.webAppSettings: dict[str, WebAppSettingsUpdateValue] | None = kwargs.get("webAppSettings")
-        self.expiryDate: FieldUpdateValue[datetime] | None = kwargs.get("expiryDate", FieldUpdateValue())
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
+        self.expiryDate: FieldUpdateValue[datetime] = kwargs.get("expiryDate") or FieldUpdateValue()
+        self.metaData: ListUpdateMapValues = kwargs.get("metaData") or ListUpdateMapValues()
 
     def getUserId(self) -> IPersonId | None:
         return self.userId
@@ -11158,13 +11158,13 @@ class PersonUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def setUserId(self, value: IPersonId | None) -> None:
         self.userId = value
 
-    def getSpaceId(self) -> FieldUpdateValue[ISpaceId] | None:
+    def getSpaceId(self) -> FieldUpdateValue[ISpaceId]:
         return self.spaceId
 
-    def getActive(self) -> FieldUpdateValue[bool] | None:
+    def getActive(self) -> FieldUpdateValue[bool]:
         return self.active
 
-    def setActive(self, value: FieldUpdateValue[bool] | None) -> None:
+    def setActive(self, value: FieldUpdateValue[bool]) -> None:
         self.active = value
 
     def getWebAppSettings(self) -> dict[str, WebAppSettingsUpdateValue] | None:
@@ -11173,26 +11173,26 @@ class PersonUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def setWebAppSettings(self, value: dict[str, WebAppSettingsUpdateValue] | None) -> None:
         self.webAppSettings = value
 
-    def getExpiryDate(self) -> FieldUpdateValue[datetime] | None:
+    def getExpiryDate(self) -> FieldUpdateValue[datetime]:
         return self.expiryDate
 
-    def getMetaData(self) -> ListUpdateMapValues | None:
+    def getMetaData(self) -> ListUpdateMapValues:
         return self.metaData
 
-    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues) -> None:
         self.metaData = value
 
     def activate(self, value: Any) -> None:
-        self._field_update("active").setValue(value)
+        self.active.setValue(value)
 
     def deactivate(self, value: Any) -> None:
-        self._field_update("active").setValue(value)
+        self.active.setValue(value)
 
     def setExpiryDate(self, value: Any) -> None:
-        self._field_update("expiryDate").setValue(value)
+        self.expiryDate.setValue(value)
 
     def setSpaceId(self, value: Any) -> None:
-        self._field_update("spaceId").setValue(value)
+        self.spaceId.setValue(value)
 
 
 class UpdatePersonsOperation(UpdateObjectsOperation[Any]):
@@ -11224,7 +11224,7 @@ class Plugin(IDescriptionHolder, IPermIdHolder, IRegistrationDateHolder, IRegist
         self.entityKinds: list[EntityKind] | None = kwargs.get("entityKinds")
         self.pluginType: PluginType | None = kwargs.get("pluginType")
         self.script: str | None = kwargs.get("script")
-        self.available: bool | None = kwargs.get("available", False)
+        self.available: bool = kwargs.get("available", False)
 
     def getFetchOptions(self) -> PluginFetchOptions | None:
         return self.fetchOptions
@@ -11280,10 +11280,10 @@ class Plugin(IDescriptionHolder, IPermIdHolder, IRegistrationDateHolder, IRegist
     def setScript(self, value: str | None) -> None:
         self.script = value
 
-    def getAvailable(self) -> bool | None:
+    def getAvailable(self) -> bool:
         return self.available
 
-    def setAvailable(self, value: bool | None) -> None:
+    def setAvailable(self, value: bool) -> None:
         self.available = value
 
     def getRegistrator(self) -> Person | None:
@@ -11333,7 +11333,7 @@ class PluginCreation(ICreation, IObjectCreation, DtoBase):
         self.entityKind: EntityKind | None = kwargs.get("entityKind")
         self.pluginType: PluginType | None = kwargs.get("pluginType")
         self.script: str | None = kwargs.get("script")
-        self.available: bool | None = kwargs.get("available", True)
+        self.available: bool = kwargs.get("available", True)
 
     def getName(self) -> str | None:
         return self.name
@@ -11365,10 +11365,10 @@ class PluginCreation(ICreation, IObjectCreation, DtoBase):
     def setScript(self, value: str | None) -> None:
         self.script = value
 
-    def getAvailable(self) -> bool | None:
+    def getAvailable(self) -> bool:
         return self.available
 
-    def setAvailable(self, value: bool | None) -> None:
+    def setAvailable(self, value: bool) -> None:
         self.available = value
 
 
@@ -11464,7 +11464,7 @@ class EntityValidationPluginEvaluationOptions(PluginEvaluationOptions):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.objectId: IObjectId | None = kwargs.get("objectId")
-        self.isNew_: bool | None = kwargs.get("isNew", False)
+        self.isNew_: bool = kwargs.get("isNew", False)
 
     def getObjectId(self) -> IObjectId | None:
         return self.objectId
@@ -11472,10 +11472,10 @@ class EntityValidationPluginEvaluationOptions(PluginEvaluationOptions):
     def setObjectId(self, value: IObjectId | None) -> None:
         self.objectId = value
 
-    def getIsNew(self) -> bool | None:
+    def getIsNew(self) -> bool:
         return self.isNew_
 
-    def setIsNew(self, value: bool | None) -> None:
+    def setIsNew(self, value: bool) -> None:
         self.isNew_ = value
 
     def isNew(self) -> Any:
@@ -11696,9 +11696,9 @@ class PluginUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.pluginId: IPluginId | None = kwargs.get("pluginId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.script: FieldUpdateValue[str] | None = kwargs.get("script", FieldUpdateValue())
-        self.available: FieldUpdateValue[bool] | None = kwargs.get("available", FieldUpdateValue())
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.script: FieldUpdateValue[str] = kwargs.get("script") or FieldUpdateValue()
+        self.available: FieldUpdateValue[bool] = kwargs.get("available") or FieldUpdateValue()
 
     def getPluginId(self) -> IPluginId | None:
         return self.pluginId
@@ -11706,23 +11706,23 @@ class PluginUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setPluginId(self, value: IPluginId | None) -> None:
         self.pluginId = value
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getScript(self) -> FieldUpdateValue[str] | None:
+    def getScript(self) -> FieldUpdateValue[str]:
         return self.script
 
-    def getAvailable(self) -> FieldUpdateValue[bool] | None:
+    def getAvailable(self) -> FieldUpdateValue[bool]:
         return self.available
 
     def setAvailable(self, value: Any) -> None:
-        self._field_update("available").setValue(value)
+        self.available.setValue(value)
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
     def setScript(self, value: Any) -> None:
-        self._field_update("script").setValue(value)
+        self.script.setValue(value)
 
 
 class UpdatePluginsOperation(UpdateObjectsOperation[Any]):
@@ -11749,9 +11749,9 @@ class Project(IAttachmentsHolder, ICodeHolder, IDescriptionHolder, IExperimentsH
         self.identifier: ProjectIdentifier | None = kwargs.get("identifier")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
-        self.frozen: bool | None = kwargs.get("frozen", False)
-        self.frozenForExperiments: bool | None = kwargs.get("frozenForExperiments", False)
-        self.frozenForSamples: bool | None = kwargs.get("frozenForSamples", False)
+        self.frozen: bool = kwargs.get("frozen", False)
+        self.frozenForExperiments: bool = kwargs.get("frozenForExperiments", False)
+        self.frozenForSamples: bool = kwargs.get("frozenForSamples", False)
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
         self.experiments: list[Experiment] | None = kwargs.get("experiments")
@@ -11797,22 +11797,22 @@ class Project(IAttachmentsHolder, ICodeHolder, IDescriptionHolder, IExperimentsH
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getFrozen(self) -> bool | None:
+    def getFrozen(self) -> bool:
         return self.frozen
 
-    def setFrozen(self, value: bool | None) -> None:
+    def setFrozen(self, value: bool) -> None:
         self.frozen = value
 
-    def getFrozenForExperiments(self) -> bool | None:
+    def getFrozenForExperiments(self) -> bool:
         return self.frozenForExperiments
 
-    def setFrozenForExperiments(self, value: bool | None) -> None:
+    def setFrozenForExperiments(self, value: bool) -> None:
         self.frozenForExperiments = value
 
-    def getFrozenForSamples(self) -> bool | None:
+    def getFrozenForSamples(self) -> bool:
         return self.frozenForSamples
 
-    def setFrozenForSamples(self, value: bool | None) -> None:
+    def setFrozenForSamples(self, value: bool) -> None:
         self.frozenForSamples = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -12314,12 +12314,12 @@ class ProjectUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.projectId: IProjectId | None = kwargs.get("projectId")
-        self.freeze_: bool | None = kwargs.get("freeze", False)
-        self.freezeForExperiments_: bool | None = kwargs.get("freezeForExperiments", False)
-        self.freezeForSamples_: bool | None = kwargs.get("freezeForSamples", False)
-        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId", FieldUpdateValue())
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments", AttachmentListUpdateValue())
+        self.freeze_: bool = kwargs.get("freeze", False)
+        self.freezeForExperiments_: bool = kwargs.get("freezeForExperiments", False)
+        self.freezeForSamples_: bool = kwargs.get("freezeForSamples", False)
+        self.spaceId: FieldUpdateValue[ISpaceId] = kwargs.get("spaceId") or FieldUpdateValue()
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.attachments: AttachmentListUpdateValue = kwargs.get("attachments") or AttachmentListUpdateValue()
 
     def getProjectId(self) -> IProjectId | None:
         return self.projectId
@@ -12327,34 +12327,34 @@ class ProjectUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setProjectId(self, value: IProjectId | None) -> None:
         self.projectId = value
 
-    def getFreeze(self) -> bool | None:
+    def getFreeze(self) -> bool:
         return self.freeze_
 
-    def setFreeze(self, value: bool | None) -> None:
+    def setFreeze(self, value: bool) -> None:
         self.freeze_ = value
 
-    def getFreezeForExperiments(self) -> bool | None:
+    def getFreezeForExperiments(self) -> bool:
         return self.freezeForExperiments_
 
-    def setFreezeForExperiments(self, value: bool | None) -> None:
+    def setFreezeForExperiments(self, value: bool) -> None:
         self.freezeForExperiments_ = value
 
-    def getFreezeForSamples(self) -> bool | None:
+    def getFreezeForSamples(self) -> bool:
         return self.freezeForSamples_
 
-    def setFreezeForSamples(self, value: bool | None) -> None:
+    def setFreezeForSamples(self, value: bool) -> None:
         self.freezeForSamples_ = value
 
-    def getSpaceId(self) -> FieldUpdateValue[ISpaceId] | None:
+    def getSpaceId(self) -> FieldUpdateValue[ISpaceId]:
         return self.spaceId
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getAttachments(self) -> AttachmentListUpdateValue | None:
+    def getAttachments(self) -> AttachmentListUpdateValue:
         return self.attachments
 
-    def setAttachments(self, value: AttachmentListUpdateValue | None) -> None:
+    def setAttachments(self, value: AttachmentListUpdateValue) -> None:
         self.attachments = value
 
     def freeze(self, value: Any) -> None:
@@ -12369,10 +12369,10 @@ class ProjectUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
         self.freezeForSamples_ = True
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
     def setSpaceId(self, value: Any) -> None:
-        self._field_update("spaceId").setValue(value)
+        self.spaceId.setValue(value)
 
     def shouldBeFrozen(self) -> Any:
         return self.freeze_
@@ -12439,7 +12439,7 @@ class PropertyAssignment(IPermIdHolder, IPropertyTypeHolder, IRegistrationDateHo
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.plugin: Plugin | None = kwargs.get("plugin")
         self.unique: bool | None = kwargs.get("unique")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
         self.pattern: str | None = kwargs.get("pattern")
         self.patternType: str | None = kwargs.get("patternType")
 
@@ -12518,10 +12518,10 @@ class PropertyAssignment(IPermIdHolder, IPropertyTypeHolder, IRegistrationDateHo
     def setUnique(self, value: bool | None) -> None:
         self.unique = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
     def getPattern(self) -> str | None:
@@ -12709,12 +12709,12 @@ class PropertyAssignmentCreation(ICreation, DtoBase):
         self.ordinal: int | None = kwargs.get("ordinal")
         self.propertyTypeId: IPropertyTypeId | None = kwargs.get("propertyTypeId")
         self.pluginId: IPluginId | None = kwargs.get("pluginId")
-        self.mandatory: bool | None = kwargs.get("mandatory", False)
+        self.mandatory: bool = kwargs.get("mandatory", False)
         self.initialValueForExistingEntities: str | None = kwargs.get("initialValueForExistingEntities")
-        self.showInEditView: bool | None = kwargs.get("showInEditView", False)
-        self.showRawValueInForms: bool | None = kwargs.get("showRawValueInForms", False)
-        self.unique: bool | None = kwargs.get("unique", False)
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.showInEditView: bool = kwargs.get("showInEditView", False)
+        self.showRawValueInForms: bool = kwargs.get("showRawValueInForms", False)
+        self.unique: bool = kwargs.get("unique", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
         self.patternType: str | None = kwargs.get("patternType")
         self.pattern: str | None = kwargs.get("pattern")
 
@@ -12742,10 +12742,10 @@ class PropertyAssignmentCreation(ICreation, DtoBase):
     def setPluginId(self, value: IPluginId | None) -> None:
         self.pluginId = value
 
-    def getMandatory(self) -> bool | None:
+    def getMandatory(self) -> bool:
         return self.mandatory
 
-    def setMandatory(self, value: bool | None) -> None:
+    def setMandatory(self, value: bool) -> None:
         self.mandatory = value
 
     def getInitialValueForExistingEntities(self) -> str | None:
@@ -12754,28 +12754,28 @@ class PropertyAssignmentCreation(ICreation, DtoBase):
     def setInitialValueForExistingEntities(self, value: str | None) -> None:
         self.initialValueForExistingEntities = value
 
-    def getShowInEditView(self) -> bool | None:
+    def getShowInEditView(self) -> bool:
         return self.showInEditView
 
-    def setShowInEditView(self, value: bool | None) -> None:
+    def setShowInEditView(self, value: bool) -> None:
         self.showInEditView = value
 
-    def getShowRawValueInForms(self) -> bool | None:
+    def getShowRawValueInForms(self) -> bool:
         return self.showRawValueInForms
 
-    def setShowRawValueInForms(self, value: bool | None) -> None:
+    def setShowRawValueInForms(self, value: bool) -> None:
         self.showRawValueInForms = value
 
-    def getUnique(self) -> bool | None:
+    def getUnique(self) -> bool:
         return self.unique
 
-    def setUnique(self, value: bool | None) -> None:
+    def setUnique(self, value: bool) -> None:
         self.unique = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
     def getPatternType(self) -> str | None:
@@ -12801,7 +12801,7 @@ class PropertyTypeCreation(ICreation, IObjectCreation, DtoBase):
         self.code: str | None = kwargs.get("code")
         self.label: str | None = kwargs.get("label")
         self.description: str | None = kwargs.get("description")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
         self.dataType: DataType | None = kwargs.get("dataType")
         self.vocabularyId: IVocabularyId | None = kwargs.get("vocabularyId")
         self.sampleTypeId: IEntityTypeId | None = kwargs.get("sampleTypeId")
@@ -12828,10 +12828,10 @@ class PropertyTypeCreation(ICreation, IObjectCreation, DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
     def getDataType(self) -> DataType | None:
@@ -13256,12 +13256,12 @@ class PropertyTypeUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
         super().__init__(**kwargs)
         self.typeId: IPropertyTypeId | None = kwargs.get("typeId")
         self.dataType: DataType | None = kwargs.get("dataType")
-        self.label: FieldUpdateValue[str] | None = kwargs.get("label", FieldUpdateValue())
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.schema: FieldUpdateValue[str] | None = kwargs.get("schema", FieldUpdateValue())
-        self.transformation: FieldUpdateValue[str] | None = kwargs.get("transformation", FieldUpdateValue())
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
+        self.label: FieldUpdateValue[str] = kwargs.get("label") or FieldUpdateValue()
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.schema: FieldUpdateValue[str] = kwargs.get("schema") or FieldUpdateValue()
+        self.transformation: FieldUpdateValue[str] = kwargs.get("transformation") or FieldUpdateValue()
+        self.metaData: ListUpdateMapValues = kwargs.get("metaData") or ListUpdateMapValues()
+        self.managedInternally: FieldUpdateValue[bool] = kwargs.get("managedInternally") or FieldUpdateValue()
 
     def getTypeId(self) -> IPropertyTypeId | None:
         return self.typeId
@@ -13275,25 +13275,25 @@ class PropertyTypeUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def setDataType(self, value: DataType | None) -> None:
         self.dataType = value
 
-    def getLabel(self) -> FieldUpdateValue[str] | None:
+    def getLabel(self) -> FieldUpdateValue[str]:
         return self.label
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getSchema(self) -> FieldUpdateValue[str] | None:
+    def getSchema(self) -> FieldUpdateValue[str]:
         return self.schema
 
-    def getTransformation(self) -> FieldUpdateValue[str] | None:
+    def getTransformation(self) -> FieldUpdateValue[str]:
         return self.transformation
 
-    def getMetaData(self) -> ListUpdateMapValues | None:
+    def getMetaData(self) -> ListUpdateMapValues:
         return self.metaData
 
-    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
     def convertToDataType(self, value: Any) -> None:
@@ -13303,19 +13303,19 @@ class PropertyTypeUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
         return self.dataType
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
     def setLabel(self, value: Any) -> None:
-        self._field_update("label").setValue(value)
+        self.label.setValue(value)
 
     def setManagedInternally(self, value: Any) -> None:
-        self._field_update("managedInternally").setValue(value)
+        self.managedInternally.setValue(value)
 
     def setSchema(self, value: Any) -> None:
-        self._field_update("schema").setValue(value)
+        self.schema.setValue(value)
 
     def setTransformation(self, value: Any) -> None:
-        self._field_update("transformation").setValue(value)
+        self.transformation.setValue(value)
 
 
 class UpdatePropertyTypesOperation(UpdateObjectsOperation[Any]):
@@ -13346,7 +13346,7 @@ class Query(IDescriptionHolder, IModificationDateHolder, IRegistrationDateHolder
         self.queryType: QueryType | None = kwargs.get("queryType")
         self.entityTypeCodePattern: str | None = kwargs.get("entityTypeCodePattern")
         self.sql: str | None = kwargs.get("sql")
-        self.publicFlag: bool | None = kwargs.get("publicFlag", False)
+        self.publicFlag: bool = kwargs.get("publicFlag", False)
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.registrator: Person | None = kwargs.get("registrator")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
@@ -13405,10 +13405,10 @@ class Query(IDescriptionHolder, IModificationDateHolder, IRegistrationDateHolder
     def setSql(self, value: str | None) -> None:
         self.sql = value
 
-    def getPublicFlag(self) -> bool | None:
+    def getPublicFlag(self) -> bool:
         return self.publicFlag
 
-    def setPublicFlag(self, value: bool | None) -> None:
+    def setPublicFlag(self, value: bool) -> None:
         self.publicFlag = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -13530,7 +13530,7 @@ class QueryCreation(ICreation, IObjectCreation, DtoBase):
         self.entityTypeCodePattern: str | None = kwargs.get("entityTypeCodePattern")
         self.description: str | None = kwargs.get("description")
         self.sql: str | None = kwargs.get("sql")
-        self.publicFlag: bool | None = kwargs.get("publicFlag", False)
+        self.publicFlag: bool = kwargs.get("publicFlag", False)
 
     def getName(self) -> str | None:
         return self.name
@@ -13568,10 +13568,10 @@ class QueryCreation(ICreation, IObjectCreation, DtoBase):
     def setSql(self, value: str | None) -> None:
         self.sql = value
 
-    def getPublicFlag(self) -> bool | None:
+    def getPublicFlag(self) -> bool:
         return self.publicFlag
 
-    def setPublicFlag(self, value: bool | None) -> None:
+    def setPublicFlag(self, value: bool) -> None:
         self.publicFlag = value
 
     def isPublic(self) -> Any:
@@ -14013,13 +14013,13 @@ class QueryUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.queryId: IQueryId | None = kwargs.get("queryId")
-        self.name: FieldUpdateValue[str] | None = kwargs.get("name", FieldUpdateValue())
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.databaseId: FieldUpdateValue[IQueryDatabaseId] | None = kwargs.get("databaseId", FieldUpdateValue())
-        self.queryType: FieldUpdateValue[QueryType] | None = kwargs.get("queryType", FieldUpdateValue())
-        self.entityTypeCodePattern: FieldUpdateValue[str] | None = kwargs.get("entityTypeCodePattern", FieldUpdateValue())
-        self.sql: FieldUpdateValue[str] | None = kwargs.get("sql", FieldUpdateValue())
-        self.publicFlag: FieldUpdateValue[bool] | None = kwargs.get("publicFlag", FieldUpdateValue())
+        self.name: FieldUpdateValue[str] = kwargs.get("name") or FieldUpdateValue()
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.databaseId: FieldUpdateValue[IQueryDatabaseId] = kwargs.get("databaseId") or FieldUpdateValue()
+        self.queryType: FieldUpdateValue[QueryType] = kwargs.get("queryType") or FieldUpdateValue()
+        self.entityTypeCodePattern: FieldUpdateValue[str] = kwargs.get("entityTypeCodePattern") or FieldUpdateValue()
+        self.sql: FieldUpdateValue[str] = kwargs.get("sql") or FieldUpdateValue()
+        self.publicFlag: FieldUpdateValue[bool] = kwargs.get("publicFlag") or FieldUpdateValue()
 
     def getQueryId(self) -> IQueryId | None:
         return self.queryId
@@ -14027,53 +14027,53 @@ class QueryUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setQueryId(self, value: IQueryId | None) -> None:
         self.queryId = value
 
-    def getName(self) -> FieldUpdateValue[str] | None:
+    def getName(self) -> FieldUpdateValue[str]:
         return self.name
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getDatabaseId(self) -> FieldUpdateValue[IQueryDatabaseId] | None:
+    def getDatabaseId(self) -> FieldUpdateValue[IQueryDatabaseId]:
         return self.databaseId
 
-    def getQueryType(self) -> FieldUpdateValue[QueryType] | None:
+    def getQueryType(self) -> FieldUpdateValue[QueryType]:
         return self.queryType
 
-    def getEntityTypeCodePattern(self) -> FieldUpdateValue[str] | None:
+    def getEntityTypeCodePattern(self) -> FieldUpdateValue[str]:
         return self.entityTypeCodePattern
 
-    def getSql(self) -> FieldUpdateValue[str] | None:
+    def getSql(self) -> FieldUpdateValue[str]:
         return self.sql
 
-    def getPublicFlag(self) -> FieldUpdateValue[bool] | None:
+    def getPublicFlag(self) -> FieldUpdateValue[bool]:
         return self.publicFlag
 
-    def setPublicFlag(self, value: FieldUpdateValue[bool] | None) -> None:
+    def setPublicFlag(self, value: FieldUpdateValue[bool]) -> None:
         self.publicFlag = value
 
     def isPublic(self) -> Any:
         return self.publicFlag
 
     def setDatabaseId(self, value: Any) -> None:
-        self._field_update("databaseId").setValue(value)
+        self.databaseId.setValue(value)
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
     def setEntityTypeCodePattern(self, value: Any) -> None:
-        self._field_update("entityTypeCodePattern").setValue(value)
+        self.entityTypeCodePattern.setValue(value)
 
     def setName(self, value: Any) -> None:
-        self._field_update("name").setValue(value)
+        self.name.setValue(value)
 
     def setPublic(self, value: Any) -> None:
-        self._field_update("publicFlag").setValue(value)
+        self.publicFlag.setValue(value)
 
     def setQueryType(self, value: Any) -> None:
-        self._field_update("queryType").setValue(value)
+        self.queryType.setValue(value)
 
     def setSql(self, value: Any) -> None:
-        self._field_update("sql").setValue(value)
+        self.sql.setValue(value)
 
 
 class UpdateQueriesOperation(UpdateObjectsOperation[Any]):
@@ -14498,11 +14498,11 @@ class Sample(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHolder
         self.permId: SamplePermId | None = kwargs.get("permId")
         self.identifier: SampleIdentifier | None = kwargs.get("identifier")
         self.code: str | None = kwargs.get("code")
-        self.frozen: bool | None = kwargs.get("frozen", False)
-        self.frozenForComponents: bool | None = kwargs.get("frozenForComponents", False)
-        self.frozenForChildren: bool | None = kwargs.get("frozenForChildren", False)
-        self.frozenForParents: bool | None = kwargs.get("frozenForParents", False)
-        self.frozenForDataSets: bool | None = kwargs.get("frozenForDataSets", False)
+        self.frozen: bool = kwargs.get("frozen", False)
+        self.frozenForComponents: bool = kwargs.get("frozenForComponents", False)
+        self.frozenForChildren: bool = kwargs.get("frozenForChildren", False)
+        self.frozenForParents: bool = kwargs.get("frozenForParents", False)
+        self.frozenForDataSets: bool = kwargs.get("frozenForDataSets", False)
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
         self.type: SampleType | None = kwargs.get("type")
@@ -14553,34 +14553,34 @@ class Sample(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHolder
     def setCode(self, value: str | None) -> None:
         self.code = value
 
-    def getFrozen(self) -> bool | None:
+    def getFrozen(self) -> bool:
         return self.frozen
 
-    def setFrozen(self, value: bool | None) -> None:
+    def setFrozen(self, value: bool) -> None:
         self.frozen = value
 
-    def getFrozenForComponents(self) -> bool | None:
+    def getFrozenForComponents(self) -> bool:
         return self.frozenForComponents
 
-    def setFrozenForComponents(self, value: bool | None) -> None:
+    def setFrozenForComponents(self, value: bool) -> None:
         self.frozenForComponents = value
 
-    def getFrozenForChildren(self) -> bool | None:
+    def getFrozenForChildren(self) -> bool:
         return self.frozenForChildren
 
-    def setFrozenForChildren(self, value: bool | None) -> None:
+    def setFrozenForChildren(self, value: bool) -> None:
         self.frozenForChildren = value
 
-    def getFrozenForParents(self) -> bool | None:
+    def getFrozenForParents(self) -> bool:
         return self.frozenForParents
 
-    def setFrozenForParents(self, value: bool | None) -> None:
+    def setFrozenForParents(self, value: bool) -> None:
         self.frozenForParents = value
 
-    def getFrozenForDataSets(self) -> bool | None:
+    def getFrozenForDataSets(self) -> bool:
         return self.frozenForDataSets
 
-    def setFrozenForDataSets(self, value: bool | None) -> None:
+    def setFrozenForDataSets(self, value: bool) -> None:
         self.frozenForDataSets = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -14990,7 +14990,7 @@ class SampleCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnti
         self.projectId: IProjectId | None = kwargs.get("projectId")
         self.spaceId: ISpaceId | None = kwargs.get("spaceId")
         self.code: str | None = kwargs.get("code")
-        self.autoGeneratedCode: bool | None = kwargs.get("autoGeneratedCode", False)
+        self.autoGeneratedCode: bool = kwargs.get("autoGeneratedCode", False)
         self.tagIds: list[Any] | None = kwargs.get("tagIds")
         self.containerId: ISampleId | None = kwargs.get("containerId")
         self.componentIds: list[Any] | None = kwargs.get("componentIds")
@@ -15000,7 +15000,7 @@ class SampleCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnti
         self.attachments: list[AttachmentCreation] | None = kwargs.get("attachments")
         self.creationId: CreationId | None = kwargs.get("creationId")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
-        self.immutableData: bool | None = kwargs.get("immutableData", False)
+        self.immutableData: bool = kwargs.get("immutableData", False)
 
     def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
@@ -15032,10 +15032,10 @@ class SampleCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnti
     def setCode(self, value: str | None) -> None:
         self.code = value
 
-    def getAutoGeneratedCode(self) -> bool | None:
+    def getAutoGeneratedCode(self) -> bool:
         return self.autoGeneratedCode
 
-    def setAutoGeneratedCode(self, value: bool | None) -> None:
+    def setAutoGeneratedCode(self, value: bool) -> None:
         self.autoGeneratedCode = value
 
     def getTagIds(self) -> list[Any] | None:
@@ -15092,10 +15092,10 @@ class SampleCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnti
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
 
-    def getImmutableData(self) -> bool | None:
+    def getImmutableData(self) -> bool:
         return self.immutableData
 
-    def setImmutableData(self, value: bool | None) -> None:
+    def setImmutableData(self, value: bool) -> None:
         self.immutableData = value
 
 
@@ -15107,18 +15107,18 @@ class SampleTypeCreation(IEntityTypeCreation, DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.code: str | None = kwargs.get("code")
-        self.autoGeneratedCode: bool | None = kwargs.get("autoGeneratedCode", False)
+        self.autoGeneratedCode: bool = kwargs.get("autoGeneratedCode", False)
         self.generatedCodePrefix: str | None = kwargs.get("generatedCodePrefix", "S")
-        self.subcodeUnique: bool | None = kwargs.get("subcodeUnique", False)
+        self.subcodeUnique: bool = kwargs.get("subcodeUnique", False)
         self.description: str | None = kwargs.get("description")
-        self.listable: bool | None = kwargs.get("listable", True)
-        self.showContainer: bool | None = kwargs.get("showContainer", False)
-        self.showParents: bool | None = kwargs.get("showParents", True)
-        self.showParentMetadata: bool | None = kwargs.get("showParentMetadata", False)
+        self.listable: bool = kwargs.get("listable", True)
+        self.showContainer: bool = kwargs.get("showContainer", False)
+        self.showParents: bool = kwargs.get("showParents", True)
+        self.showParentMetadata: bool = kwargs.get("showParentMetadata", False)
         self.validationPluginId: IPluginId | None = kwargs.get("validationPluginId")
         self.propertyAssignments: list[PropertyAssignmentCreation] | None = kwargs.get("propertyAssignments")
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
 
     def getCode(self) -> str | None:
         return self.code
@@ -15126,10 +15126,10 @@ class SampleTypeCreation(IEntityTypeCreation, DtoBase):
     def setCode(self, value: str | None) -> None:
         self.code = value
 
-    def getAutoGeneratedCode(self) -> bool | None:
+    def getAutoGeneratedCode(self) -> bool:
         return self.autoGeneratedCode
 
-    def setAutoGeneratedCode(self, value: bool | None) -> None:
+    def setAutoGeneratedCode(self, value: bool) -> None:
         self.autoGeneratedCode = value
 
     def getGeneratedCodePrefix(self) -> str | None:
@@ -15138,10 +15138,10 @@ class SampleTypeCreation(IEntityTypeCreation, DtoBase):
     def setGeneratedCodePrefix(self, value: str | None) -> None:
         self.generatedCodePrefix = value
 
-    def getSubcodeUnique(self) -> bool | None:
+    def getSubcodeUnique(self) -> bool:
         return self.subcodeUnique
 
-    def setSubcodeUnique(self, value: bool | None) -> None:
+    def setSubcodeUnique(self, value: bool) -> None:
         self.subcodeUnique = value
 
     def getDescription(self) -> str | None:
@@ -15150,28 +15150,28 @@ class SampleTypeCreation(IEntityTypeCreation, DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getListable(self) -> bool | None:
+    def getListable(self) -> bool:
         return self.listable
 
-    def setListable(self, value: bool | None) -> None:
+    def setListable(self, value: bool) -> None:
         self.listable = value
 
-    def getShowContainer(self) -> bool | None:
+    def getShowContainer(self) -> bool:
         return self.showContainer
 
-    def setShowContainer(self, value: bool | None) -> None:
+    def setShowContainer(self, value: bool) -> None:
         self.showContainer = value
 
-    def getShowParents(self) -> bool | None:
+    def getShowParents(self) -> bool:
         return self.showParents
 
-    def setShowParents(self, value: bool | None) -> None:
+    def setShowParents(self, value: bool) -> None:
         self.showParents = value
 
-    def getShowParentMetadata(self) -> bool | None:
+    def getShowParentMetadata(self) -> bool:
         return self.showParentMetadata
 
-    def setShowParentMetadata(self, value: bool | None) -> None:
+    def setShowParentMetadata(self, value: bool) -> None:
         self.showParentMetadata = value
 
     def getValidationPluginId(self) -> IPluginId | None:
@@ -15192,10 +15192,10 @@ class SampleTypeCreation(IEntityTypeCreation, DtoBase):
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
 
@@ -15891,12 +15891,12 @@ class ListableSampleTypeSearchCriteria(AbstractSearchCriteria):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.listable: bool | None = kwargs.get("listable", False)
+        self.listable: bool = kwargs.get("listable", False)
 
-    def getListable(self) -> bool | None:
+    def getListable(self) -> bool:
         return self.listable
 
-    def setListable(self, value: bool | None) -> None:
+    def setListable(self, value: bool) -> None:
         self.listable = value
 
 
@@ -16046,18 +16046,18 @@ class SampleTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.typeId: IEntityTypeId | None = kwargs.get("typeId")
-        self.autoGeneratedCode: FieldUpdateValue[bool] | None = kwargs.get("autoGeneratedCode", FieldUpdateValue())
-        self.generatedCodePrefix: FieldUpdateValue[str] | None = kwargs.get("generatedCodePrefix", FieldUpdateValue())
-        self.subcodeUnique: FieldUpdateValue[bool] | None = kwargs.get("subcodeUnique", FieldUpdateValue())
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.listable: FieldUpdateValue[bool] | None = kwargs.get("listable", FieldUpdateValue())
-        self.showContainer: FieldUpdateValue[bool] | None = kwargs.get("showContainer", FieldUpdateValue())
-        self.showParents: FieldUpdateValue[bool] | None = kwargs.get("showParents", FieldUpdateValue())
-        self.showParentMetadata: FieldUpdateValue[bool] | None = kwargs.get("showParentMetadata", FieldUpdateValue())
-        self.validationPluginId: FieldUpdateValue[IPluginId] | None = kwargs.get("validationPluginId", FieldUpdateValue())
-        self.propertyAssignments: PropertyAssignmentListUpdateValue | None = kwargs.get("propertyAssignments", PropertyAssignmentListUpdateValue())
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
+        self.autoGeneratedCode: FieldUpdateValue[bool] = kwargs.get("autoGeneratedCode") or FieldUpdateValue()
+        self.generatedCodePrefix: FieldUpdateValue[str] = kwargs.get("generatedCodePrefix") or FieldUpdateValue()
+        self.subcodeUnique: FieldUpdateValue[bool] = kwargs.get("subcodeUnique") or FieldUpdateValue()
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.listable: FieldUpdateValue[bool] = kwargs.get("listable") or FieldUpdateValue()
+        self.showContainer: FieldUpdateValue[bool] = kwargs.get("showContainer") or FieldUpdateValue()
+        self.showParents: FieldUpdateValue[bool] = kwargs.get("showParents") or FieldUpdateValue()
+        self.showParentMetadata: FieldUpdateValue[bool] = kwargs.get("showParentMetadata") or FieldUpdateValue()
+        self.validationPluginId: FieldUpdateValue[IPluginId] = kwargs.get("validationPluginId") or FieldUpdateValue()
+        self.propertyAssignments: PropertyAssignmentListUpdateValue = kwargs.get("propertyAssignments") or PropertyAssignmentListUpdateValue()
+        self.metaData: ListUpdateMapValues = kwargs.get("metaData") or ListUpdateMapValues()
+        self.managedInternally: FieldUpdateValue[bool] = kwargs.get("managedInternally") or FieldUpdateValue()
 
     def getTypeId(self) -> IEntityTypeId | None:
         return self.typeId
@@ -16065,77 +16065,77 @@ class SampleTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def setTypeId(self, value: IEntityTypeId | None) -> None:
         self.typeId = value
 
-    def getAutoGeneratedCode(self) -> FieldUpdateValue[bool] | None:
+    def getAutoGeneratedCode(self) -> FieldUpdateValue[bool]:
         return self.autoGeneratedCode
 
-    def getGeneratedCodePrefix(self) -> FieldUpdateValue[str] | None:
+    def getGeneratedCodePrefix(self) -> FieldUpdateValue[str]:
         return self.generatedCodePrefix
 
-    def getSubcodeUnique(self) -> FieldUpdateValue[bool] | None:
+    def getSubcodeUnique(self) -> FieldUpdateValue[bool]:
         return self.subcodeUnique
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getListable(self) -> FieldUpdateValue[bool] | None:
+    def getListable(self) -> FieldUpdateValue[bool]:
         return self.listable
 
-    def getShowContainer(self) -> FieldUpdateValue[bool] | None:
+    def getShowContainer(self) -> FieldUpdateValue[bool]:
         return self.showContainer
 
-    def getShowParents(self) -> FieldUpdateValue[bool] | None:
+    def getShowParents(self) -> FieldUpdateValue[bool]:
         return self.showParents
 
-    def getShowParentMetadata(self) -> FieldUpdateValue[bool] | None:
+    def getShowParentMetadata(self) -> FieldUpdateValue[bool]:
         return self.showParentMetadata
 
-    def getValidationPluginId(self) -> FieldUpdateValue[IPluginId] | None:
+    def getValidationPluginId(self) -> FieldUpdateValue[IPluginId]:
         return self.validationPluginId
 
-    def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue | None:
+    def getPropertyAssignments(self) -> PropertyAssignmentListUpdateValue:
         return self.propertyAssignments
 
-    def setPropertyAssignments(self, value: PropertyAssignmentListUpdateValue | None) -> None:
+    def setPropertyAssignments(self, value: PropertyAssignmentListUpdateValue) -> None:
         self.propertyAssignments = value
 
-    def getMetaData(self) -> ListUpdateMapValues | None:
+    def getMetaData(self) -> ListUpdateMapValues:
         return self.metaData
 
-    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
     def setAutoGeneratedCode(self, value: Any) -> None:
-        self._field_update("autoGeneratedCode").setValue(value)
+        self.autoGeneratedCode.setValue(value)
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
     def setGeneratedCodePrefix(self, value: Any) -> None:
-        self._field_update("generatedCodePrefix").setValue(value)
+        self.generatedCodePrefix.setValue(value)
 
     def setListable(self, value: Any) -> None:
-        self._field_update("listable").setValue(value)
+        self.listable.setValue(value)
 
     def setManagedInternally(self, value: Any) -> None:
-        self._field_update("managedInternally").setValue(value)
+        self.managedInternally.setValue(value)
 
     def setShowContainer(self, value: Any) -> None:
-        self._field_update("showContainer").setValue(value)
+        self.showContainer.setValue(value)
 
     def setShowParentMetadata(self, value: Any) -> None:
-        self._field_update("showParentMetadata").setValue(value)
+        self.showParentMetadata.setValue(value)
 
     def setShowParents(self, value: Any) -> None:
-        self._field_update("showParents").setValue(value)
+        self.showParents.setValue(value)
 
     def setSubcodeUnique(self, value: Any) -> None:
-        self._field_update("subcodeUnique").setValue(value)
+        self.subcodeUnique.setValue(value)
 
     def setValidationPluginId(self, value: Any) -> None:
-        self._field_update("validationPluginId").setValue(value)
+        self.validationPluginId.setValue(value)
 
 
 class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpdate):
@@ -16146,23 +16146,23 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.sampleId: ISampleId | None = kwargs.get("sampleId")
-        self.freeze_: bool | None = kwargs.get("freeze", False)
-        self.freezeForComponents_: bool | None = kwargs.get("freezeForComponents", False)
-        self.freezeForChildren_: bool | None = kwargs.get("freezeForChildren", False)
-        self.freezeForParents_: bool | None = kwargs.get("freezeForParents", False)
-        self.freezeForDataSets_: bool | None = kwargs.get("freezeForDataSets", False)
-        self.experimentId: FieldUpdateValue[IExperimentId] | None = kwargs.get("experimentId", FieldUpdateValue())
-        self.projectId: FieldUpdateValue[IProjectId] | None = kwargs.get("projectId", FieldUpdateValue())
-        self.spaceId: FieldUpdateValue[ISpaceId] | None = kwargs.get("spaceId", FieldUpdateValue())
-        self.tagIds: IdListUpdateValue[ITagId] | None = kwargs.get("tagIds", IdListUpdateValue())
-        self.containerId: FieldUpdateValue[ISampleId] | None = kwargs.get("containerId", FieldUpdateValue())
-        self.componentIds: IdListUpdateValue[ISampleId] | None = kwargs.get("componentIds", IdListUpdateValue())
-        self.parentIds: IdListUpdateValue[ISampleId] | None = kwargs.get("parentIds", IdListUpdateValue())
-        self.childIds: IdListUpdateValue[ISampleId] | None = kwargs.get("childIds", IdListUpdateValue())
+        self.freeze_: bool = kwargs.get("freeze", False)
+        self.freezeForComponents_: bool = kwargs.get("freezeForComponents", False)
+        self.freezeForChildren_: bool = kwargs.get("freezeForChildren", False)
+        self.freezeForParents_: bool = kwargs.get("freezeForParents", False)
+        self.freezeForDataSets_: bool = kwargs.get("freezeForDataSets", False)
+        self.experimentId: FieldUpdateValue[IExperimentId] = kwargs.get("experimentId") or FieldUpdateValue()
+        self.projectId: FieldUpdateValue[IProjectId] = kwargs.get("projectId") or FieldUpdateValue()
+        self.spaceId: FieldUpdateValue[ISpaceId] = kwargs.get("spaceId") or FieldUpdateValue()
+        self.tagIds: IdListUpdateValue[ITagId] = kwargs.get("tagIds") or IdListUpdateValue()
+        self.containerId: FieldUpdateValue[ISampleId] = kwargs.get("containerId") or FieldUpdateValue()
+        self.componentIds: IdListUpdateValue[ISampleId] = kwargs.get("componentIds") or IdListUpdateValue()
+        self.parentIds: IdListUpdateValue[ISampleId] = kwargs.get("parentIds") or IdListUpdateValue()
+        self.childIds: IdListUpdateValue[ISampleId] = kwargs.get("childIds") or IdListUpdateValue()
         self.relationships: dict[str, RelationshipUpdate] | None = kwargs.get("relationships")
-        self.attachments: AttachmentListUpdateValue | None = kwargs.get("attachments", AttachmentListUpdateValue())
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
-        self.immutableData: bool | None = kwargs.get("immutableData", False)
+        self.attachments: AttachmentListUpdateValue = kwargs.get("attachments") or AttachmentListUpdateValue()
+        self.metaData: ListUpdateMapValues = kwargs.get("metaData") or ListUpdateMapValues()
+        self.immutableData: bool = kwargs.get("immutableData", False)
 
     def getSampleId(self) -> ISampleId | None:
         return self.sampleId
@@ -16170,70 +16170,70 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
     def setSampleId(self, value: ISampleId | None) -> None:
         self.sampleId = value
 
-    def getFreeze(self) -> bool | None:
+    def getFreeze(self) -> bool:
         return self.freeze_
 
-    def setFreeze(self, value: bool | None) -> None:
+    def setFreeze(self, value: bool) -> None:
         self.freeze_ = value
 
-    def getFreezeForComponents(self) -> bool | None:
+    def getFreezeForComponents(self) -> bool:
         return self.freezeForComponents_
 
-    def setFreezeForComponents(self, value: bool | None) -> None:
+    def setFreezeForComponents(self, value: bool) -> None:
         self.freezeForComponents_ = value
 
-    def getFreezeForChildren(self) -> bool | None:
+    def getFreezeForChildren(self) -> bool:
         return self.freezeForChildren_
 
-    def setFreezeForChildren(self, value: bool | None) -> None:
+    def setFreezeForChildren(self, value: bool) -> None:
         self.freezeForChildren_ = value
 
-    def getFreezeForParents(self) -> bool | None:
+    def getFreezeForParents(self) -> bool:
         return self.freezeForParents_
 
-    def setFreezeForParents(self, value: bool | None) -> None:
+    def setFreezeForParents(self, value: bool) -> None:
         self.freezeForParents_ = value
 
-    def getFreezeForDataSets(self) -> bool | None:
+    def getFreezeForDataSets(self) -> bool:
         return self.freezeForDataSets_
 
-    def setFreezeForDataSets(self, value: bool | None) -> None:
+    def setFreezeForDataSets(self, value: bool) -> None:
         self.freezeForDataSets_ = value
 
-    def getExperimentId(self) -> FieldUpdateValue[IExperimentId] | None:
+    def getExperimentId(self) -> FieldUpdateValue[IExperimentId]:
         return self.experimentId
 
-    def getProjectId(self) -> FieldUpdateValue[IProjectId] | None:
+    def getProjectId(self) -> FieldUpdateValue[IProjectId]:
         return self.projectId
 
-    def getSpaceId(self) -> FieldUpdateValue[ISpaceId] | None:
+    def getSpaceId(self) -> FieldUpdateValue[ISpaceId]:
         return self.spaceId
 
-    def getTagIds(self) -> IdListUpdateValue[ITagId] | None:
+    def getTagIds(self) -> IdListUpdateValue[ITagId]:
         return self.tagIds
 
-    def setTagIds(self, value: IdListUpdateValue[ITagId] | None) -> None:
+    def setTagIds(self, value: IdListUpdateValue[ITagId]) -> None:
         self.tagIds = value
 
-    def getContainerId(self) -> FieldUpdateValue[ISampleId] | None:
+    def getContainerId(self) -> FieldUpdateValue[ISampleId]:
         return self.containerId
 
-    def getComponentIds(self) -> IdListUpdateValue[ISampleId] | None:
+    def getComponentIds(self) -> IdListUpdateValue[ISampleId]:
         return self.componentIds
 
-    def setComponentIds(self, value: IdListUpdateValue[ISampleId] | None) -> None:
+    def setComponentIds(self, value: IdListUpdateValue[ISampleId]) -> None:
         self.componentIds = value
 
-    def getParentIds(self) -> IdListUpdateValue[ISampleId] | None:
+    def getParentIds(self) -> IdListUpdateValue[ISampleId]:
         return self.parentIds
 
-    def setParentIds(self, value: IdListUpdateValue[ISampleId] | None) -> None:
+    def setParentIds(self, value: IdListUpdateValue[ISampleId]) -> None:
         self.parentIds = value
 
-    def getChildIds(self) -> IdListUpdateValue[ISampleId] | None:
+    def getChildIds(self) -> IdListUpdateValue[ISampleId]:
         return self.childIds
 
-    def setChildIds(self, value: IdListUpdateValue[ISampleId] | None) -> None:
+    def setChildIds(self, value: IdListUpdateValue[ISampleId]) -> None:
         self.childIds = value
 
     def getRelationships(self) -> dict[str, RelationshipUpdate] | None:
@@ -16242,22 +16242,22 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
     def setRelationships(self, value: dict[str, RelationshipUpdate] | None) -> None:
         self.relationships = value
 
-    def getAttachments(self) -> AttachmentListUpdateValue | None:
+    def getAttachments(self) -> AttachmentListUpdateValue:
         return self.attachments
 
-    def setAttachments(self, value: AttachmentListUpdateValue | None) -> None:
+    def setAttachments(self, value: AttachmentListUpdateValue) -> None:
         self.attachments = value
 
-    def getMetaData(self) -> ListUpdateMapValues | None:
+    def getMetaData(self) -> ListUpdateMapValues:
         return self.metaData
 
-    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues) -> None:
         self.metaData = value
 
-    def getImmutableData(self) -> bool | None:
+    def getImmutableData(self) -> bool:
         return self.immutableData
 
-    def setImmutableData(self, value: bool | None) -> None:
+    def setImmutableData(self, value: bool) -> None:
         self.immutableData = value
 
     def freeze(self) -> None:
@@ -16288,16 +16288,16 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
         self.immutableData = value
 
     def setContainerId(self, value: Any) -> None:
-        self._field_update("containerId").setValue(value)
+        self.containerId.setValue(value)
 
     def setExperimentId(self, value: Any) -> None:
-        self._field_update("experimentId").setValue(value)
+        self.experimentId.setValue(value)
 
     def setProjectId(self, value: Any) -> None:
-        self._field_update("projectId").setValue(value)
+        self.projectId.setValue(value)
 
     def setSpaceId(self, value: Any) -> None:
-        self._field_update("spaceId").setValue(value)
+        self.spaceId.setValue(value)
 
     def shouldBeFrozen(self) -> Any:
         return self.freeze_
@@ -16778,12 +16778,12 @@ class SemanticAnnotationUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.semanticAnnotationId: ISemanticAnnotationId | None = kwargs.get("semanticAnnotationId")
-        self.predicateOntologyId: FieldUpdateValue[str] | None = kwargs.get("predicateOntologyId", FieldUpdateValue())
-        self.predicateOntologyVersion: FieldUpdateValue[str] | None = kwargs.get("predicateOntologyVersion", FieldUpdateValue())
-        self.predicateAccessionId: FieldUpdateValue[str] | None = kwargs.get("predicateAccessionId", FieldUpdateValue())
-        self.descriptorOntologyId: FieldUpdateValue[str] | None = kwargs.get("descriptorOntologyId", FieldUpdateValue())
-        self.descriptorOntologyVersion: FieldUpdateValue[str] | None = kwargs.get("descriptorOntologyVersion", FieldUpdateValue())
-        self.descriptorAccessionId: FieldUpdateValue[str] | None = kwargs.get("descriptorAccessionId", FieldUpdateValue())
+        self.predicateOntologyId: FieldUpdateValue[str] = kwargs.get("predicateOntologyId") or FieldUpdateValue()
+        self.predicateOntologyVersion: FieldUpdateValue[str] = kwargs.get("predicateOntologyVersion") or FieldUpdateValue()
+        self.predicateAccessionId: FieldUpdateValue[str] = kwargs.get("predicateAccessionId") or FieldUpdateValue()
+        self.descriptorOntologyId: FieldUpdateValue[str] = kwargs.get("descriptorOntologyId") or FieldUpdateValue()
+        self.descriptorOntologyVersion: FieldUpdateValue[str] = kwargs.get("descriptorOntologyVersion") or FieldUpdateValue()
+        self.descriptorAccessionId: FieldUpdateValue[str] = kwargs.get("descriptorAccessionId") or FieldUpdateValue()
 
     def getSemanticAnnotationId(self) -> ISemanticAnnotationId | None:
         return self.semanticAnnotationId
@@ -16791,41 +16791,41 @@ class SemanticAnnotationUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setSemanticAnnotationId(self, value: ISemanticAnnotationId | None) -> None:
         self.semanticAnnotationId = value
 
-    def getPredicateOntologyId(self) -> FieldUpdateValue[str] | None:
+    def getPredicateOntologyId(self) -> FieldUpdateValue[str]:
         return self.predicateOntologyId
 
-    def getPredicateOntologyVersion(self) -> FieldUpdateValue[str] | None:
+    def getPredicateOntologyVersion(self) -> FieldUpdateValue[str]:
         return self.predicateOntologyVersion
 
-    def getPredicateAccessionId(self) -> FieldUpdateValue[str] | None:
+    def getPredicateAccessionId(self) -> FieldUpdateValue[str]:
         return self.predicateAccessionId
 
-    def getDescriptorOntologyId(self) -> FieldUpdateValue[str] | None:
+    def getDescriptorOntologyId(self) -> FieldUpdateValue[str]:
         return self.descriptorOntologyId
 
-    def getDescriptorOntologyVersion(self) -> FieldUpdateValue[str] | None:
+    def getDescriptorOntologyVersion(self) -> FieldUpdateValue[str]:
         return self.descriptorOntologyVersion
 
-    def getDescriptorAccessionId(self) -> FieldUpdateValue[str] | None:
+    def getDescriptorAccessionId(self) -> FieldUpdateValue[str]:
         return self.descriptorAccessionId
 
     def setDescriptorAccessionId(self, value: Any) -> None:
-        self._field_update("descriptorAccessionId").setValue(value)
+        self.descriptorAccessionId.setValue(value)
 
     def setDescriptorOntologyId(self, value: Any) -> None:
-        self._field_update("descriptorOntologyId").setValue(value)
+        self.descriptorOntologyId.setValue(value)
 
     def setDescriptorOntologyVersion(self, value: Any) -> None:
-        self._field_update("descriptorOntologyVersion").setValue(value)
+        self.descriptorOntologyVersion.setValue(value)
 
     def setPredicateAccessionId(self, value: Any) -> None:
-        self._field_update("predicateAccessionId").setValue(value)
+        self.predicateAccessionId.setValue(value)
 
     def setPredicateOntologyId(self, value: Any) -> None:
-        self._field_update("predicateOntologyId").setValue(value)
+        self.predicateOntologyId.setValue(value)
 
     def setPredicateOntologyVersion(self, value: Any) -> None:
-        self._field_update("predicateOntologyVersion").setValue(value)
+        self.predicateOntologyVersion.setValue(value)
 
 
 class UpdateSemanticAnnotationsOperation(UpdateObjectsOperation[Any]):
@@ -17773,7 +17773,7 @@ class SessionInformation(DtoBase):
         self.sessionToken: str | None = kwargs.get("sessionToken")
         self.userName: str | None = kwargs.get("userName")
         self.homeGroupCode: str | None = kwargs.get("homeGroupCode")
-        self.personalAccessTokenSession: bool | None = kwargs.get("personalAccessTokenSession", False)
+        self.personalAccessTokenSession: bool = kwargs.get("personalAccessTokenSession", False)
         self.personalAccessTokenSessionName: str | None = kwargs.get("personalAccessTokenSessionName")
         self.person: Person | None = kwargs.get("person")
         self.creatorPerson: Person | None = kwargs.get("creatorPerson")
@@ -17802,10 +17802,10 @@ class SessionInformation(DtoBase):
     def setHomeGroupCode(self, value: str | None) -> None:
         self.homeGroupCode = value
 
-    def getPersonalAccessTokenSession(self) -> bool | None:
+    def getPersonalAccessTokenSession(self) -> bool:
         return self.personalAccessTokenSession
 
-    def setPersonalAccessTokenSession(self, value: bool | None) -> None:
+    def setPersonalAccessTokenSession(self, value: bool) -> None:
         self.personalAccessTokenSession = value
 
     def getPersonalAccessTokenSessionName(self) -> str | None:
@@ -18009,9 +18009,9 @@ class Space(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IPermIdHol
         self.permId: SpacePermId | None = kwargs.get("permId")
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
-        self.frozen: bool | None = kwargs.get("frozen", False)
-        self.frozenForProjects: bool | None = kwargs.get("frozenForProjects", False)
-        self.frozenForSamples: bool | None = kwargs.get("frozenForSamples", False)
+        self.frozen: bool = kwargs.get("frozen", False)
+        self.frozenForProjects: bool = kwargs.get("frozenForProjects", False)
+        self.frozenForSamples: bool = kwargs.get("frozenForSamples", False)
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
         self.registrator: Person | None = kwargs.get("registrator")
@@ -18048,22 +18048,22 @@ class Space(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IPermIdHol
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getFrozen(self) -> bool | None:
+    def getFrozen(self) -> bool:
         return self.frozen
 
-    def setFrozen(self, value: bool | None) -> None:
+    def setFrozen(self, value: bool) -> None:
         self.frozen = value
 
-    def getFrozenForProjects(self) -> bool | None:
+    def getFrozenForProjects(self) -> bool:
         return self.frozenForProjects
 
-    def setFrozenForProjects(self, value: bool | None) -> None:
+    def setFrozenForProjects(self, value: bool) -> None:
         self.frozenForProjects = value
 
-    def getFrozenForSamples(self) -> bool | None:
+    def getFrozenForSamples(self) -> bool:
         return self.frozenForSamples
 
-    def setFrozenForSamples(self, value: bool | None) -> None:
+    def setFrozenForSamples(self, value: bool) -> None:
         self.frozenForSamples = value
 
     def getRegistrationDate(self) -> datetime | None:
@@ -18322,10 +18322,10 @@ class SpaceUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.spaceId: ISpaceId | None = kwargs.get("spaceId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.freeze_: bool | None = kwargs.get("freeze", False)
-        self.freezeForProjects_: bool | None = kwargs.get("freezeForProjects", False)
-        self.freezeForSamples_: bool | None = kwargs.get("freezeForSamples", False)
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.freeze_: bool = kwargs.get("freeze", False)
+        self.freezeForProjects_: bool = kwargs.get("freezeForProjects", False)
+        self.freezeForSamples_: bool = kwargs.get("freezeForSamples", False)
 
     def getSpaceId(self) -> ISpaceId | None:
         return self.spaceId
@@ -18333,25 +18333,25 @@ class SpaceUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setSpaceId(self, value: ISpaceId | None) -> None:
         self.spaceId = value
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getFreeze(self) -> bool | None:
+    def getFreeze(self) -> bool:
         return self.freeze_
 
-    def setFreeze(self, value: bool | None) -> None:
+    def setFreeze(self, value: bool) -> None:
         self.freeze_ = value
 
-    def getFreezeForProjects(self) -> bool | None:
+    def getFreezeForProjects(self) -> bool:
         return self.freezeForProjects_
 
-    def setFreezeForProjects(self, value: bool | None) -> None:
+    def setFreezeForProjects(self, value: bool) -> None:
         self.freezeForProjects_ = value
 
-    def getFreezeForSamples(self) -> bool | None:
+    def getFreezeForSamples(self) -> bool:
         return self.freezeForSamples_
 
-    def setFreezeForSamples(self, value: bool | None) -> None:
+    def setFreezeForSamples(self, value: bool) -> None:
         self.freezeForSamples_ = value
 
     def freeze(self, value: Any) -> None:
@@ -18366,7 +18366,7 @@ class SpaceUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
         self.freezeForSamples_ = True
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
     def shouldBeFrozen(self) -> Any:
         return self.freeze_
@@ -18734,10 +18734,10 @@ class TagUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.tagId: ITagId | None = kwargs.get("tagId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.experimentIds: IdListUpdateValue[IExperimentId] | None = kwargs.get("experimentIds", IdListUpdateValue())
-        self.sampleIds: IdListUpdateValue[ISampleId] | None = kwargs.get("sampleIds", IdListUpdateValue())
-        self.dataSetIds: IdListUpdateValue[IDataSetId] | None = kwargs.get("dataSetIds", IdListUpdateValue())
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.experimentIds: IdListUpdateValue[IExperimentId] = kwargs.get("experimentIds") or IdListUpdateValue()
+        self.sampleIds: IdListUpdateValue[ISampleId] = kwargs.get("sampleIds") or IdListUpdateValue()
+        self.dataSetIds: IdListUpdateValue[IDataSetId] = kwargs.get("dataSetIds") or IdListUpdateValue()
 
     def getTagId(self) -> ITagId | None:
         return self.tagId
@@ -18745,29 +18745,29 @@ class TagUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setTagId(self, value: ITagId | None) -> None:
         self.tagId = value
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getExperimentIds(self) -> IdListUpdateValue[IExperimentId] | None:
+    def getExperimentIds(self) -> IdListUpdateValue[IExperimentId]:
         return self.experimentIds
 
-    def setExperimentIds(self, value: IdListUpdateValue[IExperimentId] | None) -> None:
+    def setExperimentIds(self, value: IdListUpdateValue[IExperimentId]) -> None:
         self.experimentIds = value
 
-    def getSampleIds(self) -> IdListUpdateValue[ISampleId] | None:
+    def getSampleIds(self) -> IdListUpdateValue[ISampleId]:
         return self.sampleIds
 
-    def setSampleIds(self, value: IdListUpdateValue[ISampleId] | None) -> None:
+    def setSampleIds(self, value: IdListUpdateValue[ISampleId]) -> None:
         self.sampleIds = value
 
-    def getDataSetIds(self) -> IdListUpdateValue[IDataSetId] | None:
+    def getDataSetIds(self) -> IdListUpdateValue[IDataSetId]:
         return self.dataSetIds
 
-    def setDataSetIds(self, value: IdListUpdateValue[IDataSetId] | None) -> None:
+    def setDataSetIds(self, value: IdListUpdateValue[IDataSetId]) -> None:
         self.dataSetIds = value
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
 
 class UpdateTagsOperation(UpdateObjectsOperation[Any]):
@@ -18873,7 +18873,7 @@ class TypeGroupAssignment(IRegistrationDateHolder, IRegistratorHolder, DtoBase):
         self.typeGroup: TypeGroup | None = kwargs.get("typeGroup")
         self.registrator: Person | None = kwargs.get("registrator")
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
         self.fetchOptions: TypeGroupAssignmentFetchOptions | None = kwargs.get("fetchOptions")
 
     def getSampleType(self) -> SampleType | None:
@@ -18900,10 +18900,10 @@ class TypeGroupAssignment(IRegistrationDateHolder, IRegistratorHolder, DtoBase):
     def setRegistrationDate(self, value: datetime | None) -> None:
         self.registrationDate = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
     def getFetchOptions(self) -> TypeGroupAssignmentFetchOptions | None:
@@ -18946,7 +18946,7 @@ class TypeGroupAssignmentCreation(ICreation, IObjectCreation, DtoBase):
         super().__init__(**kwargs)
         self.sampleTypeId: IEntityTypeId | None = kwargs.get("sampleTypeId")
         self.typeGroupId: ITypeGroupId | None = kwargs.get("typeGroupId")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
 
     def getSampleTypeId(self) -> IEntityTypeId | None:
         return self.sampleTypeId
@@ -18960,10 +18960,10 @@ class TypeGroupAssignmentCreation(ICreation, IObjectCreation, DtoBase):
     def setTypeGroupId(self, value: ITypeGroupId | None) -> None:
         self.typeGroupId = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
 
@@ -18975,7 +18975,7 @@ class TypeGroupCreation(ICreation, IObjectCreation, DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.code: str | None = kwargs.get("code")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
         self.metaData: dict[str, str] | None = kwargs.get("metaData")
 
     def getCode(self) -> str | None:
@@ -18984,10 +18984,10 @@ class TypeGroupCreation(ICreation, IObjectCreation, DtoBase):
     def setCode(self, value: str | None) -> None:
         self.code = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
     def getMetaData(self) -> dict[str, str] | None:
@@ -19347,9 +19347,9 @@ class TypeGroupUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.typeGroupId: ITypeGroupId | None = kwargs.get("typeGroupId")
-        self.code: FieldUpdateValue[str] | None = kwargs.get("code", FieldUpdateValue())
-        self.metaData: ListUpdateMapValues | None = kwargs.get("metaData", ListUpdateMapValues())
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
+        self.code: FieldUpdateValue[str] = kwargs.get("code") or FieldUpdateValue()
+        self.metaData: ListUpdateMapValues = kwargs.get("metaData") or ListUpdateMapValues()
+        self.managedInternally: FieldUpdateValue[bool] = kwargs.get("managedInternally") or FieldUpdateValue()
 
     def getTypeGroupId(self) -> ITypeGroupId | None:
         return self.typeGroupId
@@ -19357,23 +19357,23 @@ class TypeGroupUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def setTypeGroupId(self, value: ITypeGroupId | None) -> None:
         self.typeGroupId = value
 
-    def getCode(self) -> FieldUpdateValue[str] | None:
+    def getCode(self) -> FieldUpdateValue[str]:
         return self.code
 
-    def getMetaData(self) -> ListUpdateMapValues | None:
+    def getMetaData(self) -> ListUpdateMapValues:
         return self.metaData
 
-    def setMetaData(self, value: ListUpdateMapValues | None) -> None:
+    def setMetaData(self, value: ListUpdateMapValues) -> None:
         self.metaData = value
 
-    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
     def setCode(self, value: Any) -> None:
-        self._field_update("code").setValue(value)
+        self.code.setValue(value)
 
     def setManagedInternally(self, value: Any) -> None:
-        self._field_update("managedInternally").setValue(value)
+        self.managedInternally.setValue(value)
 
 
 class UpdateTypeGroupsOperation(UpdateObjectsOperation[Any]):
@@ -19401,8 +19401,8 @@ class Vocabulary(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IRegi
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.registrator: Person | None = kwargs.get("registrator")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
-        self.chosenFromList: bool | None = kwargs.get("chosenFromList", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
+        self.chosenFromList: bool = kwargs.get("chosenFromList", False)
         self.urlTemplate: str | None = kwargs.get("urlTemplate")
         self.terms: list[VocabularyTerm] | None = kwargs.get("terms")
 
@@ -19439,16 +19439,16 @@ class Vocabulary(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IRegi
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
-    def getChosenFromList(self) -> bool | None:
+    def getChosenFromList(self) -> bool:
         return self.chosenFromList
 
-    def setChosenFromList(self, value: bool | None) -> None:
+    def setChosenFromList(self, value: bool) -> None:
         self.chosenFromList = value
 
     def getUrlTemplate(self) -> str | None:
@@ -19492,7 +19492,7 @@ class VocabularyTerm(ICodeHolder, IDescriptionHolder, IModificationDateHolder, I
         self.registrationDate: datetime | None = kwargs.get("registrationDate")
         self.registrator: Person | None = kwargs.get("registrator")
         self.modificationDate: datetime | None = kwargs.get("modificationDate")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
 
     def getFetchOptions(self) -> VocabularyTermFetchOptions | None:
         return self.fetchOptions
@@ -19554,10 +19554,10 @@ class VocabularyTerm(ICodeHolder, IDescriptionHolder, IModificationDateHolder, I
     def setModificationDate(self, value: datetime | None) -> None:
         self.modificationDate = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
     def getRegistrator(self) -> Person | None:
@@ -19602,8 +19602,8 @@ class VocabularyCreation(ICreation, IObjectCreation, DtoBase):
         super().__init__(**kwargs)
         self.code: str | None = kwargs.get("code")
         self.description: str | None = kwargs.get("description")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
-        self.chosenFromList: bool | None = kwargs.get("chosenFromList", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
+        self.chosenFromList: bool = kwargs.get("chosenFromList", False)
         self.urlTemplate: str | None = kwargs.get("urlTemplate")
         self.terms: list[VocabularyTermCreation] | None = kwargs.get("terms")
 
@@ -19619,16 +19619,16 @@ class VocabularyCreation(ICreation, IObjectCreation, DtoBase):
     def setDescription(self, value: str | None) -> None:
         self.description = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
-    def getChosenFromList(self) -> bool | None:
+    def getChosenFromList(self) -> bool:
         return self.chosenFromList
 
-    def setChosenFromList(self, value: bool | None) -> None:
+    def setChosenFromList(self, value: bool) -> None:
         self.chosenFromList = value
 
     def getUrlTemplate(self) -> str | None:
@@ -19657,7 +19657,7 @@ class VocabularyTermCreation(ICreation, IObjectCreation, DtoBase):
         self.description: str | None = kwargs.get("description")
         self.official: bool | None = kwargs.get("official", True)
         self.previousTermId: IVocabularyTermId | None = kwargs.get("previousTermId")
-        self.managedInternally: bool | None = kwargs.get("managedInternally", False)
+        self.managedInternally: bool = kwargs.get("managedInternally", False)
 
     def getVocabularyId(self) -> IVocabularyId | None:
         return self.vocabularyId
@@ -19695,10 +19695,10 @@ class VocabularyTermCreation(ICreation, IObjectCreation, DtoBase):
     def setPreviousTermId(self, value: IVocabularyTermId | None) -> None:
         self.previousTermId = value
 
-    def getManagedInternally(self) -> bool | None:
+    def getManagedInternally(self) -> bool:
         return self.managedInternally
 
-    def setManagedInternally(self, value: bool | None) -> None:
+    def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
 
@@ -20074,11 +20074,11 @@ class VocabularyTermUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.vocabularyTermId: IVocabularyTermId | None = kwargs.get("vocabularyTermId")
-        self.label: FieldUpdateValue[str] | None = kwargs.get("label", FieldUpdateValue())
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.previousTermId: FieldUpdateValue[IVocabularyTermId] | None = kwargs.get("previousTermId", FieldUpdateValue())
-        self.official: FieldUpdateValue[bool] | None = kwargs.get("official", FieldUpdateValue())
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
+        self.label: FieldUpdateValue[str] = kwargs.get("label") or FieldUpdateValue()
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.previousTermId: FieldUpdateValue[IVocabularyTermId] = kwargs.get("previousTermId") or FieldUpdateValue()
+        self.official: FieldUpdateValue[bool] = kwargs.get("official") or FieldUpdateValue()
+        self.managedInternally: FieldUpdateValue[bool] = kwargs.get("managedInternally") or FieldUpdateValue()
 
     def getVocabularyTermId(self) -> IVocabularyTermId | None:
         return self.vocabularyTermId
@@ -20086,35 +20086,35 @@ class VocabularyTermUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setVocabularyTermId(self, value: IVocabularyTermId | None) -> None:
         self.vocabularyTermId = value
 
-    def getLabel(self) -> FieldUpdateValue[str] | None:
+    def getLabel(self) -> FieldUpdateValue[str]:
         return self.label
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getPreviousTermId(self) -> FieldUpdateValue[IVocabularyTermId] | None:
+    def getPreviousTermId(self) -> FieldUpdateValue[IVocabularyTermId]:
         return self.previousTermId
 
-    def getOfficial(self) -> FieldUpdateValue[bool] | None:
+    def getOfficial(self) -> FieldUpdateValue[bool]:
         return self.official
 
-    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
     def setLabel(self, value: Any) -> None:
-        self._field_update("label").setValue(value)
+        self.label.setValue(value)
 
     def setManagedInternally(self, value: Any) -> None:
-        self._field_update("managedInternally").setValue(value)
+        self.managedInternally.setValue(value)
 
     def setOfficial(self, value: Any) -> None:
-        self._field_update("official").setValue(value)
+        self.official.setValue(value)
 
     def setPreviousTermId(self, value: Any) -> None:
-        self._field_update("previousTermId").setValue(value)
+        self.previousTermId.setValue(value)
 
 
 class VocabularyUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
@@ -20125,10 +20125,10 @@ class VocabularyUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.vocabularyId: IVocabularyId | None = kwargs.get("vocabularyId")
-        self.description: FieldUpdateValue[str] | None = kwargs.get("description", FieldUpdateValue())
-        self.chosenFromList: FieldUpdateValue[bool] | None = kwargs.get("chosenFromList", FieldUpdateValue())
-        self.urlTemplate: FieldUpdateValue[str] | None = kwargs.get("urlTemplate", FieldUpdateValue())
-        self.managedInternally: FieldUpdateValue[bool] | None = kwargs.get("managedInternally", FieldUpdateValue())
+        self.description: FieldUpdateValue[str] = kwargs.get("description") or FieldUpdateValue()
+        self.chosenFromList: FieldUpdateValue[bool] = kwargs.get("chosenFromList") or FieldUpdateValue()
+        self.urlTemplate: FieldUpdateValue[str] = kwargs.get("urlTemplate") or FieldUpdateValue()
+        self.managedInternally: FieldUpdateValue[bool] = kwargs.get("managedInternally") or FieldUpdateValue()
 
     def getVocabularyId(self) -> IVocabularyId | None:
         return self.vocabularyId
@@ -20136,29 +20136,29 @@ class VocabularyUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setVocabularyId(self, value: IVocabularyId | None) -> None:
         self.vocabularyId = value
 
-    def getDescription(self) -> FieldUpdateValue[str] | None:
+    def getDescription(self) -> FieldUpdateValue[str]:
         return self.description
 
-    def getChosenFromList(self) -> FieldUpdateValue[bool] | None:
+    def getChosenFromList(self) -> FieldUpdateValue[bool]:
         return self.chosenFromList
 
-    def getUrlTemplate(self) -> FieldUpdateValue[str] | None:
+    def getUrlTemplate(self) -> FieldUpdateValue[str]:
         return self.urlTemplate
 
-    def getManagedInternally(self) -> FieldUpdateValue[bool] | None:
+    def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
     def setChosenFromList(self, value: Any) -> None:
-        self._field_update("chosenFromList").setValue(value)
+        self.chosenFromList.setValue(value)
 
     def setDescription(self, value: Any) -> None:
-        self._field_update("description").setValue(value)
+        self.description.setValue(value)
 
     def setManagedInternally(self, value: Any) -> None:
-        self._field_update("managedInternally").setValue(value)
+        self.managedInternally.setValue(value)
 
     def setUrlTemplate(self, value: Any) -> None:
-        self._field_update("urlTemplate").setValue(value)
+        self.urlTemplate.setValue(value)
 
 
 class WebAppSetting(DtoBase):
@@ -20251,7 +20251,7 @@ class WebAppSettingsFetchOptions(FetchOptions[Any]):
         super().__init__(**kwargs)
         self.cacheMode_ = kwargs.get("cacheMode", "NO_CACHE")
         self.settings: list[str] | None = kwargs.get("settings")
-        self.allSettings: bool | None = kwargs.get("allSettings", False)
+        self.allSettings: bool = kwargs.get("allSettings", False)
         self.sort: WebAppSettingsSortOptions | None = kwargs.get("sort")
 
     def getSettings(self) -> list[str] | None:
@@ -20260,10 +20260,10 @@ class WebAppSettingsFetchOptions(FetchOptions[Any]):
     def setSettings(self, value: list[str] | None) -> None:
         self.settings = value
 
-    def getAllSettings(self) -> bool | None:
+    def getAllSettings(self) -> bool:
         return self.allSettings
 
-    def setAllSettings(self, value: bool | None) -> None:
+    def setAllSettings(self, value: bool) -> None:
         self.allSettings = value
 
     def getSort(self) -> WebAppSettingsSortOptions | None:
@@ -20408,9 +20408,9 @@ class DataSetFile(DtoBase):
         self.dataSetPermId: DataSetPermId | None = kwargs.get("dataSetPermId")
         self.dataStore: DataStore | None = kwargs.get("dataStore")
         self.path: str | None = kwargs.get("path")
-        self.directory: bool | None = kwargs.get("directory", False)
-        self.fileLength: int | None = kwargs.get("fileLength")
-        self.checksumCRC32: int | None = kwargs.get("checksumCRC32")
+        self.directory: bool = kwargs.get("directory", False)
+        self.fileLength: int = kwargs.get("fileLength", 0)
+        self.checksumCRC32: int = kwargs.get("checksumCRC32", 0)
         self.checksum: str | None = kwargs.get("checksum")
         self.checksumType: str | None = kwargs.get("checksumType")
 
@@ -20438,22 +20438,22 @@ class DataSetFile(DtoBase):
     def setPath(self, value: str | None) -> None:
         self.path = value
 
-    def getDirectory(self) -> bool | None:
+    def getDirectory(self) -> bool:
         return self.directory
 
-    def setDirectory(self, value: bool | None) -> None:
+    def setDirectory(self, value: bool) -> None:
         self.directory = value
 
-    def getFileLength(self) -> int | None:
+    def getFileLength(self) -> int:
         return self.fileLength
 
-    def setFileLength(self, value: int | None) -> None:
+    def setFileLength(self, value: int) -> None:
         self.fileLength = value
 
-    def getChecksumCRC32(self) -> int | None:
+    def getChecksumCRC32(self) -> int:
         return self.checksumCRC32
 
-    def setChecksumCRC32(self, value: int | None) -> None:
+    def setChecksumCRC32(self, value: int) -> None:
         self.checksumCRC32 = value
 
     def getChecksum(self) -> str | None:
@@ -20477,7 +20477,7 @@ class DataSetFileCreation(ICreation, DtoBase):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.path: str | None = kwargs.get("path")
-        self.directory: bool | None = kwargs.get("directory", False)
+        self.directory: bool = kwargs.get("directory", False)
         self.fileLength: int | None = kwargs.get("fileLength")
         self.checksumCRC32: int | None = kwargs.get("checksumCRC32")
         self.checksum: str | None = kwargs.get("checksum")
@@ -20489,10 +20489,10 @@ class DataSetFileCreation(ICreation, DtoBase):
     def setPath(self, value: str | None) -> None:
         self.path = value
 
-    def getDirectory(self) -> bool | None:
+    def getDirectory(self) -> bool:
         return self.directory
 
-    def setDirectory(self, value: bool | None) -> None:
+    def setDirectory(self, value: bool) -> None:
         self.directory = value
 
     def getFileLength(self) -> int | None:

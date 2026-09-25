@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar, cast, Literal
 
 from .errors import NotFetchedException
 
@@ -96,26 +96,6 @@ class DtoBase:
                 f"Add {has_method.replace('has', 'with', 1)}() to the fetch options."
             )
 
-    def _field_update(self, field: str) -> Any:
-        """The ``FieldUpdateValue`` for an update field, created on demand."""
-        from ._generated import dto
-
-        existing = getattr(self, field, None)
-        if existing is None:
-            existing = dto.FieldUpdateValue()
-            setattr(self, field, existing)
-        return existing
-
-    def _field_update_list(self, field: str) -> Any:
-        """The ``ListUpdateValue`` for an update field, created on demand."""
-        from ._generated import dto
-
-        existing = getattr(self, field, None)
-        if existing is None:
-            existing = dto.ContentCopyListUpdateValue()
-            setattr(self, field, existing)
-        return existing
-
     def _with_field(self, field: str, factory: type[_D]) -> _D:
         """A fetch option: lazily create the sub-object and store it in its real field.
 
@@ -162,7 +142,7 @@ class DtoBase:
     # helpers exist to make the correct shape the easy one. They are only meaningful on the
     # generated ListUpdateValue subclasses.
 
-    def _action(self, kind: str, items: Any) -> "DtoBase":
+    def _action(self, kind: Literal["Set", "Add", "Remove"], items: Any) -> "DtoBase":
         from ._generated import dto
 
         cls = getattr(dto, f"ListUpdateAction{kind}")

@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 from ._generated.types import ATTR_TO_WIRE
-from .typeinfo import FieldInfo, class_for, fields_for, fields_for_type
+from .typeinfo import FieldInfo, class_for, defaults_for, fields_for, fields_for_type
 
 logger = logging.getLogger(__name__)
 
@@ -142,8 +142,11 @@ def _instantiate(
         name = str(k)
         info = fields.get(name)
         state[info.attr if info else name] = _convert(v, info, built, client, resolve)
+    defaults = defaults_for(cls)
     for info in fields.values():
-        state.setdefault(info.attr, None)
+        if state.get(info.attr) is None:
+            default = defaults.get(info.attr)
+            state[info.attr] = default() if isinstance(default, type) else default
     instance._on_load()
     return instance
 
@@ -187,6 +190,9 @@ def _encode(value: Any, seen: dict[int, int], counter: list[int], as_text: bool)
                 # `SamplePermId(permId=sample.permId)`: an id nested in an id is a server 500.
                 out[wire] = str(v)
                 continue
+            if info is not None and info.required and _is_unmodified_holder(v):
+                # Java starts every update holder unmodified, so omitting one changes nothing.
+                continue
             untyped_map = info is not None and not info.is_reference and isinstance(v, dict)
             out[wire] = _encode(v, seen, counter, untyped_map)
         return out
@@ -197,3 +203,15 @@ def _encode(value: Any, seen: dict[int, int], counter: list[int], as_text: bool)
     if isinstance(value, datetime):
         return int(value.replace(tzinfo=value.tzinfo or timezone.utc).timestamp() * 1000)
     return value
+
+
+def _is_unmodified_holder(value: Any) -> bool:
+    """An update holder nothing was set on: a ``FieldUpdateValue`` or a list update without
+    actions."""
+    from ._generated import dto
+
+    if isinstance(value, dto.FieldUpdateValue):
+        return not value.getIsModified()
+    if isinstance(value, dto.ListUpdateValue):
+        return not value.getActions()
+    return False

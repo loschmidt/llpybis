@@ -319,7 +319,7 @@ def test_saving_a_loaded_type_sends_only_what_changed():
     wire = serialize(updates[0])
     assert method == "updateSampleTypes"
     assert wire["description"]["value"] == "new" and wire["description"]["isModified"]
-    assert wire["generatedCodePrefix"]["isModified"] is False
+    assert "generatedCodePrefix" not in wire  # unmodified holders are omitted
     actions = {a["@type"].rsplit(".", 1)[-1]: a["items"] for a in wire["metaData"]["actions"]}
     assert actions == {"ListUpdateActionAdd": [{"added": "3"}], "ListUpdateActionRemove": ["drop"]}
     assert "not an update" not in str(wire)

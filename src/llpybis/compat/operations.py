@@ -142,7 +142,7 @@ class OperationsMixin:
             getattr(physical, setter)(value)
             update = dto.DataSetUpdate()
             update.setDataSetId(dto.DataSetPermId(permId=text_of(perm_id)))
-            update._field_update("physicalData").setValue(physical)
+            update.getPhysicalData().setValue(physical)
             updates.append(update)
         self.v3.updateDataSets(updates)
 

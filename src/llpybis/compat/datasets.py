@@ -75,8 +75,8 @@ class DataSetMixin:
         update = dto.DataSetUpdate()
         update.setDataSetId(dto.DataSetPermId(permId=text_of(data_set_id)))
         linked = dto.LinkedDataUpdate()
-        linked._field_update_list("contentCopies").add([copy])
-        update._field_update("linkedData").setValue(linked)
+        linked.getContentCopies().add([copy])
+        update.getLinkedData().setValue(linked)
         self.v3.updateDataSets([update])
         return self.get_dataset(text_of(data_set_id))
 
@@ -88,8 +88,8 @@ class DataSetMixin:
         update = dto.DataSetUpdate()
         update.setDataSetId(dto.DataSetPermId(permId=text_of(data_set_id)))
         linked = dto.LinkedDataUpdate()
-        linked._field_update_list("contentCopies").remove([copy_id])
-        update._field_update("linkedData").setValue(linked)
+        linked.getContentCopies().remove([copy_id])
+        update.getLinkedData().setValue(linked)
         self.v3.updateDataSets([update])
 
     def new_git_data_set(

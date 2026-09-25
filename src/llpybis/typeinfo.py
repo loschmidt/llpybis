@@ -34,6 +34,9 @@ class FieldInfo(typing.NamedTuple):
     is_text: bool = False
     """Whether the field is declared ``str`` — where an id DTO must go out as its string."""
 
+    required: bool = False
+    """Whether the field is never ``None``: Java initializes it (an update holder, a primitive)."""
+
 
 def _unwrap_optional(hint: Any) -> list[Any]:
     """``X | None`` -> ``[X]``; anything else -> ``[hint]``."""
@@ -76,6 +79,11 @@ def _is_dto(hint: Any) -> bool:
     return False
 
 
+def _is_required(hint: Any) -> bool:
+    """A hint without ``| None``: the generator emits one only for a field Java never nulls."""
+    return type(None) not in typing.get_args(hint) and hint is not Any
+
+
 def _is_text(hint: Any) -> bool:
     return _unwrap_optional(hint) == [str]
 
@@ -115,6 +123,10 @@ def fields_for(cls: type[DtoBase]) -> dict[str, FieldInfo]:
         if not callable(getter):
             continue
         attr = name[3].lower() + name[4:]
+        # A field a method of the same name would shadow (`freeze()`, `isModified()`) is stored
+        # with a trailing underscore.
+        if f"{attr}_" in attr_to_wire and callable(getattr(cls, attr, None)):
+            attr = f"{attr}_"
         try:
             hint = typing.get_type_hints(getter).get("return")
         except Exception:
@@ -126,6 +138,7 @@ def fields_for(cls: type[DtoBase]) -> dict[str, FieldInfo]:
             is_reference=_is_dto(hint) if hint is not None else False,
             is_date=_is_date(hint) if hint is not None else False,
             is_text=_is_text(hint) if hint is not None else False,
+            required=_is_required(hint) if hint is not None else False,
         )
     _FIELDS[cls] = out
     return out
@@ -151,6 +164,28 @@ def class_for(json_type: str) -> type[DtoBase] | None:
     name = TYPE_TO_CLASS.get(json_type)
     cls = getattr(dto, name, None) if name else None
     return cls if isinstance(cls, type) and issubclass(cls, DtoBase) else None
+
+
+_DEFAULTS: dict[type, dict[str, Any]] = {}
+
+
+def defaults_for(cls: type[DtoBase]) -> dict[str, Any]:
+    """Attribute -> the value a fresh instance starts with, for each required field.
+
+    Read off a real instance, so it is exactly what the generated ``__init__`` sets. A DTO value
+    (an update holder) is given as its class: each object needs its own.
+    """
+    cached = _DEFAULTS.get(cls)
+    if cached is None:
+        generated = generated_base(cls)
+        template = generated().__dict__
+        cached = {}
+        for info in fields_for(generated).values():
+            if info.required and info.attr in template:
+                value = template[info.attr]
+                cached[info.attr] = type(value) if isinstance(value, DtoBase) else value
+        _DEFAULTS[cls] = cached
+    return cached
 
 
 def fields_for_type(json_type: str | None) -> dict[str, FieldInfo]:

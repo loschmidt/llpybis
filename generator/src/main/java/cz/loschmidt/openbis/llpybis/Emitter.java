@@ -317,21 +317,26 @@ public class Emitter
             for (Map.Entry<String, String> f : m.fields.entrySet())
             {
                 String attr = attrFor(m, f.getKey());
-                String def = m.defaults.get(f.getKey());
-                String constant = m.constantDefaults.get(f.getKey());
+                String holder = holderDefault(m, f.getKey());
+                String constant = constantDefault(m, f.getKey());
                 sb.append("        self.").append(attr).append(": ")
-                  .append(hint(f.getValue()))
-                  .append(" | None = kwargs.get(").append(q(f.getKey()));
-                // Java initializes some update fields inline, so getParentIds().add(...) works
-                // on a fresh object rather than failing on None.
-                if (def != null && emittedNames.contains(def))
+                  .append(hint(f.getValue())).append(optional(m, f.getKey()));
+                if (holder != null)
                 {
-                    sb.append(", ").append(def).append("()");
-                } else if (constant != null)
+                    // Java initializes update holders inline and never replaces them, so
+                    // getParentIds().add(...) works on a fresh object; neither is ever None.
+                    sb.append(" = kwargs.get(").append(q(f.getKey())).append(") or ")
+                      .append(holder).append("()");
+                } else
                 {
-                    sb.append(", ").append(constant);
+                    sb.append(" = kwargs.get(").append(q(f.getKey()));
+                    if (constant != null)
+                    {
+                        sb.append(", ").append(constant);
+                    }
+                    sb.append(")");
                 }
-                sb.append(")\n");
+                sb.append("\n");
             }
 
             for (Map.Entry<String, String> f : m.fields.entrySet())
@@ -344,7 +349,7 @@ public class Emitter
                 if (getterBody == null || getterBody.kind != MethodBody.Kind.GUARDED_GETTER)
                 {
                     sb.append("\n    def get").append(cap).append("(self) -> ").append(hint)
-                      .append(" | None:\n");
+                      .append(optional(m, f.getKey())).append(":\n");
                     sb.append("        return self.").append(attr).append("\n");
                 }
                 MethodBody setterBody = bodyOf(m, "set" + cap);
@@ -353,7 +358,7 @@ public class Emitter
                             && setterBody.kind != MethodBody.Kind.MULTI_SETTER))
                 {
                     sb.append("\n    def set").append(cap).append("(self, value: ").append(hint)
-                      .append(" | None) -> None:\n");
+                      .append(optional(m, f.getKey())).append(") -> None:\n");
                     sb.append("        self.").append(attr).append(" = value\n");
                 }
             }
@@ -441,7 +446,7 @@ public class Emitter
                     }
                 }
                 case HAS_CHECK -> emitHasCheck(sb, name, body);
-                case FIELD_UPDATE_SET -> emitFieldUpdateSet(sb, name, body);
+                case FIELD_UPDATE_SET -> emitFieldUpdateSet(sb, m, name, body);
                 case FIELD_CALL -> {
                     if (!m.builders.containsKey(name) && !isAccessorOf(m, name))
                     {
@@ -581,7 +586,8 @@ public class Emitter
                 : uncapitalize(name.startsWith("get") ? name.substring(3) : name);
         String declared = m.fields.get(field);
         String hint = declared != null ? hint(declared) : "Any";
-        sb.append("\n    def ").append(name).append("(self) -> ").append(hint).append(" | None:\n");
+        sb.append("\n    def ").append(name).append("(self) -> ").append(hint)
+          .append(declared != null ? optional(m, field) : " | None").append(":\n");
         sb.append("        self._require_fetched(").append(q("has" + body.target)).append(", ")
           .append(q(field)).append(")\n");
         sb.append("        return self.").append(attrFor(m, field)).append("\n");
@@ -678,10 +684,127 @@ public class Emitter
         sb.append("        return getattr(self, ").append(q(body.field)).append(", None) is not None\n");
     }
 
-    private void emitFieldUpdateSet(StringBuilder sb, String name, MethodBody body)
+    private void emitFieldUpdateSet(StringBuilder sb, TypeModel m, String name, MethodBody body)
     {
+        if (holderDefault(m, body.field) == null)
+        {
+            throw new IllegalStateException(m.javaName + "." + name + " sets " + body.field
+                    + ", which Java does not initialize");
+        }
         sb.append("\n    def ").append(name).append("(self, value: Any) -> None:\n");
-        sb.append("        self._field_update(").append(q(body.field)).append(").setValue(value)\n");
+        sb.append("        self.").append(attrFor(m, body.field)).append(".setValue(value)\n");
+    }
+
+    private static final java.util.Set<String> PRIMITIVES =
+            java.util.Set.of("boolean", "byte", "short", "int", "long", "float", "double", "char");
+
+    /** {@code " | None"}, unless Java guarantees the field is never null. */
+    private String optional(TypeModel m, String field)
+    {
+        return holderDefault(m, field) != null || PRIMITIVES.contains(declaredType(m, field))
+                ? "" : " | None";
+    }
+
+    private String declaredType(TypeModel m, String field)
+    {
+        for (TypeModel c = m; c != null;
+                c = c.superJavaName == null ? null : types.get(c.superJavaName))
+        {
+            String declared = c.fields.get(field);
+            if (declared != null)
+            {
+                return declared;
+            }
+        }
+        return "";
+    }
+
+    /**
+     * The generated class Java initializes this field to ({@code FieldUpdateValue}), if any.
+     * An abstract class cannot be instantiated to observe it, so a concrete subclass's
+     * observation stands in — the initializer is the base class's own.
+     */
+    private String holderDefault(TypeModel m, String field)
+    {
+        String found = observed(m, field, true);
+        return found != null && emittedNames.contains(found) ? found : null;
+    }
+
+    /**
+     * The constant Java initializes this field to; a primitive without one is zero.
+     *
+     * <p>Only a primitive borrows from subclasses, and only when they all agree: a concrete
+     * subclass may fix an inherited constant in its own constructor ({@code fieldType}), which
+     * is not the base's default.
+     */
+    private String constantDefault(TypeModel m, String field)
+    {
+        String own = m.constantDefaults.get(field);
+        if (own != null)
+        {
+            return own;
+        }
+        String type = declaredType(m, field);
+        if (!PRIMITIVES.contains(type))
+        {
+            return null;
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (TypeModel sub : subclassesOf(m))
+        {
+            String value = sub.constantDefaults.get(field);
+            if (value != null)
+            {
+                seen.add(value);
+            }
+        }
+        if (seen.size() == 1)
+        {
+            return seen.iterator().next();
+        }
+        return switch (type)
+        {
+            case "boolean" -> "False";
+            case "float", "double" -> "0.0";
+            case "char" -> "\"\\x00\"";
+            default -> "0";
+        };
+    }
+
+    private List<TypeModel> subclassesOf(TypeModel m)
+    {
+        List<TypeModel> out = new ArrayList<>();
+        for (TypeModel sub : types.values())
+        {
+            for (TypeModel c = sub.superJavaName == null ? null : types.get(sub.superJavaName);
+                    c != null; c = c.superJavaName == null ? null : types.get(c.superJavaName))
+            {
+                if (c == m)
+                {
+                    out.add(sub);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    private String observed(TypeModel m, String field, boolean holder)
+    {
+        String own = (holder ? m.defaults : m.constantDefaults).get(field);
+        if (own != null)
+        {
+            return own;
+        }
+        for (TypeModel sub : subclassesOf(m))
+        {
+            String seen = (holder ? sub.defaults : sub.constantDefaults).get(field);
+            if (seen != null)
+            {
+                return seen;
+            }
+        }
+        return null;
     }
 
     /**

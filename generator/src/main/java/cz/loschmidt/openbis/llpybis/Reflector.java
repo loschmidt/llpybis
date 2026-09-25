@@ -212,10 +212,12 @@ public class Reflector
                     continue;
                 }
                 // Only a *constant* may be baked in. Two fresh DTOs are never equal(), so the
-                // check applies to the value kinds that can be: enums, strings and booleans.
+                // check applies to the value kinds that can be: enums, strings, booleans,
+                // numbers and characters.
                 Object other = f.get(second);
                 boolean isConstantKind = value instanceof Enum<?> || value instanceof String
-                        || value instanceof Boolean;
+                        || value instanceof Boolean || value instanceof Number
+                        || value instanceof Character;
                 if (isConstantKind && other != null && !value.equals(other))
                 {
                     // Differs per instance (OperationExecutionPermId seeds a random UUID).
@@ -234,6 +236,17 @@ public class Reflector
                 } else if (value instanceof Boolean)
                 {
                     m.constantDefaults.put(f.getName(), ((Boolean) value) ? "True" : "False");
+                } else if (value instanceof Double || value instanceof Float)
+                {
+                    m.constantDefaults.put(f.getName(), pythonFloat(((Number) value).doubleValue()));
+                } else if (value instanceof Number)
+                {
+                    m.constantDefaults.put(f.getName(), Long.toString(((Number) value).longValue()));
+                } else if (value instanceof Character)
+                {
+                    char ch = (Character) value;
+                    m.constantDefaults.put(f.getName(), ch == 0 ? "\"\\x00\""
+                            : "\"" + String.valueOf(ch).replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
                 } else if (Naming.isDto(type))
                 {
                     m.defaults.put(f.getName(), Naming.pythonClassName(type));
@@ -243,6 +256,20 @@ public class Reflector
                 // A field we cannot read simply has no recorded default.
             }
         }
+    }
+
+    /** A Java double as a Python float literal; infinities and NaN have no literal form. */
+    private static String pythonFloat(double value)
+    {
+        if (Double.isNaN(value))
+        {
+            return "float(\"nan\")";
+        }
+        if (Double.isInfinite(value))
+        {
+            return value > 0 ? "float(\"inf\")" : "float(\"-inf\")";
+        }
+        return Double.toString(value);
     }
 
     /** Facade methods of an API interface, sorted for deterministic output. */

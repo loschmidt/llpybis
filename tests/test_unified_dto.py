@@ -484,3 +484,39 @@ def test_get_sample_fetches_every_relation():
     client.get_sample("/S/P/CODE")
     assert calls[0]["code"] == "/S/P/CODE"
     assert set(calls[0]["attrs"]) == {"parents", "children", "components", "container"}
+
+
+# -- fields Java never nulls ------------------------------------------------------
+
+
+def test_update_holders_always_exist_and_are_per_instance():
+    a, b = dto.SampleTypeUpdate(), dto.SampleTypeUpdate(description=None)
+    assert isinstance(a.getDescription(), dto.FieldUpdateValue)
+    assert isinstance(b.getDescription(), dto.FieldUpdateValue)
+    assert a.getDescription() is not b.getDescription()
+    a.setDescription("d")
+    assert a.getDescription().getIsModified() and not b.getDescription().getIsModified()
+
+
+def test_primitives_start_at_their_java_default():
+    assert dto.FieldUpdateValue().getIsModified() is False
+    assert dto.SampleTypeUpdate().getTypeId() is None  # a reference field stays optional
+
+
+def test_a_rebuilt_object_gets_the_defaults_the_wire_omitted():
+    update = to_objects(parse_response({"@type": "as.dto.sample.update.SampleTypeUpdate"}))
+    assert isinstance(update.getDescription(), dto.FieldUpdateValue)
+    assert update.getDescription().getIsModified() is False
+    holder = to_objects(parse_response({"@type": "as.dto.common.update.FieldUpdateValue"}))
+    assert holder.getIsModified() is False
+
+
+def test_unmodified_holders_are_left_off_the_wire():
+    update = dto.SampleUpdate()
+    update.setSampleId(dto.SamplePermId(permId="S-1"))
+    update.setExperimentId(dto.ExperimentIdentifier(identifier="/S/P/E"))
+    update.getParentIds().add([dto.SamplePermId(permId="P-1")])
+    wire = serialize(update)
+    holders = {k for k, v in wire.items() if isinstance(v, dict)}
+    assert holders == {"sampleId", "experimentId", "parentIds"}
+    assert wire["experimentId"]["isModified"] is True
