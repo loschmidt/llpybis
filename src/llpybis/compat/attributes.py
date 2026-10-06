@@ -128,35 +128,35 @@ class AttrHolder:
         edge = edges.setdefault(key, {})
         return edge.setdefault(side, {"add": {}, "remove": [], "set": None})
 
-    def set_parent_metadata(self, parent: Any, annotations: dict[str, str]) -> None:
-        """Replace the parent-side annotations on the edge to ``parent``."""
-        self._annotation_edit(parent, "parent")["set"] = dict(annotations)
+    def set_parent_metadata(self, related: Any, annotations: dict[str, str]) -> None:
+        """Replace the parent-side annotations on the edge to ``related``."""
+        self._annotation_edit(related, "parent")["set"] = dict(annotations)
 
-    def set_child_metadata(self, child: Any, annotations: dict[str, str]) -> None:
-        """Replace the child-side annotations on the edge to ``child``."""
-        self._annotation_edit(child, "child")["set"] = dict(annotations)
+    def set_child_metadata(self, related: Any, annotations: dict[str, str]) -> None:
+        """Replace the child-side annotations on the edge to ``related``."""
+        self._annotation_edit(related, "child")["set"] = dict(annotations)
 
-    def add_parent_metadata(self, parent: Any, annotations: dict[str, str]) -> None:
+    def add_parent_metadata(self, related: Any, annotations: dict[str, str]) -> None:
         """Merge keys into the parent-side annotations, leaving others untouched."""
-        self._annotation_edit(parent, "parent")["add"].update(annotations)
+        self._annotation_edit(related, "parent")["add"].update(annotations)
 
-    def add_child_metadata(self, child: Any, annotations: dict[str, str]) -> None:
+    def add_child_metadata(self, related: Any, annotations: dict[str, str]) -> None:
         """Merge keys into the child-side annotations, leaving others untouched."""
-        self._annotation_edit(child, "child")["add"].update(annotations)
+        self._annotation_edit(related, "child")["add"].update(annotations)
 
-    def del_parent_metadata(self, parent: Any, keys: Iterable[str] | str) -> None:
-        self._annotation_edit(parent, "parent")["remove"].extend(_as_list(keys))
+    def del_parent_metadata(self, related: Any, keys: Iterable[str] | str) -> None:
+        self._annotation_edit(related, "parent")["remove"].extend(_as_list(keys))
 
-    def del_child_metadata(self, child: Any, keys: Iterable[str] | str) -> None:
-        self._annotation_edit(child, "child")["remove"].extend(_as_list(keys))
+    def del_child_metadata(self, related: Any, keys: Iterable[str] | str) -> None:
+        self._annotation_edit(related, "child")["remove"].extend(_as_list(keys))
 
-    def get_parent_metadata(self, parent: Any) -> dict[str, str]:
+    def get_parent_metadata(self, related: Any) -> dict[str, str]:
         """Parent-side annotations as last read from the server."""
-        return self._stored_annotations("parentsRelationships", parent, "parentAnnotations")
+        return self._stored_annotations("parentsRelationships", related, "parentAnnotations")
 
-    def get_child_metadata(self, child: Any) -> dict[str, str]:
+    def get_child_metadata(self, related: Any) -> dict[str, str]:
         """Child-side annotations as last read from the server."""
-        return self._stored_annotations("childrenRelationships", child, "childAnnotations")
+        return self._stored_annotations("childrenRelationships", related, "childAnnotations")
 
     def _stored_annotations(self, field: str, related: Any, side: str) -> dict[str, str]:
         relationships = self._fields().get(field) or {}
