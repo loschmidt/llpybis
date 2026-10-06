@@ -344,3 +344,75 @@ def test_validation_plugin_is_sent_as_an_id():
     ot.save()
     wire = serialize(client.v3.calls[0][1][0][0])
     assert wire["validationPluginId"]["value"]["permId"] == "CHECK"
+
+
+# -- project/experiment given by code ------------------------------------------
+
+
+class LookupClient(FakeClient):
+    """A client whose project/experiment searches return the given identifiers."""
+
+    def __init__(self, projects=(), experiments=()) -> None:
+        super().__init__()
+        self.projects = projects
+        self.experiments = experiments
+
+    @staticmethod
+    def _found(identifiers):
+        return [
+            type("E", (), {"identifier": ident, "permId": f"20240101000000000-{n}"})()
+            for n, ident in enumerate(identifiers, 1)
+        ]
+
+    def get_projects(self, **_kwargs):
+        return self._found(self.projects)
+
+    def get_experiments(self, **_kwargs):
+        return self._found(self.experiments)
+
+
+def created(client) -> dict:
+    return serialize(client.v3.calls[0][1][0])
+
+
+def test_project_code_is_qualified_by_the_space():
+    client = LookupClient()
+    Sample(client, type_=sample_type(), space="sp", project="proj").save()
+    project_id = created(client)["projectId"]
+    assert project_id["@type"] == "as.dto.project.id.ProjectIdentifier"
+    assert project_id["identifier"] == "/SP/PROJ"
+
+
+def test_experiment_code_is_qualified_by_space_and_project():
+    client = LookupClient()
+    Sample(client, type_=sample_type(), space="SP", project="PROJ", experiment="EXP").save()
+    assert created(client)["experimentId"]["identifier"] == "/SP/PROJ/EXP"
+
+
+def test_experiment_code_under_a_project_identifier():
+    client = LookupClient()
+    Sample(client, type_=sample_type(), project="/SP/PROJ", collection="EXP").save()
+    assert created(client)["experimentId"]["identifier"] == "/SP/PROJ/EXP"
+
+
+def test_project_code_without_space_is_looked_up():
+    client = LookupClient(projects=["/SP/PROJ"])
+    Sample(client, type_=sample_type(), project="PROJ").save()
+    project_id = created(client)["projectId"]
+    assert project_id["@type"] == "as.dto.project.id.ProjectPermId"
+    assert project_id["permId"] == "20240101000000000-1"
+
+
+@pytest.mark.parametrize("projects", [[], ["/A/PROJ", "/B/PROJ"]])
+def test_unresolvable_project_code_names_the_matches(projects):
+    client = LookupClient(projects=projects)
+    s = Sample(client, type_=sample_type(), project="PROJ")
+    with pytest.raises(LLPybisError, match="give the space too"):
+        s.save()
+    assert client.v3.calls == []
+
+
+def test_identifiers_and_perm_ids_pass_through():
+    client = LookupClient()
+    Sample(client, type_=sample_type(), project="20240101000000000-7").save()
+    assert created(client)["projectId"]["permId"] == "20240101000000000-7"
