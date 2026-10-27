@@ -132,22 +132,22 @@ def test_mandatory_property_is_checked_on_create():
 def test_relationship_edits_reach_the_update():
     client = FakeClient()
     s = Sample(client, data={"permId": "X"})
-    s.a.add_parents(["PARENT-1"])
+    s.a.add_parents(["20240101120000123-8"])
     s.save()
 
     wire = serialize(client.v3.calls[0][1][0])
     (action,) = wire["parentIds"]["actions"]
-    assert action["items"][0]["permId"] == "PARENT-1"
+    assert action["items"][0]["permId"] == "20240101120000123-8"
 
 
 def test_relationship_annotations_reach_the_update():
     client = FakeClient()
     s = Sample(client, data={"permId": "X"})
-    s.a.add_parent_metadata("P", {"ll_rel:a:b": "1"})
+    s.a.add_parent_metadata("20240101120000123-9", {"ll_rel:a:b": "1"})
     s.save()
 
     wire = serialize(client.v3.calls[0][1][0])
-    assert wire["relationships"]["P"]["parentAnnotations"]["actions"][0]["items"] == [
+    assert wire["relationships"]["20240101120000123-9"]["parentAnnotations"]["actions"][0]["items"] == [
         {"ll_rel:a:b": "1"}
     ]
 
@@ -155,16 +155,16 @@ def test_relationship_annotations_reach_the_update():
 def test_annotations_on_a_new_sample_follow_the_creation():
     client = FakeClient()
     s = Sample(client, type_=sample_type(), code="S1", space="SP")
-    s.a.add_parents(["P"])
-    s.a.add_parent_metadata("P", {"ll_rel:a:b": "1"})
+    s.a.add_parents(["20240101120000123-9"])
+    s.a.add_parent_metadata("20240101120000123-9", {"ll_rel:a:b": "1"})
     s.save()
 
     assert [name for name, _ in client.v3.calls] == ["createSamples", "updateSamples"]
     creation = serialize(client.v3.calls[0][1][0])
-    assert creation["parentIds"][0]["permId"] == "P"
+    assert creation["parentIds"][0]["permId"] == "20240101120000123-9"
     update = serialize(client.v3.calls[1][1][0])
     assert update["sampleId"]["permId"] == "NEW-1"
-    assert update["relationships"]["P"]["parentAnnotations"]["actions"][0]["items"] == [
+    assert update["relationships"]["20240101120000123-9"]["parentAnnotations"]["actions"][0]["items"] == [
         {"ll_rel:a:b": "1"}
     ]
 
@@ -172,7 +172,7 @@ def test_annotations_on_a_new_sample_follow_the_creation():
 def test_a_new_sample_without_annotations_is_only_created():
     client = FakeClient()
     s = Sample(client, type_=sample_type(), code="S1", space="SP")
-    s.a.add_parents(["P"])
+    s.a.add_parents(["20240101120000123-9"])
     s.save()
     assert [name for name, _ in client.v3.calls] == ["createSamples"]
 
@@ -189,7 +189,7 @@ def test_identifier_parents_use_an_identifier_id():
 def test_edits_are_cleared_after_save():
     client = FakeClient()
     s = Sample(client, data={"permId": "X"})
-    s.a.add_parents(["P"])
+    s.a.add_parents(["20240101120000123-9"])
     s.save()
     assert s.a.pending_edits() == {}
 
@@ -369,3 +369,97 @@ def test_validation_plugin_is_sent_as_an_id():
     ot.save()
     wire = serialize(client.v3.calls[0][1][0][0])
     assert wire["validationPluginId"]["value"]["permId"] == "CHECK"
+
+
+def test_bare_project_code_becomes_an_identifier_within_the_space():
+    client = FakeClient()
+    Sample(client, type_=sample_type(), code="S1", space="SP", project="PR").save()
+    wire = serialize(client.v3.calls[0][1][0])
+    assert wire["projectId"]["@type"] == "as.dto.project.id.ProjectIdentifier"
+    assert wire["projectId"]["identifier"] == "/SP/PR"
+
+
+def test_bare_project_code_without_a_space_is_rejected():
+    client = FakeClient()
+    with pytest.raises(LLPybisError):
+        Sample(client, type_=sample_type(), code="S1", project="PR").save()
+
+
+def test_generated_project_perm_id_is_not_taken_for_a_code():
+    client = FakeClient()
+    Sample(client, type_=sample_type(), code="S1", project="20240101120000123-45").save()
+    wire = serialize(client.v3.calls[0][1][0])
+    assert wire["projectId"]["permId"] == "20240101120000123-45"
+
+
+def test_bare_experiment_code_is_qualified_by_space_and_project():
+    client = FakeClient()
+    Sample(client, type_=sample_type(), code="S1", space="SP", project="PR", experiment="EX").save()
+    wire = serialize(client.v3.calls[0][1][0])
+    assert wire["experimentId"]["identifier"] == "/SP/PR/EX"
+
+
+def test_bare_experiment_code_without_a_project_is_rejected():
+    client = FakeClient()
+    with pytest.raises(LLPybisError):
+        Sample(client, type_=sample_type(), code="S1", space="SP", experiment="EX").save()
+
+
+def test_bare_container_code_is_refused():
+    client = FakeClient()
+    s = Sample(client, type_=sample_type(), code="S1", space="SP", project="PR", container="BOX")
+    with pytest.raises(LLPybisError):
+        s.save()
+
+
+def test_generated_project_perm_id_is_not_taken_for_a_code():
+    client = FakeClient()
+    Sample(client, type_=sample_type(), code="S1", project="20240101120000123-45").save()
+    wire = serialize(client.v3.calls[0][1][0])
+    assert wire["projectId"]["permId"] == "20240101120000123-45"
+
+
+def test_bare_experiment_code_is_qualified_by_space_and_project():
+    client = FakeClient()
+    Sample(client, type_=sample_type(), code="S1", space="SP", project="PR", experiment="EX").save()
+    wire = serialize(client.v3.calls[0][1][0])
+    assert wire["experimentId"]["identifier"] == "/SP/PR/EX"
+
+
+def test_bare_experiment_code_without_a_project_is_rejected():
+    client = FakeClient()
+    with pytest.raises(LLPybisError):
+        Sample(client, type_=sample_type(), code="S1", space="SP", experiment="EX").save()
+
+
+def test_a_bare_code_is_refused_for_parents():
+    client = FakeClient()
+    s = Sample(client, type_=sample_type(), code="S1", space="SP")
+    s.a.add_parents(["P"])
+    with pytest.raises(LLPybisError):
+        s.save()
+
+
+@pytest.mark.parametrize("parent", ["/CODE", "/SP/CODE", "/SP/PR/CODE"])
+def test_sample_identifiers_of_one_to_three_segments_are_accepted(parent):
+    client = FakeClient()
+    s = Sample(client, type_=sample_type(), code="S1", space="SP")
+    s.a.add_parents([parent])
+    s.save()
+    assert serialize(client.v3.calls[0][1][0])["parentIds"][0]["identifier"] == parent
+
+
+@pytest.mark.parametrize("bad", ["/SP/PR/EX/CODE", "/", "/SP//CODE"])
+def test_malformed_sample_identifiers_are_refused(bad):
+    client = FakeClient()
+    s = Sample(client, type_=sample_type(), code="S1", space="SP")
+    s.a.add_parents([bad])
+    with pytest.raises(LLPybisError):
+        s.save()
+
+
+@pytest.mark.parametrize("project,experiment", [("/SP/PR/X", None), ("/SP", None), (None, "/SP/EX")])
+def test_malformed_project_and_experiment_identifiers_are_refused(project, experiment):
+    client = FakeClient()
+    with pytest.raises(LLPybisError):
+        Sample(client, type_=sample_type(), code="S1", project=project, experiment=experiment).save()

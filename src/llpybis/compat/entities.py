@@ -17,7 +17,7 @@ from .._generated import dto
 from ..dto_base import DtoBase, text_of
 from ..errors import LLPybisError
 from . import search
-from .base import OpenBisObject, _as_id, assign
+from .base import OpenBisObject, _as_id, assign, check_identifier, is_perm_id
 from .registration import install, unbind
 from .relationships import build_relationship_updates
 from .things import Things
@@ -84,11 +84,19 @@ class _Entity(OpenBisObject):
     def _written_attrs(self) -> dict[str, Any]:
         """Attributes the caller set, minus those sent their own way (``metaData``, ``type``)."""
         fields = self.__dict__
-        return {
+        written = {
             name: fields.get(name)
             for name in sorted(self._changed_attrs())
             if name not in ("metaData", "type")
         }
+        space = text_of(written.get("space"))
+        project = text_of(written.get("project"))
+        if isinstance(project, str) and _is_code(project):
+            written["project"] = project = _qualified(project, "project", space)
+        experiment = text_of(written.get("experiment"))
+        if isinstance(experiment, str) and _is_code(experiment):
+            written["experiment"] = _qualified(experiment, "experiment", project)
+        return written
 
     def _apply_creation_relationships(self, creation: Any) -> None:
         for field, edits in self.a.pending_edits().items():
@@ -98,7 +106,7 @@ class _Entity(OpenBisObject):
             wanted = edits["set"] or edits["add"]
             if not wanted:
                 continue
-            ids = [self._to_id(item) for item in wanted]
+            ids = [self._to_id(item, field) for item in wanted]
             method = getattr(creation, f"set{setter[0].upper()}{setter[1:]}", None)
             if method is not None:
                 # `containerId` takes one id; the plural fields take a list.
@@ -153,19 +161,24 @@ class _Entity(OpenBisObject):
             if not name.endswith("Ids"):
                 # A single-valued field (`containerId`) is a FieldUpdateValue, not a list update.
                 if edits["set"] or edits["add"]:
-                    holder.setValue(self._to_id((edits["set"] or edits["add"])[-1]))
+                    holder.setValue(
+                        self._to_id((edits["set"] or edits["add"])[-1], field)
+                    )
                 elif edits["remove"]:
                     holder.setValue(None)
                 continue
             if edits["set"]:
-                holder.set([self._to_id(i) for i in edits["set"]])
+                holder.set([self._to_id(i, field) for i in edits["set"]])
             if edits["add"]:
-                holder.add([self._to_id(i) for i in edits["add"]])
+                holder.add([self._to_id(i, field) for i in edits["add"]])
             if edits["remove"]:
-                holder.remove([self._to_id(i) for i in edits["remove"]])
+                holder.remove([self._to_id(i, field) for i in edits["remove"]])
 
-    def _to_id(self, item: Any) -> Any:
-        """Accept a permId, an identifier, an id DTO or another entity."""
+    def _to_id(self, item: Any, field: str | None = None) -> Any:
+        """Accept a permId, an identifier, an id DTO or another entity.
+
+        Anything else is refused, except tag codes, which are what a tag is addressed by.
+        """
         if isinstance(item, DtoBase):
             if item._is_id():
                 return item
@@ -173,6 +186,8 @@ class _Entity(OpenBisObject):
         text = str(item)
         if text.startswith("/"):
             return _identifier_dto(self.entity, text)
+        if field != "tags" and not is_perm_id(text):
+            raise LLPybisError(f"«{text}» is neither an identifier nor a permId")
         return getattr(dto, self.perm_id_cls)(permId=text)
 
     # -- persistence -----------------------------------------------------------
@@ -929,6 +944,28 @@ class DataSet(_Entity, dto.DataSet):
         }
 
 
+def _is_code(text: str) -> bool:
+    """Neither an identifier (``/SPACE/...``) nor a generated permId."""
+    return bool(text) and not text.startswith("/") and not is_perm_id(text)
+
+
+def _qualified(code: str, level: str, scope: Any) -> str:
+    """The identifier of a bare project or experiment ``code``.
+
+    ``scope`` is the enclosing space code (project) or project identifier (experiment).
+    """
+    if not isinstance(scope, str) or not scope:
+        raise LLPybisError(
+            f"{level.capitalize()} «{code}» is a bare code: give «"
+            f"{'space' if level == 'project' else 'project'}», or the full identifier"
+        )
+    if level == "project":
+        return f"/{scope}/{code}"
+    if not scope.startswith("/"):
+        raise LLPybisError(f"Experiment «{code}» needs a /SPACE/PROJECT identifier for «project»")
+    return f"{scope}/{code}"
+
+
 def _identifier_dto(entity: str, text: str) -> Any:
     mapping = {
         "sample": "SampleIdentifier",
@@ -936,6 +973,8 @@ def _identifier_dto(entity: str, text: str) -> Any:
         "project": "ProjectIdentifier",
     }
     cls = mapping.get(entity)
+    if cls:
+        check_identifier(entity, text)
     return getattr(dto, cls)(identifier=text) if cls else text
 
 

@@ -12,6 +12,7 @@ the fetched data; ``save()`` sends it.
 
 from __future__ import annotations
 
+import re
 from typing import Any, ClassVar
 
 from .._generated import dto
@@ -306,6 +307,26 @@ def assign(
         raise LLPybisError(f"«{name}» cannot be set on a {type(target).__name__}")
 
 
+#: generated permIds are ``<yyyyMMddHHmmssSSS>-<sequence>``
+_PERM_ID = re.compile(r"\d{17}-\d+")
+
+
+def is_perm_id(text: str) -> bool:
+    return _PERM_ID.fullmatch(text) is not None
+
+
+#: path segments an identifier has at each level; a sample may sit in a space, a project or neither
+_IDENTIFIER_SEGMENTS = {"project": (2,), "experiment": (3,), "sample": (1, 2, 3)}
+
+
+def check_identifier(level: str, text: str) -> None:
+    """Raise unless ``text`` is a well-formed ``/…`` identifier of a ``level`` entity."""
+    parts = text[1:].split("/")
+    allowed = _IDENTIFIER_SEGMENTS.get(level)
+    if allowed is not None and (len(parts) not in allowed or not all(parts)):
+        raise LLPybisError(f"«{text}» is not a valid {level} identifier")
+
+
 def _as_id(name: str, value: Any) -> Any:
     """An id DTO for ``set<Name>Id``: an id or entity as-is, a string by its shape."""
     if value is None or is_id(value):
@@ -319,7 +340,10 @@ def _as_id(name: str, value: Any) -> Any:
         raise LLPybisError(f"Give «{name}» as an id object or entity, not {value!r}")
     perm_id_cls, identifier_cls = classes
     text = text_of(value)
+    if identifier_cls is not None and not text.startswith("/") and not is_perm_id(text):
+        raise LLPybisError(f"«{text}» is neither an identifier nor a permId")
     if identifier_cls is not None and text.startswith("/"):
+        check_identifier(name, text)
         return getattr(dto, identifier_cls)(identifier=text)
     return getattr(dto, perm_id_cls)(permId=text)
 

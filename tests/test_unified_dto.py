@@ -129,16 +129,16 @@ def test_container_is_a_single_id_on_create_and_update():
             return None
 
     client = Client()
-    new = Sample(client, code="S", container="BOX-1")
+    new = Sample(client, code="S", container="20240101120000123-1")
     new.save()
     creation = client.v3.calls[-1]
-    assert creation.getContainerId() == dto.SamplePermId(permId="BOX-1")
+    assert creation.getContainerId() == dto.SamplePermId(permId="20240101120000123-1")
 
     loaded = Sample(client, data={"permId": "S-1"})
-    loaded.container = "BOX-2"
+    loaded.container = "20240101120000123-2"
     loaded.save()
     update = client.v3.calls[-1]
-    assert update.getContainerId().getValue() == dto.SamplePermId(permId="BOX-2")
+    assert update.getContainerId().getValue() == dto.SamplePermId(permId="20240101120000123-2")
 
 
 def test_property_assignment_reads_code_like_pybis_data():
