@@ -131,8 +131,8 @@ class _Entity(OpenBisObject):
             update.setRelationships(build_relationship_updates(annotations))
         return update
 
-    def _set_update_id(self, update: Any) -> None:
-        perm_id = self.permId
+    def _set_update_id(self, update: Any, perm_id: Any = None) -> None:
+        perm_id = self.permId if perm_id is None else perm_id
         if perm_id is None:
             raise LLPybisError(f"Cannot update a {self.entity} without a permId")
         id_obj = getattr(dto, self.perm_id_cls)(permId=text_of(perm_id))
@@ -180,8 +180,11 @@ class _Entity(OpenBisObject):
     def save(self) -> "_Entity":
         api = self._api()
         if self.is_new:
+            annotations = self.a.pending_annotations()
             perm_ids = getattr(api, self.create_method)([self._build_creation()])
             perm_id = perm_ids[0]
+            if annotations:
+                self._annotate_created(api, perm_id, annotations)
         else:
             getattr(api, self.update_method)([self._build_update()])
             perm_id = self.permId
@@ -190,6 +193,16 @@ class _Entity(OpenBisObject):
         self.__dict__["_dirty"] = set()
         self._reload(perm_id)
         return self
+
+    def _annotate_created(self, api: Any, perm_id: Any, annotations: dict[Any, Any]) -> None:
+        """Write the annotations recorded on a new entity: creations cannot carry them, so a
+        follow-up update does (openBIS ``SampleCreation`` has no ``relationships``)."""
+        update = getattr(dto, self.update_cls)()
+        if not hasattr(update, "setRelationships"):
+            return
+        self._set_update_id(update, perm_id)
+        update.setRelationships(build_relationship_updates(annotations))
+        getattr(api, self.update_method)([update])
 
     #: relation -> the search keyword finding it from the other side (parents are the samples
     #: having this one as a child); relations without one are re-read from this entity.

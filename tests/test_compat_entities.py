@@ -152,6 +152,31 @@ def test_relationship_annotations_reach_the_update():
     ]
 
 
+def test_annotations_on_a_new_sample_follow_the_creation():
+    client = FakeClient()
+    s = Sample(client, type_=sample_type(), code="S1", space="SP")
+    s.a.add_parents(["P"])
+    s.a.add_parent_metadata("P", {"ll_rel:a:b": "1"})
+    s.save()
+
+    assert [name for name, _ in client.v3.calls] == ["createSamples", "updateSamples"]
+    creation = serialize(client.v3.calls[0][1][0])
+    assert creation["parentIds"][0]["permId"] == "P"
+    update = serialize(client.v3.calls[1][1][0])
+    assert update["sampleId"]["permId"] == "NEW-1"
+    assert update["relationships"]["P"]["parentAnnotations"]["actions"][0]["items"] == [
+        {"ll_rel:a:b": "1"}
+    ]
+
+
+def test_a_new_sample_without_annotations_is_only_created():
+    client = FakeClient()
+    s = Sample(client, type_=sample_type(), code="S1", space="SP")
+    s.a.add_parents(["P"])
+    s.save()
+    assert [name for name, _ in client.v3.calls] == ["createSamples"]
+
+
 def test_identifier_parents_use_an_identifier_id():
     client = FakeClient()
     s = Sample(client, data={"permId": "X"})
