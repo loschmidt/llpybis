@@ -12,7 +12,7 @@ from typing import Any, ClassVar
 from .._generated import dto
 from ..dto_base import is_id
 from ..errors import LLPybisError
-from .base import OpenBisObject
+from .base import OpenBisObject, update_metadata
 
 
 class EntityType(OpenBisObject):
@@ -61,7 +61,7 @@ class EntityType(OpenBisObject):
             for name in self.editable:
                 value, before = attrs.get(name), loaded.get(name)
                 if name == "metaData":
-                    changed |= _update_metadata(update, before or {}, value or {})
+                    changed |= update_metadata(update, before or {}, value or {})
                 elif _comparable(value) != _comparable(before):
                     _set_attribute(update, name, value)
                     changed = True
@@ -71,16 +71,14 @@ class EntityType(OpenBisObject):
         self._reload()
         return self
 
-    def _set_data(self, data: Any) -> None:
-        super()._set_data(data)
-        self._on_load()
-
     def _on_load(self) -> None:
         """Snapshot the editable attributes, so ``save()`` sends only what changed since."""
+        super()._on_load()
         state = self.__dict__
         if state.get("metaData") is None:
             # pybis callers assign into it — ``ot.metaData[key] = value`` — so it must exist.
             state["metaData"] = {}
+            state.setdefault("_loaded_mutable", {})["metaData"] = {}
         state["_loaded"] = {
             name: dict(value) if isinstance(value, dict) else value
             for name, value in state.items()
@@ -229,21 +227,6 @@ def _set_attribute(target: Any, name: str, value: Any) -> None:
         target.setMetaData(dict(value))
     else:
         getattr(target, f"set{name[:1].upper()}{name[1:]}")(value)
-
-
-def _update_metadata(update: Any, before: dict[str, Any], after: dict[str, Any]) -> bool:
-    """Put changed and new keys, remove dropped ones. Whether anything changed."""
-    metadata = update.getMetaData()
-    changed = False
-    for key, value in after.items():
-        if before.get(key) != value:
-            metadata.put(key, value)
-            changed = True
-    removed = [key for key in before if key not in after]
-    if removed:
-        metadata.remove(removed)
-        changed = True
-    return changed
 
 
 def _plugin_name(value: Any) -> str:

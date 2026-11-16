@@ -24,7 +24,7 @@ from typing import Any, ClassVar
 from .._generated import dto
 from ..dto_base import is_id, text_of
 from ..errors import LLPybisError, EntityNotFoundError
-from .base import OpenBisObject, assign
+from .base import OpenBisObject, assign, update_metadata
 from .registration import install, unbind
 from .things import Things
 
@@ -124,7 +124,12 @@ class Entity(OpenBisObject):
                 )
             update = getattr(dto, cls.update_cls)()
             _set_update_id(update, cls, self._key())
-            assign(update, self._written(), cls.id_fields, skip_none=False)
+            written = self._written()
+            if "metaData" in written:
+                update_metadata(
+                    update, self.__dict__.get("_loaded_mutable", {}).get("metaData") or {}, written.pop("metaData") or {}
+                )
+            assign(update, written, cls.id_fields, skip_none=False)
             getattr(self._api(), cls.update_method)([update])
 
         self.__dict__["_dirty"] = set()

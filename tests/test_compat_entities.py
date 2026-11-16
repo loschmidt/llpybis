@@ -463,3 +463,37 @@ def test_malformed_project_and_experiment_identifiers_are_refused(project, exper
     client = FakeClient()
     with pytest.raises(LLPybisError):
         Sample(client, type_=sample_type(), code="S1", project=project, experiment=experiment).save()
+
+
+def test_in_place_metadata_edit_is_saved_on_a_simple_entity():
+    from llpybis.compat.simple_entities import TypeGroup
+
+    client = FakeClient()
+    client.v3.updateTypeGroups = lambda updates: client.v3.calls.append(("updateTypeGroups", updates))
+    group = TypeGroup(client, data={"code": "G", "permId": "G", "metaData": {"keep": "1", "drop": "2"}})
+    assert "metaData" not in group._changed_attrs()
+
+    group.metaData["new"] = "3"
+    del group.metaData["drop"]
+    group.save()
+
+    actions = serialize(client.v3.calls[0][1][0])["metaData"]["actions"]
+    assert [(a["@type"].rsplit(".", 1)[1], a["items"]) for a in actions] == [
+        ("ListUpdateActionAdd", [{"new": "3"}]),
+        ("ListUpdateActionRemove", ["drop"]),
+    ]
+
+
+def test_in_place_metadata_edit_is_seen_on_a_deserialized_entity():
+    from llpybis.compat.simple_entities import TypeGroup
+    from llpybis.serialization import to_objects
+
+    client = FakeClient()
+    client.dto_class_for = lambda json_type: TypeGroup if json_type.endswith("TypeGroup") else None
+    group = to_objects(
+        {"@type": "as.dto.typegroup.TypeGroup", "code": "G", "metaData": {"k": "v"}}, client
+    )
+    assert group._changed_attrs() == set()
+
+    group.metaData["new"] = "1"
+    assert group._written() == {"metaData": {"k": "v", "new": "1"}}

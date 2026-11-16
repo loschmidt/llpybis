@@ -134,19 +134,43 @@ class OpenBisObject(DtoBase):
 
     def _changed_attrs(self) -> set[str]:
         """Attributes written since the object was loaded or last saved."""
-        dirty: set[str] = self.__dict__.setdefault("_dirty", set())
+        state = self.__dict__
+        dirty: set[str] = state.setdefault("_dirty", set())
+        # `obj.metaData[key] = value` mutates in place and never reaches __setattr__.
+        for name, before in state.get("_loaded_mutable", {}).items():
+            if state.get(name) != before:
+                dirty.add(name)
         return dirty
+
+    def _on_load(self) -> None:
+        """Make the freshly loaded fields the clean baseline.
+
+        Run once the fields are in place, by ``_set_data`` and by deserialization.
+        """
+        state = self.__dict__
+        state["_is_new"] = False
+        state["_dirty"] = set()
+        # Rebound on next use to the new properties dict and type.
+        state.pop("_p", None)
+        self._snapshot_mutable()
+
+    def _snapshot_mutable(self) -> None:
+        """Remember each writable container field as loaded, to detect in-place edits."""
+        state = self.__dict__
+        writable = type(self)._allowed_attrs() - type(self).relationship_attrs - {"properties", "props"}
+        state["_loaded_mutable"] = {
+            name: _copy_container(value)
+            for name, value in state.items()
+            if name in writable and isinstance(value, (dict, list, set))
+        }
 
     def _set_data(self, data: Any) -> None:
         """Load a DTO or plain dict into this object, leaving it clean."""
         source = data._public() if isinstance(data, DtoBase) else dict(data or {})
         self.__dict__.update(source)
-        self.__dict__["_is_new"] = False
-        self.__dict__["_dirty"] = set()
-        # Rebound on next use to the new properties dict and type.
-        self.__dict__.pop("_p", None)
         if isinstance(data, DtoBase) and self.__dict__.get("_openbis") is None:
             self.__dict__["_openbis"] = data.__dict__.get("_openbis")
+        self._on_load()
 
     def _client(self) -> Any:
         client = self.openbis
@@ -305,6 +329,25 @@ def assign(
             getattr(target, f"set{capital}Id")(_as_id(name, value))
             continue
         raise LLPybisError(f"«{name}» cannot be set on a {type(target).__name__}")
+
+
+def _copy_container(value: Any) -> Any:
+    return type(value)(value)
+
+
+def update_metadata(update: Any, before: dict[str, Any], after: dict[str, Any]) -> bool:
+    """Put changed and new keys, remove dropped ones. Whether anything changed."""
+    metadata = update.getMetaData()
+    changed = False
+    for key, value in after.items():
+        if before.get(key) != value:
+            metadata.put(key, value)
+            changed = True
+    removed = [key for key in before if key not in after]
+    if removed:
+        metadata.remove(removed)
+        changed = True
+    return changed
 
 
 #: generated permIds are ``<yyyyMMddHHmmssSSS>-<sequence>``

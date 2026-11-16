@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llpybis"
-version = "0.1.1"
+version = "0.1.2"
 description = "openBIS V3 Python client generated from the Java DTOs, with a pybis-compatible layer"
 requires-python = ">=3.11"
 dependencies = ["requests>=2.31"]
