@@ -13,7 +13,7 @@ import re
 from typing import Any, Sequence
 
 from .._generated import dto
-from ..dto_base import text_of
+from ..dto_base import is_perm_id, text_of
 
 _OPERATOR = re.compile(r"^(?P<op>>=|>|<=|<|==|=)\s*(?P<value>.*)$", re.S)
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -260,16 +260,12 @@ def _apply_project(criterion: Any, project: Any) -> None:
     criterion.withCode().thatEquals(text)
 
 
-#: an openBIS permId: registration timestamp, dash, sequence number
-_PERM_ID = re.compile(r"^\d{17}-\d+$")
-
-
 def _apply_identifier_or_code(criterion: Any, value: Any) -> None:
     """Match an entity, id, identifier, permId or code — whichever ``value`` is."""
     text = text_of(value)
     if isinstance(text, str) and text.startswith("/") and hasattr(criterion, "withIdentifier"):
         criterion.withIdentifier().thatEquals(text)
-    elif isinstance(text, str) and _PERM_ID.match(text) and hasattr(criterion, "withPermId"):
+    elif is_perm_id(text) and hasattr(criterion, "withPermId"):
         criterion.withPermId().thatEquals(text)
     else:
         criterion.withCode().thatEquals(text)

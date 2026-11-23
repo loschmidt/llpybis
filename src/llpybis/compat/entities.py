@@ -14,10 +14,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Sequence
 
 from .._generated import dto
-from ..dto_base import DtoBase, text_of
+from ..dto_base import DtoBase, is_code, is_perm_id, text_of
 from ..errors import LLPybisError
 from . import search
-from .base import OpenBisObject, _as_id, assign, check_identifier, is_perm_id
+from .base import OpenBisObject, _as_id, assign, check_identifier
 from .registration import install, unbind
 from .relationships import build_relationship_updates
 from .things import Things
@@ -91,10 +91,10 @@ class _Entity(OpenBisObject):
         }
         space = text_of(written.get("space"))
         project = text_of(written.get("project"))
-        if isinstance(project, str) and _is_code(project):
+        if is_code(project):
             written["project"] = project = _qualified(project, "project", space)
         experiment = text_of(written.get("experiment"))
-        if isinstance(experiment, str) and _is_code(experiment):
+        if is_code(experiment):
             written["experiment"] = _qualified(experiment, "experiment", project)
         return written
 
@@ -604,15 +604,17 @@ class Project(_Entity, dto.Project):
         code: Any = None,
         start_with: int | None = None,
         count: int | None = None,
+        permId: Any = None,
     ) -> Things[Project]:
         """Search projects, returning ``Things[Project]``.
 
         :param space: space code, or a ``Space``; omit to search everywhere.
         :param code: project code.
+        :param permId: match the permanent id exactly.
         :param start_with: index of the first result, for paging.
         :param count: maximum number of results.
         """
-        criteria = search.build_project_criteria(code=code, space=space)
+        criteria = search.build_project_criteria(code=code, permId=permId, space=space)
         fetch_options = dto.ProjectFetchOptions()
         fetch_options.withSpace()
         fetch_options.withRegistrator()
@@ -624,7 +626,7 @@ class Project(_Entity, dto.Project):
     def get_one(client: Openbis, projectId: Any, only_data: bool = False, **kwargs: Any) -> Any:
         """One project.
 
-        :param projectId: ``/SPACE/CODE`` identifier, or a bare code.
+        :param projectId: ``/SPACE/CODE`` identifier, a permId, or a bare code.
         :param only_data: accepted for pybis; the entity is already the DTO.
         :raises LLPybisError: if nothing matches.
         """
@@ -632,6 +634,8 @@ class Project(_Entity, dto.Project):
         if isinstance(text, str) and text.startswith("/"):
             parts = [p for p in text.split("/") if p]
             found = client.get_projects(space=parts[0], code=parts[-1])
+        elif is_perm_id(text):
+            found = client.get_projects(permId=text)
         else:
             found = client.get_projects(code=text)
         return _single(found, only_data, "project", projectId)
@@ -944,11 +948,6 @@ class DataSet(_Entity, dto.DataSet):
         }
 
 
-def _is_code(text: str) -> bool:
-    """Neither an identifier (``/SPACE/...``) nor a generated permId."""
-    return bool(text) and not text.startswith("/") and not is_perm_id(text)
-
-
 def _qualified(code: str, level: str, scope: Any) -> str:
     """The identifier of a bare project or experiment ``code``.
 
@@ -996,7 +995,7 @@ def _single_lookup(value: Any, by_identifier: bool = False) -> dict[str, Any]:
         return {"code": text}
     if text.startswith("/"):
         return {"code": text if by_identifier else text.rsplit("/", 1)[-1].split(":")[-1]}
-    if "-" in text and text[0].isdigit():
+    if is_perm_id(text):
         return {"permId": text}
     return {"code": text}
 

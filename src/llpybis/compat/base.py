@@ -12,11 +12,10 @@ the fetched data; ``save()`` sends it.
 
 from __future__ import annotations
 
-import re
 from typing import Any, ClassVar
 
 from .._generated import dto
-from ..dto_base import DtoBase, is_id, text_of
+from ..dto_base import DtoBase, is_id, is_identifier, is_perm_id, text_of
 from ..errors import LLPybisError
 from ..typeinfo import fields_for
 from .attributes import AttrHolder
@@ -350,24 +349,13 @@ def update_metadata(update: Any, before: dict[str, Any], after: dict[str, Any]) 
     return changed
 
 
-#: generated permIds are ``<yyyyMMddHHmmssSSS>-<sequence>``
-_PERM_ID = re.compile(r"\d{17}-\d+")
-
-
-def is_perm_id(text: str) -> bool:
-    return _PERM_ID.fullmatch(text) is not None
-
-
-#: path segments an identifier has at each level; a sample may sit in a space, a project or neither
-_IDENTIFIER_SEGMENTS = {"project": (2,), "experiment": (3,), "sample": (1, 2, 3)}
-
-
 def check_identifier(level: str, text: str) -> None:
     """Raise unless ``text`` is a well-formed ``/…`` identifier of a ``level`` entity."""
-    parts = text[1:].split("/")
-    allowed = _IDENTIFIER_SEGMENTS.get(level)
-    if allowed is not None and (len(parts) not in allowed or not all(parts)):
+    if level in _IDENTIFIER_LEVELS and not is_identifier(text, level):
         raise LLPybisError(f"«{text}» is not a valid {level} identifier")
+
+
+_IDENTIFIER_LEVELS = ("project", "experiment", "sample")
 
 
 def _as_id(name: str, value: Any) -> Any:

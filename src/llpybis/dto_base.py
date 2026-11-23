@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, TypeVar, cast, Literal
 
 from .errors import NotFetchedException
@@ -17,6 +18,42 @@ IDENTITY_FIELDS = ("permId", "identifier", "techId", "id", "code")
 def is_id(value: Any) -> bool:
     """Whether ``value`` is an id DTO (``SamplePermId``), as opposed to an entity or plain value."""
     return isinstance(value, DtoBase) and value._is_id()
+
+
+#: generated permIds are ``<yyyyMMddHHmmssSSS>-<sequence>``
+_PERM_ID = re.compile(r"\d{17}-\d+")
+
+
+def is_perm_id(text: Any) -> bool:
+    """Whether ``text`` is a generated openBIS permId (not a code or an identifier)."""
+    return isinstance(text, str) and _PERM_ID.fullmatch(text) is not None
+
+
+#: codes are alphanumeric and underscore only
+_CODE = re.compile(r"\w+", re.ASCII)
+
+
+def is_code(text: Any) -> bool:
+    """Whether ``text`` is a bare entity code (not an identifier or a permId)."""
+    return isinstance(text, str) and _CODE.fullmatch(text) is not None
+
+
+_C = r"\w+"
+#: unique identifiers: a path of codes. A project needs its space and an experiment its project;
+#: an object may sit in a space, a project or neither, and may be a ``CONTAINER:COMPONENT``.
+_IDENTIFIERS = {
+    "project": re.compile(rf"/{_C}/{_C}", re.ASCII),
+    "experiment": re.compile(rf"/{_C}/{_C}/{_C}", re.ASCII),
+    "sample": re.compile(rf"/{_C}(?:/{_C}){{0,2}}(?::{_C})?", re.ASCII),
+}
+
+
+def is_identifier(text: Any, level: str | None = None) -> bool:
+    """Whether ``text`` is a well-formed identifier of a ``level`` entity (any level if omitted)."""
+    if not isinstance(text, str):
+        return False
+    patterns = [_IDENTIFIERS[level]] if level else _IDENTIFIERS.values()
+    return any(p.fullmatch(text) for p in patterns)
 
 
 def text_of(value: Any) -> Any:

@@ -760,18 +760,19 @@ class Openbis(llpybis.compat.datasets.DataSetMixin, llpybis.compat.operations.Op
 
         ``new_collection`` is the ELN spelling.
         """
-    def get_projects(self: Openbis, space: Any = ..., code: Any = ..., start_with: int | None = ..., count: int | None = ...) -> Things[Project]:
+    def get_projects(self: Openbis, space: Any = ..., code: Any = ..., start_with: int | None = ..., count: int | None = ..., permId: Any = ...) -> Things[Project]:
         """Search projects, returning ``Things[Project]``.
 
         :param space: space code, or a ``Space``; omit to search everywhere.
         :param code: project code.
+        :param permId: match the permanent id exactly.
         :param start_with: index of the first result, for paging.
         :param count: maximum number of results.
         """
     def get_project(self: Openbis, projectId: Any, only_data: bool = ..., **kwargs: Any) -> Any:
         """One project.
 
-        :param projectId: ``/SPACE/CODE`` identifier, or a bare code.
+        :param projectId: ``/SPACE/CODE`` identifier, a permId, or a bare code.
         :param only_data: accepted for pybis; the entity is already the DTO.
         :raises LLPybisError: if nothing matches.
         """
