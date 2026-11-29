@@ -237,3 +237,35 @@ def test_chunks_fall_back_to_a_byte_list_on_servers_before_bis_2036():
     # string refused once, then the list — and the list is remembered for the next write
     assert kinds == ["str", "list", "list"]
     assert decode_chunks(bytes(transaction.calls[1][2][0]))[0]["data"] == b"xy"
+
+
+def test_transactional_writes_fit_a_1mb_proxy_body_and_do_not_overlap():
+    """Inside a transaction every request must fit nginx's default 1 MB body limit.
+
+    The relayed request carries the chunk as base64 inside JSON, so a large file
+    must be split even once the server is known to accept base64; and the
+    pieces must tile the data exactly, whatever chunk size each one was cut at.
+    """
+    import base64
+
+    afs, transaction = in_transaction()
+    data = bytes(range(256)) * (3 * 1024 * 1024 // 256 + 7)  # just over 3 MB
+    afs.write("O", "/big.bin", data)
+    afs.write("O", "/second.bin", data[:10])  # base64 already settled
+
+    first = [call for call in transaction.calls if decode_chunks(
+        base64.urlsafe_b64decode(call[2][0] + "=" * (-len(call[2][0]) % 4)))[0]["source"] == "/big.bin"]
+    assert len(first) > 1
+    rebuilt = bytearray()
+    for _participant, _method, params, _as_objects in first:
+        assert len(params[0]) < 1024 * 1024
+        (chunk,) = decode_chunks(base64.urlsafe_b64decode(params[0] + "=" * (-len(params[0]) % 4)))
+        assert chunk["offset"] == len(rebuilt)
+        rebuilt += bytes(chunk["data"])
+    assert bytes(rebuilt) == data
+
+
+def test_an_empty_write_still_creates_the_file():
+    afs, transaction = in_transaction()
+    afs.write("O", "/empty", b"")
+    assert len(transaction.calls) == 1

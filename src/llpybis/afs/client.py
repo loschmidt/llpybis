@@ -137,6 +137,10 @@ class AfsClient:
     #: wire), chosen to stay under a 1 MB proxy body limit with room to spare.
     BYTE_LIST_CHUNK_SIZE = 150 * 1024
 
+    #: Bytes per write when chunks travel as base64 (~1.37x): ~700 KB encoded,
+    #: leaving room for the JSON envelope under the same 1 MB limit.
+    BASE64_CHUNK_SIZE = 512 * 1024
+
     #: How this server wants a ``chunks`` argument encoded, once we have found out.
     _CHUNKS_AS_BASE64 = "base64"
     _CHUNKS_AS_BYTE_LIST = "byte-list"
@@ -316,25 +320,29 @@ class AfsClient:
         """Bytes per write, allowing for what the encoding does to them.
 
         Inside a transaction the payload is relayed through the AS coordinator as
-        JSON. Base64 costs about 1.37x, but a server that only accepts a
-        ``List<Number>`` turns each byte into up to four characters plus a comma,
-        so a 10 MB chunk becomes a ~40 MB request and trips whatever body limit
-        sits in front of the AS -- nginx defaults to 1 MB. Shrink the chunk to
-        keep the encoded request inside that budget.
+        JSON, so it must fit whatever body limit sits in front of the AS -- nginx
+        defaults to 1 MB, and the AS location often keeps that default even when
+        the AFS one is raised. Base64 costs about 1.37x; a server that only
+        accepts a ``List<Number>`` turns each byte into up to four characters
+        plus a comma. Shrink the chunk to keep the encoded request inside the
+        budget either way.
         """
         if self._client.current_transaction is None:
             # Sent straight to AFS as a binary body; nothing inflates it.
             return self._max_chunk_size
         if self._chunks_encoding == self._CHUNKS_AS_BASE64:
-            return self._max_chunk_size
+            return min(self._max_chunk_size, self.BASE64_CHUNK_SIZE)
         # Either the byte-list form, or not yet known -- assume the expensive one,
         # since guessing high costs a failed oversized request on the first write.
         return min(self._max_chunk_size, self.BYTE_LIST_CHUNK_SIZE)
 
     def write(self, owner: str, source: str, data: bytes, offset: int = 0) -> bool:
         """Write ``data`` at ``offset``, splitting it across the server's chunk limit."""
+        # The chunk size is re-read per piece: the first write may settle the
+        # encoding and with it the size, and pieces must neither overlap nor gap.
+        start = 0
         position = offset
-        for start in range(0, max(len(data), 1), self._chunk_size()):
+        while True:
             piece = data[start : start + self._chunk_size()]
             chunks = encode_chunks_as_bytes(
                 [
@@ -348,8 +356,10 @@ class AfsClient:
                 ]
             )
             self._call("write", "none", chunks=chunks)
+            start += len(piece)
             position += len(piece)
-        return True
+            if start >= len(data):
+                return True
 
     # -- structure -------------------------------------------------------------
 
