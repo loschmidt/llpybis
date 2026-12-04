@@ -31,7 +31,7 @@ java {
 }
 
 // The linked openBIS checkout (parent of ll-openbis-extension).
-def openbisRoot = file("${projectDir}/../..")
+def openbisRoot = file("${projectDir}/../openbis")
 def apiSrc = file("${openbisRoot}/api-openbis-java/source/java")
 def apiLibs = file("${openbisRoot}/api-openbis-java/targets/gradle/libs")
 
