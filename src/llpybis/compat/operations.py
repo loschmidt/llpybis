@@ -7,12 +7,13 @@ fits the entity-family table — each maps onto a specific V3 call or is pure cl
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from .._generated import dto
 from ..dto_base import is_id, text_of
 from ..errors import LLPybisError
 from .entity_types import DataSetType, EntityType, ExperimentType, SampleType
+from .server_information import ServerInformation
 
 _T = TypeVar("_T", bound=EntityType)
 
@@ -424,6 +425,11 @@ class OperationsMixin:
         ``only_data=True`` returns raw DTOs rather than wrappers.
         """
         return self.get_semantic_annotations(code=permId)
+
+    def get_server_information(self) -> ServerInformation:
+        """The server's version, capabilities and limits; ``info.api_version`` reads key
+        ``api-version``, and it is still the dict of those keys."""
+        return ServerInformation(cast(Any, super()).get_server_information())
 
     # -- convenience properties ------------------------------------------------
 

@@ -191,6 +191,9 @@ class OpenBisObject(DtoBase):
         try:
             return getattr(self.a, name)
         except AttributeError:
+            # pybis answers None for a location the entity kind does not have (space.project).
+            if name in _LOCATIONS:
+                return None
             raise AttributeError(
                 f"{type(self).__name__} has no attribute '{name}'"
             ) from None
@@ -279,6 +282,9 @@ class OpenBisObject(DtoBase):
 
 
 _ALLOWED: dict[type, frozenset[str]] = {}
+
+#: where an entity sits; pybis offers all four on every entity
+_LOCATIONS = frozenset({"space", "project", "experiment", "sample"})
 
 #: pybis's ELN spellings, accepted on assignment
 _ALIASES = {"collection": "experiment", "object": "sample"}

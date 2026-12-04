@@ -14,12 +14,24 @@ A subclass only overrides what pybis actually makes irregular for it: ``Vocabula
 has no single-code identity at all, so it replaces ``facade_methods()`` outright; and
 ``VocabularyTerm``/``PropertyType`` mark a field or two as taking an id object rather than a
 plain value on the wire.
+
+``assign_role``/``revoke_role``, ``PersonalAccessToken.renew``, ``TypeGroup.get_assignments`` and
+the ``VocabularyTerm`` ordering helpers are adapted from pybis ``person.py``, ``group.py``,
+``pybis.py``, ``type_group.py`` and ``vocabulary.py``
+(``api-openbis-python3-pybis/src/python/pybis/``) in the openBIS repository https://sissource.ethz.ch/sispub/openbis, commit
+``f9a29a8fcf72b93c127aa6d04357fe260b0b1763`` (Copyright ETH Zürich, Scientific IT Services;
+Apache License, Version 2.0).
+Modified: roles are matched on the fetched assignments instead of a DataFrame query, and an
+unmatched role counts as already revoked; ``renew`` creates the token through
+``get_or_create_personal_access_token``, pybis's version calls a method it does not have.
 """
 
 from __future__ import annotations
 
 import inspect
-from typing import Any, ClassVar
+import logging
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from .._generated import dto
 from ..dto_base import is_id, text_of
@@ -27,6 +39,8 @@ from ..errors import LLPybisError, EntityNotFoundError
 from .base import OpenBisObject, assign, update_metadata
 from .registration import install, unbind
 from .things import Things
+
+logger = logging.getLogger(__name__)
 
 #: how ``Entity.register`` restamps the return type of an installed copy of
 #: get_one/search/new — shared across every subclass, so declaring a generic
@@ -426,6 +440,37 @@ class VocabularyTerm(Entity, dto.VocabularyTerm):
         entity.managedInternally = False
         return entity
 
+    @property
+    def vocabularyCode(self) -> Any:
+        """Code of the vocabulary the term belongs to."""
+        given = self.__dict__.get("vocabularyCode")
+        if given is not None:
+            return given
+        return getattr(self.__dict__.get("permId"), "vocabularyCode", None)
+
+    @vocabularyCode.setter
+    def vocabularyCode(self, value: Any) -> None:
+        self.__dict__["vocabularyCode"] = value
+        self._changed_attrs().add("vocabularyCode")
+
+    def vocabularyTermId(self) -> Any:
+        """The id addressing the term in an update; its vocabulary's id while it is new."""
+        if self.is_new:
+            return dto.VocabularyPermId(permId=self.vocabularyCode)
+        return self.__dict__.get("permId")
+
+    def move_to_top(self) -> None:
+        """Put the term first in its vocabulary on the next ``save()``."""
+        # An update whose previousTermId is set to null moves the term to the top.
+        self.previousTermId: Any = None
+
+    def move_after_term(self, term: Any) -> None:
+        """Put the term right after ``term`` (a code or term) on the next ``save()``."""
+        code = getattr(term, "code", None) or text_of(term)
+        self.previousTermId = dto.VocabularyTermPermId(
+            code=str(code).upper(), vocabularyCode=self.vocabularyCode
+        )
+
 
 class Plugin(Entity, dto.Plugin):
     """pybis-compatible plugin."""
@@ -606,7 +651,58 @@ def _term_creation(term: Any) -> Any:
     return creation
 
 
-class Person(Entity, dto.Person):
+class _RoleHolder:
+    """``assign_role``/``revoke_role`` on a person or group, which ``Openbis`` does the work of."""
+
+    #: the keyword ``Openbis.assign_role`` takes this holder under
+    role_keyword: ClassVar[str] = ""
+
+    if TYPE_CHECKING:
+        def _client(self) -> Any: ...
+        def get_roles(self, **kwargs: Any) -> Any: ...
+
+    def assign_role(self, role: str, **kwargs: Any) -> None:
+        """Grant a role; ``space=`` or ``project=`` scope it, otherwise it is instance-wide."""
+        try:
+            self._client().assign_role(role=role, **{self.role_keyword: self}, **kwargs)
+            logger.info("Role %s successfully assigned to %s %s", role, self.role_keyword, self)
+        except LLPybisError as exc:
+            if "exists" not in str(exc):
+                raise
+            logger.info("Role %s already assigned to %s %s", role, self.role_keyword, self)
+
+    def revoke_role(
+        self, role: Any, space: Any = None, project: Any = None,
+        reason: str = "no reason specified",
+    ) -> None:
+        """Revoke a role, given as a role assignment tech id or as role plus its scope."""
+        if isinstance(role, int):
+            self._client().get_role_assignment(role).delete(reason)
+            return
+        wanted = (str(role).upper(), _scope_code(space), _scope_code(project))
+        for assignment in self.get_roles():
+            fields = assignment.__dict__
+            found = (
+                str(getattr(fields.get("role"), "value", fields.get("role"))).upper(),
+                _scope_code(fields.get("space")),
+                _scope_code(fields.get("project")),
+            )
+            if found == wanted:
+                assignment.delete(reason)
+                logger.info("Role %s successfully revoked from %s %s", role, self.role_keyword, self)
+                return
+        logger.info("Role %s has already been revoked from %s %s", role, self.role_keyword, self)
+
+
+def _scope_code(value: Any) -> str:
+    """A space or project, as the upper-case code roles are matched by; ``""`` for none."""
+    if value is None:
+        return ""
+    code = value if isinstance(value, str) else getattr(value, "code", None) or text_of(value)
+    return str(code).upper()
+
+
+class Person(_RoleHolder, Entity, dto.Person):
     """pybis-compatible person."""
 
     entity = "person"
@@ -616,6 +712,7 @@ class Person(Entity, dto.Person):
     creation_cls, update_cls = "PersonCreation", "PersonUpdate"
     create_method, update_method = "createPersons", "updatePersons"
     write_id_class, update_id_setter = "PersonPermId", "setUserId"
+    role_keyword = "person"
 
     get_roles = navigation("get_role_assignments", "user")
     get_groups = navigation("get_groups", "user")
@@ -623,7 +720,7 @@ class Person(Entity, dto.Person):
     aliases = {"get_user": "get_person", "get_users": "get_persons"}
 
 
-class Group(Entity, dto.AuthorizationGroup):
+class Group(_RoleHolder, Entity, dto.AuthorizationGroup):
     """pybis-compatible authorization group."""
 
     entity = "group"
@@ -635,6 +732,7 @@ class Group(Entity, dto.AuthorizationGroup):
     delete_method = "deleteAuthorizationGroups"
     deletion_options_cls = "AuthorizationGroupDeletionOptions"
     write_id_class, update_id_setter = "AuthorizationGroupPermId", "setAuthorizationGroupId"
+    role_keyword = "group"
 
     get_persons = navigation("get_persons", "userId")
     get_roles = navigation("get_role_assignments", "authorizationGroup")
@@ -648,6 +746,7 @@ class RoleAssignment(Entity, dto.RoleAssignment):
     id_class = "RoleAssignmentTechId"
     criteria_cls, fetch_options_cls = "RoleAssignmentSearchCriteria", "RoleAssignmentFetchOptions"
     search_method = "searchRoleAssignments"
+    fetch_relations = ("space", "project")
     # openBIS has no update for a role assignment: it is created and deleted.
     creation_cls = "RoleAssignmentCreation"
     create_method, delete_method = "createRoleAssignments", "deleteRoleAssignments"
@@ -737,6 +836,19 @@ class PersonalAccessToken(Entity, dto.PersonalAccessToken):
     fetch_options_cls = "PersonalAccessTokenFetchOptions"
     search_method = "searchPersonalAccessTokens"
 
+    def renew(self, validFrom: datetime | None = None, validTo: datetime | None = None) -> Any:
+        """A new token with this one's session name and validity length, starting ``validFrom``
+        (default: now). One is created even if a valid token already exists."""
+        start = validFrom or datetime.now()
+        if validTo is None:
+            fields = self.__dict__
+            length = abs(fields["validFromDate"] - fields["validToDate"]).days
+            validTo = start + timedelta(days=length)
+        return self._client().get_or_create_personal_access_token(
+            sessionName=self.__dict__.get("sessionName"), validFrom=start, validTo=validTo,
+            force=True,
+        )
+
 
 class TypeGroup(Entity, dto.TypeGroup):
     """pybis-compatible type group."""
@@ -748,6 +860,10 @@ class TypeGroup(Entity, dto.TypeGroup):
     create_method, update_method = "createTypeGroups", "updateTypeGroups"
     delete_method, deletion_options_cls = "deleteTypeGroups", "TypeGroupDeletionOptions"
     write_id_class, update_id_setter = "TypeGroupId", "setTypeGroupId"
+
+    def get_assignments(self) -> Any:
+        """The sample types assigned to this group, as ``Things``."""
+        return self._client().search_type_group_assignments(type_group=self.code)
 
 
 class GroupAssignment(Entity, dto.TypeGroupAssignment):

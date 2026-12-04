@@ -3,12 +3,21 @@
 pybis exposes the same set/add/del triple for each relationship kind (parents, children,
 containers, components, tags, users). They differ only in the field they touch, so they are
 generated from one table here rather than written out thirty times.
+
+``tags``, ``get_container`` and ``download_attachments`` are adapted from pybis ``attribute.py``
+(``api-openbis-python3-pybis/src/python/pybis/``) in the openBIS repository https://sissource.ethz.ch/sispub/openbis, commit
+``f9a29a8fcf72b93c127aa6d04357fe260b0b1763`` (Copyright ETH Zürich, Scientific IT Services;
+Apache License, Version 2.0).
+Modified: built on the generated DTOs.
 """
 
 from __future__ import annotations
 
+import base64
+from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from .._generated import dto
 from ..dto_base import text_of
 from ..errors import LLPybisError
 
@@ -74,6 +83,43 @@ class AttrHolder:
 
     def get_type(self) -> Any:
         return self._fields().get("type")
+
+    @property
+    def tags(self) -> list[str] | None:
+        """Codes of the entity's tags; ``None`` when they were not fetched."""
+        tags = self._fields().get("tags")
+        if tags is None:
+            return None
+        return [getattr(tag, "code", None) or text_of(tag) for tag in tags]
+
+    def get_container(self, **kwargs: Any) -> Any:
+        """The container this entity is a component of, fetched; ``None`` without one."""
+        container = self._fields().get("container")
+        if container is None:
+            return None
+        owner = self.__dict__["_owner"]
+        entity = "dataset" if owner.entity == "dataSet" else owner.entity
+        return getattr(owner._client(), f"get_{entity}")(text_of(container), **kwargs)
+
+    def download_attachments(self, destination_folder: str | None = None) -> list[str]:
+        """Write the attachments of a sample, experiment or project to ``destination_folder``
+        (default: the working directory) and return the written paths."""
+        owner = self.__dict__["_owner"]
+        kind = owner.entity[:1].upper() + owner.entity[1:]
+        fetch_options = getattr(dto, f"{kind}FetchOptions")()
+        fetch_options.withAttachments().withContent()
+        found = getattr(owner._api(), f"get{kind}s")(
+            [getattr(dto, owner.perm_id_cls)(permId=text_of(owner.permId))], fetch_options
+        )
+        entity = next(iter(found.values()), None)
+        folder = Path(destination_folder) if destination_folder is not None else Path.cwd()
+        written = []
+        for attachment in getattr(entity, "attachments", None) or []:
+            target = folder / Path(str(attachment.fileName)).name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(_attachment_bytes(attachment.content))
+            written.append(str(target))
+        return written
 
     def __getattr__(self, name: str) -> Any:
         if name.startswith("_"):
@@ -265,3 +311,10 @@ def _install_relationship_methods() -> None:
 
 
 _install_relationship_methods()
+
+
+def _attachment_bytes(content: Any) -> bytes:
+    """A ``byte[]`` arrives base64-encoded in JSON."""
+    if isinstance(content, str):
+        return base64.b64decode(content)
+    return bytes(content or b"")

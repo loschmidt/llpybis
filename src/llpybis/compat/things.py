@@ -4,12 +4,19 @@ pybis backs this with a pandas DataFrame, but only builds it on demand: when the
 already materialised, indexing and iteration use them directly. This client always has real DTOs,
 so the common paths never touch pandas and it stays an optional dependency — ``.df`` imports it
 lazily and raises a clear error if it is missing.
+
+``get_parents``/``get_children``/``get_samples``/``get_datasets`` are adapted from pybis
+``things.py`` (``api-openbis-python3-pybis/src/python/pybis/``) in the openBIS repository https://sissource.ethz.ch/sispub/openbis, commit
+``f9a29a8fcf72b93c127aa6d04357fe260b0b1763`` (Copyright ETH Zürich, Scientific IT Services;
+Apache License, Version 2.0).
+Modified: the results are pooled as objects rather than concatenated DataFrames.
 """
 
 from __future__ import annotations
 
 from typing import Any, Callable, Generic, Iterator, Sequence, TypeVar, overload
 
+from ..dto_base import text_of
 from ..errors import LLPybisError
 
 _E = TypeVar("_E")
@@ -34,6 +41,7 @@ class Things(Generic[_E]):
         single_item_method: Callable[..., Any] | None = None,
         attrs: Sequence[str] | None = None,
         props: Sequence[str] | None = None,
+        row: Callable[[_E], dict[str, Any]] | None = None,
     ) -> None:
         self.openbis = openbis_obj
         self.entity = entity
@@ -45,6 +53,8 @@ class Things(Generic[_E]):
         self._objects: list[_E] = list(objects or [])
         self._attrs = list(attrs or [])
         self._props = list(props or [])
+        #: builds a DataFrame row when the columns are not plain attributes of the objects
+        self._row = row
         self._df: Any = None
 
     # -- access ----------------------------------------------------------------
@@ -109,6 +119,60 @@ class Things(Generic[_E]):
             lines.append(f"  … {len(self._objects) - 10} more")
         return "\n".join([head, *lines])
 
+    # -- navigation ------------------------------------------------------------
+
+    def get_parents(self, **kwargs: Any) -> Things[Any] | None:
+        """Parents of every sample or data set here, in one result."""
+        return self._related("withChildren", ("sample", "dataset"), "parents", kwargs)
+
+    def get_children(self, **kwargs: Any) -> Things[Any] | None:
+        """Children of every sample or data set here, in one result."""
+        return self._related("withParents", ("sample", "dataset"), "children", kwargs)
+
+    def get_samples(self, **kwargs: Any) -> Things[Any] | None:
+        """Samples of every space, project or experiment here, in one result."""
+        return self._related(
+            self.entity.lower(), ("space", "project", "experiment"), "samples", kwargs,
+            getter="get_samples", identifier_name="identifier",
+        )
+
+    def get_datasets(self, **kwargs: Any) -> Things[Any] | None:
+        """Data sets of every sample or experiment here, in one result."""
+        return self._related(
+            self.entity.lower(), ("sample", "experiment"), "datasets", kwargs,
+            getter="get_datasets", identifier_name="permId",
+        )
+
+    def _related(
+        self,
+        keyword: str,
+        kinds: tuple[str, ...],
+        what: str,
+        kwargs: dict[str, Any],
+        getter: str | None = None,
+        identifier_name: str | None = None,
+    ) -> Things[Any] | None:
+        """Run one search per object here and pool the results; ``None`` when there are none
+        to start from, as in pybis. A search that fails is skipped."""
+        entity = self.entity.lower()
+        if entity not in kinds:
+            raise LLPybisError(f"{self.entity}s do not have {what}")
+        if not self._objects:
+            return None
+        search = getattr(self.openbis, getter or f"get_{entity}s")
+        found: list[Any] = []
+        for obj in self._objects:
+            ident = text_of(_identifier_of(obj, self.identifier_name))
+            try:
+                found.extend(search(**{keyword: ident}, **kwargs))
+            except ValueError:
+                continue
+        name = "dataSet" if getter == "get_datasets" else ("sample" if getter else self.entity)
+        return Things(
+            self.openbis, name, objects=found,
+            identifier_name=identifier_name or self.identifier_name,
+        )
+
     # -- pandas (optional) -----------------------------------------------------
 
     @property
@@ -127,6 +191,8 @@ class Things(Generic[_E]):
                 "Install it, or iterate over the result instead."
             ) from exc
 
+        if self._row is not None:
+            return DataFrame([self._row(obj) for obj in self._objects], columns=self._attrs)
         columns = self._attrs or _default_columns(self._objects, self.identifier_name)
         rows = []
         for obj in self._objects:

@@ -14,6 +14,23 @@ res = o.v3.searchSamples(c, fo)          # generated API, mirrors the Java clien
 res.getObjects()[0].getRegistrator()
 ```
 
+## Not implemented yet
+
+Every public method of pybis's `Openbis`, entity, type, `Things` and AFS classes exists here, as
+of the commit named under [Attribution](#attribution); `tests/test_compat_pybis_surface.py` fails
+if one goes missing. Outside that:
+
+- **Not ported:** ELN spreadsheets (`Spreadsheet`; `new_spreadsheet` raises), imaging
+  (`pybis/imaging.py`, `ImagingControl`), the RO-Crate client (`pybis/ro_crate`), and the
+  `pybis.search` predicates (`Cmp`, `All`, `Any`, `Not`, `IsSet`).
+- **Raise `NotImplementedError` by design:** SSHFS mounting (`mount`, `get_mountpoint`, …,
+  `DataSet.symlink`/`is_symlink`/`is_physical`), downloading LINK data sets,
+  `save_token_on_behalf`, `decode_attribute`, and `DataSet.upload_files_v1` (pybis's V1
+  dataset-uploader path; `save()` and `upload_files_v3` use the V3 upload).
+
+`Experiment.del_samples` and `move_property_to_top`/`move_property_after` raise too: pybis
+declares them but never implemented them.
+
 ## Why not patch pybis
 
 openBIS serializes a repeated object once, tagging it `"@id": N`; every later occurrence is the
@@ -161,9 +178,10 @@ slicing and iteration all keep that type.
 
 ## pybis compatibility
 
-All **129** methods of pybis's `Openbis` exist. The handful that are deliberately not provided —
-SSHFS mounting, token files, the ELN spreadsheet widget — raise `NotImplementedError` naming the
-reason and the alternative, rather than being absent.
+The methods that are deliberately not provided (see [Not implemented yet](#not-implemented-yet))
+raise `NotImplementedError` naming the reason and the alternative, rather than being absent.
+`get_server_information()` returns pybis's `ServerInformation` (`info.api_version`,
+`is_version_greater_than`), which is still the dict of the server's answer.
 
 The session token can be cached, as in pybis: `login(save_token=True)` writes
 `~/.pybis/<hostname>.token` at mode `0600`, `Openbis()` adopts it on construction, and `logout()`
@@ -189,7 +207,8 @@ o.afs.read(sample.permId, "data.csv")
 o.afs.list(sample.permId, "/")
 ```
 
-Adapted from pybis (`pybis/afs/afs_client.py`, Apache-2.0), with the wire protocol unchanged —
+Adapted from pybis (`pybis/afs/afs_client.py`, Apache-2.0; see [Attribution](#attribution)), with
+the wire protocol unchanged —
 GET for metadata, POST with a binary chunk codec for read/write, DELETE for delete; the server
 rejects any other verb. Two differences:
 
@@ -199,6 +218,53 @@ rejects any other verb. Two differences:
   the AS coordinates; outside one it goes straight to AFS.
 - An omitted `read` limit resolves from the file's listed size. The server rejects a limit longer
   than what remains, so defaulting to the chunk maximum fails on every short file.
+
+## Files: the legacy DSS
+
+A data set kept on the DSS is read through pybis's `DataSet` methods:
+
+```python
+ds = o.get_dataset("20260101-1")
+ds.file_list                          # paths, directories excluded
+ds.get_files("/original")             # DataFrame (pandas)
+ds.download(destination="out")        # -> out/<permId>/original/...
+ds.request_archiving()                # also archive(), unarchive(), revoke_*/request_unarchiving()
+```
+
+`get_dataset_files`, `get_file_list` (the V1 listing, rebuilt from `searchFiles`), `file_links` and
+`rel_file_links` are there too. All of it is adapted from pybis (see [Attribution](#attribution)).
+Things that work differently from pybis:
+
+- **One host.** DSS calls, uploads and downloads all go to `dss_url=` if given, else the AS host.
+  The fast-download servlet URL the DSS reports is built from its `download-url` setting, which
+  under docker is often an internal address, so only its path is kept.
+- **Downloads always use fast download** (`compat/fast_download.py`, protocol v2). pybis's
+  per-file download for servers older than 3.5 is not ported; `workers` is accepted and ignored.
+- **AFS data sets raise**, pointing at `o.afs`, instead of listing nothing. LINK data set downloads
+  (the external file service) and `symlink`/`is_symlink`/`is_physical` (an SSHFS mount) raise
+  `NotImplementedError`.
+
+## Attribution
+
+Parts of llpybis are adapted from **pybis**, part of the openBIS repository
+<https://sissource.ethz.ch/sispub/openbis> at commit `f9a29a8fcf72b93c127aa6d04357fe260b0b1763`,
+Copyright ETH Zürich, Scientific IT Services, licensed under the
+[Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0). Each file below names
+its source and what was changed:
+
+| llpybis | adapted from (`api-openbis-python3-pybis/src/python/pybis/`) |
+|---|---|
+| `afs/client.py` | `afs/afs_client.py` |
+| `afs/chunk.py` | `afs/chunk.py` |
+| `compat/fast_download.py` | `fast_download.py` |
+| `compat/uploads.py` | `dataset.py` (`DataSet.upload_files_v3`) |
+| `compat/entities.py`: entity navigation and convenience methods | `space.py`, `project.py`, `experiment.py`, `sample.py`, `dataset.py` |
+| `compat/entities.py`: `DataSet` DSS files and archiving | `dataset.py` (`DataSet`) |
+| `compat/entity_types.py`: sequence/code, validation plugin, semantic annotations | `entity_type.py` |
+| `compat/simple_entities.py`: roles, PAT renewal, type-group assignments, term ordering | `person.py`, `group.py`, `pybis.py`, `type_group.py`, `vocabulary.py` |
+| `compat/attributes.py`: `tags`, `get_container`, `download_attachments` | `attribute.py` |
+| `compat/things.py`: `get_parents`/`get_children`/`get_samples`/`get_datasets` | `things.py` |
+| `compat/server_information.py` | `pybis.py` (`ServerInformation`), `attachment.py` |
 
 ## Tests and type checking
 

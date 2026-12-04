@@ -14,10 +14,12 @@
 #
 """Binary chunk codec for the AFS read/write protocol.
 
-Copied from pybis (``pybis/afs/chunk.py``, Apache-2.0, ETH Zürich) and annotated for strict type
-checking; the wire format is unchanged. It encodes a chunk as big-endian
-``owner|source|offset|limit|data``, each variable-length field preceded by its length, matching
-what the Java ``ByteBuffer`` on the server side expects.
+Copied from pybis ``api-openbis-python3-pybis/src/python/pybis/afs/chunk.py`` (Apache-2.0,
+ETH Zürich) in the openBIS repository https://sissource.ethz.ch/sispub/openbis, commit
+``f9a29a8fcf72b93c127aa6d04357fe260b0b1763``, and annotated for strict type checking;
+the wire format is unchanged. It encodes a chunk as big-endian ``owner|source|offset|limit|data``,
+each variable-length field preceded by its length, matching what the Java ``ByteBuffer`` on the
+server side expects.
 """
 
 from __future__ import annotations

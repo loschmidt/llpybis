@@ -89,6 +89,11 @@ class Openbis:
         self._afs_url = afs_url
         self._afs: Any = None
 
+    @property
+    def dss_transport(self) -> Transport:
+        """Where DSS requests go: the ``dss_url`` given, otherwise the application server's host."""
+        return self._dss_transport or self.transport
+
     # -- session ---------------------------------------------------------------
 
     def login(self, username: str, password: str) -> str:

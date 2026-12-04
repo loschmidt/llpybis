@@ -11,6 +11,7 @@ storage backends, and the distinction matters:
 
 from __future__ import annotations
 
+import os
 from typing import TYPE_CHECKING, Any
 
 from .._generated import dto
@@ -26,9 +27,27 @@ class DataSetMixin:
     afs: Any
 
     if TYPE_CHECKING:
+        hostname: str | None
+
         def get_dataset(self, *args: Any, **kwargs: Any) -> Any: ...
 
-    def search_files(self, data_set_id: Any, dss_code: str | None = None) -> Any:
+    @property
+    def download_prefix(self) -> str:
+        """Where ``DataSet.download`` puts files by default: ``data/<hostname>``."""
+        prefix = self.__dict__.get("_download_prefix")
+        return str(prefix) if prefix is not None else os.path.join("data", self.hostname or "")
+
+    @download_prefix.setter
+    def download_prefix(self, value: str) -> None:
+        self.__dict__["_download_prefix"] = value
+
+    def search_files(
+        self,
+        data_set_id: Any,
+        dss_code: str | None = None,
+        start_with: int | None = None,
+        count: int | None = None,
+    ) -> Any:
         """Files of a **DSS-backed** data set.
 
         This is the call pybis makes. Content held in AFS is listed with
@@ -37,7 +56,12 @@ class DataSetMixin:
         """
         criteria = dto.DataSetFileSearchCriteria()
         criteria.withDataSet().withPermId().thatEquals(text_of(data_set_id))
-        return self.dss.searchFiles(criteria, dto.DataSetFileFetchOptions())
+        fetch_options = dto.DataSetFileFetchOptions()
+        if start_with is not None:
+            fetch_options.setFrom(start_with)
+        if count is not None:
+            fetch_options.setCount(count)
+        return self.dss.searchFiles(criteria, fetch_options)
 
     # -- attachments -----------------------------------------------------------
 

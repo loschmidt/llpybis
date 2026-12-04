@@ -1,21 +1,42 @@
+#   Copyright ETH 2025 - 2026 Zürich, Scientific IT Services
+#
+#   Licensed under the Apache License, Version 2.0 (the "License");
+#   you may not use this file except in compliance with the License.
+#   You may obtain a copy of the License at
+#
+#        http://www.apache.org/licenses/LICENSE-2.0
+#
+#   Unless required by applicable law or agreed to in writing, software
+#   distributed under the License is distributed on an "AS IS" BASIS,
+#   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#   See the License for the specific language governing permissions and
+#   limitations under the License.
+#
 """Client for the openBIS AFS file store.
 
-Adapted from pybis (``pybis/afs/afs_client.py``, Apache-2.0, ETH Zürich). The wire protocol is
-unchanged — GET with query parameters for metadata operations, POST with the binary chunk codec
-for ``read``/``write`` — but two things differ:
+Adapted from pybis ``api-openbis-python3-pybis/src/python/pybis/afs/afs_client.py``
+(Apache-2.0, ETH Zürich) in the openBIS repository https://sissource.ethz.ch/sispub/openbis, commit
+``f9a29a8fcf72b93c127aa6d04357fe260b0b1763``. The wire protocol is unchanged — GET with query
+parameters for metadata operations, POST with the binary chunk codec for ``read``/``write`` — but
+two things differ:
 
 * **Transactions work.** While ``o.transaction()`` is open, every call goes to the AS transaction
   coordinator's ``executeOperation`` against the ``afs-server`` participant, as the Java and JS
   clients do; the AS forwards it to AFS inside the two-phase commit. Outside a transaction a call
   goes straight to the AFS server. pybis's AFS client cannot join a transaction at all.
 * One dispatcher serves every method, rather than a request builder per method.
+* ``upload_files``/``download_files`` run sequentially over the chunked ``write``/``read``
+  instead of pybis's worker-thread queues.
 """
 
 from __future__ import annotations
 
 import base64
 import json
-from typing import TYPE_CHECKING, Any, Literal, NamedTuple
+import os
+import posixpath
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Iterable, Iterator, Literal, NamedTuple
 
 import requests
 
@@ -389,18 +410,57 @@ class AfsClient:
         self._call("truncate", "none", owner=owner, source=source, size=size)
         return True
 
+    def snapshot(self, owner: str, source: str) -> bool:
+        text: str = self._call("snapshot", "text", owner=owner, source=source)
+        return text.strip().lower() == "true"
+
+    # -- trees -----------------------------------------------------------------
+
+    def upload_files(
+        self, owner: str, source_path: str, files: Any, wait_until_finished: bool = True
+    ) -> None:
+        """Upload local files and directories under ``source_path``. A directory keeps its own
+        name and structure, empty subdirectories included. Files are sent one after another, so
+        the call always returns once they are all written."""
+        names = [files] if isinstance(files, str) else files
+        for afs_path, local in _upload_entries(source_path, names):
+            if local is None:
+                self.create(owner, afs_path, is_directory=True)
+                continue
+            with open(local, "rb") as handle:
+                offset = 0
+                while piece := handle.read(self._max_chunk_size):
+                    self.write(owner, afs_path, piece, offset)
+                    offset += len(piece)
+
+    def download_files(
+        self, owner: str, source: str, destination: Any, wait_until_finished: bool = True
+    ) -> None:
+        """Download everything under ``source`` into ``destination``, keeping the AFS paths."""
+        root = Path(destination)
+        root.mkdir(parents=True, exist_ok=True)
+        for entry in self.list(owner, source, True):
+            target = (root / entry.path.lstrip("/")).resolve()
+            if not target.is_relative_to(root.resolve()):
+                raise LLPybisError(f"Refusing to write {entry.path!r} outside {root}")
+            if entry.is_directory:
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            size = entry.byte_size
+            with open(target, "wb") as handle:
+                for offset in range(0, size, self._max_chunk_size):
+                    limit = min(self._max_chunk_size, size - offset)
+                    handle.write(self.read(entry.owner or owner, entry.path, offset, limit))
+
     # -- convenience -----------------------------------------------------------
 
     def upload(self, owner: str, source: str, path: Any) -> bool:
         """Upload a local file."""
-        from pathlib import Path
-
         return self.write(owner, source, Path(path).read_bytes())
 
     def download(self, owner: str, source: str, destination: Any) -> Any:
         """Download to a local path, returning it."""
-        from pathlib import Path
-
         target = Path(destination)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(self.read(owner, source))
@@ -408,6 +468,25 @@ class AfsClient:
 
     def __repr__(self) -> str:
         return f"AfsClient({self._url!r})"
+
+
+def _upload_entries(
+    source_path: str, files: Iterable[Any]
+) -> Iterator[tuple[str, str | None]]:
+    """``(AFS path, local file)`` per file to upload; the file is ``None`` for an empty
+    directory."""
+    for name in files:
+        name = os.path.expanduser(str(name))
+        if not os.path.isdir(name):
+            yield posixpath.join(source_path, os.path.basename(name)), name
+            continue
+        parent = os.path.join(name, os.pardir)
+        for root, _dirs, entries in os.walk(name):
+            relative = Path(os.path.relpath(root, parent)).as_posix()
+            if not entries:
+                yield posixpath.join(source_path, relative), None
+            for entry in sorted(entries):
+                yield posixpath.join(source_path, relative, entry), os.path.join(root, entry)
 
 
 def _b64url_encode(data: bytes) -> str:

@@ -349,13 +349,12 @@ class _DssClient:
             "_session": self.session, "verify_certificates": False, "timeout": None,
             "url_for": lambda self, path: "https://dss" + path,
         })()
+        self.dss_transport = self.transport
         self.uploaded: list[Any] = []
         self.created: list[Any] = []
         outer = self
 
         class Dss:
-            _transport = None
-
             def createUploadedDataSet(self, creation: Any) -> Any:
                 outer.uploaded.append(creation)
                 return dto.DataSetPermId(permId="DS-1")

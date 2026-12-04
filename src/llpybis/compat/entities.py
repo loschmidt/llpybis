@@ -6,12 +6,25 @@ deliberately not reproduced:
 * an update sends only the properties that actually changed — pybis re-submits every property via
   ``_all_props()``, which can turn a single value into a two-element list;
 * ``metaData`` is always sent — pybis strips it unless the server version looks like a SNAPSHOT.
+
+The navigation and convenience methods (``Space.get_sample``, ``Experiment.add_samples``,
+``get_eln_url``, ``DataSet.status``, ``zipit``, …) are adapted from pybis ``space.py``,
+``project.py``, ``experiment.py``, ``sample.py`` and ``dataset.py``
+(``api-openbis-python3-pybis/src/python/pybis/``) in the openBIS repository https://sissource.ethz.ch/sispub/openbis, commit
+``f9a29a8fcf72b93c127aa6d04357fe260b0b1763`` (Copyright ETH Zürich, Scientific IT Services;
+Apache License, Version 2.0).
+Modified: built on the generated DTOs; ``get_projects`` returns the owning project, where pybis's
+version calls ``get_project`` with arguments it does not accept.
 """
 
 from __future__ import annotations
 
+import os
+import re
+import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Sequence
+from urllib.parse import quote
 
 from .._generated import dto
 from ..dto_base import DtoBase, is_code, is_perm_id, text_of
@@ -21,7 +34,8 @@ from .base import OpenBisObject, _as_id, assign, check_identifier
 from .registration import install, unbind
 from .relationships import build_relationship_updates
 from .things import Things
-from .uploads import dss_data_store, upload_to_session_workspace
+from .fast_download import FastDownload
+from .uploads import data_store_codes, dss_data_store, upload_to_session_workspace
 
 if TYPE_CHECKING:
     from .facade import Openbis
@@ -31,6 +45,16 @@ if TYPE_CHECKING:
 RELATIONS = ("parents", "children", "components", "container")
 #: the same for a data set, which can sit in several containers
 DATASET_RELATIONS = ("parents", "children", "components", "containers")
+
+#: ``DataSet.get_dataset_files().df`` columns, as pybis has them
+FILE_COLUMNS = (
+    "dataSetPermId", "dataStore", "downloadUrl", "path", "directory", "fileLength",
+    "checksumCRC32", "checksum", "checksumType",
+)
+#: the V1 DSS ``FileInfoDssDTO`` fields ``get_file_list`` returns
+V1_FILE_COLUMNS = ("pathInDataSet", "pathInListing", "isDirectory", "fileSize", "crc32Checksum")
+
+_NO_MOUNT = "mounting the data store over SSHFS is not supported; use download() instead"
 
 
 class _Entity(OpenBisObject):
@@ -240,6 +264,28 @@ class _Entity(OpenBisObject):
         value = fresh.__dict__.get(field) if fresh is not None else None
         return Things(client, self.entity, objects=_objects(value))
 
+    def set_properties(self, properties: dict[str, Any]) -> None:
+        """Set several properties at once; equivalent to assigning each ``p[code]``."""
+        for key, value in properties.items():
+            self.p[key] = value
+
+    def _eln_url(self, kind: str, view: str, data: Any, key: Any = None) -> str:
+        """A page in the legacy ELN-LIMS web UI, linked the way pybis builds it."""
+        query = quote(str({"type": kind, "id": text_of(key if key is not None else self.permId)}))
+        base = self._client().transport.base_url
+        return f"{base}/webapp/eln-lims/?menuUniqueId={query}&viewName={view}&viewData={data}"
+
+    def _project_things(self) -> Things[Any]:
+        """The project this entity belongs to, as a one-element ``Things``."""
+        client = self._client()
+        project = self.__dict__.get("project")
+        if project is not None and getattr(project, "permId", None) is not None:
+            return client.get_projects(permId=text_of(project.permId))  # type: ignore[no-any-return]
+        parts = str(text_of(self.__dict__.get("identifier")) or "").strip("/").split("/")
+        if len(parts) >= 3:
+            return client.get_projects(space=parts[0], code=parts[1])  # type: ignore[no-any-return]
+        return Things(client, "project")
+
     def _reload(self, perm_id: Any) -> None:
         getter = getattr(self._client(), f"get_{self.entity}", None)
         if getter is None:
@@ -314,13 +360,12 @@ class Sample(_Entity, dto.Sample):
 
     aliases = {"get_objects": "get_samples", "get_object": "get_sample", "new_object": "new_sample"}
 
-    def set_properties(self, properties: dict[str, Any]) -> None:
-        """Set several properties at once; equivalent to assigning each ``p[code]``."""
-        for key, value in properties.items():
-            self.p[key] = value
-
     def get_datasets(self, **kwargs: Any) -> Any:
         return self._client().get_datasets(sample=self.permId, **kwargs)
+
+    def get_projects(self, **kwargs: Any) -> Any:
+        """The sample's project, as ``Things``; empty for a space-level sample."""
+        return self._project_things()
 
     def get_eln_url(self) -> str:
         """This object's page in the legacy ELN-LIMS web UI."""
@@ -479,6 +524,41 @@ class Experiment(_Entity, dto.Experiment):
 
     get_objects = get_samples
 
+    def get_datasets(self, **kwargs: Any) -> Any:
+        if self.permId is None:
+            return None
+        return self._client().get_datasets(experiment=self.permId, **kwargs)
+
+    def get_projects(self, **kwargs: Any) -> Any:
+        """The experiment's project, as ``Things``."""
+        return self._project_things()
+
+    def add_samples(self, *samples: Any) -> None:
+        """Move samples into this saved experiment; each is saved straight away.
+
+        :raises LLPybisError: if a sample already belongs to an experiment.
+        """
+        for sample in samples:
+            obj = self._client().get_sample(sample) if isinstance(sample, str) else sample
+            if obj.experiment is not None:
+                raise LLPybisError(
+                    f"sample {obj.code} already belongs to experiment {text_of(obj.experiment)}"
+                )
+            if self.is_new:
+                raise LLPybisError(
+                    "You need to save this experiment first before you can assign any samples to it"
+                )
+            obj.experiment = self.identifier
+            obj.save()
+
+    def del_samples(self, samples: Any) -> None:
+        raise NotImplementedError("del_samples: not implemented in pybis either")
+
+    def get_eln_url(self) -> str:
+        return self._eln_url(
+            "EXPERIMENT", "showExperimentPageFromIdentifier", f'["{self.identifier}",false]'
+        )
+
     @staticmethod
     def search(
         client: Openbis,
@@ -597,6 +677,18 @@ class Project(_Entity, dto.Project):
 
     get_objects = get_samples
 
+    def get_sample(self, sample_code: Any) -> Any:
+        """A sample by identifier or permId, or by its code within this project."""
+        if _is_identifier_or_perm_id(sample_code):
+            return self._client().get_sample(sample_code)
+        return self._client().get_sample(f"{self.identifier}/{text_of(sample_code)}")
+
+    def get_datasets(self, **kwargs: Any) -> Any:
+        return self._client().get_datasets(project=self.permId, **kwargs)
+
+    def get_eln_url(self) -> str:
+        return self._eln_url("PROJECT", "showProjectPageFromPermId", text_of(self.permId))
+
     @staticmethod
     def search(
         client: Openbis,
@@ -676,6 +768,43 @@ class Space(_Entity, dto.Space):
         return self._client().get_samples(space=self.code, **kwargs)
 
     get_objects = get_samples
+
+    def get_sample(self, sample_code: Any, project_code: Any = None) -> Any:
+        """A sample by identifier or permId, or by code in this space (and ``project_code``)."""
+        if _is_identifier_or_perm_id(sample_code):
+            return self._client().get_sample(sample_code)
+        project = f"/{text_of(project_code)}" if project_code is not None else ""
+        return self._client().get_sample(f"/{self.code}{project}/{text_of(sample_code)}")
+
+    def get_project(self, project_code: Any) -> Any:
+        """A project by identifier, or by its code in this space."""
+        if "/" in str(text_of(project_code)):
+            return self._client().get_project(project_code)
+        projects = self._client().get_projects(code=project_code, space=self.code)
+        if len(projects) == 0:
+            raise LLPybisError(f"No project named {project_code} in space {self.code}")
+        return projects[0]
+
+    def new_project(self, code: Any, description: str | None = None, **kwargs: Any) -> Any:
+        return self._client().new_project(self.code, code, description, **kwargs)
+
+    def get_experiments(self, **kwargs: Any) -> Any:
+        return self._client().get_experiments(space=self.code, **kwargs)
+
+    def get_experiment(self, experiment_code: Any) -> Any:
+        """An experiment by identifier, or by its code in this space."""
+        if "/" in str(text_of(experiment_code)):
+            return self._client().get_experiment(experiment_code)
+        experiments = self._client().get_experiments(code=experiment_code, space=self.code)
+        if len(experiments) == 0:
+            raise LLPybisError(f"No experiment named {experiment_code} in space {self.code}")
+        return experiments[0]
+
+    def new_sample(self, **kwargs: Any) -> Any:
+        return self._client().new_sample(space=self, **kwargs)
+
+    def get_eln_url(self) -> str:
+        return self._eln_url("SPACE", "showSpacePage", self.code, key=self.code)
 
     @staticmethod
     def search(
@@ -822,6 +951,245 @@ class DataSet(_Entity, dto.DataSet):
             else:
                 afs.write(owner, path.name, path.read_bytes())
 
+    # -- files (DSS) -----------------------------------------------------------
+    #
+    # This section through "archiving", and _file_row/_v1_file_row/_is_under below, are adapted
+    # from pybis api-openbis-python3-pybis/src/python/pybis/dataset.py (DataSet), openBIS
+    # repository https://sissource.ethz.ch/sispub/openbis, commit
+    # f9a29a8fcf72b93c127aa6d04357fe260b0b1763.
+    # Copyright ETH 2018 - 2024 Zürich, Scientific IT Services; Apache License, Version 2.0
+    # (http://www.apache.org/licenses/LICENSE-2.0).
+    # Modified: built on the generated DTOs; AFS-backed data sets are refused; get_file_list is
+    # rebuilt from searchFiles instead of the V1 listFilesForDataSet; get_files applies
+    # start_folder; download always uses fast download, LINK download and symlinks are not ported.
+
+    def _dss_perm_id(self) -> str:
+        """The permId of this stored, DSS-backed data set; AFS content is read through ``o.afs``."""
+        if self.is_new:
+            raise LLPybisError("The data set has no files on the server until it is saved")
+        perm_id = str(text_of(self.permId))
+        store = text_of(self.__dict__.get("dataStore"))
+        if store is not None and store in data_store_codes(self._client(), dto.DataStoreKind.AFS):
+            raise LLPybisError(
+                f"Data set {perm_id} keeps its files in AFS; use o.afs.list({perm_id!r}, '/') "
+                "and o.afs.read(...)"
+            )
+        return perm_id
+
+    def get_dataset_files(
+        self, start_with: int | None = None, count: int | None = None, **properties: Any
+    ) -> Things[Any]:
+        """Files and directories of the data set, as ``DataSetFile`` objects.
+
+        ``.df`` has pybis's columns; ``checksumCRC32`` is unsigned there, as in pybis.
+        """
+        client = self._client()
+        result = client.search_files(self._dss_perm_id(), start_with=start_with, count=count)
+        return Things(
+            client, "dataSetFile", objects=result.getObjects() or [], identifier_name="path",
+            start_with=start_with, count=count, totalCount=result.getTotalCount(),
+            attrs=FILE_COLUMNS, row=_file_row,
+        )
+
+    @property
+    def file_list(self) -> list[str]:
+        """Paths of the data set's files, directories excluded; the queued files while unsaved."""
+        if self.is_new:
+            return [str(path) for path in self.__dict__.get("_pending_files") or []]
+        return [f.getPath() for f in self.get_dataset_files() if not f.getDirectory()]
+
+    def get_files(self, start_folder: str = "/") -> Any:
+        """A DataFrame of the entries under ``start_folder`` (needs pandas)."""
+        folder = start_folder.strip("/")
+        files = [f for f in self.get_dataset_files() if _is_under(f.getPath(), folder)]
+        return Things(
+            self._client(), "dataSetFile", objects=files, identifier_name="path",
+            attrs=V1_FILE_COLUMNS, row=lambda f: _v1_file_row(f, ""),
+        ).df[["isDirectory", "pathInDataSet", "fileSize", "crc32Checksum"]]
+
+    def get_file_list(self, recursive: bool = True, start_folder: str = "/") -> list[dict[str, Any]]:
+        """The entries under ``start_folder`` in the shape of the V1 DSS ``FileInfoDssDTO``.
+
+        Deprecated in pybis in favour of :meth:`get_files`. Without ``recursive`` only the
+        folder's direct entries are listed.
+        """
+        folder = start_folder.strip("/")
+        rows = []
+        for f in self.get_dataset_files():
+            path = f.getPath()
+            if path == folder or not _is_under(path, folder):
+                continue
+            row = _v1_file_row(f, folder)
+            if recursive or "/" not in row["pathInListing"]:
+                rows.append(row)
+        return rows
+
+    @property
+    def file_links(self) -> dict[str, str] | str:
+        """Absolute download URL of every file. Each carries the session token: do not share."""
+        if self.is_new:
+            return ""
+        client = self._client()
+        token = client.require_token()
+        base = client.dss_transport.url_for("")
+        return {
+            path: f"{base}{link}?sessionID={token}" for path, link in self._file_paths().items()
+        }
+
+    @property
+    def rel_file_links(self) -> dict[str, str] | str:
+        """Server-relative link of every file, usable as ``<img src>`` in an XML property."""
+        if self.is_new:
+            return ""
+        return self._file_paths()
+
+    def _file_paths(self) -> dict[str, str]:
+        perm_id = self._dss_perm_id()
+        return {
+            path: f"/datastore_server/{perm_id}/{quote(path, safe='')}" for path in self.file_list
+        }
+
+    @property
+    def download_path(self) -> str:
+        """Where the last :meth:`download` put the files."""
+        return str(self.__dict__.get("_download_path", ""))
+
+    def download(  # noqa: PLR0913 - pybis's signature
+        self,
+        files: str | Sequence[str] | None = None,
+        destination: str | os.PathLike[str] | None = None,
+        create_default_folders: bool = True,
+        wait_until_finished: bool = True,
+        workers: int = 10,
+        linked_dataset_fileservice_url: str | None = None,
+        content_copy_index: int = 0,
+    ) -> str:
+        """Download files (all by default) with the DSS fast-download protocol.
+
+        They land in ``<destination>/<permId>/original/...``; ``create_default_folders=False``
+        writes straight into ``destination`` without the ``original/DEFAULT`` prefix.
+        ``destination`` defaults to ``o.download_prefix``. Without ``wait_until_finished`` the
+        transfer continues in the background and a failure is only logged. ``workers`` is
+        accepted for pybis; the server decides the number of parallel streams.
+        """
+        kind = self.__dict__.get("kind") or "PHYSICAL"
+        if kind == "LINK":
+            raise NotImplementedError(
+                "download: LINK data sets need the external linked-data file service, "
+                "which is not supported"
+            )
+        if kind not in ("PHYSICAL", "CONTAINER"):
+            raise LLPybisError(f"Can't download data set of kind {kind}.")
+        perm_id = self._dss_perm_id()
+        client = self._client()
+        if files is None:
+            files = self.file_list
+        elif isinstance(files, str):
+            files = [files]
+        target = Path(destination if destination is not None else client.download_prefix)
+        if create_default_folders:
+            target = target / perm_id
+        self.__dict__["_download_path"] = str(target)
+        FastDownload(client, perm_id, files, target, create_default_folders).download(
+            wait_until_finished
+        )
+        return str(target)
+
+    @property
+    def folder(self) -> Any:
+        """The ``folder`` given to ``new_dataset``."""
+        return self.__dict__.get("_folder")
+
+    def get_eln_url(self) -> str:
+        return self._eln_url("DATASET", "showViewDataSetPageFromPermId", text_of(self.permId))
+
+    @property
+    def status(self) -> Any:
+        """The physical data's archiving status, fetched afresh; ``None`` for a non-physical set."""
+        perm_id = text_of(self.permId)
+        fetch_options = dto.DataSetFetchOptions()
+        fetch_options.withPhysicalData()
+        found = self._api().getDataSets([dto.DataSetPermId(permId=perm_id)], fetch_options)
+        physical = getattr(found.get(perm_id), "physicalData", None)
+        self.__dict__["physicalData"] = physical
+        return physical.getStatus() if physical is not None else None
+
+    def upload_files_v3(
+        self,
+        files: Any,
+        datastore_url: str | None = None,
+        folder: str | None = None,
+        wait_until_finished: bool = False,
+    ) -> str:
+        """Upload files to the DSS session workspace and return the upload id naming them.
+
+        ``datastore_url`` is accepted for pybis; uploads go to the DSS host ``o.dss`` uses. The
+        upload always completes before returning.
+        """
+        if files is None:
+            raise LLPybisError("Please provide a filename.")
+        paths = [Path(files)] if isinstance(files, (str, os.PathLike)) else [Path(f) for f in files]
+        return upload_to_session_workspace(self._client(), paths, folder)
+
+    def upload_files_v1(self, *args: Any, **kwargs: Any) -> Any:
+        raise NotImplementedError(
+            "upload_files_v1: it feeds pybis's V1 dataset-uploader ingestion plugin; save() and "
+            "upload_files_v3 use the V3 session-workspace upload"
+        )
+
+    def zipit(self, file_or_folder: str, zipf: zipfile.ZipFile) -> None:
+        """Add a file, or a directory with everything in it, at the root of ``zipf``."""
+        if os.path.isfile(file_or_folder):
+            zipf.write(file_or_folder, os.path.basename(os.path.realpath(file_or_folder)))
+        elif os.path.isdir(file_or_folder):
+            head = os.path.dirname(os.path.realpath(file_or_folder))
+            for dirpath, _dirnames, filenames in os.walk(file_or_folder):
+                realpath = os.path.realpath(dirpath)
+                for filename in filenames:
+                    zipf.write(
+                        os.path.join(dirpath, filename),
+                        os.path.join(realpath[len(head) + 1:], filename),
+                    )
+
+    def symlink(self, *args: Any, **kwargs: Any) -> str:
+        raise NotImplementedError(f"symlink: {_NO_MOUNT}")
+
+    def is_symlink(self, *args: Any, **kwargs: Any) -> bool:
+        raise NotImplementedError(f"is_symlink: {_NO_MOUNT}")
+
+    def is_physical(self, *args: Any, **kwargs: Any) -> bool:
+        raise NotImplementedError(f"is_physical: {_NO_MOUNT}")
+
+    # -- archiving -------------------------------------------------------------
+
+    def archive(self, remove_from_data_store: bool = True) -> None:
+        """Archive now; ``remove_from_data_store=False`` keeps an online copy."""
+        self._client().archive_datasets(
+            text_of(self.permId), remove_from_data_store=remove_from_data_store
+        )
+
+    def unarchive(self) -> None:
+        self._client().unarchive_datasets(text_of(self.permId))
+
+    def request_archiving(self) -> "DataSet":
+        """Flag for the archiver to pick up later, then refresh this object."""
+        return self._flag_archiving("request_archiving")
+
+    def revoke_request_archiving(self) -> "DataSet":
+        return self._flag_archiving("revoke_request_archiving")
+
+    def request_unarchiving(self) -> "DataSet":
+        return self._flag_archiving("request_unarchiving")
+
+    def revoke_request_unarchiving(self) -> "DataSet":
+        return self._flag_archiving("revoke_request_unarchiving")
+
+    def _flag_archiving(self, method: str) -> "DataSet":
+        perm_id = text_of(self.permId)
+        getattr(self._client(), method)(perm_id)
+        self._reload(perm_id)
+        return self
+
     @staticmethod
     def search(  # noqa: PLR0913 - each is one pybis search dimension
         client: Openbis,
@@ -879,6 +1247,7 @@ class DataSet(_Entity, dto.DataSet):
         fetch_options.withProperties()
         fetch_options.withSample()
         fetch_options.withExperiment()
+        fetch_options.withDataStore()
         _fetch_relations(fetch_options, DATASET_RELATIONS, attrs)
         _paginate(fetch_options, start_with, count)
         result = client.v3.searchDataSets(criteria, fetch_options)
@@ -939,6 +1308,7 @@ class DataSet(_Entity, dto.DataSet):
         entity.a.dataSetKind = kind
         entity.a.afsData = afs
         entity.__dict__["_pending_files"] = paths
+        entity.__dict__["_folder"] = folder
         return entity
 
     @classmethod
@@ -1039,3 +1409,41 @@ def _objects(value: Any) -> list[Any]:
     if value is None:
         return []
     return [value] if isinstance(value, DtoBase) else list(value)
+
+
+def _file_row(f: Any) -> dict[str, Any]:
+    store = f.__dict__.get("dataStore")
+    return {
+        "dataSetPermId": text_of(f.__dict__.get("dataSetPermId")),
+        "dataStore": store.getCode() if store is not None else None,
+        "downloadUrl": store.getDownloadUrl() if store is not None else None,
+        "path": f.getPath(),
+        "directory": f.getDirectory(),
+        "fileLength": f.getFileLength(),
+        "checksumCRC32": (f.getChecksumCRC32() or 0) & 0xFFFFFFFF,
+        "checksum": f.getChecksum(),
+        "checksumType": f.__dict__.get("checksumType"),
+    }
+
+
+def _v1_file_row(f: Any, folder: str) -> dict[str, Any]:
+    path = f.getPath()
+    return {
+        "pathInDataSet": path,
+        "pathInListing": path[len(folder) + 1:] if folder else path,
+        "isDirectory": f.getDirectory(),
+        "fileSize": f.getFileLength(),
+        "crc32Checksum": (f.getChecksumCRC32() or 0) & 0xFFFFFFFF,
+    }
+
+
+def _is_under(path: str, folder: str) -> bool:
+    """Whether ``path`` is ``folder`` or inside it; ``""`` is the data set's root."""
+    return not folder or path == folder or path.startswith(folder + "/")
+
+
+def _is_identifier_or_perm_id(value: Any) -> bool:
+    """pybis's test for "an address, not a bare code": a ``/`` path or a ``digits-digits``
+    permId."""
+    text = text_of(value)
+    return isinstance(text, str) and ("/" in text or re.fullmatch(r"\d+-\d+", text) is not None)
