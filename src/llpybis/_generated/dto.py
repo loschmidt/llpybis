@@ -2701,6 +2701,37 @@ class SamplePropertySearchCriteria(AbstractFieldSearchCriteria[Any]):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.fieldType = kwargs.get("fieldType", "PROPERTY")
+        self.delegate: SampleSearchCriteria = kwargs.get("delegate") or SampleSearchCriteria()
+
+    def getDelegate(self) -> SampleSearchCriteria:
+        return self.delegate
+
+    def setDelegate(self, value: SampleSearchCriteria) -> None:
+        self.delegate = value
+
+    def withBooleanProperty(self, propertyName: Any) -> BooleanPropertySearchCriteria:
+        return self._with_field("delegate", SampleSearchCriteria).withBooleanProperty(propertyName)
+
+    def withCode(self) -> CodeSearchCriteria:
+        return self._with_field("delegate", SampleSearchCriteria).withCode()
+
+    def withDateProperty(self, propertyName: Any) -> DatePropertySearchCriteria:
+        return self._with_field("delegate", SampleSearchCriteria).withDateProperty(propertyName)
+
+    def withNumberProperty(self, propertyName: Any) -> NumberPropertySearchCriteria:
+        return self._with_field("delegate", SampleSearchCriteria).withNumberProperty(propertyName)
+
+    def withPermId(self) -> PermIdSearchCriteria:
+        return self._with_field("delegate", SampleSearchCriteria).withPermId()
+
+    def withStringProperty(self, propertyName: Any) -> StrictlyStringPropertySearchCriteria:
+        return self._with_field("delegate", SampleSearchCriteria).withStringProperty(propertyName)
+
+    def withVocabularyProperty(self, propertyName: Any) -> ControlledVocabularyPropertySearchCriteria:
+        return self._with_field("delegate", SampleSearchCriteria).withVocabularyProperty(propertyName)
+
+    def getCriteria(self) -> Any:
+        return self._with_field("delegate", SampleSearchCriteria).getCriteria()
 
 
 class SearchFieldType(str, Enum):
@@ -3817,7 +3848,13 @@ class CreateDataSetTypesOperation(CreateObjectsOperation[Any]):
     JSON_TYPE = "as.dto.dataset.create.CreateDataSetTypesOperation"
 
 
-class CreateDataSetTypesOperationResult(CreateObjectsOperationResult[Any]):
+class CreateEntityTypesOperationResult(CreateObjectsOperationResult[Any]):
+    """as.dto.sample.create.CreateEntityTypesOperationResult"""
+
+    JSON_TYPE = "as.dto.sample.create.CreateEntityTypesOperationResult"
+
+
+class CreateDataSetTypesOperationResult(CreateEntityTypesOperationResult):
     """as.dto.dataset.create.CreateDataSetTypesOperationResult"""
 
     JSON_TYPE = "as.dto.dataset.create.CreateDataSetTypesOperationResult"
@@ -5889,7 +5926,13 @@ class UpdateDataSetTypesOperation(UpdateObjectsOperation[Any]):
     JSON_TYPE = "as.dto.dataset.update.UpdateDataSetTypesOperation"
 
 
-class UpdateDataSetTypesOperationResult(UpdateObjectsOperationResult[Any]):
+class UpdateEntityTypesOperationResult(UpdateObjectsOperationResult[Any]):
+    """as.dto.sample.update.UpdateEntityTypesOperationResult"""
+
+    JSON_TYPE = "as.dto.sample.update.UpdateEntityTypesOperationResult"
+
+
+class UpdateDataSetTypesOperationResult(UpdateEntityTypesOperationResult):
     """as.dto.dataset.update.UpdateDataSetTypesOperationResult"""
 
     JSON_TYPE = "as.dto.dataset.update.UpdateDataSetTypesOperationResult"
@@ -7276,7 +7319,7 @@ class CreateExperimentTypesOperation(CreateObjectsOperation[Any]):
     JSON_TYPE = "as.dto.experiment.create.CreateExperimentTypesOperation"
 
 
-class CreateExperimentTypesOperationResult(CreateObjectsOperationResult[Any]):
+class CreateExperimentTypesOperationResult(CreateEntityTypesOperationResult):
     """as.dto.experiment.create.CreateExperimentTypesOperationResult"""
 
     JSON_TYPE = "as.dto.experiment.create.CreateExperimentTypesOperationResult"
@@ -8074,7 +8117,7 @@ class UpdateExperimentTypesOperation(UpdateObjectsOperation[Any]):
     JSON_TYPE = "as.dto.experiment.update.UpdateExperimentTypesOperation"
 
 
-class UpdateExperimentTypesOperationResult(UpdateObjectsOperationResult[Any]):
+class UpdateExperimentTypesOperationResult(UpdateEntityTypesOperationResult):
     """as.dto.experiment.update.UpdateExperimentTypesOperationResult"""
 
     JSON_TYPE = "as.dto.experiment.update.UpdateExperimentTypesOperationResult"
@@ -11412,10 +11455,50 @@ class PluginEvaluationOptions(DtoBase):
     def setPluginScript(self, value: str | None) -> None:
         self.pluginScript = value
 
-    def toObjectToString(self) -> Any:
-        raise NotImplementedError(
-            "PluginEvaluationOptions.toObjectToString is not ported: its Java body has a shape the generator does not recognise."
-        )
+
+class ComputedFieldEvaluationOptions(PluginEvaluationOptions):
+    """as.dto.plugin.evaluate.ComputedFieldEvaluationOptions"""
+
+    JSON_TYPE = "as.dto.plugin.evaluate.ComputedFieldEvaluationOptions"
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.entityTypeToBeChecked: IEntityTypeId | None = kwargs.get("entityTypeToBeChecked")
+
+    def getEntityTypeToBeChecked(self) -> IEntityTypeId | None:
+        return self.entityTypeToBeChecked
+
+    def setEntityTypeToBeChecked(self, value: IEntityTypeId | None) -> None:
+        self.entityTypeToBeChecked = value
+
+
+class PluginEvaluationResult(DtoBase):
+    """as.dto.plugin.evaluate.PluginEvaluationResult"""
+
+    JSON_TYPE = "as.dto.plugin.evaluate.PluginEvaluationResult"
+
+
+class ComputedFieldEvaluationResult(PluginEvaluationResult):
+    """as.dto.plugin.evaluate.ComputedFieldEvaluationResult"""
+
+    JSON_TYPE = "as.dto.plugin.evaluate.ComputedFieldEvaluationResult"
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.formallyCorrect: bool = kwargs.get("formallyCorrect", False)
+        self.error: str | None = kwargs.get("error")
+
+    def getFormallyCorrect(self) -> bool:
+        return self.formallyCorrect
+
+    def setFormallyCorrect(self, value: bool) -> None:
+        self.formallyCorrect = value
+
+    def getError(self) -> str | None:
+        return self.error
+
+    def setError(self, value: str | None) -> None:
+        self.error = value
 
 
 class DynamicPropertyPluginEvaluationOptions(PluginEvaluationOptions):
@@ -11432,12 +11515,6 @@ class DynamicPropertyPluginEvaluationOptions(PluginEvaluationOptions):
 
     def setObjectId(self, value: IObjectId | None) -> None:
         self.objectId = value
-
-
-class PluginEvaluationResult(DtoBase):
-    """as.dto.plugin.evaluate.PluginEvaluationResult"""
-
-    JSON_TYPE = "as.dto.plugin.evaluate.PluginEvaluationResult"
 
 
 class DynamicPropertyPluginEvaluationResult(PluginEvaluationResult):
@@ -12442,6 +12519,7 @@ class PropertyAssignment(IPermIdHolder, IPropertyTypeHolder, IRegistrationDateHo
         self.managedInternally: bool = kwargs.get("managedInternally", False)
         self.pattern: str | None = kwargs.get("pattern")
         self.patternType: str | None = kwargs.get("patternType")
+        self.computedField: str | None = kwargs.get("computedField")
 
     def getFetchOptions(self) -> PropertyAssignmentFetchOptions | None:
         return self.fetchOptions
@@ -12535,6 +12613,12 @@ class PropertyAssignment(IPermIdHolder, IPropertyTypeHolder, IRegistrationDateHo
 
     def setPatternType(self, value: str | None) -> None:
         self.patternType = value
+
+    def getComputedField(self) -> str | None:
+        return self.computedField
+
+    def setComputedField(self, value: str | None) -> None:
+        self.computedField = value
 
     def getEntityType(self) -> IEntityType | None:
         self._require_fetched("hasEntityType", "entityType")
@@ -12717,6 +12801,7 @@ class PropertyAssignmentCreation(ICreation, DtoBase):
         self.managedInternally: bool = kwargs.get("managedInternally", False)
         self.patternType: str | None = kwargs.get("patternType")
         self.pattern: str | None = kwargs.get("pattern")
+        self.computedField: str | None = kwargs.get("computedField")
 
     def getSection(self) -> str | None:
         return self.section
@@ -12789,6 +12874,12 @@ class PropertyAssignmentCreation(ICreation, DtoBase):
 
     def setPattern(self, value: str | None) -> None:
         self.pattern = value
+
+    def getComputedField(self) -> str | None:
+        return self.computedField
+
+    def setComputedField(self, value: str | None) -> None:
+        self.computedField = value
 
 
 class PropertyTypeCreation(ICreation, IObjectCreation, DtoBase):
@@ -14960,7 +15051,7 @@ class CreateSampleTypesOperation(CreateObjectsOperation[Any]):
     JSON_TYPE = "as.dto.sample.create.CreateSampleTypesOperation"
 
 
-class CreateSampleTypesOperationResult(CreateObjectsOperationResult[Any]):
+class CreateSampleTypesOperationResult(CreateEntityTypesOperationResult):
     """as.dto.sample.create.CreateSampleTypesOperationResult"""
 
     JSON_TYPE = "as.dto.sample.create.CreateSampleTypesOperationResult"
@@ -16321,7 +16412,7 @@ class UpdateSampleTypesOperation(UpdateObjectsOperation[Any]):
     JSON_TYPE = "as.dto.sample.update.UpdateSampleTypesOperation"
 
 
-class UpdateSampleTypesOperationResult(UpdateObjectsOperationResult[Any]):
+class UpdateSampleTypesOperationResult(UpdateEntityTypesOperationResult):
     """as.dto.sample.update.UpdateSampleTypesOperationResult"""
 
     JSON_TYPE = "as.dto.sample.update.UpdateSampleTypesOperationResult"
@@ -20834,6 +20925,8 @@ __all__ = [
     "CollectionFieldSearchCriteria",
     "Complete",
     "CompleteSearchCriteria",
+    "ComputedFieldEvaluationOptions",
+    "ComputedFieldEvaluationResult",
     "ConfirmDeletionsOperation",
     "ConfirmDeletionsOperationResult",
     "ContentCopy",
@@ -20853,6 +20946,7 @@ __all__ = [
     "CreateDataSetsOperationResult",
     "CreateDataStoresOperation",
     "CreateDataStoresOperationResult",
+    "CreateEntityTypesOperationResult",
     "CreateExperimentTypesOperation",
     "CreateExperimentTypesOperationResult",
     "CreateExperimentsOperation",
@@ -21694,6 +21788,7 @@ __all__ = [
     "UpdateDataSetTypesOperationResult",
     "UpdateDataSetsOperation",
     "UpdateDataSetsOperationResult",
+    "UpdateEntityTypesOperationResult",
     "UpdateExperimentTypesOperation",
     "UpdateExperimentTypesOperationResult",
     "UpdateExperimentsOperation",

@@ -85,6 +85,11 @@ public class BodyAnalyzer
             "^(?:this\\.)?(\\w+)\\.(\\w+)\\("
                     + "((?:\\w+(?:\\.\\w+\\(\\))?(?:\\s*,\\s*\\w+(?:\\.\\w+\\(\\))?)*)?)\\);$");
 
+    /** {@code return delegate.withCode();} — the result of a forwarded call is returned. */
+    private static final Pattern FIELD_CALL_RETURN = Pattern.compile(
+            "^return\\s+(?:this\\.)?((\\w+)\\.\\w+\\("
+                    + "(?:\\w+(?:\\.\\w+\\(\\))?(?:\\s*,\\s*\\w+(?:\\.\\w+\\(\\))?)*)?\\))\\s*;$");
+
     /** toString/debug machinery, deliberately not ported. */
     private static final Pattern TO_STRING_BUILDER = Pattern.compile(
             "^(?:FetchOptionsToStringBuilder|SearchCriteriaToStringBuilder|ObjectToString)\\b");
@@ -194,7 +199,8 @@ public class BodyAnalyzer
         String joined = String.join(" ", lines);
 
         if (name.equals("toString") || name.equals("hashCode") || name.equals("equals")
-                || name.equals("createBuilder") || name.equals("getFetchOptionsStringBuilder")
+                || name.equals("createBuilder") || name.equals("toObjectToString")
+                || name.equals("getFetchOptionsStringBuilder")
                 || TO_STRING_BUILDER.matcher(joined).find())
         {
             return MethodBody.of(MethodBody.Kind.SKIP);
@@ -309,6 +315,12 @@ public class BodyAnalyzer
             if (setter.matches())
             {
                 return new MethodBody(MethodBody.Kind.SETTER, setter.group(1), null, null, lines);
+            }
+            Matcher returned = FIELD_CALL_RETURN.matcher(lines.get(0));
+            if (returned.matches())
+            {
+                return new MethodBody(MethodBody.Kind.FIELD_CALL_RETURN, returned.group(2), null,
+                        returned.group(1), lines);
             }
             Matcher delegate = DELEGATION.matcher(lines.get(0));
             if (delegate.matches())

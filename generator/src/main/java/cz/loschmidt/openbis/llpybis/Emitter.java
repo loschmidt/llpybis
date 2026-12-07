@@ -401,7 +401,8 @@ public class Emitter
                 case SETTER -> emitNamedSetter(sb, m, name, body);
                 case GETTER -> emitNamedGetter(sb, m, name, body);
                 // withParameter/withOption forward to a map or list field.
-                case FIELD_CALL -> emitFieldCall(sb, m, name, body);
+                case FIELD_CALL -> emitFieldCall(sb, m, name, body, null);
+                case FIELD_CALL_RETURN -> emitFieldCall(sb, m, name, body, returnType);
                 case UNKNOWN -> emitUnimplemented(sb, name, body);
                 default -> { }
             }
@@ -447,10 +448,10 @@ public class Emitter
                 }
                 case HAS_CHECK -> emitHasCheck(sb, name, body);
                 case FIELD_UPDATE_SET -> emitFieldUpdateSet(sb, m, name, body);
-                case FIELD_CALL -> {
+                case FIELD_CALL, FIELD_CALL_RETURN -> {
                     if (!m.builders.containsKey(name) && !isAccessorOf(m, name))
                     {
-                        emitFieldCall(sb, m, name, body);
+                        emitFieldCall(sb, m, name, body, null);
                     }
                 }
                 case ADD_CRITERION_FLUENT -> {
@@ -849,9 +850,11 @@ public class Emitter
 
     /**
      * Calls forwarded to a field: {@code addParentAnnotation(k, v)} is
-     * {@code parentAnnotations.put(k, v)}. Fluent when the Java body ends in {@code return this}.
+     * {@code parentAnnotations.put(k, v)}. Fluent when the Java body ends in {@code return this};
+     * a FIELD_CALL_RETURN returns the call's result, typed by {@code returnType} when known.
      */
-    private void emitFieldCall(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    private void emitFieldCall(StringBuilder sb, TypeModel m, String name, MethodBody body,
+            String returnType)
     {
         if (!isPortableFieldCall(m, body))
         {
@@ -865,8 +868,10 @@ public class Emitter
         {
             sb.append(", ").append(Naming.attr(param)).append(": Any");
         }
-        sb.append(") -> ").append(fluent ? Naming.pythonClassName(m.javaName) : "None")
-          .append(":\n");
+        boolean returns = body.kind == MethodBody.Kind.FIELD_CALL_RETURN;
+        String hint = returns ? (returnType != null ? hint(returnType) : "Any")
+                : fluent ? Naming.pythonClassName(m.javaName) : "None";
+        sb.append(") -> ").append(hint).append(":\n");
         for (String call : body.target.split(";"))
         {
             java.util.regex.Matcher parsed = FIELD_CALL_EMIT.matcher(call);
@@ -877,7 +882,8 @@ public class Emitter
             // Java initialises the field at construction; here it is created on demand, so a
             // call on a fresh object does not hit None.
             String field = parsed.group(1);
-            sb.append("        self._with_field(").append(q(inheritedAttr(m, field))).append(", ")
+            sb.append(returns ? "        return " : "        ").append("self._with_field(")
+              .append(q(inheritedAttr(m, field))).append(", ")
               .append(Naming.pythonClassName(stripGenerics(declaredFieldType(m, field)))).append(")")
               .append(".").append(parsed.group(2)).append("(");
             String args = parsed.group(3).strip();

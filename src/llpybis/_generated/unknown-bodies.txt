@@ -70,7 +70,6 @@ ListUpdateValue#hasActions
 LongDateFormat#getFormat
 NormalDateFormat#getFormat
 PersonFetchOptions#hasWebAppSettings
-PluginEvaluationOptions#toObjectToString
 ProcessingServiceExecutionOptions#withDataSets
 QueryExecutionOptions#withParameter
 ReportingServiceExecutionOptions#withDataSets

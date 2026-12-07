@@ -47,6 +47,12 @@ public class MethodBody
          * The calls are held in {@link #target}, separated by {@code ;}.
          */
         FIELD_CALL,
+        /**
+         * {@code return field.method(args);} — a call forwarded to a field whose result is
+         * returned, e.g. {@code return delegate.withCode();}. The call is held in
+         * {@link #target} as {@code field.method(args)}.
+         */
+        FIELD_CALL_RETURN,
         /** {@code return field = fetchOptions;} — assigns sub-options and returns them. */
         ASSIGN_AND_RETURN,
         /** A single call to another method of the same object, or to super. */
