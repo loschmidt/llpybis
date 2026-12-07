@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, TypeVar, cast, Literal
+from typing import Any, Literal, TypeGuard, TypeVar, cast
 
 from .errors import NotFetchedException
 
@@ -33,7 +33,7 @@ def is_perm_id(text: Any) -> bool:
 _CODE = re.compile(r"\w+", re.ASCII)
 
 
-def is_code(text: Any) -> bool:
+def is_code(text: Any) -> TypeGuard[str]:
     """Whether ``text`` is a bare entity code (not an identifier or a permId)."""
     return isinstance(text, str) and _CODE.fullmatch(text) is not None
 

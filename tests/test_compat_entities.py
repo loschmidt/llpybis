@@ -437,6 +437,23 @@ def test_unresolvable_project_code_names_the_matches(projects):
     assert client.v3.calls == []
 
 
+def test_experiment_code_without_project_is_looked_up():
+    client = LookupClient(experiments=["/SP/PROJ/EXP"])
+    Sample(client, type_=sample_type(), experiment="EXP").save()
+    experiment_id = created(client)["experimentId"]
+    assert experiment_id["@type"] == "as.dto.experiment.id.ExperimentPermId"
+    assert experiment_id["permId"] == "20240101000000000-1"
+
+
+@pytest.mark.parametrize("experiments", [[], ["/SP/A/EXP", "/SP/B/EXP"]])
+def test_unresolvable_experiment_code_names_the_matches(experiments):
+    client = LookupClient(experiments=experiments)
+    s = Sample(client, type_=sample_type(), experiment="EXP")
+    with pytest.raises(LLPybisError, match="give the project too"):
+        s.save()
+    assert client.v3.calls == []
+
+
 def test_identifiers_and_perm_ids_pass_through():
     client = LookupClient()
     Sample(client, type_=sample_type(), project="20240101000000000-7").save()
@@ -451,12 +468,6 @@ def test_bare_project_code_becomes_an_identifier_within_the_space():
     assert wire["projectId"]["identifier"] == "/SP/PR"
 
 
-def test_bare_project_code_without_a_space_is_rejected():
-    client = FakeClient()
-    with pytest.raises(LLPybisError):
-        Sample(client, type_=sample_type(), code="S1", project="PR").save()
-
-
 def test_generated_project_perm_id_is_not_taken_for_a_code():
     client = FakeClient()
     Sample(client, type_=sample_type(), code="S1", project="20240101120000123-45").save()
@@ -469,12 +480,6 @@ def test_bare_experiment_code_is_qualified_by_space_and_project():
     Sample(client, type_=sample_type(), code="S1", space="SP", project="PR", experiment="EX").save()
     wire = serialize(client.v3.calls[0][1][0])
     assert wire["experimentId"]["identifier"] == "/SP/PR/EX"
-
-
-def test_bare_experiment_code_without_a_project_is_rejected():
-    client = FakeClient()
-    with pytest.raises(LLPybisError):
-        Sample(client, type_=sample_type(), code="S1", space="SP", experiment="EX").save()
 
 
 def test_bare_container_code_is_refused():
@@ -482,26 +487,6 @@ def test_bare_container_code_is_refused():
     s = Sample(client, type_=sample_type(), code="S1", space="SP", project="PR", container="BOX")
     with pytest.raises(LLPybisError):
         s.save()
-
-
-def test_generated_project_perm_id_is_not_taken_for_a_code():
-    client = FakeClient()
-    Sample(client, type_=sample_type(), code="S1", project="20240101120000123-45").save()
-    wire = serialize(client.v3.calls[0][1][0])
-    assert wire["projectId"]["permId"] == "20240101120000123-45"
-
-
-def test_bare_experiment_code_is_qualified_by_space_and_project():
-    client = FakeClient()
-    Sample(client, type_=sample_type(), code="S1", space="SP", project="PR", experiment="EX").save()
-    wire = serialize(client.v3.calls[0][1][0])
-    assert wire["experimentId"]["identifier"] == "/SP/PR/EX"
-
-
-def test_bare_experiment_code_without_a_project_is_rejected():
-    client = FakeClient()
-    with pytest.raises(LLPybisError):
-        Sample(client, type_=sample_type(), code="S1", space="SP", experiment="EX").save()
 
 
 def test_a_bare_code_is_refused_for_parents():

@@ -96,7 +96,7 @@ class _Entity(OpenBisObject):
         type_code = text_of(attrs.get("type"))
         if type_code and hasattr(creation, "setTypeId"):
             creation.setTypeId(dto.EntityTypePermId(permId=type_code))
-        assign(creation, self._qualified_attrs())
+        assign(creation, self._written_attrs())
         properties = self.p.all_nonempty()
         if properties:
             creation.setProperties(properties)
@@ -106,43 +106,34 @@ class _Entity(OpenBisObject):
         return creation
 
     def _written_attrs(self) -> dict[str, Any]:
-        """Attributes the caller set, minus those sent their own way (``metaData``, ``type``)."""
+        """Attributes the caller set, minus those sent their own way (``metaData``, ``type``).
+
+        Users know codes, not permIds: a bare project code is qualified with the space
+        (``project="P"``, ``space="S"`` is ``/S/P``) and a bare experiment code with the project
+        (``/S/P/E``). A code whose parent is unknown is looked up on the server and must match
+        exactly one entity.
+        """
         fields = self.__dict__
-        written = {
+        attrs = {
             name: fields.get(name)
             for name in sorted(self._changed_attrs())
             if name not in ("metaData", "type")
         }
-        space = text_of(written.get("space"))
-        project = text_of(written.get("project"))
-        if is_code(project):
-            written["project"] = project = _qualified(project, "project", space)
-        experiment = text_of(written.get("experiment"))
-        if is_code(experiment):
-            written["experiment"] = _qualified(experiment, "experiment", project)
-        return written
-
-    def _qualified_attrs(self) -> dict[str, Any]:
-        """``_written_attrs`` with a bare project/experiment code turned into an id.
-
-        Users know codes, not permIds: ``project="P"`` with ``space="S"`` means ``/S/P``, and
-        ``experiment="E"`` in that project ``/S/P/E``. A code whose parent is unknown is looked
-        up on the server and must match exactly one entity.
-        """
-        attrs = self._written_attrs()
-        fields = self.a.all()
-        space = text_of(attrs.get("space") or fields.get("space"))
-        if _is_bare_code(attrs.get("project")):
+        current = self.a.all()
+        space = text_of(attrs.get("space") or current.get("space"))
+        project_code = attrs.get("project")
+        if is_code(project_code):
             parent = f"/{space}" if space else None
-            attrs["project"] = self._resolve_code("project", attrs["project"], parent)
-        if _is_bare_code(attrs.get("experiment")):
-            project = attrs.get("project") or fields.get("project")
+            attrs["project"] = self._resolve_code("project", project_code, parent)
+        experiment_code = attrs.get("experiment")
+        if is_code(experiment_code):
+            project = attrs.get("project") or current.get("project")
             if isinstance(project, DtoBase):
                 # a ProjectIdentifier, or a Project entity carrying one
                 project = text_of(project.__dict__.get("identifier"))
             if not isinstance(project, str) or not project.startswith("/"):
                 project = None
-            attrs["experiment"] = self._resolve_code("experiment", attrs["experiment"], project)
+            attrs["experiment"] = self._resolve_code("experiment", experiment_code, project)
         return attrs
 
     def _resolve_code(self, entity: str, code: str, parent: str | None) -> Any:
@@ -157,9 +148,9 @@ class _Entity(OpenBisObject):
         if len(found) != 1:
             matches = ", ".join(str(item.identifier) for item in found) or "nothing"
             raise LLPybisError(
-                f"{cls} code «{code}» matches {matches}; give the space too, "
-                f"or the full /SPACE/PROJECT{'/EXPERIMENT' if entity == 'experiment' else ''} "
-                f"identifier"
+                f"{cls} code «{code}» matches {matches}; give the "
+                f"{'space' if entity == 'project' else 'project'} too, or the full "
+                f"/SPACE/PROJECT{'/EXPERIMENT' if entity == 'experiment' else ''} identifier"
             )
         return getattr(dto, f"{cls}PermId")(permId=text_of(found[0].permId))
 
@@ -186,7 +177,7 @@ class _Entity(OpenBisObject):
         changed = self.p.changed()
         if changed:
             update.setProperties(changed)
-        assign(update, self._qualified_attrs(), skip_none=False)
+        assign(update, self._written_attrs(), skip_none=False)
 
         attrs = self.a.all()
         if attrs.get("metaData"):
@@ -916,8 +907,9 @@ class DataSet(_Entity, dto.DataSet):
     def _relation(self, field: str) -> Any:
         return super()._relation("containers" if field == "container" else field)
 
-    def _set_update_id(self, update: Any) -> None:
-        update.setDataSetId(dto.DataSetPermId(permId=text_of(self.permId)))
+    def _set_update_id(self, update: Any, perm_id: Any = None) -> None:
+        perm_id = self.permId if perm_id is None else perm_id
+        update.setDataSetId(dto.DataSetPermId(permId=text_of(perm_id)))
 
     def save(self) -> "DataSet":
         """Create or update, as pybis does.
@@ -1359,23 +1351,6 @@ class DataSet(_Entity, dto.DataSet):
         }
 
 
-def _qualified(code: str, level: str, scope: Any) -> str:
-    """The identifier of a bare project or experiment ``code``.
-
-    ``scope`` is the enclosing space code (project) or project identifier (experiment).
-    """
-    if not isinstance(scope, str) or not scope:
-        raise LLPybisError(
-            f"{level.capitalize()} «{code}» is a bare code: give «"
-            f"{'space' if level == 'project' else 'project'}», or the full identifier"
-        )
-    if level == "project":
-        return f"/{scope}/{code}"
-    if not scope.startswith("/"):
-        raise LLPybisError(f"Experiment «{code}» needs a /SPACE/PROJECT identifier for «project»")
-    return f"{scope}/{code}"
-
-
 def _identifier_dto(entity: str, text: str) -> Any:
     mapping = {
         "sample": "SampleIdentifier",
@@ -1386,14 +1361,6 @@ def _identifier_dto(entity: str, text: str) -> Any:
     if cls:
         check_identifier(entity, text)
     return getattr(dto, cls)(identifier=text) if cls else text
-
-
-def _is_bare_code(value: Any) -> bool:
-    """A string that is neither a ``/...`` identifier nor a permId - just a code."""
-    return (
-        isinstance(value, str) and bool(value) and not value.startswith("/")
-        and not search._PERM_ID.match(value)
-    )
 
 
 def _single(found: Things[Any], only_data: bool, entity: str, wanted: Any) -> Any:
