@@ -3,6 +3,16 @@
 An openBIS V3 Python client whose core is **generated from the openBIS Java DTOs**, with a
 pybis-compatible layer on top so existing code keeps working as a drop-in.
 
+Two behaviours differ from pybis:
+
+- **`new_transaction()` is atomic and uses OpenBIS 2CP transactions.** Originally pybis batched one 
+  request per entity type with no atomicity across types; 
+    - here the same `add()`/`commit()` API runs inside a real two-phase commit, so a
+      failure rolls the whole set back instead of leaving part of it applied.
+- **Property codes are case-insensitive.** pybis accepts `p["DISPLAY_NAME"] = x` and then returns
+  `None` for `p["DISPLAY_NAME"]`; both spellings work here.
+
+
 ```python
 o = Openbis(url); o.login(user, pw)
 
@@ -14,12 +24,11 @@ res = o.v3.searchSamples(c, fo)          # generated API, mirrors the Java clien
 res.getObjects()[0].getRegistrator()
 ```
 
-## Not implemented yet
-
 Every public method of pybis's `Openbis`, entity, type, `Things` and AFS classes exists here, as
 of the commit named under [Attribution](#attribution); `tests/test_compat_pybis_surface.py` fails
 if one goes missing. Outside that:
 
+## Not implemented yet
 - **Not ported:** ELN spreadsheets (`Spreadsheet`; `new_spreadsheet` raises), imaging
   (`pybis/imaging.py`, `ImagingControl`), the RO-Crate client (`pybis/ro_crate`), and the
   `pybis.search` predicates (`Cmp`, `All`, `Any`, `Not`, `IsSet`).
@@ -30,30 +39,6 @@ if one goes missing. Outside that:
 
 `Experiment.del_samples` and `move_property_to_top`/`move_property_after` raise too: pybis
 declares them but never implemented them.
-
-## Why not patch pybis
-
-openBIS serializes a repeated object once, tagging it `"@id": N`; every later occurrence is the
-bare integer `N`. Reversing that safely needs **type information** — an integer is a
-back-reference only where the field's declared Java type is a DTO.
-
-pybis instead guesses from a hardcoded field-name allowlist (`pybis/utils.py:59-90`), which fails
-two ways: a field not on the list keeps a raw integer, and on a cache miss
-`graph[key] = found.get(value)` overwrites the reference with `None`. Both are reproduced in
-`tests/test_serialization.py`, which passes here and fails against upstream pybis.
-
-The naive fix — dereference every integer — is worse: it corrupts genuine numbers such as a
-`Date` or a user property value. That is *why* the allowlist exists. The rule needs no list at all:
-
-> dereference an integer iff the field's declared type is an openBIS DTO
-
-`dict[str, Any]` (user property values) is excluded automatically, and so are enums: an enum is a
-`@JsonObject` in Java but travels as a bare string and is never an `@id` target.
-
-The type information is **derived from the generated classes' own annotations** (`typeinfo.py`),
-not from a parallel table — every field has a getter annotated with its real type, so `dto.py` is
-the single source of truth. Derivation is cached per class and costs ~20 ms if every type is
-touched, usually far less.
 
 ## The V3 namespace
 
@@ -117,10 +102,7 @@ tests/
 
 ## Behaviour is ported, not guessed
 
-Reflection gives signatures but not behaviour. Inferring behaviour from a method's *name* is what
-produced a run of wrong emissions — an operator method treated as a criterion factory, a property
-builder that dropped the code it applies to, a missing `fieldType`. So `BodyAnalyzer` reads the
-Java bodies and classifies what each method actually does, and the emitter emits from that.
+`BodyAnalyzer` reads the Java bodies and classifies what each method actually does, and the emitter emits from that.
 
 Of the 3541 public methods with bodies, 79% are a bare return or assign; the rest are a handful of
 shapes (lazy init, guarded getter, has-check, `that*`→value, `with*`→criterion, multi-field setter,
@@ -133,21 +115,20 @@ stubs that raise `NotImplementedError` naming the Java source, so a missing port
 dropping off the list just rewrites it; a **new** one fails the build and is named, so an openBIS
 upgrade that introduces an unfamiliar shape cannot pass unnoticed — and the diff shows what changed.
 
-988 DTOs, 157 AS + 8 DSS facade methods.
-
 ## Regenerating
 
 Only needed when openBIS itself is upgraded. The generated files are committed so day-to-day work
 and CI need no JVM.
 
+The `settings.gradle` expect the OpenBIS source code repo to exist at `../openbis` relative to this repository.
+
 ```bash
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew :llpybis:generate
 ```
 
-Gradle 8.14 cannot read Java 25 class files, and the machine default is 25 — hence the explicit
-`JAVA_HOME`. Output is byte-stable: regenerating twice must leave an empty `git diff`.
+Output is byte-stable: regenerating twice must leave an empty `git diff`.
 
-Two constraints are worth knowing before touching the generator:
+Two important constraints:
 
 - The published API jar is compiled **without `-parameters`**, so reflecting on it yields
   `arg0`, `arg1`, …. The build recompiles the two API interfaces from the linked sources with
@@ -187,14 +168,6 @@ The session token can be cached, as in pybis: `login(save_token=True)` writes
 `~/.pybis/<hostname>.token` at mode `0600`, `Openbis()` adopts it on construction, and `logout()`
 removes it. `save_token_on_behalf` is not ported — it parses a username out of the token, resolves
 it with `pwd.getpwnam` and `chown`s the file, which is JupyterHub-specific privileged behaviour.
-
-Two behaviours differ from pybis on purpose:
-
-- **`new_transaction()` is atomic.** pybis batches one request per entity type with no atomicity
-  across types; here the same `add()`/`commit()` API runs inside a real two-phase commit, so a
-  failure rolls the whole set back instead of leaving part of it applied.
-- **Property codes are case-insensitive.** pybis accepts `p["DISPLAY_NAME"] = x` and then returns
-  `None` for `p["DISPLAY_NAME"]`; both spellings work here.
 
 ## Files: the AFS client
 
