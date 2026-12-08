@@ -209,7 +209,10 @@ class AfsClient:
                     raise LLPybisError(f"AFS {method} failed: {exc}") from exc
                 last_error = exc
                 continue
-            self._chunks_encoding = encoding
+            # Only a call that carried chunks says anything about the encoding; remembering
+            # the verdict of a list/create/delete would pin base64 on servers that refuse it.
+            if "chunks" in arguments:
+                self._chunks_encoding = encoding
             if result == "none":
                 return None
             if result == "bytes":

@@ -239,6 +239,32 @@ def test_chunks_fall_back_to_a_byte_list_on_servers_before_bis_2036():
     assert decode_chunks(bytes(transaction.calls[1][2][0]))[0]["data"] == b"xy"
 
 
+def test_a_call_without_chunks_does_not_settle_the_encoding():
+    """A list/create before the first write succeeds whatever the encoding, so it must not
+    pin base64 — on an older server every later write would then be refused outright."""
+    from llpybis.errors import ServerError
+
+    class OldServer(FakeTransaction):
+        def execute_operation(self, participant, method, params, as_objects=True):
+            self.calls.append((participant, method, params, as_objects))
+            if method == "write" and isinstance(params[0], str):
+                raise ServerError(
+                    "executeOperation failed: Illegal type for operationArgument of encoded "
+                    "chunks: class java.lang.String"
+                )
+            return None
+
+    transaction = OldServer()
+    afs = client(key="isk", transaction=transaction)
+    afs._session = _NoHttp()
+    afs.create("O", "/dir", is_directory=True)
+    afs.write("O", "/a", b"xy")
+
+    writes = [type(c[2][0]).__name__ for c in transaction.calls if c[1] == "write"]
+    assert writes == ["str", "list"]
+    assert afs._chunks_encoding == afs._CHUNKS_AS_BYTE_LIST
+
+
 def test_transactional_writes_fit_a_1mb_proxy_body_and_do_not_overlap():
     """Inside a transaction every request must fit nginx's default 1 MB body limit.
 
