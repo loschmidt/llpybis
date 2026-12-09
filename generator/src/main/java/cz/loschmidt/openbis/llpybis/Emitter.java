@@ -37,6 +37,84 @@ public class Emitter
         return stubbed;
     }
 
+    private static final java.util.regex.Pattern DEF =
+            java.util.regex.Pattern.compile("\\n    def (\\w+)\\(");
+
+    /** Java class name -> Python method names its emitted class body defines. */
+    private final Map<String, java.util.Set<String>> defined = new java.util.HashMap<>();
+
+    /**
+     * {@code Class#method} for every Java method with a body that ended up neither emitted on the
+     * class or a base, nor deliberately skipped, nor stubbed. Run after {@link #emitDtos()}.
+     */
+    public java.util.SortedSet<String> missingMethods()
+    {
+        java.util.SortedSet<String> missing = new java.util.TreeSet<>();
+        for (TypeModel m : types.values())
+        {
+            if (!m.enumConstants.isEmpty())
+            {
+                continue;
+            }
+            java.util.Set<String> available = availableNames(m);
+            for (Map.Entry<String, MethodBody> e : bodiesFor(m).entrySet())
+            {
+                if (e.getValue().kind == MethodBody.Kind.SKIP)
+                {
+                    continue;
+                }
+                if (!available.contains(Naming.attr(e.getKey())))
+                {
+                    missing.add(m.pythonName + "#" + e.getKey() + "  " + e.getValue().kind);
+                }
+            }
+        }
+        return missing;
+    }
+
+    /** Emitted delegations whose target method exists on neither the class nor a base. */
+    public java.util.SortedSet<String> danglingDelegations()
+    {
+        java.util.SortedSet<String> out = new java.util.TreeSet<>();
+        for (String d : delegations)
+        {
+            String[] parts = d.split("#");
+            if (!availableNames(types.get(parts[0])).contains(Naming.attr(parts[1])))
+            {
+                out.add(d);
+            }
+        }
+        return out;
+    }
+
+    /** Method names a class defines itself or inherits from an emitted base or interface. */
+    private java.util.Set<String> availableNames(TypeModel m)
+    {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        java.util.Set<String> javaNames = new java.util.HashSet<>();
+        for (TypeModel c = m; c != null;
+                c = c.superJavaName == null ? null : types.get(c.superJavaName))
+        {
+            javaNames.add(c.javaName);
+            collectInterfaces(c, javaNames);
+        }
+        for (String javaName : javaNames)
+        {
+            out.addAll(defined.getOrDefault(javaName, java.util.Set.of()));
+            TypeModel c = types.get(javaName);
+            if (c != null)
+            {
+                HandPorted ported = handPorted.get(c.pythonName);
+                if (ported != null)
+                {
+                    out.addAll(ported.methods());
+                }
+            }
+        }
+        out.addAll(HAND_WRITTEN);
+        return out;
+    }
+
     public Emitter(Path out, Map<String, TypeModel> types, BodyAnalyzer analyzer)
     {
         this.out = out;
@@ -142,6 +220,7 @@ public class Emitter
     /** One module per DTO is unwieldy for ~1000 classes; emit a single module with stable ordering. */
     public void emitDtos() throws IOException
     {
+        loadHandPorted();
         List<TypeModel> ordered = topologicallyOrdered();
 
         StringBuilder sb = new StringBuilder(HEADER);
@@ -149,7 +228,13 @@ public class Emitter
         sb.append("from datetime import datetime  # noqa: F401\n");
         sb.append("from enum import Enum\n");
         sb.append("from typing import Any, Generic, TypeVar  # noqa: F401\n\n");
-        sb.append("from ..dto_base import DtoBase\n\n");
+        sb.append("from ..dto_base import DtoBase\n");
+        for (HandPorted ported : handPorted.values())
+        {
+            sb.append("from ..").append(PORTS_MODULE.replace(".py", "")).append(" import ")
+              .append(ported.mixin()).append("\n");
+        }
+        sb.append("\n");
 
         int maxParams = 0;
         for (TypeModel m : ordered)
@@ -172,7 +257,25 @@ public class Emitter
                 emitEnum(sb, m);
             } else
             {
+                int start = sb.length();
+                current = m;
                 emitClass(sb, m);
+                current = null;
+                java.util.Set<String> defs = new java.util.HashSet<>();
+                java.util.regex.Matcher def = DEF.matcher(sb.substring(start));
+                while (def.find())
+                {
+                    defs.add(def.group(1));
+                }
+                defined.put(m.javaName, defs);
+                HandPorted ported = handPorted.get(m.pythonName);
+                if (ported != null && !java.util.Collections.disjoint(defs, ported.methods()))
+                {
+                    java.util.Set<String> clash = new java.util.TreeSet<>(defs);
+                    clash.retainAll(ported.methods());
+                    throw new IllegalStateException(m.pythonName + " emits " + clash
+                            + ", which would shadow the hand port in " + PORTS_MODULE);
+                }
             }
         }
 
@@ -269,6 +372,12 @@ public class Emitter
             }
         }
         base = bases + base;
+        // The hand port comes first so its methods win over anything a base emits.
+        HandPorted ported = handPorted.get(m.pythonName);
+        if (ported != null)
+        {
+            base = ported.mixin() + ", " + base;
+        }
         // A Java generic (SearchResult<OBJECT>) must declare its parameters, or every
         // SearchResult[Sample] hint is an error. The parameters are unconstrained here: the
         // element type is carried by the wire @type, not by the annotation.
@@ -382,6 +491,12 @@ public class Emitter
         {
             String name = entry.getKey();
             String returnType = entry.getValue();
+            MethodBody own = ownBody(m, name);
+            if (own != null && own.kind == MethodBody.Kind.UNKNOWN)
+            {
+                // Stubbed by the pass below; a base's portable body must not stand in for it.
+                continue;
+            }
             MethodBody body = bodyOf(m, name);
             if (body == null)
             {
@@ -403,7 +518,8 @@ public class Emitter
                 // withParameter/withOption forward to a map or list field.
                 case FIELD_CALL -> emitFieldCall(sb, m, name, body, null);
                 case FIELD_CALL_RETURN -> emitFieldCall(sb, m, name, body, returnType);
-                case UNKNOWN -> emitUnimplemented(sb, name, body);
+                case DELEGATION -> emitDelegation(sb, m, name, body);
+                case LAZY_COLLECTION_CALL -> emitLazyCollectionCall(sb, m, name, body);
                 default -> { }
             }
         }
@@ -460,8 +576,27 @@ public class Emitter
                         emitAddCriterionFluent(sb, m, name, body);
                     }
                 }
-                case UNKNOWN -> {
+                case DELEGATION -> {
                     if (!m.builders.containsKey(name) && !isAccessorOf(m, name))
+                    {
+                        emitDelegation(sb, m, name, body);
+                    }
+                }
+                case LAZY_COLLECTION_CALL -> {
+                    if (!m.builders.containsKey(name) && !isAccessorOf(m, name))
+                    {
+                        emitLazyCollectionCall(sb, m, name, body);
+                    }
+                }
+                // sortBy() lazily creates the sort options but is not a with*/that* builder.
+                case LAZY_INIT -> {
+                    if (!m.builders.containsKey(name))
+                    {
+                        emitLazyInit(sb, m, name, body.constructedType, body);
+                    }
+                }
+                case UNKNOWN -> {
+                    if (!isAccessorOf(m, name))
                     {
                         emitUnimplemented(sb, name, body);
                     }
@@ -602,30 +737,194 @@ public class Emitter
     private void emitMultiSetter(StringBuilder sb, TypeModel m, String name, MethodBody body)
     {
         String[] assigns = body.target.split(",");
-        boolean takesValue = false;
-        for (String assign : assigns)
-        {
-            String rhs = assign.split("=", 2)[1];
-            if (!rhs.equals("true") && !rhs.equals("false") && !rhs.equals("null"))
-            {
-                takesValue = true;
-            }
-        }
-        sb.append("\n    def ").append(name).append("(self");
-        if (takesValue)
-        {
-            sb.append(", value: Any");
-        }
-        sb.append(") -> None:\n");
+        java.util.Map<String, String> values = new java.util.LinkedHashMap<>();
         for (String assign : assigns)
         {
             String[] parts = assign.split("=", 2);
-            String rhs = parts[1].equals("true") ? "True"
-                    : parts[1].equals("false") ? "False"
-                    : parts[1].equals("null") ? "None" : "value";
-            sb.append("        self.").append(attrFor(m, parts[0])).append(" = ").append(rhs)
+            String rhs = parts[1];
+            String value = switch (rhs)
+            {
+                case "true" -> "True";
+                case "false" -> "False";
+                case "null" -> "None";
+                default -> rhs.startsWith("new:") ? resolveClass(rhs.substring(4), rhs.substring(4)) + "()"
+                        : Naming.attr(rhs);
+            };
+            if (rhs.startsWith("new:") && !emittedNames.contains(value.substring(0, value.length() - 2)))
+            {
+                emitUnimplemented(sb, name, body);
+                return;
+            }
+            values.put(inheritedAttr(m, parts[0]), value);
+        }
+        sb.append("\n    def ").append(Naming.attr(name)).append("(self");
+        for (String param : body.paramNames)
+        {
+            sb.append(", ").append(Naming.attr(param)).append(": Any");
+        }
+        sb.append(") -> ").append(body.fluent ? selfHint(m) : "None").append(":\n");
+        for (Map.Entry<String, String> v : values.entrySet())
+        {
+            sb.append("        self.").append(v.getKey()).append(" = ").append(v.getValue())
               .append("\n");
         }
+        if (body.fluent)
+        {
+            sb.append("        return self\n");
+        }
+    }
+
+    /** The class's own name as a quoted return hint, generic parameters filled with Any. */
+    private String selfHint(TypeModel m)
+    {
+        StringBuilder h = new StringBuilder(m.pythonName);
+        if (m.typeParameterCount > 0)
+        {
+            h.append("[");
+            for (int i = 0; i < m.typeParameterCount; i++)
+            {
+                h.append(i == 0 ? "" : ", ").append("Any");
+            }
+            h.append("]");
+        }
+        return "\"" + h + "\"";
+    }
+
+    /**
+     * A Java collection created on first use and added to: {@code addParentAnnotation(k, v)} is
+     * {@code parentAnnotations.put(k, v)}. Java sets and lists are both lists here, so a set's
+     * {@code add} skips a value already present.
+     */
+    private void emitLazyCollectionCall(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    {
+        String attr = inheritedAttr(m, body.field);
+        boolean map = body.target.equals("put");
+        boolean set = body.constructedType.endsWith("Set");
+        if (!hasField(m, body.field) || body.args.size() != (map ? 2 : 1))
+        {
+            emitUnimplemented(sb, name, body);
+            return;
+        }
+        List<String> args = new ArrayList<>();
+        for (String a : body.args)
+        {
+            args.add(Naming.attr(a));
+        }
+        sb.append("\n    def ").append(Naming.attr(name)).append("(self");
+        for (String param : body.paramNames)
+        {
+            sb.append(", ").append(Naming.attr(param)).append(": Any");
+        }
+        sb.append(") -> ").append(body.fluent ? selfHint(m) : "None").append(":\n");
+        sb.append("        if self.").append(attr).append(" is None:\n");
+        sb.append("            self.").append(attr).append(" = ").append(map ? "{}" : "[]").append("\n");
+        if (map)
+        {
+            sb.append("        self.").append(attr).append("[").append(args.get(0)).append("] = ")
+              .append(args.get(1)).append("\n");
+        } else if (set)
+        {
+            sb.append("        if ").append(args.get(0)).append(" not in self.").append(attr)
+              .append(":\n");
+            sb.append("            self.").append(attr).append(".append(").append(args.get(0))
+              .append(")\n");
+        } else
+        {
+            sb.append("        self.").append(attr).append(".append(").append(args.get(0))
+              .append(")\n");
+        }
+        if (body.fluent)
+        {
+            sb.append("        return self\n");
+        }
+    }
+
+    /** {@code Class#delegate} pairs emitted as calls, checked once every class is emitted. */
+    private final java.util.SortedSet<String> delegations = new java.util.TreeSet<>();
+
+    /**
+     * A call to another method of the object: {@code getObjectId()} is {@code getSampleId()},
+     * {@code code()} is {@code getOrCreateSorting(CODE)}. A super call to the same method with
+     * the same arguments is emitted as nothing, so the base implementation is inherited.
+     */
+    private void emitDelegation(StringBuilder sb, TypeModel m, String name, MethodBody body)
+    {
+        boolean isSuper = body.target.startsWith("super.");
+        String target = isSuper ? body.target.substring("super.".length()) : body.target;
+        if (isSuper && target.equals(name) && body.args != null && body.args.equals(body.paramNames))
+        {
+            return;
+        }
+        List<String> rendered = new ArrayList<>();
+        for (String arg : body.args == null ? List.<String>of() : body.args)
+        {
+            String r = delegationArgument(m, body, arg);
+            if (r == null)
+            {
+                emitUnimplemented(sb, name, body);
+                return;
+            }
+            rendered.add(r);
+        }
+        if (body.args == null)
+        {
+            emitUnimplemented(sb, name, body);
+            return;
+        }
+        delegations.add(m.javaName + "#" + target);
+        sb.append("\n    def ").append(Naming.attr(name)).append("(self");
+        for (String param : body.paramNames)
+        {
+            sb.append(", ").append(Naming.attr(param)).append(": Any");
+        }
+        sb.append(") -> ").append(body.returns ? "Any" : "None").append(":\n");
+        sb.append("        ").append(body.returns ? "return " : "")
+          .append(isSuper ? "super()." : "self.").append(Naming.attr(target)).append("(")
+          .append(String.join(", ", rendered)).append(")\n");
+    }
+
+    private static final java.util.regex.Pattern NUMBER =
+            java.util.regex.Pattern.compile("^-?\\d+(?:\\.\\d+)?$");
+
+    /** A delegation argument as Python, or null if it is not a parameter, literal or constant. */
+    private String delegationArgument(TypeModel m, MethodBody body, String arg)
+    {
+        String[] concat = arg.split("\\s*\\+\\s*");
+        if (concat.length > 1)
+        {
+            List<String> parts = new ArrayList<>();
+            for (String part : concat)
+            {
+                String r = delegationArgument(m, body, part);
+                if (r == null)
+                {
+                    return null;
+                }
+                parts.add(r);
+            }
+            return String.join(" + ", parts);
+        }
+        if (body.paramNames.contains(arg))
+        {
+            return Naming.attr(arg);
+        }
+        switch (arg)
+        {
+            case "true":
+                return "True";
+            case "false":
+                return "False";
+            case "null":
+                return "None";
+            default:
+                break;
+        }
+        if (NUMBER.matcher(arg).matches() || arg.matches("^\"[^\"\\\\]*\"$"))
+        {
+            return arg;
+        }
+        String constant = m.stringConstants.get(arg);
+        return constant != null ? q(constant) : null;
     }
 
     /** A body that returns a fixed value: {@code NoSampleSearchCriteria.isNegated()} is false. */
@@ -974,16 +1273,73 @@ public class Emitter
      *
      * <p>Leaving it out turns a missing port into an {@code AttributeError} at some later call
      * site; this way the signature is real and the failure names the Java source to port from.
-     * These are genuinely bespoke methods (typed property accessors, spreadsheet cells) that the
-     * compat layer implements by hand.
+     * Bodies worth having are ported by hand in {@code dto_ports.py} instead, and not stubbed.
      */
     /** Methods DtoBase implements by hand; a stub must not shadow them. */
     private static final java.util.Set<String> HAND_WRITTEN = java.util.Set.of(
             "set", "add", "remove", "put");
 
+    /** A hand-ported mixin from {@code dto_ports.py}: class {@code <Dto>Ports}. */
+    private record HandPorted(String mixin, java.util.Set<String> methods) { }
+
+    private static final String PORTS_MODULE = "dto_ports.py";
+
+    private static final java.util.regex.Pattern PORTS_CLASS =
+            java.util.regex.Pattern.compile("(?m)^class (\\w+)Ports\\b");
+
+    /** Generated class name -> the mixin that ports its non-generic bodies by hand. */
+    private final Map<String, HandPorted> handPorted = new TreeMap<>();
+
+    /** The class currently being emitted, so a stub can defer to its hand-ported mixin. */
+    private TypeModel current;
+
+    private void loadHandPorted() throws IOException
+    {
+        Path ports = out.getParent().resolve(PORTS_MODULE);
+        if (!Files.exists(ports))
+        {
+            return;
+        }
+        String src = Files.readString(ports, StandardCharsets.UTF_8);
+        java.util.regex.Matcher cls = PORTS_CLASS.matcher(src);
+        List<int[]> spans = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        while (cls.find())
+        {
+            if (!spans.isEmpty())
+            {
+                spans.get(spans.size() - 1)[1] = cls.start();
+            }
+            spans.add(new int[] {cls.end(), src.length()});
+            names.add(cls.group(1));
+        }
+        for (int i = 0; i < names.size(); i++)
+        {
+            java.util.Set<String> methods = new java.util.TreeSet<>();
+            java.util.regex.Matcher def =
+                    DEF.matcher(src.substring(spans.get(i)[0], spans.get(i)[1]));
+            while (def.find())
+            {
+                methods.add(def.group(1));
+            }
+            if (!emittedNames.contains(names.get(i)))
+            {
+                throw new IllegalStateException(PORTS_MODULE + " ports " + names.get(i)
+                        + ", which is not a generated class");
+            }
+            handPorted.put(names.get(i), new HandPorted(names.get(i) + "Ports", methods));
+        }
+    }
+
+    private boolean isHandPorted(String name)
+    {
+        HandPorted ported = current == null ? null : handPorted.get(current.pythonName);
+        return ported != null && ported.methods().contains(Naming.attr(name));
+    }
+
     private void emitUnimplemented(StringBuilder sb, String name, MethodBody body)
     {
-        if (HAND_WRITTEN.contains(name))
+        if (HAND_WRITTEN.contains(name) || isHandPorted(name))
         {
             return;
         }
@@ -1001,13 +1357,13 @@ public class Emitter
           .append("\n        )\n");
     }
 
-    /** Whether a name is already emitted as a plain field accessor. */
+    /** Whether a name is already emitted as a plain field accessor ({@code isX} is not). */
     private boolean isAccessorOf(TypeModel m, String name)
     {
         for (String field : m.fields.keySet())
         {
             String cap = capitalize(field);
-            if (name.equals("get" + cap) || name.equals("set" + cap) || name.equals("is" + cap))
+            if (name.equals("get" + cap) || name.equals("set" + cap))
             {
                 return true;
             }
@@ -1044,6 +1400,17 @@ public class Emitter
         String n = m.javaName;
         int dollar = n.lastIndexOf('$');
         return dollar >= 0 ? n.substring(dollar + 1) : n.substring(n.lastIndexOf('.') + 1);
+    }
+
+    /** The body declared by this class itself, whatever its kind. */
+    private MethodBody ownBody(TypeModel m, String method)
+    {
+        if (analyzer == null)
+        {
+            return null;
+        }
+        MethodBody body = analyzer.get(m.pythonName, method);
+        return body != null ? body : analyzer.get(javaSimpleName(m), method);
     }
 
     private Map<String, MethodBody> bodiesFor(TypeModel m)

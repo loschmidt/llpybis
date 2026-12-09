@@ -163,9 +163,42 @@ public class Reflector
             {
                 collectDefaults(c, m);
             }
+            collectStringConstants(c, m);
             models.put(name, m);
         }
         return models;
+    }
+
+    /**
+     * {@code static final String} constants visible from the class, nearest declaration first,
+     * so a delegation like {@code getOrCreateSorting(CODE)} can be ported with its value.
+     */
+    private static void collectStringConstants(Class<?> c, TypeModel m)
+    {
+        for (Class<?> k = c; k != null && k != Object.class; k = k.getSuperclass())
+        {
+            for (Field f : k.getDeclaredFields())
+            {
+                int mod = f.getModifiers();
+                if (!Modifier.isStatic(mod) || !Modifier.isFinal(mod) || f.getType() != String.class
+                        || m.stringConstants.containsKey(f.getName()))
+                {
+                    continue;
+                }
+                try
+                {
+                    f.setAccessible(true);
+                    Object value = f.get(null);
+                    if (value != null)
+                    {
+                        m.stringConstants.put(f.getName(), (String) value);
+                    }
+                } catch (Throwable t)
+                {
+                    // Unreadable constant: a delegation using it stays a stub.
+                }
+            }
+        }
     }
 
     /**

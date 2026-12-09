@@ -92,6 +92,14 @@ public class Main
         e.emitTypeTable();
         e.emitDtos();
         e.emitFacade(as, dss);
+        java.util.SortedSet<String> missing = e.missingMethods();
+        missing.addAll(e.danglingDelegations());
+        if (!missing.isEmpty())
+        {
+            missing.forEach(x -> System.err.println("    NOT EMITTED: " + x));
+            throw new IllegalStateException(missing.size() + " Java method(s) were neither "
+                    + "emitted, inherited, skipped nor stubbed (or call a method that is not)");
+        }
         // After emission: a body can be recognised and still be unportable, so what was actually
         // stubbed is the honest baseline, not what the analyser failed to classify.
         checkBaseline(out.resolve(BASELINE), e.stubbedMethods());

@@ -7,6 +7,9 @@ from enum import Enum
 from typing import Any, Generic, TypeVar  # noqa: F401
 
 from ..dto_base import DtoBase
+from ..dto_ports import AbstractEntityPropertyHolderPorts
+from ..dto_ports import EntityWithPropertiesSortOptionsPorts
+from ..dto_ports import SortOptionsPorts
 
 _T0 = TypeVar("_T0")
 _T1 = TypeVar("_T1")
@@ -198,15 +201,13 @@ class FetchOptions(DtoBase, Generic[_T0]):
             "FetchOptions.cacheMode is not ported: its Java body has a shape the generator does not recognise."
         )
 
-    def count(self, count: Any) -> Any:
-        raise NotImplementedError(
-            "FetchOptions.count is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def count(self, count: Any) -> "FetchOptions[Any]":
+        self.count_ = count
+        return self
 
-    def from_(self, from_: Any) -> Any:
-        raise NotImplementedError(
-            "FetchOptions.from is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def from_(self, from_: Any) -> "FetchOptions[Any]":
+        self.from_field = from_
+        return self
 
 
 class AttachmentFetchOptions(FetchOptions[Any]):
@@ -279,8 +280,11 @@ class AttachmentFetchOptions(FetchOptions[Any]):
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", AttachmentSortOptions)
 
-class SortOptions(DtoBase, Generic[_T0]):
+
+class SortOptions(SortOptionsPorts, DtoBase, Generic[_T0]):
     """as.dto.common.fetchoptions.SortOptions"""
 
     JSON_TYPE = "as.dto.common.fetchoptions.SortOptions"
@@ -295,10 +299,8 @@ class SortOptions(DtoBase, Generic[_T0]):
     def setSortings(self, value: list[Sorting] | None) -> None:
         self.sortings = value
 
-    def getSorting(self, field: Any) -> Any:
-        raise NotImplementedError(
-            "SortOptions.getSorting is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def getOrCreateSorting(self, field: Any) -> Any:
+        return self.getOrCreateSortingWithParameters(field, None)
 
 
 class AttachmentSortOptions(SortOptions[Any]):
@@ -720,11 +722,20 @@ class AuthorizationGroupFetchOptions(FetchOptions[Any]):
     def hasUsers(self) -> bool:
         return getattr(self, "users", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", AuthorizationGroupSortOptions)
+
 
 class AuthorizationGroupSortOptions(SortOptions[Any]):
     """as.dto.authorizationgroup.fetchoptions.AuthorizationGroupSortOptions"""
 
     JSON_TYPE = "as.dto.authorizationgroup.fetchoptions.AuthorizationGroupSortOptions"
+
+    def code(self) -> Any:
+        return self.getOrCreateSorting("CODE")
+
+    def getCode(self) -> Any:
+        return self.getSorting("CODE")
 
 
 class GetObjectsOperation(IOperation, DtoBase, Generic[_T0, _T1]):
@@ -859,6 +870,10 @@ class AbstractCompositeSearchCriteria(AbstractSearchCriteria):
         raise NotImplementedError(
             "AbstractCompositeSearchCriteria.with is not ported: its Java body has a shape the generator does not recognise."
         )
+
+    def withOperator(self, anOperator: Any) -> "AbstractCompositeSearchCriteria":
+        self.operator = anOperator
+        return self
 
 
 class AbstractObjectSearchCriteria(AbstractCompositeSearchCriteria, Generic[_T0]):
@@ -1005,6 +1020,9 @@ class AuthorizationGroupUpdate(IMetaDataUpdateHolder, IObjectUpdate[Any], DtoBas
     def getAuthorizationGroupId(self) -> Any:
         return self.groupId
 
+    def getObjectId(self) -> Any:
+        return self.getAuthorizationGroupId()
+
     def setAuthorizationGroupId(self, value: Any) -> None:
         self.groupId = value
 
@@ -1083,6 +1101,18 @@ class Relationship(DtoBase):
 
     def setParentAnnotations(self, value: dict[str, str] | None) -> None:
         self.parentAnnotations = value
+
+    def addChildAnnotation(self, key: Any, value: Any) -> "Relationship":
+        if self.childAnnotations is None:
+            self.childAnnotations = {}
+        self.childAnnotations[key] = value
+        return self
+
+    def addParentAnnotation(self, key: Any, value: Any) -> "Relationship":
+        if self.parentAnnotations is None:
+            self.parentAnnotations = {}
+        self.parentAnnotations[key] = value
+        return self
 
 
 class TableColumn(DtoBase):
@@ -1194,7 +1224,7 @@ class IPropertiesHolder(DtoBase):
     JSON_TYPE = "as.dto.common.interfaces.IPropertiesHolder"
 
 
-class AbstractEntityPropertyHolder(IPropertiesHolder, DtoBase):
+class AbstractEntityPropertyHolder(AbstractEntityPropertyHolderPorts, IPropertiesHolder, DtoBase):
     """as.dto.common.entity.AbstractEntityPropertyHolder"""
 
     JSON_TYPE = "as.dto.common.entity.AbstractEntityPropertyHolder"
@@ -1209,215 +1239,65 @@ class AbstractEntityPropertyHolder(IPropertiesHolder, DtoBase):
     def setProperties(self, value: dict[str, Any] | None) -> None:
         self.properties = value
 
-    def getBooleanProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getBooleanProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def getControlledVocabularyProperty(self, propertyName: Any) -> Any:
+        return self.getProperty(propertyName)
 
-    def getIntegerArrayProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getIntegerArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def getHyperlinkProperty(self, propertyName: Any) -> Any:
+        return self.getProperty(propertyName)
 
-    def getIntegerProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getIntegerProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def getJsonProperty(self, propertyName: Any) -> Any:
+        return self.getProperty(propertyName)
 
-    def getMultiValueBooleanProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueBooleanProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueControlledVocabularyProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueControlledVocabularyProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueHyperlinkProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueHyperlinkProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueIntegerArrayProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueIntegerArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueIntegerProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueIntegerProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueJsonProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueJsonProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueRealArrayProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueRealArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueRealProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueRealProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueSampleProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueSampleProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueStringArrayProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueStringArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueStringProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueStringProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueTimestampArrayProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueTimestampArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueTimestampProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueTimestampProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getMultiValueXmlProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getMultiValueXmlProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getRealArrayProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getRealArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getRealProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getRealProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def getSampleProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getSampleProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def getRichTextProperty(self, propertyName: Any) -> Any:
+        return self.getStringProperty(propertyName)
 
     def getSpreadsheetProperty(self, propertyName: Any) -> Any:
         raise NotImplementedError(
             "AbstractEntityPropertyHolder.getSpreadsheetProperty is not ported: its Java body has a shape the generator does not recognise."
         )
 
-    def getStringArrayProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getStringArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def getStringProperty(self, propertyName: Any) -> Any:
+        return self.getProperty(propertyName)
 
-    def getTimestampArrayProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getTimestampArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def getXmlProperty(self, propertyName: Any) -> Any:
+        return self.getProperty(propertyName)
 
-    def getTimestampProperty(self, propertyName: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.getTimestampProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def setControlledVocabularyProperty(self, propertyName: Any, propertyValue: Any) -> None:
+        self.setProperty(propertyName, propertyValue)
 
-    def setMultiValueBooleanProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueBooleanProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def setHyperlinkProperty(self, propertyName: Any, propertyValue: Any) -> None:
+        self.setProperty(propertyName, propertyValue)
 
-    def setMultiValueControlledVocabularyProperty(self, propertyName: Any, propertyValues: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueControlledVocabularyProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def setIntegerArrayProperty(self, propertyName: Any, propertyValue: Any) -> None:
+        self.setProperty(propertyName, propertyValue)
 
-    def setMultiValueHyperlinkProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueHyperlinkProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def setJsonProperty(self, propertyName: Any, propertyValue: Any) -> None:
+        self.setProperty(propertyName, propertyValue)
 
-    def setMultiValueIntegerArrayProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueIntegerArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def setProperty(self, propertyName: Any, propertyValue: Any) -> None:
+        if self.properties is None:
+            self.properties = {}
+        self.properties[propertyName] = propertyValue
 
-    def setMultiValueIntegerProperty(self, propertyName: Any, propertyValues: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueIntegerProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def setRealArrayProperty(self, propertyName: Any, propertyValue: Any) -> None:
+        self.setProperty(propertyName, propertyValue)
 
-    def setMultiValueJsonProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueJsonProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def setMultiValueRealArrayProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueRealArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def setMultiValueRealProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueRealProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def setMultiValueSampleProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueSampleProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def setMultiValueStringArrayProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueStringArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def setMultiValueStringProperty(self, propertyName: Any, propertyValues: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueStringProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def setMultiValueTimestampArrayProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueTimestampArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def setMultiValueTimestampProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueTimestampProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
-
-    def setMultiValueXmlProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setMultiValueXmlProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def setRichTextProperty(self, propertyName: Any, richText: Any) -> None:
+        self.setStringProperty(propertyName, richText)
 
     def setSpreadsheetProperty(self, propertyName: Any, spreadsheet: Any) -> Any:
         raise NotImplementedError(
             "AbstractEntityPropertyHolder.setSpreadsheetProperty is not ported: its Java body has a shape the generator does not recognise."
         )
 
-    def setTimestampArrayProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setTimestampArrayProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def setStringArrayProperty(self, propertyName: Any, propertyValue: Any) -> None:
+        self.setProperty(propertyName, propertyValue)
 
-    def setTimestampProperty(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "AbstractEntityPropertyHolder.setTimestampProperty is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def setStringProperty(self, propertyName: Any, propertyValue: Any) -> None:
+        self.setProperty(propertyName, propertyValue)
+
+    def setXmlProperty(self, propertyName: Any, propertyValue: Any) -> None:
+        self.setProperty(propertyName, propertyValue)
 
 
 class AbstractEntity(AbstractEntityPropertyHolder, Generic[_T0]):
@@ -1522,36 +1402,50 @@ class EntitySortOptions(SortOptions[Any], Generic[_T0]):
 
     JSON_TYPE = "as.dto.common.fetchoptions.EntitySortOptions"
 
+    def code(self) -> Any:
+        return self.getOrCreateSorting("CODE")
 
-class EntityWithPropertiesSortOptions(EntitySortOptions[Any], Generic[_T0]):
+    def getCode(self) -> Any:
+        return self.getSorting("CODE")
+
+    def getModificationDate(self) -> Any:
+        return self.getSorting("MODIFICATION_DATE")
+
+    def getPermId(self) -> Any:
+        return self.getSorting("PERM_ID")
+
+    def getRegistrationDate(self) -> Any:
+        return self.getSorting("REGISTRATION_DATE")
+
+    def modificationDate(self) -> Any:
+        return self.getOrCreateSorting("MODIFICATION_DATE")
+
+    def permId(self) -> Any:
+        return self.getOrCreateSorting("PERM_ID")
+
+    def registrationDate(self) -> Any:
+        return self.getOrCreateSorting("REGISTRATION_DATE")
+
+
+class EntityWithPropertiesSortOptions(EntityWithPropertiesSortOptionsPorts, EntitySortOptions[Any], Generic[_T0]):
     """as.dto.common.fetchoptions.EntityWithPropertiesSortOptions"""
 
     JSON_TYPE = "as.dto.common.fetchoptions.EntityWithPropertiesSortOptions"
 
-    def fetchedFieldsScore(self) -> Any:
-        raise NotImplementedError(
-            "EntityWithPropertiesSortOptions.fetchedFieldsScore is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def getFetchedFieldsScore(self) -> Any:
+        return self.getSorting("FETCHED_FIELDS_SCORE")
 
-    def stringMatchAnyPropertyScore(self, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "EntityWithPropertiesSortOptions.stringMatchAnyPropertyScore is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def getProperty(self, propertyName: Any) -> Any:
+        return self.getSorting("PROPERTY" + propertyName)
 
-    def stringMatchPropertyScore(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "EntityWithPropertiesSortOptions.stringMatchPropertyScore is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def getType(self) -> Any:
+        return self.getSorting("TYPE")
 
-    def stringPrefixMatchAnyPropertyScore(self, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "EntityWithPropertiesSortOptions.stringPrefixMatchAnyPropertyScore is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def property(self, propertyName: Any) -> Any:
+        return self.getOrCreateSorting("PROPERTY" + propertyName)
 
-    def stringPrefixMatchPropertyScore(self, propertyName: Any, propertyValue: Any) -> Any:
-        raise NotImplementedError(
-            "EntityWithPropertiesSortOptions.stringPrefixMatchPropertyScore is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def type(self) -> Any:
+        return self.getOrCreateSorting("TYPE")
 
 
 class SortOrder(DtoBase):
@@ -1569,15 +1463,14 @@ class SortOrder(DtoBase):
     def setAsc(self, value: bool) -> None:
         self.asc_ = value
 
-    def asc(self) -> Any:
-        raise NotImplementedError(
-            "SortOrder.asc is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def asc(self) -> None:
+        self.asc_ = True
 
-    def desc(self) -> Any:
-        raise NotImplementedError(
-            "SortOrder.desc is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def desc(self) -> None:
+        self.asc_ = False
+
+    def isAsc(self) -> Any:
+        return self.asc_
 
 
 class SortParameter(str, Enum):
@@ -2132,10 +2025,12 @@ class AbstractEntitySearchCriteria(AbstractObjectSearchCriteria[Any], Generic[_T
     def withVocabularyProperty(self, value: str) -> ControlledVocabularyPropertySearchCriteria:
         return self._with_criterion(ControlledVocabularyPropertySearchCriteria, value)
 
-    def negate(self) -> Any:
-        raise NotImplementedError(
-            "AbstractEntitySearchCriteria.negate is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def isNegated(self) -> Any:
+        return self.negated
+
+    def negate(self) -> "AbstractEntitySearchCriteria[Any]":
+        self.negated = True
+        return self
 
 
 class AbstractFieldSearchCriteria(AbstractSearchCriteria, Generic[_T0]):
@@ -2220,6 +2115,15 @@ class DateFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
             "DateFieldSearchCriteria.setFieldValue is not ported: its Java body has a shape the generator does not recognise."
         )
 
+    def withServerTimeZone(self) -> "DateFieldSearchCriteria":
+        self.timeZone = ServerTimeZone()
+        return self
+
+    def withTimeZone(self, hourOffset: Any) -> Any:
+        raise NotImplementedError(
+            "DateFieldSearchCriteria.withTimeZone is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class AccessDateSearchCriteria(DateFieldSearchCriteria):
     """as.dto.common.search.AccessDateSearchCriteria"""
@@ -2236,6 +2140,9 @@ class BooleanFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
     """as.dto.common.search.BooleanFieldSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.BooleanFieldSearchCriteria"
+
+    def thatEquals(self, value: Any) -> None:
+        self.setFieldValue(value)
 
 
 class AnyBooleanPropertySearchCriteria(BooleanFieldSearchCriteria):
@@ -2298,6 +2205,17 @@ class StringFieldSearchCriteria(AbstractFieldSearchCriteria[Any]):
 
     def thatStartsWith(self, value: Any) -> None:
         self._set_field_value(StringStartsWithValue, value)
+
+    def isUseWildcards(self) -> Any:
+        return self.useWildcards
+
+    def withWildcards(self) -> "StringFieldSearchCriteria":
+        self.useWildcards = True
+        return self
+
+    def withoutWildcards(self) -> "StringFieldSearchCriteria":
+        self.useWildcards = False
+        return self
 
 
 class AnyFieldSearchCriteria(StringFieldSearchCriteria):
@@ -2410,6 +2328,9 @@ class CollectionFieldSearchCriteria(AbstractFieldSearchCriteria[Any], Generic[_T
 
     JSON_TYPE = "as.dto.common.search.CollectionFieldSearchCriteria"
 
+    def thatIn(self, values: Any) -> None:
+        self.setFieldValue(values)
+
 
 class CodesSearchCriteria(CollectionFieldSearchCriteria[Any]):
     """as.dto.common.search.CodesSearchCriteria"""
@@ -2430,6 +2351,9 @@ class ControlledVocabularyPropertySearchCriteria(AbstractFieldSearchCriteria[Any
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.fieldType = kwargs.get("fieldType", "PROPERTY")
+
+    def thatEquals(self, value: Any) -> None:
+        self.setFieldValue(value)
 
 
 class DateEarlierThanOrEqualToValue(AbstractDateValue):
@@ -2518,6 +2442,9 @@ class EnumFieldSearchCriteria(AbstractFieldSearchCriteria[Any], Generic[_T0]):
     """as.dto.common.search.EnumFieldSearchCriteria"""
 
     JSON_TYPE = "as.dto.common.search.EnumFieldSearchCriteria"
+
+    def thatEquals(self, value: Any) -> None:
+        self.setFieldValue(value)
 
 
 class IDateFormat(DtoBase):
@@ -2708,6 +2635,9 @@ class SamplePropertySearchCriteria(AbstractFieldSearchCriteria[Any]):
 
     def setDelegate(self, value: SampleSearchCriteria) -> None:
         self.delegate = value
+
+    def thatEquals(self, value: Any) -> None:
+        self.setFieldValue(value)
 
     def withBooleanProperty(self, propertyName: Any) -> BooleanPropertySearchCriteria:
         return self._with_field("delegate", SampleSearchCriteria).withBooleanProperty(propertyName)
@@ -2903,6 +2833,9 @@ class TextAttributeSearchCriteria(AbstractSearchCriteria):
 
     def setFieldValue(self, value: AbstractStringValue | None) -> None:
         self.fieldValue = value
+
+    def thatMatches(self, value: Any) -> None:
+        self._set_field_value(StringMatchesValue, value)
 
 
 class TimeZone(ITimeZone, DtoBase):
@@ -3419,10 +3352,26 @@ class DataSet(ICodeHolder, IEntityTypeHolder, IExperimentHolder, IModificationDa
         self._require_fetched("hasUnknownHistory", "unknownHistory")
         return self.unknownHistory
 
-    def setFetchOptions(self, fetchOptions: Any) -> Any:
-        raise NotImplementedError(
-            "DataSet.setFetchOptions is not ported: its Java body has a shape the generator does not recognise."
-        )
+    def isFrozen(self) -> Any:
+        return self.frozen
+
+    def isFrozenForChildren(self) -> Any:
+        return self.frozenForChildren
+
+    def isFrozenForComponents(self) -> Any:
+        return self.frozenForComponents
+
+    def isFrozenForContainers(self) -> Any:
+        return self.frozenForContainers
+
+    def isFrozenForParents(self) -> Any:
+        return self.frozenForParents
+
+    def isMeasured(self) -> Any:
+        return self.measured
+
+    def isPostRegistered(self) -> Any:
+        return self.postRegistered
 
 
 class DataSetKind(str, Enum):
@@ -3526,6 +3475,12 @@ class DataSetType(IEntityType, DtoBase):
     def getValidationPlugin(self) -> Plugin | None:
         self._require_fetched("hasValidationPlugin", "validationPlugin")
         return self.validationPlugin
+
+    def isDisallowDeletion(self) -> Any:
+        return self.disallowDeletion
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
 
 
 class LinkedData(DtoBase):
@@ -3710,6 +3665,24 @@ class PhysicalData(DtoBase):
         self._require_fetched("hasStorageFormat", "storageFormat")
         return self.storageFormat
 
+    def isArchivingRequested(self) -> Any:
+        return self.archivingRequested
+
+    def isH5Folders(self) -> Any:
+        return self.h5Folders
+
+    def isH5arFolders(self) -> Any:
+        return self.h5arFolders
+
+    def isPresentInArchive(self) -> Any:
+        return self.presentInArchive
+
+    def isStorageConfirmation(self) -> Any:
+        return self.storageConfirmation
+
+    def isUnarchivingRequested(self) -> Any:
+        return self.unarchivingRequested
+
 
 class StorageFormat(ICodeHolder, DtoBase):
     """as.dto.dataset.StorageFormat"""
@@ -3791,6 +3764,9 @@ class DataSetArchiveOptions(DtoBase):
 
     def setOptions(self, value: dict[str, str] | None) -> None:
         self.options = value
+
+    def isRemoveFromDataStore(self) -> Any:
+        return self.removeFromDataStore
 
     def withOption(self, option: Any, value: Any) -> Any:
         raise NotImplementedError(
@@ -4020,6 +3996,15 @@ class DataSetCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnt
     def setAfsData(self, value: bool) -> None:
         self.afsData = value
 
+    def isAfsData(self) -> Any:
+        return self.afsData
+
+    def isAutoGeneratedCode(self) -> Any:
+        return self.autoGeneratedCode
+
+    def isMeasured(self) -> Any:
+        return self.measured
+
 
 class IEntityTypeCreation(ICreation, IObjectCreation, DtoBase):
     """as.dto.entitytype.create.IEntityTypeCreation"""
@@ -4097,6 +4082,12 @@ class DataSetTypeCreation(IEntityTypeCreation, DtoBase):
 
     def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
+
+    def isDisallowDeletion(self) -> Any:
+        return self.disallowDeletion
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
 
 
 class LinkedDataCreation(ICreation, DtoBase):
@@ -4213,6 +4204,18 @@ class PhysicalDataCreation(ICreation, DtoBase):
 
     def setUnarchivingRequested(self, value: bool) -> None:
         self.unarchivingRequested = value
+
+    def isArchivingRequested(self) -> Any:
+        return self.archivingRequested
+
+    def isH5Folders(self) -> Any:
+        return self.h5Folders
+
+    def isH5arFolders(self) -> Any:
+        return self.h5arFolders
+
+    def isUnarchivingRequested(self) -> Any:
+        return self.unarchivingRequested
 
 
 class DataSetDeletionOptions(AbstractObjectDeletionOptions[Any]):
@@ -4678,6 +4681,9 @@ class DataSetFetchOptions(AbstractEntityFetchOptions[Any]):
     def hasUnknownHistory(self) -> bool:
         return getattr(self, "unknownHistory", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", DataSetSortOptions)
+
 
 class DataSetSortOptions(EntityWithPropertiesSortOptions[Any]):
     """as.dto.dataset.fetchoptions.DataSetSortOptions"""
@@ -4738,6 +4744,9 @@ class DataSetTypeFetchOptions(FetchOptions[Any]):
     def hasValidationPlugin(self) -> bool:
         return getattr(self, "validationPlugin", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", DataSetTypeSortOptions)
+
 
 class DataSetTypeSortOptions(SortOptions[Any]):
     """as.dto.dataset.fetchoptions.DataSetTypeSortOptions"""
@@ -4781,6 +4790,9 @@ class LinkedDataFetchOptions(FetchOptions[Any]):
     def hasExternalDms(self) -> bool:
         return getattr(self, "externalDms", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", LinkedDataSortOptions)
+
 
 class LinkedDataSortOptions(SortOptions[Any]):
     """as.dto.dataset.fetchoptions.LinkedDataSortOptions"""
@@ -4806,6 +4818,9 @@ class LocatorTypeFetchOptions(FetchOptions[Any]):
 
     def getSortBy(self) -> Any:
         return self.sort
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", LocatorTypeSortOptions)
 
 
 class LocatorTypeSortOptions(SortOptions[Any]):
@@ -4867,6 +4882,9 @@ class PhysicalDataFetchOptions(FetchOptions[Any]):
     def hasStorageFormat(self) -> bool:
         return getattr(self, "storageFormat", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", PhysicalDataSortOptions)
+
 
 class PhysicalDataSortOptions(SortOptions[Any]):
     """as.dto.dataset.fetchoptions.PhysicalDataSortOptions"""
@@ -4892,6 +4910,9 @@ class StorageFormatFetchOptions(FetchOptions[Any]):
 
     def getSortBy(self) -> Any:
         return self.sort
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", StorageFormatSortOptions)
 
 
 class StorageFormatSortOptions(SortOptions[Any]):
@@ -5658,6 +5679,12 @@ class DataSetTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
+    def getObjectId(self) -> Any:
+        return self.getTypeId()
+
+    def isDisallowDeletion(self) -> Any:
+        return self.disallowDeletion
+
     def setDescription(self, value: Any) -> None:
         self.description.setValue(value)
 
@@ -5808,6 +5835,9 @@ class DataSetUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpd
         self.freeze_ = True
         self.freezeForParents_ = True
 
+    def getObjectId(self) -> Any:
+        return self.getDataSetId()
+
     def setAccessDate(self, value: Any) -> None:
         self.accessDate.setValue(value)
 
@@ -5900,6 +5930,15 @@ class PhysicalDataUpdate(IUpdate, DtoBase):
 
     def getSize(self) -> FieldUpdateValue[int]:
         return self.size
+
+    def isArchivingRequested(self) -> Any:
+        return self.archivingRequested
+
+    def isPresentInArchive(self) -> Any:
+        return self.presentInArchive
+
+    def isUnarchivingRequested(self) -> Any:
+        return self.unarchivingRequested
 
     def setArchivingRequested(self, value: Any) -> None:
         self.archivingRequested.setValue(value)
@@ -6076,6 +6115,9 @@ class DataStoreFetchOptions(FetchOptions[Any]):
     def getSortBy(self) -> Any:
         return self.sort
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", DataStoreSortOptions)
+
 
 class DataStoreSortOptions(SortOptions[Any]):
     """as.dto.datastore.fetchoptions.DataStoreSortOptions"""
@@ -6117,6 +6159,11 @@ class DataStoreKindSearchCriteria(AbstractSearchCriteria):
     def setDataStoreKinds(self, value: list[DataStoreKind] | None) -> None:
         self.dataStoreKinds = value
 
+    def thatIn(self, dataStoreKinds: Any) -> Any:
+        raise NotImplementedError(
+            "DataStoreKindSearchCriteria.thatIn is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class DataStoreSearchCriteria(AbstractObjectSearchCriteria[Any]):
     """as.dto.datastore.search.DataStoreSearchCriteria"""
@@ -6146,6 +6193,9 @@ class DataStoreSearchCriteria(AbstractObjectSearchCriteria[Any]):
 
     def withPermId(self) -> PermIdSearchCriteria:
         return self._with_criterion(PermIdSearchCriteria)
+
+    def withSubcriteria(self, subcriteria: Any) -> Any:
+        return self.with_(subcriteria)
 
 
 class SearchDataStoresOperation(SearchObjectsOperation[Any, Any]):
@@ -6291,6 +6341,12 @@ class ConfirmDeletionsOperation(IOperation, DtoBase):
     def setForceDeletionOfDependentDeletions(self, value: bool) -> None:
         self.forceDeletionOfDependentDeletions = value
 
+    def isForceDeletion(self) -> Any:
+        return self.forceDeletion
+
+    def isForceDeletionOfDependentDeletions(self) -> Any:
+        return self.forceDeletionOfDependentDeletions
+
 
 class ConfirmDeletionsOperationResult(IOperationResult, DtoBase):
     """as.dto.deletion.confirm.ConfirmDeletionsOperationResult"""
@@ -6343,6 +6399,9 @@ class DeletionFetchOptions(FetchOptions[Any]):
 
     def hasDeletedObjects(self) -> bool:
         return getattr(self, "deletedObjects", None) is not None
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", DeletionSortOptions)
 
 
 class DeletionSortOptions(SortOptions[Any]):
@@ -6537,6 +6596,9 @@ class EntityTypeFetchOptions(FetchOptions[Any]):
     def hasPropertyAssignments(self) -> bool:
         return getattr(self, "propertyAssignments", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", EntityTypeSortOptions)
+
 
 class EntityTypeSortOptions(SortOptions[Any]):
     """as.dto.entitytype.fetchoptions.EntityTypeSortOptions"""
@@ -6618,6 +6680,9 @@ class PropertyAssignmentListUpdateValue(ListUpdateValue[Any, Any, Any, Any]):
 
     def setForceRemovingAssignments(self, value: bool) -> None:
         self.forceRemovingAssignments = value
+
+    def isForceRemovingAssignments(self) -> Any:
+        return self.forceRemovingAssignments
 
 
 class EntityType(str, Enum):
@@ -6801,11 +6866,32 @@ class EventFetchOptions(FetchOptions[Any]):
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", EventSortOptions)
+
 
 class EventSortOptions(SortOptions[Any]):
     """as.dto.event.fetchoptions.EventSortOptions"""
 
     JSON_TYPE = "as.dto.event.fetchoptions.EventSortOptions"
+
+    def getId(self) -> Any:
+        return self.getSorting("event_id")
+
+    def getIdentifier(self) -> Any:
+        return self.getSorting("event_identifier")
+
+    def getRegistrationDate(self) -> Any:
+        return self.getSorting("event_registration_date")
+
+    def id(self) -> Any:
+        return self.getOrCreateSorting("event_id")
+
+    def identifier(self) -> Any:
+        return self.getOrCreateSorting("event_identifier")
+
+    def registrationDate(self) -> Any:
+        return self.getOrCreateSorting("event_registration_date")
 
 
 class IEventId(IObjectId, DtoBase):
@@ -7230,13 +7316,17 @@ class Experiment(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHo
         self._require_fetched("hasUnknownHistory", "unknownHistory")
         return self.unknownHistory
 
+    def isFrozen(self) -> Any:
+        return self.frozen
+
+    def isFrozenForDataSets(self) -> Any:
+        return self.frozenForDataSets
+
+    def isFrozenForSamples(self) -> Any:
+        return self.frozenForSamples
+
     def isImmutableData(self) -> bool:
         return getattr(self, "immutableDataDate", None) is not None
-
-    def setFetchOptions(self, fetchOptions: Any) -> Any:
-        raise NotImplementedError(
-            "Experiment.setFetchOptions is not ported: its Java body has a shape the generator does not recognise."
-        )
 
 
 class ExperimentType(IEntityType, DtoBase):
@@ -7311,6 +7401,9 @@ class ExperimentType(IEntityType, DtoBase):
     def getValidationPlugin(self) -> Plugin | None:
         self._require_fetched("hasValidationPlugin", "validationPlugin")
         return self.validationPlugin
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
 
 
 class CreateExperimentTypesOperation(CreateObjectsOperation[Any]):
@@ -7401,6 +7494,9 @@ class ExperimentCreation(ICreation, IObjectCreation, ICreationIdHolder, Abstract
     def setImmutableData(self, value: bool) -> None:
         self.immutableData = value
 
+    def isImmutableData(self) -> Any:
+        return self.immutableData
+
 
 class ExperimentTypeCreation(IEntityTypeCreation, DtoBase):
     """as.dto.experiment.create.ExperimentTypeCreation"""
@@ -7451,6 +7547,9 @@ class ExperimentTypeCreation(IEntityTypeCreation, DtoBase):
 
     def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
 
 
 class DeleteExperimentTypesOperation(DeleteObjectsOperation[Any, Any]):
@@ -7763,11 +7862,26 @@ class ExperimentFetchOptions(AbstractEntityFetchOptions[Any]):
     def hasUnknownHistory(self) -> bool:
         return getattr(self, "unknownHistory", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", ExperimentSortOptions)
+
 
 class ExperimentSortOptions(EntityWithPropertiesSortOptions[Any]):
     """as.dto.experiment.fetchoptions.ExperimentSortOptions"""
 
     JSON_TYPE = "as.dto.experiment.fetchoptions.ExperimentSortOptions"
+
+    def getIdentifier(self) -> Any:
+        return self.getSorting("IDENTIFIER")
+
+    def getImmutableDataDate(self) -> Any:
+        return self.getSorting("IMMUTABLE_DATA_DATE")
+
+    def identifier(self) -> Any:
+        return self.getOrCreateSorting("IDENTIFIER")
+
+    def immutableDataDate(self) -> Any:
+        return self.getOrCreateSorting("IMMUTABLE_DATA_DATE")
 
 
 class ExperimentTypeFetchOptions(FetchOptions[Any]):
@@ -7822,6 +7936,9 @@ class ExperimentTypeFetchOptions(FetchOptions[Any]):
 
     def hasValidationPlugin(self) -> bool:
         return getattr(self, "validationPlugin", None) is not None
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", ExperimentTypeSortOptions)
 
 
 class ExperimentTypeSortOptions(SortOptions[Any]):
@@ -8003,6 +8120,9 @@ class ExperimentTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
+    def getObjectId(self) -> Any:
+        return self.getTypeId()
+
     def setDescription(self, value: Any) -> None:
         self.description.setValue(value)
 
@@ -8094,6 +8214,12 @@ class ExperimentUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntity
         self.freeze_ = True
         self.freezeForSamples_ = True
         self.immutableData = True
+
+    def getObjectId(self) -> Any:
+        return self.getExperimentId()
+
+    def isImmutableData(self) -> Any:
+        return self.immutableData
 
     def makeDataImmutable(self, value: Any) -> None:
         self.immutableData = value
@@ -8426,6 +8552,30 @@ class ExportOptions(DtoBase):
     def setWithObjectsAndDataSetsOtherSpaces(self, value: bool | None) -> None:
         self.withObjectsAndDataSetsOtherSpaces = value
 
+    def isWithImportCompatibility(self) -> Any:
+        return self.withImportCompatibility
+
+    def isWithLevelsAbove(self) -> Any:
+        return self.withLevelsAbove
+
+    def isWithLevelsBelow(self) -> Any:
+        return self.withLevelsBelow
+
+    def isWithObjectsAndDataSetsChildren(self) -> Any:
+        return self.withObjectsAndDataSetsChildren
+
+    def isWithObjectsAndDataSetsOtherSpaces(self) -> Any:
+        return self.withObjectsAndDataSetsOtherSpaces
+
+    def isWithObjectsAndDataSetsParents(self) -> Any:
+        return self.withObjectsAndDataSetsParents
+
+    def isWithReferredTypes(self) -> Any:
+        return self.withReferredTypes
+
+    def isZipSingleFiles(self) -> Any:
+        return self.zipSingleFiles
+
 
 class XlsTextFormat(str, Enum):
     """as.dto.exporter.options.XlsTextFormat"""
@@ -8497,6 +8647,9 @@ class ExternalDms(ICodeHolder, DtoBase):
 
     def setAddressType(self, value: ExternalDmsAddressType | None) -> None:
         self.addressType = value
+
+    def isOpenbis(self) -> Any:
+        return self.openbis
 
 
 class ExternalDmsAddressType(str, Enum):
@@ -8599,6 +8752,9 @@ class ExternalDmsFetchOptions(FetchOptions[Any]):
 
     def getSortBy(self) -> Any:
         return self.sort
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", ExternalDmsSortOptions)
 
 
 class ExternalDmsSortOptions(SortOptions[Any]):
@@ -8710,6 +8866,9 @@ class ExternalDmsUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def getAddress(self) -> FieldUpdateValue[str]:
         return self.address
+
+    def getObjectId(self) -> Any:
+        return self.getExternalDmsId()
 
     def setAddress(self, value: Any) -> None:
         self.address.setValue(value)
@@ -8892,11 +9051,26 @@ class GlobalSearchObjectFetchOptions(FetchOptions[Any]):
     def hasSample(self) -> bool:
         return getattr(self, "sample", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", GlobalSearchObjectSortOptions)
+
 
 class GlobalSearchObjectSortOptions(SortOptions[Any]):
     """as.dto.global.fetchoptions.GlobalSearchObjectSortOptions"""
 
     JSON_TYPE = "as.dto.global.fetchoptions.GlobalSearchObjectSortOptions"
+
+    def objectIdentifier(self) -> Any:
+        return self.getOrCreateSorting("OBJECT_IDENTIFIER")
+
+    def objectKind(self) -> Any:
+        return self.getOrCreateSorting("OBJECT_KIND")
+
+    def objectPermId(self) -> Any:
+        return self.getOrCreateSorting("OBJECT_PERM_ID")
+
+    def score(self) -> Any:
+        return self.getOrCreateSorting("SCORE")
 
 
 class MatchFetchOptions(EmptyFetchOptions):
@@ -9189,6 +9363,9 @@ class HistoryEntryFetchOptions(FetchOptions[Any]):
     def hasAuthor(self) -> bool:
         return getattr(self, "author", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", HistoryEntrySortOptions)
+
 
 class HistoryEntrySortOptions(SortOptions[Any]):
     """as.dto.history.fetchoptions.HistoryEntrySortOptions"""
@@ -9432,6 +9609,9 @@ class ObjectKindModificationFetchOptions(FetchOptions[Any]):
     def getSortBy(self) -> Any:
         return self.sort
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", ObjectKindModificationSortOptions)
+
 
 class ObjectKindModificationSortOptions(SortOptions[Any]):
     """as.dto.objectkindmodification.fetchoptions.ObjectKindModificationSortOptions"""
@@ -9560,6 +9740,9 @@ class AbstractOperationExecutionOptions(IOperationExecutionOptions, DtoBase):
 
     def setExecuteInOrder(self, value: bool) -> None:
         self.executeInOrder = value
+
+    def isExecuteInOrder(self) -> Any:
+        return self.executeInOrder
 
 
 class AsynchronousOperationExecutionOptions(AbstractOperationExecutionOptions):
@@ -10055,6 +10238,9 @@ class OperationExecutionDetailsFetchOptions(FetchOptions[Any]):
     def hasResults(self) -> bool:
         return getattr(self, "results", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", OperationExecutionDetailsSortOptions)
+
 
 class OperationExecutionDetailsSortOptions(SortOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionDetailsSortOptions"""
@@ -10149,6 +10335,9 @@ class OperationExecutionFetchOptions(FetchOptions[Any]):
     def hasSummary(self) -> bool:
         return getattr(self, "summary", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", OperationExecutionSortOptions)
+
 
 class OperationExecutionNotificationFetchOptions(FetchOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionNotificationFetchOptions"""
@@ -10168,6 +10357,9 @@ class OperationExecutionNotificationFetchOptions(FetchOptions[Any]):
 
     def getSortBy(self) -> Any:
         return self.sort
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", OperationExecutionNotificationSortOptions)
 
 
 class OperationExecutionNotificationSortOptions(SortOptions[Any]):
@@ -10269,6 +10461,9 @@ class OperationExecutionSummaryFetchOptions(FetchOptions[Any]):
     def hasResults(self) -> bool:
         return getattr(self, "results", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", OperationExecutionSummarySortOptions)
+
 
 class OperationExecutionSummarySortOptions(SortOptions[Any]):
     """as.dto.operation.fetchoptions.OperationExecutionSummarySortOptions"""
@@ -10360,6 +10555,9 @@ class OperationExecutionUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def deleteSummary(self, value: Any) -> None:
         self.deleteSummaryRequested = value
+
+    def getObjectId(self) -> Any:
+        return self.getExecutionId()
 
     def isDeleteDetails(self) -> Any:
         return self.deleteDetailsRequested
@@ -10616,6 +10814,9 @@ class PersonalAccessTokenFetchOptions(FetchOptions[Any]):
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", PersonalAccessTokenSortOptions)
+
 
 class PersonalAccessTokenSortOptions(SortOptions[Any]):
     """as.dto.pat.fetchoptions.PersonalAccessTokenSortOptions"""
@@ -10757,6 +10958,9 @@ class PersonalAccessTokenUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getAccessDate(self) -> FieldUpdateValue[datetime]:
         return self.accessDate
 
+    def getObjectId(self) -> Any:
+        return self.getPersonalAccessTokenId()
+
     def setAccessDate(self, value: Any) -> None:
         self.accessDate.setValue(value)
 
@@ -10881,6 +11085,9 @@ class Person(IPermIdHolder, IRegistrationDateHolder, IRegistratorHolder, ISpaceH
     def getSpace(self) -> Space | None:
         self._require_fetched("hasSpace", "space")
         return self.space
+
+    def isActive(self) -> Any:
+        return self.active
 
 
 class CreatePersonsOperation(CreateObjectsOperation[Any]):
@@ -11026,9 +11233,6 @@ class PersonFetchOptions(FetchOptions[Any]):
         setattr(self, "space", value)
         return value
 
-    def withWebAppSettings(self) -> WebAppSettingsFetchOptions:
-        return self._with_field("webAppFo", WebAppSettingsFetchOptions)
-
     def withWebAppSettingsUsing(self, value: dict[str, WebAppSettingsFetchOptions]) -> dict[str, WebAppSettingsFetchOptions]:
         setattr(self, "webAppSettings", value)
         return value
@@ -11051,6 +11255,17 @@ class PersonFetchOptions(FetchOptions[Any]):
     def hasWebAppSettings(self, webAppId: Any) -> Any:
         raise NotImplementedError(
             "PersonFetchOptions.hasWebAppSettings is not ported: its Java body has a shape the generator does not recognise."
+        )
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", PersonSortOptions)
+
+    def withAllWebAppSettings(self) -> None:
+        self.allWebAppSettings = True
+
+    def withWebAppSettings(self, webAppId: Any) -> Any:
+        raise NotImplementedError(
+            "PersonFetchOptions.withWebAppSettings is not ported: its Java body has a shape the generator does not recognise."
         )
 
 
@@ -11231,6 +11446,12 @@ class PersonUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def deactivate(self, value: Any) -> None:
         self.active.setValue(value)
 
+    def getObjectId(self) -> Any:
+        return self.getUserId()
+
+    def isActive(self) -> Any:
+        return self.active
+
     def setExpiryDate(self, value: Any) -> None:
         self.expiryDate.setValue(value)
 
@@ -11337,6 +11558,9 @@ class Plugin(IDescriptionHolder, IPermIdHolder, IRegistrationDateHolder, IRegist
         self._require_fetched("hasScript", "script")
         return self.script
 
+    def isAvailable(self) -> Any:
+        return self.available
+
 
 class PluginKind(str, Enum):
     """as.dto.plugin.PluginKind"""
@@ -11413,6 +11637,9 @@ class PluginCreation(ICreation, IObjectCreation, DtoBase):
 
     def setAvailable(self, value: bool) -> None:
         self.available = value
+
+    def isAvailable(self) -> Any:
+        return self.available
 
 
 class DeletePluginsOperation(DeleteObjectsOperation[Any, Any]):
@@ -11499,6 +11726,9 @@ class ComputedFieldEvaluationResult(PluginEvaluationResult):
 
     def setError(self, value: str | None) -> None:
         self.error = value
+
+    def isFormallyCorrect(self) -> Any:
+        return self.formallyCorrect
 
 
 class DynamicPropertyPluginEvaluationOptions(PluginEvaluationOptions):
@@ -11670,11 +11900,20 @@ class PluginFetchOptions(FetchOptions[Any]):
     def hasScript(self) -> bool:
         return getattr(self, "script", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", PluginSortOptions)
+
 
 class PluginSortOptions(SortOptions[Any]):
     """as.dto.plugin.fetchoptions.PluginSortOptions"""
 
     JSON_TYPE = "as.dto.plugin.fetchoptions.PluginSortOptions"
+
+    def getName(self) -> Any:
+        return self.getSorting("NAME")
+
+    def name(self) -> Any:
+        return self.getOrCreateSorting("NAME")
 
 
 class GetPluginsOperation(GetObjectsOperation[Any, Any]):
@@ -11791,6 +12030,9 @@ class PluginUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def getAvailable(self) -> FieldUpdateValue[bool]:
         return self.available
+
+    def getObjectId(self) -> Any:
+        return self.getPluginId()
 
     def setAvailable(self, value: Any) -> None:
         self.available.setValue(value)
@@ -11987,6 +12229,15 @@ class Project(IAttachmentsHolder, ICodeHolder, IDescriptionHolder, IExperimentsH
     def getUnknownHistory(self) -> list[HistoryEntry] | None:
         self._require_fetched("hasUnknownHistory", "unknownHistory")
         return self.unknownHistory
+
+    def isFrozen(self) -> Any:
+        return self.frozen
+
+    def isFrozenForExperiments(self) -> Any:
+        return self.frozenForExperiments
+
+    def isFrozenForSamples(self) -> Any:
+        return self.frozenForSamples
 
 
 class CreateProjectsOperation(CreateObjectsOperation[Any]):
@@ -12293,11 +12544,20 @@ class ProjectFetchOptions(FetchOptions[Any]):
     def hasUnknownHistory(self) -> bool:
         return getattr(self, "unknownHistory", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", ProjectSortOptions)
+
 
 class ProjectSortOptions(EntitySortOptions[Any]):
     """as.dto.project.fetchoptions.ProjectSortOptions"""
 
     JSON_TYPE = "as.dto.project.fetchoptions.ProjectSortOptions"
+
+    def getIdentifier(self) -> Any:
+        return self.getSorting("IDENTIFIER")
+
+    def identifier(self) -> Any:
+        return self.getOrCreateSorting("IDENTIFIER")
 
 
 class GetProjectsOperation(GetObjectsOperation[Any, Any]):
@@ -12444,6 +12704,9 @@ class ProjectUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def freezeForSamples(self) -> None:
         self.freeze_ = True
         self.freezeForSamples_ = True
+
+    def getObjectId(self) -> Any:
+        return self.getProjectId()
 
     def setDescription(self, value: Any) -> None:
         self.description.setValue(value)
@@ -12640,9 +12903,24 @@ class PropertyAssignment(IPermIdHolder, IPropertyTypeHolder, IRegistrationDateHo
         self._require_fetched("hasSemanticAnnotations", "semanticAnnotations")
         return self.semanticAnnotations
 
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
+    def isMandatory(self) -> Any:
+        return self.mandatory
+
     def isSemanticAnnotationsInherited(self) -> bool | None:
         self._require_fetched("hasSemanticAnnotations", "semanticAnnotationsInherited")
         return self.semanticAnnotationsInherited
+
+    def isShowInEditView(self) -> Any:
+        return self.showInEditView
+
+    def isShowRawValueInForms(self) -> Any:
+        return self.showRawValueInForms
+
+    def isUnique(self) -> Any:
+        return self.unique
 
 
 class PropertyType(ICodeHolder, IDescriptionHolder, IPermIdHolder, IRegistrationDateHolder, IRegistratorHolder, ISemanticAnnotationsHolder, DtoBase):
@@ -12769,6 +13047,18 @@ class PropertyType(ICodeHolder, IDescriptionHolder, IPermIdHolder, IRegistration
         self._require_fetched("hasVocabulary", "vocabulary")
         return self.vocabulary
 
+    def isInternalNameSpace(self) -> Any:
+        return self.isManagedInternally()
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
+    def isMultiValue(self) -> Any:
+        return self.multiValue
+
+    def setInternalNameSpace(self, internalNameSpace: Any) -> None:
+        self.setManagedInternally(internalNameSpace)
+
 
 class CreatePropertyTypesOperation(CreateObjectsOperation[Any]):
     """as.dto.property.create.CreatePropertyTypesOperation"""
@@ -12881,6 +13171,21 @@ class PropertyAssignmentCreation(ICreation, DtoBase):
     def setComputedField(self, value: str | None) -> None:
         self.computedField = value
 
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
+    def isMandatory(self) -> Any:
+        return self.mandatory
+
+    def isShowInEditView(self) -> Any:
+        return self.showInEditView
+
+    def isShowRawValueInForms(self) -> Any:
+        return self.showRawValueInForms
+
+    def isUnique(self) -> Any:
+        return self.unique
+
 
 class PropertyTypeCreation(ICreation, IObjectCreation, DtoBase):
     """as.dto.property.create.PropertyTypeCreation"""
@@ -12966,6 +13271,18 @@ class PropertyTypeCreation(ICreation, IObjectCreation, DtoBase):
 
     def setMultiValue(self, value: bool | None) -> None:
         self.multiValue = value
+
+    def isInternalNameSpace(self) -> Any:
+        return self.isManagedInternally()
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
+    def isMultiValue(self) -> Any:
+        return self.multiValue
+
+    def setInternalNameSpace(self, internalNameSpace: Any) -> None:
+        self.setManagedInternally(internalNameSpace)
 
 
 class DeletePropertyTypesOperation(DeleteObjectsOperation[Any, Any]):
@@ -13090,11 +13407,32 @@ class PropertyAssignmentFetchOptions(FetchOptions[Any]):
     def hasSemanticAnnotations(self) -> bool:
         return getattr(self, "semanticAnnotations", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", PropertyAssignmentSortOptions)
+
 
 class PropertyAssignmentSortOptions(SortOptions[Any]):
     """as.dto.property.fetchoptions.PropertyAssignmentSortOptions"""
 
     JSON_TYPE = "as.dto.property.fetchoptions.PropertyAssignmentSortOptions"
+
+    def code(self) -> Any:
+        return self.getOrCreateSorting("CODE")
+
+    def getCode(self) -> Any:
+        return self.getSorting("CODE")
+
+    def getLabel(self) -> Any:
+        return self.getSorting("LABEL")
+
+    def getOrdinal(self) -> Any:
+        return self.getSorting("ORDINAL")
+
+    def label(self) -> Any:
+        return self.getOrCreateSorting("LABEL")
+
+    def ordinal(self) -> Any:
+        return self.getOrCreateSorting("ORDINAL")
 
 
 class PropertyFetchOptions(EmptyFetchOptions):
@@ -13194,11 +13532,20 @@ class PropertyTypeFetchOptions(FetchOptions[Any]):
     def hasVocabulary(self) -> bool:
         return getattr(self, "vocabulary", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", PropertyTypeSortOptions)
+
 
 class PropertyTypeSortOptions(SortOptions[Any]):
     """as.dto.property.fetchoptions.PropertyTypeSortOptions"""
 
     JSON_TYPE = "as.dto.property.fetchoptions.PropertyTypeSortOptions"
+
+    def code(self) -> Any:
+        return self.getOrCreateSorting("CODE")
+
+    def getCode(self) -> Any:
+        return self.getSorting("CODE")
 
 
 class GetPropertyTypesOperation(GetObjectsOperation[Any, Any]):
@@ -13392,6 +13739,9 @@ class PropertyTypeUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
 
     def getDataTypeToBeConverted(self) -> Any:
         return self.dataType
+
+    def getObjectId(self) -> Any:
+        return self.getTypeId()
 
     def setDescription(self, value: Any) -> None:
         self.description.setValue(value)
@@ -13788,6 +14138,10 @@ class QueryExecutionOptions(DtoBase):
             "QueryExecutionOptions.withParameter is not ported: its Java body has a shape the generator does not recognise."
         )
 
+    def withParameters(self, parameters: Any) -> "QueryExecutionOptions":
+        self.parameters = parameters
+        return self
+
 
 class SqlExecutionOptions(DtoBase):
     """as.dto.query.execute.SqlExecutionOptions"""
@@ -13811,10 +14165,18 @@ class SqlExecutionOptions(DtoBase):
     def setParameters(self, value: dict[str, str] | None) -> None:
         self.parameters = value
 
+    def withDatabaseId(self, databaseId: Any) -> "SqlExecutionOptions":
+        self.databaseId = databaseId
+        return self
+
     def withParameter(self, parameterName: Any, value: Any) -> Any:
         raise NotImplementedError(
             "SqlExecutionOptions.withParameter is not ported: its Java body has a shape the generator does not recognise."
         )
+
+    def withParameters(self, parameters: Any) -> "SqlExecutionOptions":
+        self.parameters = parameters
+        return self
 
 
 class QueryDatabaseFetchOptions(FetchOptions[Any]):
@@ -13853,11 +14215,20 @@ class QueryDatabaseFetchOptions(FetchOptions[Any]):
     def hasSpace(self) -> bool:
         return getattr(self, "space", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", QueryDatabaseSortOptions)
+
 
 class QueryDatabaseSortOptions(SortOptions[Any]):
     """as.dto.query.fetchoptions.QueryDatabaseSortOptions"""
 
     JSON_TYPE = "as.dto.query.fetchoptions.QueryDatabaseSortOptions"
+
+    def getName(self) -> Any:
+        return self.getSorting("NAME")
+
+    def name(self) -> Any:
+        return self.getOrCreateSorting("NAME")
 
 
 class QueryFetchOptions(FetchOptions[Any]):
@@ -13895,6 +14266,9 @@ class QueryFetchOptions(FetchOptions[Any]):
 
     def hasRegistrator(self) -> bool:
         return getattr(self, "registrator", None) is not None
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", QuerySortOptions)
 
 
 class QuerySortOptions(SortOptions[Any]):
@@ -14141,6 +14515,9 @@ class QueryUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def setPublicFlag(self, value: FieldUpdateValue[bool]) -> None:
         self.publicFlag = value
+
+    def getObjectId(self) -> Any:
+        return self.getQueryId()
 
     def isPublic(self) -> Any:
         return self.publicFlag
@@ -14505,6 +14882,9 @@ class RoleAssignmentFetchOptions(FetchOptions[Any]):
 
     def hasUser(self) -> bool:
         return getattr(self, "user", None) is not None
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", RoleAssignmentSortOptions)
 
 
 class RoleAssignmentSortOptions(SortOptions[Any]):
@@ -14897,13 +15277,23 @@ class Sample(IAttachmentsHolder, ICodeHolder, IDataSetsHolder, IEntityTypeHolder
         self._require_fetched("hasUnknownHistory", "unknownHistory")
         return self.unknownHistory
 
+    def isFrozen(self) -> Any:
+        return self.frozen
+
+    def isFrozenForChildren(self) -> Any:
+        return self.frozenForChildren
+
+    def isFrozenForComponents(self) -> Any:
+        return self.frozenForComponents
+
+    def isFrozenForDataSets(self) -> Any:
+        return self.frozenForDataSets
+
+    def isFrozenForParents(self) -> Any:
+        return self.frozenForParents
+
     def isImmutableData(self) -> bool:
         return getattr(self, "immutableDataDate", None) is not None
-
-    def setFetchOptions(self, fetchOptions: Any) -> Any:
-        raise NotImplementedError(
-            "Sample.setFetchOptions is not ported: its Java body has a shape the generator does not recognise."
-        )
 
 
 class SampleType(IEntityType, ISemanticAnnotationsHolder, DtoBase):
@@ -15043,6 +15433,27 @@ class SampleType(IEntityType, ISemanticAnnotationsHolder, DtoBase):
     def getValidationPlugin(self) -> Plugin | None:
         self._require_fetched("hasValidationPlugin", "validationPlugin")
         return self.validationPlugin
+
+    def isAutoGeneratedCode(self) -> Any:
+        return self.autoGeneratedCode
+
+    def isListable(self) -> Any:
+        return self.listable
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
+    def isShowContainer(self) -> Any:
+        return self.showContainer
+
+    def isShowParentMetadata(self) -> Any:
+        return self.showParentMetadata
+
+    def isShowParents(self) -> Any:
+        return self.showParents
+
+    def isSubcodeUnique(self) -> Any:
+        return self.subcodeUnique
 
 
 class CreateSampleTypesOperation(CreateObjectsOperation[Any]):
@@ -15189,6 +15600,17 @@ class SampleCreation(ICreation, ICreationIdHolder, IObjectCreation, AbstractEnti
     def setImmutableData(self, value: bool) -> None:
         self.immutableData = value
 
+    def isAutoGeneratedCode(self) -> Any:
+        return self.autoGeneratedCode
+
+    def isImmutableData(self) -> Any:
+        return self.immutableData
+
+    def relationship(self, sampleId: Any) -> Any:
+        raise NotImplementedError(
+            "SampleCreation.relationship is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class SampleTypeCreation(IEntityTypeCreation, DtoBase):
     """as.dto.sample.create.SampleTypeCreation"""
@@ -15288,6 +15710,27 @@ class SampleTypeCreation(IEntityTypeCreation, DtoBase):
 
     def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
+
+    def isAutoGeneratedCode(self) -> Any:
+        return self.autoGeneratedCode
+
+    def isListable(self) -> Any:
+        return self.listable
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
+    def isShowContainer(self) -> Any:
+        return self.showContainer
+
+    def isShowParentMetadata(self) -> Any:
+        return self.showParentMetadata
+
+    def isShowParents(self) -> Any:
+        return self.showParents
+
+    def isSubcodeUnique(self) -> Any:
+        return self.subcodeUnique
 
 
 class DeleteSampleTypesOperation(DeleteObjectsOperation[Any, Any]):
@@ -15770,11 +16213,26 @@ class SampleFetchOptions(AbstractEntityFetchOptions[Any]):
     def hasUnknownHistory(self) -> bool:
         return getattr(self, "unknownHistory", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", SampleSortOptions)
+
 
 class SampleSortOptions(EntityWithPropertiesSortOptions[Any]):
     """as.dto.sample.fetchoptions.SampleSortOptions"""
 
     JSON_TYPE = "as.dto.sample.fetchoptions.SampleSortOptions"
+
+    def getIdentifier(self) -> Any:
+        return self.getSorting("IDENTIFIER")
+
+    def getImmutableDataDate(self) -> Any:
+        return self.getSorting("IMMUTABLE_DATA_DATE")
+
+    def identifier(self) -> Any:
+        return self.getOrCreateSorting("IDENTIFIER")
+
+    def immutableDataDate(self) -> Any:
+        return self.getOrCreateSorting("IMMUTABLE_DATA_DATE")
 
 
 class SampleTypeFetchOptions(FetchOptions[Any]):
@@ -15863,6 +16321,9 @@ class SampleTypeFetchOptions(FetchOptions[Any]):
 
     def hasValidationPlugin(self) -> bool:
         return getattr(self, "validationPlugin", None) is not None
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", SampleTypeSortOptions)
 
 
 class SampleTypeSortOptions(SortOptions[Any]):
@@ -15989,6 +16450,12 @@ class ListableSampleTypeSearchCriteria(AbstractSearchCriteria):
 
     def setListable(self, value: bool) -> None:
         self.listable = value
+
+    def thatEquals(self, value: Any) -> None:
+        self.setListable(value)
+
+    def isListable(self) -> Any:
+        return self.listable
 
 
 class NoSampleSearchCriteria(ISearchCriteria, DtoBase):
@@ -16198,6 +16665,27 @@ class SampleTypeUpdate(IEntityTypeUpdate, IMetaDataUpdateHolder, DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
+    def getObjectId(self) -> Any:
+        return self.getTypeId()
+
+    def isAutoGeneratedCode(self) -> Any:
+        return self.autoGeneratedCode
+
+    def isListable(self) -> Any:
+        return self.listable
+
+    def isShowContainer(self) -> Any:
+        return self.showContainer
+
+    def isShowParentMetadata(self) -> Any:
+        return self.showParentMetadata
+
+    def isShowParents(self) -> Any:
+        return self.showParents
+
+    def isSubcodeUnique(self) -> Any:
+        return self.subcodeUnique
+
     def setAutoGeneratedCode(self, value: Any) -> None:
         self.autoGeneratedCode.setValue(value)
 
@@ -16375,8 +16863,19 @@ class SampleUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, AbstractEntityUpda
         self.freezeForParents_ = True
         self.immutableData = True
 
+    def getObjectId(self) -> Any:
+        return self.getSampleId()
+
+    def isImmutableData(self) -> Any:
+        return self.immutableData
+
     def makeDataImmutable(self, value: Any) -> None:
         self.immutableData = value
+
+    def relationship(self, sampleId: Any) -> Any:
+        raise NotImplementedError(
+            "SampleUpdate.relationship is not ported: its Java body has a shape the generator does not recognise."
+        )
 
     def setContainerId(self, value: Any) -> None:
         self.containerId.setValue(value)
@@ -16698,6 +17197,9 @@ class SemanticAnnotationFetchOptions(FetchOptions[Any]):
     def hasPropertyType(self) -> bool:
         return getattr(self, "propertyType", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", SemanticAnnotationSortOptions)
+
 
 class SemanticAnnotationSortOptions(SortOptions[Any]):
     """as.dto.semanticannotation.fetchoptions.SemanticAnnotationSortOptions"""
@@ -16899,6 +17401,9 @@ class SemanticAnnotationUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def getDescriptorAccessionId(self) -> FieldUpdateValue[str]:
         return self.descriptorAccessionId
+
+    def getObjectId(self) -> Any:
+        return self.getSemanticAnnotationId()
 
     def setDescriptorAccessionId(self, value: Any) -> None:
         self.descriptorAccessionId.setValue(value)
@@ -17520,6 +18025,14 @@ class SearchDomainServiceExecutionOptions(AbstractExecutionOptionsWithParameters
     def setSearchString(self, value: str | None) -> None:
         self.searchString = value
 
+    def withPreferredSearchDomain(self, preferredSearchDomain: Any) -> "SearchDomainServiceExecutionOptions":
+        self.preferredSearchDomain = preferredSearchDomain
+        return self
+
+    def withSearchString(self, searchString: Any) -> "SearchDomainServiceExecutionOptions":
+        self.searchString = searchString
+        return self
+
 
 class AggregationServiceFetchOptions(FetchOptions[Any]):
     """as.dto.service.fetchoptions.AggregationServiceFetchOptions"""
@@ -17539,6 +18052,9 @@ class AggregationServiceFetchOptions(FetchOptions[Any]):
 
     def getSortBy(self) -> Any:
         return self.sort
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", AggregationServiceSortOptions)
 
 
 class AggregationServiceSortOptions(SortOptions[Any]):
@@ -17566,6 +18082,9 @@ class CustomASServiceFetchOptions(FetchOptions[Any]):
     def getSortBy(self) -> Any:
         return self.sort
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", CustomASServiceSortOptions)
+
 
 class CustomASServiceSortOptions(SortOptions[Any]):
     """as.dto.service.fetchoptions.CustomASServiceSortOptions"""
@@ -17591,6 +18110,9 @@ class ProcessingServiceFetchOptions(FetchOptions[Any]):
 
     def getSortBy(self) -> Any:
         return self.sort
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", ProcessingServiceSortOptions)
 
 
 class ProcessingServiceSortOptions(SortOptions[Any]):
@@ -17618,6 +18140,9 @@ class ReportingServiceFetchOptions(FetchOptions[Any]):
     def getSortBy(self) -> Any:
         return self.sort
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", ReportingServiceSortOptions)
+
 
 class ReportingServiceSortOptions(SortOptions[Any]):
     """as.dto.service.fetchoptions.ReportingServiceSortOptions"""
@@ -17643,6 +18168,9 @@ class SearchDomainServiceFetchOptions(FetchOptions[Any]):
 
     def getSortBy(self) -> Any:
         return self.sort
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", SearchDomainServiceSortOptions)
 
 
 class SearchDomainServiceSortOptions(SortOptions[Any]):
@@ -17919,6 +18447,9 @@ class SessionInformation(DtoBase):
         self._require_fetched("hasPerson", "person")
         return self.person
 
+    def isPersonalAccessTokenSession(self) -> Any:
+        return self.personalAccessTokenSession
+
 
 class SessionInformationFetchOptions(FetchOptions[Any]):
     """as.dto.session.fetchoptions.SessionInformationFetchOptions"""
@@ -17972,6 +18503,9 @@ class SessionInformationFetchOptions(FetchOptions[Any]):
 
     def hasPerson(self) -> bool:
         return getattr(self, "person", None) is not None
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", SessionInformationSortOptions)
 
 
 class SessionInformationSortOptions(SortOptions[Any]):
@@ -18190,6 +18724,15 @@ class Space(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IPermIdHol
         self._require_fetched("hasSamples", "samples")
         return self.samples
 
+    def isFrozen(self) -> Any:
+        return self.frozen
+
+    def isFrozenForProjects(self) -> Any:
+        return self.frozenForProjects
+
+    def isFrozenForSamples(self) -> Any:
+        return self.frozenForSamples
+
 
 class CreateSpacesOperation(CreateObjectsOperation[Any]):
     """as.dto.space.create.CreateSpacesOperation"""
@@ -18320,6 +18863,9 @@ class SpaceFetchOptions(FetchOptions[Any]):
 
     def hasSamples(self) -> bool:
         return getattr(self, "samples", None) is not None
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", SpaceSortOptions)
 
 
 class SpaceSortOptions(EntitySortOptions[Any]):
@@ -18455,6 +19001,9 @@ class SpaceUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def freezeForSamples(self) -> None:
         self.freeze_ = True
         self.freezeForSamples_ = True
+
+    def getObjectId(self) -> Any:
+        return self.getSpaceId()
 
     def setDescription(self, value: Any) -> None:
         self.description.setValue(value)
@@ -18731,11 +19280,26 @@ class TagFetchOptions(FetchOptions[Any]):
     def hasSamples(self) -> bool:
         return getattr(self, "samples", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", TagSortOptions)
+
 
 class TagSortOptions(SortOptions[Any]):
     """as.dto.tag.fetchoptions.TagSortOptions"""
 
     JSON_TYPE = "as.dto.tag.fetchoptions.TagSortOptions"
+
+    def code(self) -> Any:
+        return self.getOrCreateSorting("CODE")
+
+    def getCode(self) -> Any:
+        return self.getSorting("CODE")
+
+    def getRegistrationDate(self) -> Any:
+        return self.getSorting("REGISTRATION_DATE")
+
+    def registrationDate(self) -> Any:
+        return self.getOrCreateSorting("REGISTRATION_DATE")
 
 
 class GetTagsOperation(GetObjectsOperation[Any, Any]):
@@ -18857,6 +19421,9 @@ class TagUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def setDataSetIds(self, value: IdListUpdateValue[IDataSetId]) -> None:
         self.dataSetIds = value
 
+    def getObjectId(self) -> Any:
+        return self.getTagId()
+
     def setDescription(self, value: Any) -> None:
         self.description.setValue(value)
 
@@ -18952,6 +19519,9 @@ class TypeGroup(IModificationDateHolder, ICodeHolder, IModifierHolder, IRegistra
         self._require_fetched("hasTypeGroupAssignments", "typeGroupAssignments")
         return self.typeGroupAssignments
 
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
 
 class TypeGroupAssignment(IRegistrationDateHolder, IRegistratorHolder, DtoBase):
     """as.dto.typegroup.TypeGroupAssignment"""
@@ -19002,6 +19572,9 @@ class TypeGroupAssignment(IRegistrationDateHolder, IRegistratorHolder, DtoBase):
 
     def setFetchOptions(self, value: TypeGroupAssignmentFetchOptions | None) -> None:
         self.fetchOptions = value
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
 
 
 class CreateTypeGroupAssignmentsOperation(CreateObjectsOperation[Any]):
@@ -19057,6 +19630,9 @@ class TypeGroupAssignmentCreation(ICreation, IObjectCreation, DtoBase):
     def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
 
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
 
 class TypeGroupCreation(ICreation, IObjectCreation, DtoBase):
     """as.dto.typegroup.create.TypeGroupCreation"""
@@ -19086,6 +19662,9 @@ class TypeGroupCreation(ICreation, IObjectCreation, DtoBase):
 
     def setMetaData(self, value: dict[str, str] | None) -> None:
         self.metaData = value
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
 
 
 class DeleteTypeGroupAssignmentsOperation(DeleteObjectsOperation[Any, Any]):
@@ -19194,6 +19773,9 @@ class TypeGroupAssignmentFetchOptions(FetchOptions[Any]):
     def hasTypeGroup(self) -> bool:
         return getattr(self, "typeGroup", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", TypeGroupAssignmentSortOptions)
+
 
 class TypeGroupAssignmentSortOptions(SortOptions[Any]):
     """as.dto.typegroup.fetchoptions.TypeGroupAssignmentSortOptions"""
@@ -19271,11 +19853,20 @@ class TypeGroupFetchOptions(FetchOptions[Any]):
     def hasTypeGroupAssignments(self) -> bool:
         return getattr(self, "typeGroupAssignments", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", TypeGroupSortOptions)
+
 
 class TypeGroupSortOptions(SortOptions[Any]):
     """as.dto.typegroup.fetchoptions.TypeGroupSortOptions"""
 
     JSON_TYPE = "as.dto.typegroup.fetchoptions.TypeGroupSortOptions"
+
+    def code(self) -> Any:
+        return self.getOrCreateSorting("CODE")
+
+    def getCode(self) -> Any:
+        return self.getSorting("CODE")
 
 
 class GetTypeGroupAssignmentsOperation(GetObjectsOperation[Any, Any]):
@@ -19460,6 +20051,9 @@ class TypeGroupUpdate(IObjectUpdate[Any], IMetaDataUpdateHolder, DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
+    def getObjectId(self) -> Any:
+        return self.getTypeGroupId()
+
     def setCode(self, value: Any) -> None:
         self.code.setValue(value)
 
@@ -19564,6 +20158,18 @@ class Vocabulary(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IRegi
         self._require_fetched("hasTerms", "terms")
         return self.terms
 
+    def isChosenFromList(self) -> Any:
+        return self.chosenFromList
+
+    def isInternalNameSpace(self) -> Any:
+        return self.isManagedInternally()
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
+    def setInternalNameSpace(self, internalNameSpace: Any) -> None:
+        self.setManagedInternally(internalNameSpace)
+
 
 class VocabularyTerm(ICodeHolder, IDescriptionHolder, IModificationDateHolder, IPermIdHolder, IRegistrationDateHolder, IRegistratorHolder, DtoBase):
     """as.dto.vocabulary.VocabularyTerm"""
@@ -19659,6 +20265,12 @@ class VocabularyTerm(ICodeHolder, IDescriptionHolder, IModificationDateHolder, I
         self._require_fetched("hasVocabulary", "vocabulary")
         return self.vocabulary
 
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
+    def isOfficial(self) -> Any:
+        return self.official
+
 
 class CreateVocabulariesOperation(CreateObjectsOperation[Any]):
     """as.dto.vocabulary.create.CreateVocabulariesOperation"""
@@ -19734,6 +20346,18 @@ class VocabularyCreation(ICreation, IObjectCreation, DtoBase):
     def setTerms(self, value: list[VocabularyTermCreation] | None) -> None:
         self.terms = value
 
+    def isChosenFromList(self) -> Any:
+        return self.chosenFromList
+
+    def isInternalNameSpace(self) -> Any:
+        return self.isManagedInternally()
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
+    def setInternalNameSpace(self, internalNameSpace: Any) -> None:
+        self.setManagedInternally(internalNameSpace)
+
 
 class VocabularyTermCreation(ICreation, IObjectCreation, DtoBase):
     """as.dto.vocabulary.create.VocabularyTermCreation"""
@@ -19791,6 +20415,12 @@ class VocabularyTermCreation(ICreation, IObjectCreation, DtoBase):
 
     def setManagedInternally(self, value: bool) -> None:
         self.managedInternally = value
+
+    def isManagedInternally(self) -> Any:
+        return self.managedInternally
+
+    def isOfficial(self) -> Any:
+        return self.official
 
 
 class DeleteVocabulariesOperation(DeleteObjectsOperation[Any, Any]):
@@ -19920,11 +20550,20 @@ class VocabularyFetchOptions(FetchOptions[Any]):
     def hasTerms(self) -> bool:
         return getattr(self, "terms", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", VocabularySortOptions)
+
 
 class VocabularySortOptions(SortOptions[Any]):
     """as.dto.vocabulary.fetchoptions.VocabularySortOptions"""
 
     JSON_TYPE = "as.dto.vocabulary.fetchoptions.VocabularySortOptions"
+
+    def code(self) -> Any:
+        return self.getOrCreateSorting("CODE")
+
+    def getCode(self) -> Any:
+        return self.getSorting("CODE")
 
 
 class VocabularyTermFetchOptions(FetchOptions[Any]):
@@ -19980,11 +20619,26 @@ class VocabularyTermFetchOptions(FetchOptions[Any]):
     def hasVocabulary(self) -> bool:
         return getattr(self, "vocabulary", None) is not None
 
+    def sortBy(self) -> Any:
+        return self._with_field("sort", VocabularyTermSortOptions)
+
 
 class VocabularyTermSortOptions(SortOptions[Any]):
     """as.dto.vocabulary.fetchoptions.VocabularyTermSortOptions"""
 
     JSON_TYPE = "as.dto.vocabulary.fetchoptions.VocabularyTermSortOptions"
+
+    def code(self) -> Any:
+        return self.getOrCreateSorting("CODE")
+
+    def getCode(self) -> Any:
+        return self.getSorting("CODE")
+
+    def getOrdinal(self) -> Any:
+        return self.getSorting("ORDINAL")
+
+    def ordinal(self) -> Any:
+        return self.getOrCreateSorting("ORDINAL")
 
 
 class GetVocabulariesOperation(GetObjectsOperation[Any, Any]):
@@ -20192,6 +20846,12 @@ class VocabularyTermUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
     def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
 
+    def getObjectId(self) -> Any:
+        return self.getVocabularyTermId()
+
+    def isOfficial(self) -> Any:
+        return self.official
+
     def setDescription(self, value: Any) -> None:
         self.description.setValue(value)
 
@@ -20238,6 +20898,9 @@ class VocabularyUpdate(IUpdate, IObjectUpdate[Any], DtoBase):
 
     def getManagedInternally(self) -> FieldUpdateValue[bool]:
         return self.managedInternally
+
+    def getObjectId(self) -> Any:
+        return self.getVocabularyId()
 
     def setChosenFromList(self, value: Any) -> None:
         self.chosenFromList.setValue(value)
@@ -20367,8 +21030,11 @@ class WebAppSettingsFetchOptions(FetchOptions[Any]):
         setattr(self, "allSettings", value)
         return value
 
-    def withSetting(self) -> None:
-        self._with_container("settings", set)
+    def withSetting(self, setting: Any) -> None:
+        if self.settings is None:
+            self.settings = []
+        if setting not in self.settings:
+            self.settings.append(setting)
 
     def withSettingsUsing(self, value: list[str]) -> list[str]:
         setattr(self, "settings", value)
@@ -20384,6 +21050,12 @@ class WebAppSettingsFetchOptions(FetchOptions[Any]):
         raise NotImplementedError(
             "WebAppSettingsFetchOptions.hasSetting is not ported: its Java body has a shape the generator does not recognise."
         )
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", WebAppSettingsSortOptions)
+
+    def withAllSettings(self) -> None:
+        self.allSettings = True
 
 
 class WebAppSettingsSortOptions(SortOptions[Any]):
@@ -20559,6 +21231,9 @@ class DataSetFile(DtoBase):
     def setChecksumType(self, value: str | None) -> None:
         self.checksumType = value
 
+    def isDirectory(self) -> Any:
+        return self.directory
+
 
 class DataSetFileCreation(ICreation, DtoBase):
     """dss.dto.datasetfile.create.DataSetFileCreation"""
@@ -20609,6 +21284,9 @@ class DataSetFileCreation(ICreation, DtoBase):
 
     def setChecksumType(self, value: str | None) -> None:
         self.checksumType = value
+
+    def isDirectory(self) -> Any:
+        return self.directory
 
 
 class FastDownloadSession(DtoBase):
@@ -20663,6 +21341,11 @@ class FastDownloadSessionOptions(DtoBase):
     def setWishedNumberOfStreams(self, value: int | None) -> None:
         self.wishedNumberOfStreams = value
 
+    def withWishedNumberOfStreams(self, wishedNumberOfStreams: Any) -> Any:
+        raise NotImplementedError(
+            "FastDownloadSessionOptions.withWishedNumberOfStreams is not ported: its Java body has a shape the generator does not recognise."
+        )
+
 
 class DataSetFileFetchOptions(FetchOptions[Any]):
     """dss.dto.datasetfile.fetchoptions.DataSetFileFetchOptions"""
@@ -20682,6 +21365,9 @@ class DataSetFileFetchOptions(FetchOptions[Any]):
 
     def getSortBy(self) -> Any:
         return self.sort
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", DataSetFileSortOptions)
 
 
 class DataSetFileSortOptions(SortOptions[Any]):
@@ -20838,6 +21524,9 @@ class CustomDSSServiceFetchOptions(FetchOptions[Any]):
 
     def getSortBy(self) -> Any:
         return self.sort
+
+    def sortBy(self) -> Any:
+        return self._with_field("sort", CustomDSSServiceSortOptions)
 
 
 class CustomDSSServiceSortOptions(SortOptions[Any]):

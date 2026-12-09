@@ -34,6 +34,20 @@ public class BodyAnalyzer
     private static final Pattern LAZY_INIT = Pattern.compile(
             "if\\s*\\(\\s*(\\w+)\\s*==\\s*null\\s*\\)\\s*\\{\\s*\\1\\s*=\\s*new\\s+([\\w<>]+)\\s*\\(");
 
+    /**
+     * {@code if (f == null) { f = new HashMap<>(); } f.put(k, v); [return this;]} — a Java
+     * collection created on first use and added to.
+     */
+    private static final Pattern LAZY_COLLECTION_CALL = Pattern.compile(
+            "^if\\s*\\(\\s*(\\w+)\\s*==\\s*null\\s*\\)\\s*\\{\\s*\\1\\s*=\\s*new\\s+"
+                    + "(HashMap|LinkedHashMap|TreeMap|HashSet|LinkedHashSet|TreeSet|ArrayList|LinkedList)"
+                    + "(?:<[\\w\\s,]*>)?\\(\\);\\s*\\}\\s*\\1\\.(put|add)\\(([\\w\\s,]*)\\);"
+                    + "(\\s*return this;)?$");
+
+    /** {@code fieldValue = new StringMatchesValue(string);} — the field form of setFieldValue. */
+    private static final Pattern ASSIGN_FIELD_VALUE = Pattern.compile(
+            "^(?:this\\.)?fieldValue\\s*=\\s*new\\s+(\\w+)\\s*\\(\\s*\\w+\\s*\\);$");
+
     private static final Pattern ADD_CRITERION = Pattern.compile(
             "return\\s+with\\s*\\(\\s*new\\s+([\\w<>]+)\\s*\\(");
 
@@ -59,8 +73,16 @@ public class BodyAnalyzer
     private static final Pattern OPERATOR = Pattern.compile(
             "(?:(?:this\\.)?operator\\s*=\\s*|withOperator\\s*\\(\\s*)SearchOperator\\.(\\w+)");
 
+    /**
+     * A call to another method of the object, or to super, optionally returning its result
+     * through a cast: {@code return (String) getProperty(propertyName);}.
+     */
     private static final Pattern DELEGATION = Pattern.compile(
-            "^(?:return\\s+)?((?:super\\.)?\\w+)\\s*\\([^;]*\\);$");
+            "^(return\\s+)?(?:\\(\\w+\\)\\s*)?((?:super\\.)?\\w+)\\s*\\(([^;]*)\\);$");
+
+    /** Methods {@link Kind#SKIP} leaves unported; a body that only forwards to one is skipped too. */
+    private static final java.util.Set<String> UNPORTED = java.util.Set.of(
+            "toString", "hashCode", "equals");
 
     private static final Pattern HAS_CHECK = Pattern.compile(
             "^return\\s+(?:this\\.)?(\\w+)\\s*!=\\s*null;$");
@@ -74,7 +96,7 @@ public class BodyAnalyzer
 
     /** {@code this.value = value;} / {@code this.isModified = true;} */
     private static final Pattern MULTI_ASSIGN = Pattern.compile(
-            "^(?:this\\.)?(\\w+)\\s*=\\s*([\\w\\.]+);$");
+            "^(?:this\\.)?(\\w+)\\s*=\\s*([\\w\\.]+|new\\s+\\w+\\(\\));$");
 
     /**
      * {@code parentAnnotations.put(key, value);} — a call forwarded to a field. Each argument is a
@@ -174,8 +196,9 @@ public class BodyAnalyzer
             {
                 continue;
             }
-            MethodBody body = classify(name, lines);
-            body.paramNames = parseParamNames(m.group(2));
+            List<String> params = parseParamNames(m.group(2));
+            MethodBody body = classify(name, lines, params);
+            body.paramNames = params;
             body.declaringClass = className;
             // Overloads differ by argument type and wrap the value differently:
             // thatIsLaterThanOrEqualTo(Date) -> DateObjectLaterThanOrEqualToValue,
@@ -194,14 +217,15 @@ public class BodyAnalyzer
         }
     }
 
-    private MethodBody classify(String name, List<String> lines)
+    private MethodBody classify(String name, List<String> lines, List<String> params)
     {
         String joined = String.join(" ", lines);
 
         if (name.equals("toString") || name.equals("hashCode") || name.equals("equals")
                 || name.equals("createBuilder") || name.equals("toObjectToString")
                 || name.equals("getFetchOptionsStringBuilder")
-                || TO_STRING_BUILDER.matcher(joined).find())
+                || TO_STRING_BUILDER.matcher(joined).find()
+                || joined.equals("return serialVersionUID;"))
         {
             return MethodBody.of(MethodBody.Kind.SKIP);
         }
@@ -214,8 +238,33 @@ public class BodyAnalyzer
                     null, guarded.group(1), lines);
         }
 
+        Matcher collection = LAZY_COLLECTION_CALL.matcher(joined);
+        if (collection.matches())
+        {
+            List<String> args = splitArguments(collection.group(4));
+            if (args != null && params.containsAll(args))
+            {
+                MethodBody out = new MethodBody(MethodBody.Kind.LAZY_COLLECTION_CALL,
+                        collection.group(1), collection.group(2), collection.group(3), lines);
+                out.args = args;
+                out.fluent = collection.group(5) != null;
+                return out;
+            }
+        }
+
+        Matcher fieldValue = ASSIGN_FIELD_VALUE.matcher(joined);
+        if (fieldValue.matches())
+        {
+            return new MethodBody(MethodBody.Kind.SET_FIELD_VALUE, null, fieldValue.group(1), null,
+                    lines);
+        }
+
+        // The whole body, so a local variable created on demand (getOrCreateSorting) is not
+        // mistaken for a lazily created field.
         Matcher lazy = LAZY_INIT.matcher(joined);
-        if (lazy.find())
+        if (lazy.lookingAt() && joined.matches(
+                "^if\\s*\\(\\s*(?:this\\.)?(\\w+)\\s*==\\s*null\\s*\\)\\s*\\{\\s*(?:this\\.)?\\1\\s*=\\s*"
+                        + "new\\s+[\\w<>]+\\s*\\([^;]*\\);\\s*\\}\\s*return\\s+(?:this\\.)?\\1;$"))
         {
             return new MethodBody(MethodBody.Kind.LAZY_INIT, lazy.group(1),
                     stripGenerics(lazy.group(2)), null, lines);
@@ -242,21 +291,13 @@ public class BodyAnalyzer
                     lines);
         }
 
-        // A setter that assigns more than one field: FieldUpdateValue.setValue also flips
-        // isModified, which the server gates the whole update on.
-        if (lines.size() > 1 && lines.stream().allMatch(l -> MULTI_ASSIGN.matcher(l).matches()))
+        // Field assignments, optionally fluent: FieldUpdateValue.setValue also flips isModified,
+        // which the server gates the whole update on; withWildcards() is `useWildcards = true;
+        // return this;`. A lone `this.x = y;` stays a plain SETTER below.
+        MethodBody assignments = assignments(lines, params);
+        if (assignments != null)
         {
-            List<String> assigns = new ArrayList<>();
-            for (String line : lines)
-            {
-                Matcher a = MULTI_ASSIGN.matcher(line);
-                if (a.matches())
-                {
-                    assigns.add(a.group(1) + "=" + a.group(2));
-                }
-            }
-            return new MethodBody(MethodBody.Kind.MULTI_SETTER, null, null,
-                    String.join(",", assigns), lines);
+            return assignments;
         }
 
         // A criterion added as a statement, chaining on the owner: SampleSearchCriteria's
@@ -268,6 +309,15 @@ public class BodyAnalyzer
             {
                 return new MethodBody(MethodBody.Kind.ADD_CRITERION_FLUENT, null,
                         stripGenerics(fluentCriterion.group(1)), null, lines);
+            }
+        }
+
+        if (lines.size() == 1 && lines.get(0).matches("^(?:return\\s+)?super\\..*"))
+        {
+            MethodBody superCall = delegation(lines);
+            if (superCall != null)
+            {
+                return superCall;
             }
         }
 
@@ -322,15 +372,86 @@ public class BodyAnalyzer
                 return new MethodBody(MethodBody.Kind.FIELD_CALL_RETURN, returned.group(2), null,
                         returned.group(1), lines);
             }
-            Matcher delegate = DELEGATION.matcher(lines.get(0));
-            if (delegate.matches())
+            MethodBody delegate = delegation(lines);
+            if (delegate != null)
             {
-                return new MethodBody(MethodBody.Kind.DELEGATION, null, null, delegate.group(1),
-                        lines);
+                return delegate;
             }
         }
 
         return new MethodBody(MethodBody.Kind.UNKNOWN, null, null, null, lines);
+    }
+
+    /**
+     * A body made only of field assignments, optionally ending in {@code return this;}. Each
+     * right-hand side must be a parameter, a literal or a no-argument {@code new T()}; anything
+     * else is left for UNKNOWN. Assignments are held in {@code target} as {@code field=rhs,...}.
+     */
+    private static MethodBody assignments(List<String> lines, List<String> params)
+    {
+        boolean fluent = lines.size() > 1 && lines.get(lines.size() - 1).equals("return this;");
+        List<String> body = fluent ? lines.subList(0, lines.size() - 1) : lines;
+        if (body.isEmpty() || (!fluent && body.size() == 1 && PLAIN_SETTER.matcher(body.get(0)).matches()))
+        {
+            return null;
+        }
+        List<String> assigns = new ArrayList<>();
+        for (String line : body)
+        {
+            Matcher a = MULTI_ASSIGN.matcher(line);
+            if (!a.matches())
+            {
+                return null;
+            }
+            String rhs = a.group(2);
+            if (!JAVA_LITERALS.contains(rhs) && !params.contains(rhs) && !rhs.startsWith("new"))
+            {
+                return null;
+            }
+            assigns.add(a.group(1) + "=" + rhs.replaceAll("^new\\s+(\\w+)\\(\\)$", "new:$1"));
+        }
+        MethodBody out = new MethodBody(MethodBody.Kind.MULTI_SETTER, null, null,
+                String.join(",", assigns), lines);
+        out.fluent = fluent;
+        return out;
+    }
+
+    /** A single call to another method of the object, or SKIP if it forwards to an unported one. */
+    private static MethodBody delegation(List<String> lines)
+    {
+        Matcher d = DELEGATION.matcher(lines.get(0));
+        if (!d.matches())
+        {
+            return null;
+        }
+        String target = d.group(2);
+        if (UNPORTED.contains(target))
+        {
+            return MethodBody.of(MethodBody.Kind.SKIP);
+        }
+        MethodBody out = new MethodBody(MethodBody.Kind.DELEGATION, null, null, target, lines);
+        out.returns = d.group(1) != null;
+        out.args = splitArguments(d.group(3));
+        return out;
+    }
+
+    /** Top-level comma-separated arguments; null if they nest calls, which is not a port. */
+    private static List<String> splitArguments(String args)
+    {
+        List<String> out = new ArrayList<>();
+        if (args.isBlank())
+        {
+            return out;
+        }
+        if (args.contains("(") || args.contains(")"))
+        {
+            return null;
+        }
+        for (String a : args.split(","))
+        {
+            out.add(a.strip());
+        }
+        return out;
     }
 
     /**

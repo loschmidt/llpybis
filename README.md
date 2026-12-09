@@ -96,7 +96,7 @@ src/llpybis/_generated/              dto.py, types.py, facade.py   (committed; d
 src/llpybis/_generated/              unknown-bodies.txt            (see below)
 src/llpybis/v3.py                    public V3 namespace: every DTO + the facade types
 src/llpybis/typeinfo.py              per-field wire info, derived from dto.py's annotations
-src/llpybis/                         dto_base.py, serialization.py
+src/llpybis/                         dto_base.py, dto_ports.py (hand ports), serialization.py
 tests/
 ```
 
@@ -105,11 +105,19 @@ tests/
 `BodyAnalyzer` reads the Java bodies and classifies what each method actually does, and the emitter emits from that.
 
 Of the 3541 public methods with bodies, 79% are a bare return or assign; the rest are a handful of
-shapes (lazy init, guarded getter, has-check, `that*`→value, `with*`→criterion, multi-field setter,
-delegation). **163 are not recognised** — genuinely bespoke methods such as the typed property
-accessors and `Spreadsheet` cells, which the compat layer implements by hand. Those are emitted as
-stubs that raise `NotImplementedError` naming the Java source, so a missing port is never a bare
-`AttributeError`.
+shapes (lazy init, guarded getter, has-check, `that*`→value, `with*`→criterion, field
+assignments, delegation, a Java collection created on first use).
+
+Bodies no shape fits but that matter are ported by hand in `src/llpybis/dto_ports.py`: a class
+`<Dto>Ports` there is mixed into the generated `<Dto>` (the typed property accessors of
+`AbstractEntityPropertyHolder`, `SortOptions.getSorting`, the score sortings). The generator reads
+that file, so the mixin's methods are never also stubbed or shadowed.
+
+**47 are left unported** (`Spreadsheet` cells, date formats, map-keyed get-or-create, …). They are
+emitted as stubs that raise `NotImplementedError` naming the Java source, so a missing port is never
+a bare `AttributeError`. Every other public Java method with a body must end up emitted, inherited
+or deliberately skipped (`toString` and the `getMessage` methods that only forward to it); the
+build fails otherwise, so a recognised shape can no longer be silently dropped.
 
 `_generated/unknown-bodies.txt` is that exact set, written by the generator and committed. A method
 dropping off the list just rewrites it; a **new** one fails the build and is named, so an openBIS

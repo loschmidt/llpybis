@@ -164,9 +164,9 @@ def test_unported_methods_exist_and_say_so():
     keeps the signature and names the Java source to port from.
     """
     sample = dto.Sample()
-    assert hasattr(sample, "getIntegerProperty")
-    with pytest.raises(NotImplementedError, match="getIntegerProperty is not ported"):
-        sample.getIntegerProperty("COUNT")
+    assert hasattr(sample, "getSpreadsheetProperty")
+    with pytest.raises(NotImplementedError, match="getSpreadsheetProperty is not ported"):
+        sample.getSpreadsheetProperty("SHEET")
 
 
 def test_hand_written_list_update_helpers_are_not_stubbed():

@@ -55,6 +55,12 @@ public class MethodBody
         FIELD_CALL_RETURN,
         /** {@code return field = fetchOptions;} — assigns sub-options and returns them. */
         ASSIGN_AND_RETURN,
+        /**
+         * {@code if (f == null) { f = new HashMap<>(); } f.put(k, v);} — a Java collection
+         * created on first use; {@link #constructedType} is the collection class and
+         * {@link #target} the method ({@code put} or {@code add}).
+         */
+        LAZY_COLLECTION_CALL,
         /** A single call to another method of the same object, or to super. */
         DELEGATION,
         /** Recognised, but deliberately not ported (toString/equals/hashCode). */
@@ -79,6 +85,15 @@ public class MethodBody
 
     /** Declared parameter names, so an UNKNOWN stub keeps the real signature. */
     public List<String> paramNames = List.of();
+
+    /** A MULTI_SETTER or LAZY_COLLECTION_CALL ending in {@code return this;}. */
+    public boolean fluent;
+
+    /** A DELEGATION that returns the delegate's result. */
+    public boolean returns;
+
+    /** Arguments of a DELEGATION or LAZY_COLLECTION_CALL as written; null if they nest calls. */
+    public List<String> args = List.of();
 
     /** Class the method was found on, for the stub's pointer back to the Java source. */
     public String declaringClass = "";

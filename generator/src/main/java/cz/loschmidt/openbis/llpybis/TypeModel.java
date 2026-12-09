@@ -72,6 +72,9 @@ public class TypeModel
      */
     public final Map<String, String> constantDefaults = new LinkedHashMap<>();
 
+    /** {@code static final String} constants of the class and its superclasses, by name. */
+    public final Map<String, String> stringConstants = new java.util.TreeMap<>();
+
     public TypeModel(String javaName, String jsonType, String pythonName)
     {
         this.javaName = javaName;
